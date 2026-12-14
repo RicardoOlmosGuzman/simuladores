@@ -9,8 +9,8 @@ Simuladores escolares hechos por Ricardo Olmos con Claude, para clases de físic
 - `originales/<slug>/`: el simulador tal como estaba antes del proyecto de investigación (14-12-2026). El código no se modificó: cada archivo es una copia exacta del artefacto de Claude, del archivo local o del repositorio donde estaba.
   - Si hay varias versiones del mismo simulador, están en `v1/`, `v2/`, etc., en orden de fecha.
 - `mejorados/<slug>/`: versión mejorada, cuando Ricardo la aprueba.
-- `simuladores.js`: catálogo (código, curso, unidad, tema, uso en clase, versiones y mejorado). Lo leen `index.html` y `comparar.html`.
-- `comparar.html?id=<slug>`: original y mejorado lado a lado.
+- `simuladores.js`: catálogo (código, curso, unidad, tema, uso en clase, versiones, mejorado, ícono y pregunta que responde). Lo lee `index.html`.
+- `index.html`: índice por pasos (área › curso › unidad › tarjetas). Cada tarjeta abre la versión mejorada y la antigua en pestañas nuevas.
 
 ## Archivos que no son HTML
 

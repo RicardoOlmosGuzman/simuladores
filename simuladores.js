@@ -1,4 +1,4 @@
-// Catálogo de simuladores. Lo usa index.html y comparar.html.
+// Catálogo de simuladores. Lo usa index.html.
 // Para registrar un mejorado: rellena "mejorado" con {"ruta": "mejorados/<slug>/", "fecha": "dd-mm-aaaa", "nota": "qué cambió"}.
 window.SIMULADORES = [
  {

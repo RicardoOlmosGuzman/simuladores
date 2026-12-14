@@ -8,4 +8,4 @@ Regla: una versión mejorada se sube **solo cuando Ricardo la aprueba**. Al subi
 "mejorado": {"ruta": "mejorados/<slug>/", "fecha": "dd-mm-aaaa", "nota": "qué cambió"}
 ```
 
-El índice muestra entonces el original y el mejorado lado a lado, con el botón «Comparar lado a lado».
+La tarjeta del índice muestra entonces el botón «Abrir versión mejorada» y, debajo, la versión antigua; cada una se abre en una pestaña nueva.
