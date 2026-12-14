@@ -26,7 +26,11 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/fases-de-la-luna-3d/",
-  "mejorado": null
+  "mejorado": {
+   "ruta": "mejorados/fases-de-la-luna-3d/",
+   "fecha": "14-12-2026",
+   "nota": "Une las versiones de septiembre y noviembre; modo proyectar e individual, modo claro con la tecla L, modelo escolar y a escala, cielo de Santiago. Funciona sin internet."
+  }
  },
  {
   "slug": "pista-kepleriana",
