@@ -29,7 +29,7 @@ window.SIMULADORES = [
   "mejorado": {
    "ruta": "mejorados/fases-de-la-luna-3d/",
    "fecha": "14-12-2026",
-   "nota": "Une las versiones de septiembre y noviembre; modo proyectar e individual, modo claro con la tecla L, modelo escolar y a escala, cielo de Santiago. Funciona sin internet."
+   "nota": "Une las versiones de septiembre y noviembre; modo proyectar e individual, botón de modo claro u oscuro, modelo escolar y a escala, cielo de Santiago. Parte en movimiento y sin la luz del Sol por defecto (14-12). Funciona sin internet."
   },
   "icono": "🌗",
   "pregunta": "¿Por qué la Luna cambia de forma durante el mes?"
