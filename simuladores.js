@@ -30,7 +30,9 @@ window.SIMULADORES = [
    "ruta": "mejorados/fases-de-la-luna-3d/",
    "fecha": "14-12-2026",
    "nota": "Une las versiones de septiembre y noviembre; modo proyectar e individual, modo claro con la tecla L, modelo escolar y a escala, cielo de Santiago. Funciona sin internet."
-  }
+  },
+  "icono": "🌗",
+  "pregunta": "¿Por qué la Luna cambia de forma durante el mes?"
  },
  {
   "slug": "pista-kepleriana",
@@ -57,7 +59,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/pista-kepleriana/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🏃",
+  "pregunta": "¿Por qué los planetas cercanos giran más rápido? (juego de patio)"
  },
  {
   "slug": "del-canon-a-la-orbita",
@@ -84,7 +88,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/del-canon-a-la-orbita/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🎯",
+  "pregunta": "¿Por qué la Luna no se cae? (juego por equipos)"
  },
  {
   "slug": "modelos-del-universo",
@@ -119,7 +125,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/modelos-del-universo/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🪐",
+  "pregunta": "¿Cómo se movía el cielo según Ptolomeo, Brahe y Copérnico?"
  },
  {
   "slug": "guia-evidencias-universo",
@@ -146,7 +154,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/guia-evidencias-universo/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🔭",
+  "pregunta": "¿Qué modelo del cielo explica mejor las pruebas?"
  },
  {
   "slug": "grados-minutos-segundos",
@@ -173,7 +183,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/grados-minutos-segundos/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "📐",
+  "pregunta": "¿Qué tan pequeño es un segundo de arco?"
  },
  {
   "slug": "urano-planeta-oculto",
@@ -200,7 +212,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/urano-planeta-oculto/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🔵",
+  "pregunta": "¿Cómo se descubrió Neptuno sin verlo?"
  },
  {
   "slug": "cronologia-cosmica",
@@ -227,7 +241,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/cronologia-cosmica/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "⏳",
+  "pregunta": "¿Cuándo pasó cada cosa desde el Big Bang?"
  },
  {
   "slug": "del-gas-a-los-mundos",
@@ -254,7 +270,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/del-gas-a-los-mundos/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🌀",
+  "pregunta": "¿Por qué una nube de gas termina en un disco que gira?"
  },
  {
   "slug": "mareas-de-chile",
@@ -281,7 +299,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/mareas-de-chile/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🌊",
+  "pregunta": "¿Por qué sube y baja el mar dos veces al día?"
  },
  {
   "slug": "canon-de-newton",
@@ -308,7 +328,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/canon-de-newton/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🛰️",
+  "pregunta": "¿Por qué un satélite cae sin llegar nunca al suelo?"
  },
  {
   "slug": "gif-mareas",
@@ -335,7 +357,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/gif-mareas/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🌍",
+  "pregunta": "¿Cómo se deforma el océano con la Luna? (GIF)"
  },
  {
   "slug": "desconexion-con-el-cielo",
@@ -370,7 +394,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/desconexion-con-el-cielo/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🌃",
+  "pregunta": "¿Por qué ya casi no vemos las estrellas?"
  },
  {
   "slug": "montana-rusa-energia",
@@ -397,7 +423,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/montana-rusa-energia/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🎢",
+  "pregunta": "¿Llega el carro arriba del rizo? Energía que se conserva"
  },
  {
   "slug": "del-agua-a-la-luz",
@@ -424,7 +452,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/del-agua-a-la-luz/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "💧",
+  "pregunta": "¿La luz se comporta como las olas del agua?"
  },
  {
   "slug": "luz-que-arranca-electrones",
@@ -451,7 +481,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/luz-que-arranca-electrones/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "💡",
+  "pregunta": "¿Por qué solo cierta luz arranca electrones?"
  },
  {
   "slug": "refractarium",
@@ -486,7 +518,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/refractarium/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🔦",
+  "pregunta": "¿Por qué se quiebra la luz al pasar al agua?"
  },
  {
   "slug": "celular-en-el-espejo",
@@ -513,7 +547,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/celular-en-el-espejo/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "📱",
+  "pregunta": "¿Dónde y de qué tamaño se ve el reflejo en un espejo?"
  },
  {
   "slug": "ambar",
@@ -540,7 +576,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/ambar/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🔌",
+  "pregunta": "¿Qué materiales dejan pasar la corriente? (juego)"
  },
  {
   "slug": "terminal-cb1",
@@ -567,7 +605,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/terminal-cb1/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🧠",
+  "pregunta": "¿Por qué el cuerpo se acostumbra a la marihuana?"
  },
  {
   "slug": "electrolisis-agua",
@@ -602,7 +642,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/electrolisis-agua/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "⚗️",
+  "pregunta": "¿Cómo se separa el agua en hidrógeno y oxígeno?"
  },
  {
   "slug": "aro-en-el-viento",
@@ -629,7 +671,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/aro-en-el-viento/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🌬️",
+  "pregunta": "¿Cuánto viento atraviesa un aro? (producto punto)"
  },
  {
   "slug": "ondas-sismicas",
@@ -656,7 +700,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/ondas-sismicas/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🌋",
+  "pregunta": "¿Cómo viajan las ondas de un sismo por la Tierra?"
  },
  {
   "slug": "angulos-interiores",
@@ -691,7 +737,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/angulos-interiores/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🔷",
+  "pregunta": "¿Por qué los ángulos de un polígono suman lo que suman?"
  },
  {
   "slug": "area-del-triangulo",
@@ -726,7 +774,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/area-del-triangulo/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🔺",
+  "pregunta": "¿De dónde sale «base por altura dividido en dos»?"
  },
  {
   "slug": "logaritmos-clase-1",
@@ -761,7 +811,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/logaritmos-clase-1/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🔢",
+  "pregunta": "¿Qué es un logaritmo? (taller por equipos)"
  },
  {
   "slug": "criterios-de-semejanza",
@@ -788,7 +840,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/criterios-de-semejanza/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "📏",
+  "pregunta": "¿Cuándo dos triángulos son semejantes?"
  },
  {
   "slug": "teorema-de-euclides",
@@ -815,7 +869,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/teorema-de-euclides/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "📐",
+  "pregunta": "¿Por qué funciona el teorema de Euclides?"
  },
  {
   "slug": "circunferencia-unitaria",
@@ -842,7 +898,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/circunferencia-unitaria/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "⭕",
+  "pregunta": "¿Qué son el seno y el coseno en el círculo unitario?"
  },
  {
   "slug": "logaritmos-mundo-real",
@@ -869,7 +927,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/logaritmos-mundo-real/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "📊",
+  "pregunta": "¿Dónde aparecen los logaritmos en la vida real?"
  },
  {
   "slug": "explorador-trigonometrico",
@@ -896,7 +956,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/explorador-trigonometrico/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "〰️",
+  "pregunta": "¿Qué hace cada parámetro en y = A·f(Bx + C) + D?"
  },
  {
   "slug": "redes-de-cuerpos",
@@ -923,7 +985,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/redes-de-cuerpos/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🧊",
+  "pregunta": "¿Qué redes de papel arman un cuerpo?"
  },
  {
   "slug": "homotecia-geogebra",
@@ -941,7 +1005,9 @@ window.SIMULADORES = [
   "formato": "GeoGebra (sin archivo)",
   "versiones": [],
   "carpeta": null,
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🔍",
+  "pregunta": "¿Qué pasa con la figura al cambiar k? (sin archivo)"
  },
  {
   "slug": "circulo-cuerpos-redondos",
@@ -968,7 +1034,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/circulo-cuerpos-redondos/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🥧",
+  "pregunta": "¿Qué es π y cómo se calcula el área del círculo?"
  },
  {
   "slug": "test-de-hipotesis",
@@ -995,7 +1063,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/test-de-hipotesis/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "📉",
+  "pregunta": "¿Cómo decidir si un resultado es casualidad?"
  },
  {
   "slug": "tirolesa",
@@ -1022,7 +1092,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/tirolesa/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🧵",
+  "pregunta": "¿Cómo armar el modelo de la tirolesa y medir?"
  },
  {
   "slug": "tres-formas-de-tales",
@@ -1049,7 +1121,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/tres-formas-de-tales/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "✏️",
+  "pregunta": "¿Cuáles son las tres formas del teorema de Tales?"
  },
  {
   "slug": "tales-n2",
@@ -1076,7 +1150,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/tales-n2/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🔻",
+  "pregunta": "¿Por qué dos triángulos con dos ángulos iguales son semejantes?"
  },
  {
   "slug": "relaciones-en-la-circunferencia",
@@ -1103,7 +1179,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/relaciones-en-la-circunferencia/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🟠",
+  "pregunta": "¿Por qué funcionan las relaciones métricas en la circunferencia?"
  },
  {
   "slug": "cilindro-y-esfera",
@@ -1130,7 +1208,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/cilindro-y-esfera/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🫙",
+  "pregunta": "¿De dónde salen las fórmulas del cilindro y la esfera?"
  },
  {
   "slug": "superficie-del-cilindro",
@@ -1157,7 +1237,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/superficie-del-cilindro/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🥫",
+  "pregunta": "¿Cómo se desarma un cilindro para calcular su área?"
  },
  {
   "slug": "palo-sombra-tierra",
@@ -1184,7 +1266,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/palo-sombra-tierra/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🌞",
+  "pregunta": "¿Cómo medir la Tierra con un palo y su sombra?"
  },
  {
   "slug": "monty-hall",
@@ -1211,7 +1295,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/monty-hall/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🚪",
+  "pregunta": "¿Conviene cambiar de puerta? (Monty Hall)"
  },
  {
   "slug": "martina-y-la-caja",
@@ -1238,7 +1324,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/martina-y-la-caja/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "📦",
+  "pregunta": "¿Cómo leer un diagrama de caja?"
  },
  {
   "slug": "altura-del-triangulo",
@@ -1265,7 +1353,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/altura-del-triangulo/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "📍",
+  "pregunta": "¿La altura cae dentro o fuera del triángulo?"
  },
  {
   "slug": "pendulo-doble-hexagono",
@@ -1292,7 +1382,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/pendulo-doble-hexagono/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🔁",
+  "pregunta": "Péndulo doble caótico en un hexágono"
  },
  {
   "slug": "pendulo-doble-dodecaedro",
@@ -1343,7 +1435,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/pendulo-doble-dodecaedro/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🔮",
+  "pregunta": "Péndulo doble esférico en un dodecaedro"
  },
  {
   "slug": "cubo-rubik",
@@ -1370,7 +1464,9 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/cubo-rubik/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🧩",
+  "pregunta": "Cubo de Rubik 5×5×5 que se resuelve solo"
  },
  {
   "slug": "fichas-en-cajas-geogebra",
@@ -1397,6 +1493,8 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/fichas-en-cajas-geogebra/",
-  "mejorado": null
+  "mejorado": null,
+  "icono": "🗃️",
+  "pregunta": "Modelar fichas en cajas con una función (GeoGebra)"
  }
 ];
