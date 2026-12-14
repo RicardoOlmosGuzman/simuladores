@@ -23,8 +23,9 @@ iframe{flex:1;border:0;width:100%;background:#fff}
   <div class="pane"><b><span>Original</span><a id="ao" target="_blank">abrir solo ↗</a></b><iframe id="fo" title="Original"></iframe></div>
   <div class="pane"><b><span>Mejorado</span><a id="am" target="_blank">abrir solo ↗</a></b><iframe id="fm" title="Mejorado"></iframe></div>
 </div>
-<script src="simuladores.js"></script>
 <script>
+// Carga el catálogo sin caché, para ver siempre los mejorados recién subidos
+function init(){
 const id = new URLSearchParams(location.search).get("id");
 const s = (window.SIMULADORES || []).find(x => x.slug === id);
 const $ = i => document.getElementById(i);
@@ -38,6 +39,8 @@ else {
   if (s.mejorado) { $("fm").src = s.mejorado.ruta; $("am").href = s.mejorado.ruta; }
   else { $("fm").srcdoc = "<p style='font:16px system-ui;padding:20px'>Todavía no hay versión mejorada.</p>"; }
 }
+}
+const sc=document.createElement("script");sc.src="simuladores.js?t="+Date.now();sc.onload=init;sc.onerror=init;document.head.appendChild(sc);
 </script>
 </body>
 </html>

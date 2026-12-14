@@ -61,8 +61,9 @@ footer{max-width:1180px;margin:auto;padding:20px;color:var(--soft);font-size:.85
   Repositorio: <a href="https://github.com/RicardoOlmosGuzman/simuladores">github.com/RicardoOlmosGuzman/simuladores</a>.
   Los originales están en <code>/originales/</code> y no se modifican; los mejorados se agregan en <code>/mejorados/</code> solo cuando Ricardo los aprueba.
 </footer>
-<script src="simuladores.js"></script>
 <script>
+// Carga el catálogo sin caché, para ver siempre los mejorados recién subidos
+function init(){
 const S = window.SIMULADORES || [];
 const ORDEN_AREA = ["Física", "Matemática", "Exploración personal"];
 const ordenCurso = c => {
@@ -130,6 +131,8 @@ function render(){
 }
 ["q","area","curso","estado"].forEach(id => $(id).addEventListener("input", render));
 render();
+}
+const sc=document.createElement("script");sc.src="simuladores.js?t="+Date.now();sc.onload=init;sc.onerror=init;document.head.appendChild(sc);
 </script>
 </body>
 </html>
