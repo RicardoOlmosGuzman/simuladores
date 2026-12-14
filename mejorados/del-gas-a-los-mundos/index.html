@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Discos de acreción: del gas a los sistemas estelares y las galaxias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Spectral:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#E7EBF0; --surface:#F5F7FA; --ink:#172036; --muted:#535D77; --rule:#C2CAD7;
+  --accent:#A85D06; --accent-2:#0E6878; --focus:#0E6878;
+  --chart-grid:rgba(23,32,54,.10); --chart-ink:#3A4560;
+  --serif:"Spectral", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#10162B; --surface:#172039; --ink:#E3E7F1; --muted:#9BA5BF; --rule:#2C3758;
+    --accent:#F0B05A; --accent-2:#62C6D3; --focus:#62C6D3;
+    --chart-grid:rgba(227,231,241,.10); --chart-ink:#B5BED4;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#10162B; --surface:#172039; --ink:#E3E7F1; --muted:#9BA5BF; --rule:#2C3758;
+  --accent:#F0B05A; --accent-2:#62C6D3; --focus:#62C6D3;
+  --chart-grid:rgba(227,231,241,.10); --chart-ink:#B5BED4;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 18px 48px}
+header.top{display:grid;grid-template-columns:1fr auto;gap:12px 24px;align-items:end;margin-bottom:16px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(28px,4.6vw,46px);line-height:1.05;margin:0;letter-spacing:-.01em}
+h1 .sub{display:block;font-weight:500;font-style:italic;font-size:.5em;color:var(--muted);margin-top:8px;letter-spacing:0}
+.scen{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;padding:3px;gap:2px;background:var(--surface)}
+.scen button{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:999px;padding:8px 16px;background:transparent;color:var(--ink);cursor:pointer}
+.scen button[aria-selected="true"]{background:var(--ink);color:var(--surface)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.stage{position:relative;border-radius:16px;overflow:hidden;background:#060a17;box-shadow:0 0 0 1px var(--rule)}
+.stage canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:10px;padding:12px 14px;pointer-events:none;color:#E9EDF7;font-size:14px}
+.hud .phase{font-family:var(--serif);font-size:19px;font-weight:700;line-height:1.15;text-shadow:0 1px 6px rgba(0,0,0,.6);max-width:62%}
+.hud .phase small{display:block;font-family:var(--sans);font-weight:400;font-size:13px;color:#AEB7CE;margin-top:3px}
+.hud .clock{text-align:right;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.hud .clock b{font-size:17px}
+.hint{position:absolute;right:14px;bottom:12px;color:#8F99B4;font-size:12.5px;pointer-events:none}
+.legendbar{position:absolute;left:14px;bottom:12px;color:#C9D0E2;font-size:12.5px;pointer-events:none;display:flex;flex-direction:column;gap:4px}
+.legendbar .grad{width:150px;height:8px;border-radius:4px}
+.legendbar .ends{display:flex;justify-content:space-between;width:150px}
+.legendbar .keys{display:flex;flex-wrap:wrap;gap:4px 12px;max-width:min(420px,70vw)}
+.legendbar .keys span{display:inline-flex;align-items:center;gap:5px}
+.legendbar .keys i{display:inline-block;width:9px;height:9px;border-radius:50%}
+
+.timeline{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:6px;margin-top:10px;list-style:none;padding:0}
+.timeline li{position:relative;padding:8px 10px 8px 12px;border-left:3px solid var(--rule);font-size:14px;color:var(--muted);line-height:1.3}
+.timeline li b{display:block;color:var(--ink);font-weight:700;font-size:14.5px}
+.timeline li[data-state="now"]{border-left-color:var(--accent);background:var(--surface);border-radius:0 8px 8px 0}
+.timeline li[data-state="now"] b{color:var(--accent)}
+.timeline li[data-state="done"]{border-left-color:var(--ink)}
+
+aside.panel{display:flex;flex-direction:column;gap:16px}
+.story{background:var(--surface);border-radius:14px;padding:16px 16px 14px;border:1px solid var(--rule)}
+.story h2{font-family:var(--serif);font-size:21px;line-height:1.2;margin:0 0 6px}
+.story p{margin:0;font-size:15.5px;line-height:1.55}
+.reads{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--rule)}
+.reads div{min-width:0}
+.reads dt{font-size:12.5px;color:var(--muted);line-height:1.25}
+.reads dd{margin:2px 0 0;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.reads .big dd{color:var(--accent-2)}
+.ctrl{display:grid;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;font-size:15px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--surface);padding:9px 14px;cursor:pointer;min-height:42px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.small{font-size:13.5px;padding:6px 10px;min-height:34px;font-weight:700}
+.btn[aria-pressed="true"]{background:var(--accent-2);border-color:var(--accent-2);color:var(--surface)}
+.field{display:grid;gap:4px}
+.field label,.field .lbl{font-size:14px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.field label output{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.field small{color:var(--muted);font-size:13px;line-height:1.35}
+input[type=range]{width:100%;accent-color:var(--accent-2);height:28px}
+select{font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--rule);background:var(--surface);color:var(--ink)}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;gap:8px;align-items:center;font-size:14.5px;cursor:pointer}
+.checks input{width:18px;height:18px;accent-color:var(--accent-2)}
+.hidden{display:none!important}
+
+section.charts{margin-top:34px}
+section.charts > h2, section.notes h2{font-family:var(--serif);font-size:clamp(23px,3vw,30px);margin:0 0 4px;line-height:1.15}
+.lede{color:var(--muted);margin:0 0 16px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+figure.chart{margin:0;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:12px 12px 10px;display:flex;flex-direction:column;min-width:0}
+figure.chart h3{font-family:var(--serif);font-size:17.5px;margin:0 0 2px;line-height:1.25}
+figure.chart canvas{width:100%;height:190px;display:block;margin-top:6px}
+figure.chart figcaption{font-size:13.5px;color:var(--muted);line-height:1.4;margin-top:6px}
+.keyrow{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12.5px;margin-top:6px;color:var(--chart-ink)}
+.keyrow span{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.keyrow i{display:inline-block;width:12px;height:8px;border-radius:2px}
+.keyrow i.ln{height:2px;border-radius:0}
+.keyrow i.dash{height:0;border-top:2px dashed currentColor;background:none!important}
+
+section.notes{margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+section.notes article{max-width:62ch}
+section.notes h2{font-size:22px;margin-bottom:8px}
+section.notes p,section.notes li{font-size:15.5px;line-height:1.6}
+section.notes ol,section.notes ul{padding-left:20px;margin:0}
+section.notes li{margin-bottom:8px}
+section.notes .tag{font-weight:700}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--rule);color:var(--muted);font-size:13.5px}
+
+@media (max-width:1000px){
+  .lab{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  section.notes{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:14px 12px 40px}
+  header.top{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  .hud .phase{font-size:16px}
+  .hint{display:none}
+  .reads dd{font-size:16.5px}
+  .timeline{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+html.kit-clean .charts,html.kit-clean .notes,html.kit-clean footer{display:none}
+html.kit-proy .story p{font-size:18px}
+html.kit-proy .story h2{font-size:25px}
+html.kit-proy .wrap{max-width:none}
+header.top{flex-wrap:wrap;gap:10px}
+header.top #kitbar.kit-inline{margin-top:0;flex:0 0 auto;width:fit-content!important;max-width:fit-content;order:3}
+@media (max-height:460px) and (orientation:landscape){header.top .sub{display:none} header.top h1{font-size:22px}}
+#cfBtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#cfBtns .on{outline:2px solid #E2C044}
+</style>
+<style>
+/* ===== KIT común de simuladores (El Universo) ===== */
+#kitbar{position:fixed;z-index:900;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;
+  padding:5px;border-radius:12px;background:rgba(6,12,22,.82);border:1px solid rgba(180,200,230,.22);
+  font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e8eef6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .3s}
+#kitbar.kit-inline{position:static;transform:none;display:inline-flex;flex-wrap:wrap;margin-top:8px;padding:3px;background:rgba(255,255,255,.05)}
+html.kit-proy #kitbar.kit-inline{opacity:1}
+#kitnote{position:fixed;z-index:890;left:50%;top:64px;transform:translateX(-50%);max-width:min(720px,80vw);display:none;text-align:center;
+  background:rgba(40,28,0,.88);color:#ffe9a8;border:1px solid #ffd66b;border-radius:10px;padding:8px 14px;font:600 14px/1.35 system-ui,sans-serif}
+#kitnote.on{display:block}
+html.kit-proy #kitnote{font-size:19px}
+html.kit-light #kitnote{background:#fff6d6;color:#3a2a00;border-color:#b58900}
+#kitbar.kit-right{left:auto;right:10px;transform:none}
+#kitbar.kit-left{left:10px;transform:none}
+#kitbar.kit-bottom{top:auto;bottom:10px}
+html.kit-proy #kitbar{opacity:.38}
+html.kit-proy #kitbar:hover,html.kit-proy #kitbar:focus-within{opacity:1}
+#kitbar button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;color:inherit;white-space:nowrap}
+#kitbar button:hover{background:rgba(255,255,255,.10)}
+#kitbar button:focus-visible{outline:2px solid #ffd66b}
+#kitbar .kseg{display:flex;background:rgba(255,255,255,.07);border-radius:9px;padding:2px}
+#kitbar .kseg button{padding:7px 9px}
+#kitbar .kseg button[aria-pressed="true"]{background:#ffd66b;color:#141414}
+html.kit-light #kitbar{background:rgba(255,255,255,.94);color:#111;border-color:rgba(0,0,0,.25)}
+html.kit-light #kitbar button:hover{background:rgba(0,0,0,.07)}
+html.kit-light #kitbar .kseg{background:rgba(0,0,0,.06)}
+html.kit-light #kitbar .kseg button[aria-pressed="true"]{background:#111;color:#fff}
+
+#kitseq{position:fixed;z-index:950;top:0;right:0;bottom:0;width:min(440px,100vw);background:rgba(8,14,26,.97);color:#e8eef6;
+  border-left:1px solid rgba(180,200,230,.25);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s;
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#kitseq.on{transform:none}
+html.kit-light #kitseq{background:#fff;color:#111;border-color:#bbb}
+#kitseq header{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}
+#kitseq header h2{margin:0;font-size:17px;flex:1}
+#kitseq .ktabs{display:flex;flex-wrap:wrap;gap:4px;padding:0 14px 8px}
+#kitseq .ktabs button,#kitseq .kbtn{all:unset;cursor:pointer;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.08);font-weight:600;font-size:13px}
+html.kit-light #kitseq .ktabs button,html.kit-light #kitseq .kbtn{background:rgba(0,0,0,.07)}
+#kitseq .ktabs button[aria-pressed="true"]{background:#ffd66b;color:#141414}
+#kitseq .kintro{padding:0 14px 8px;font-size:13.5px;opacity:.85}
+#kitseq ol{margin:0;padding:0 14px 20px 14px;list-style:none;overflow:auto;flex:1;counter-reset:k}
+#kitseq li{counter-increment:k;border:1px solid rgba(180,200,230,.18);border-radius:10px;padding:10px 12px 10px 40px;margin:0 0 8px;position:relative;cursor:pointer}
+html.kit-light #kitseq li{border-color:#ccc}
+#kitseq li::before{content:counter(k);position:absolute;left:10px;top:10px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-weight:700;font-size:12px}
+html.kit-light #kitseq li::before{background:rgba(0,0,0,.08)}
+#kitseq li.on{border-color:#ffd66b;box-shadow:0 0 0 1px #ffd66b inset}
+#kitseq li b{display:block;margin-bottom:2px}
+#kitseq li .kacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#kitseq .kbtn.kprep{background:#ffd66b;color:#141414}
+#kitseq .kfoot{padding:8px 14px 12px;font-size:12px;opacity:.7;border-top:1px solid rgba(180,200,230,.18)}
+
+#kitask{position:fixed;inset:0;z-index:980;background:#000;color:#fff;display:none;place-items:center;text-align:center;padding:6vh 7vw;
+  font:700 clamp(26px,4.6vw,64px)/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#kitask.on{display:grid}
+#kitask small{display:block;margin-top:4vh;font:500 clamp(13px,1.5vw,20px)/1.3 system-ui,sans-serif;opacity:.55}
+
+#kithelp{position:fixed;inset:0;z-index:990;background:rgba(0,0,0,.6);display:none;place-items:center}
+#kithelp.on{display:grid}
+#kithelp .kbox{background:#0b1424;color:#e8eef6;border-radius:14px;padding:18px 20px;max-width:min(620px,92vw);max-height:86vh;overflow:auto;font:14px/1.45 system-ui,sans-serif}
+html.kit-light #kithelp .kbox{background:#fff;color:#111}
+#kithelp table{border-collapse:collapse;width:100%}
+#kithelp td{padding:4px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top}
+#kithelp td:first-child{white-space:nowrap;font-weight:700}
+#kithelp h3{margin:12px 0 4px;font-size:14px}
+#kithint{position:fixed;z-index:960;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:8px 14px;border-radius:10px;
+  font:600 13px/1.3 system-ui,sans-serif;transition:opacity .6s;pointer-events:none}
+#kithint.off{opacity:0}
+@media (max-width:640px){
+  #kitbar{top:auto;bottom:8px;font-size:12px;padding:3px;gap:3px}
+  #kitbar button{padding:7px 7px}
+  #kitbar .klong{display:none}
+  #kitseq{top:auto;height:72vh;width:100vw;border-left:0;border-top:1px solid rgba(180,200,230,.25);transform:translateY(105%)}
+  #kitseq.on{transform:none}
+}
+@media (max-height:460px) and (orientation:landscape){
+  #kitbar .klong{display:none}
+  #kitbar{top:6px;padding:3px}
+  #kitbar button{padding:6px 7px}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Del gas a los mundos
+      <span class="sub">Discos de acreción en la formación de sistemas estelares y galaxias</span></h1>
+    <div class="scen" role="tablist" aria-label="Escenario">
+      <button role="tab" id="tab-star" aria-selected="true">Sistema estelar</button>
+      <button role="tab" id="tab-galaxy" aria-selected="false">Galaxia</button>
+    </div>
+  </header>
+
+  <div class="lab">
+    <div>
+      <div class="stage" id="stage">
+        <canvas id="sky" tabindex="0" aria-label="Simulación de partículas. Arrastra para girar la vista."></canvas>
+        <div class="hud"><div class="phase" id="hudPhase">Colapso de la nube<small id="hudSub"></small></div>
+          <div class="clock" id="hudClock"></div></div>
+        <div class="legendbar" id="legend"></div>
+        <div class="hint">Arrastra para girar. Usa la rueda o pellizca para acercar.</div>
+      </div>
+      <ol class="timeline" id="timeline"></ol>
+    </div>
+
+    <aside class="panel">
+      <div class="story">
+        <div aria-live="polite"><h2 id="storyTitle">Colapso de la nube</h2>
+        <p id="storyText"></p></div>
+        <dl class="reads" id="reads"></dl>
+      </div>
+      <div class="ctrl">
+        <div class="row">
+          <button class="btn" id="play">Pausar</button>
+          <button class="btn ghost" id="reset">Reiniciar</button>
+        </div>
+        <div class="field">
+          <label for="speed">Velocidad <output id="speedOut"></output></label>
+          <input type="range" id="speed" min="1" max="14" step="1" value="7">
+        </div>
+        <div class="field">
+          <label for="rot">Rotación inicial <output id="rotOut"></output></label>
+          <input type="range" id="rot" min="0" max="100" step="1" value="40">
+          <small id="rotHelp">Cambiarla reinicia la simulación. Prueba con rotación nula.</small>
+          <div id="cfBtns"><button class="btn ghost small" data-cf="normal" type="button">Normal</button><button class="btn ghost small" data-cf="norot" type="button">¿Y sin giro?</button><button class="btn ghost small" data-cf="nocol" type="button">¿Y sin choques?</button><button class="btn ghost small" data-cf="fast" type="button">¿Y con mucho giro?</button></div>
+        </div>
+        <div class="field">
+          <label for="visc">Choques y fricción del gas <output id="viscOut"></output></label>
+          <input type="range" id="visc" min="0" max="200" step="5" value="100">
+          <small>Sin choques el gas no pierde energía y no se forma un disco.</small>
+        </div>
+        <div class="field">
+          <label for="colorBy">Colorear las partículas por</label>
+          <select id="colorBy">
+            <option value="real">Aspecto (temperatura y edad)</option>
+            <option value="j">Momento angular que traían al inicio</option>
+            <option value="w">Rapidez de giro actual</option>
+          </select>
+        </div>
+        <div class="field">
+          <span class="lbl">Vista</span>
+          <div class="row" id="views">
+            <button class="btn ghost small" data-view="tilt">Oblicua</button>
+            <button class="btn ghost small" data-view="edge">De canto</button>
+            <button class="btn ghost small" data-view="face">De frente</button>
+          </div>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="follow" checked> Acercar la cámara al disco</label>
+          <label><input type="checkbox" id="tracerOn" checked> Seguir una partícula testigo</label>
+          <label id="spiralWrap" class="hidden"><input type="checkbox" id="spiral" checked> Onda de densidad espiral</label>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="charts" aria-labelledby="chartsTitle">
+    <h2 id="chartsTitle">Lo que miden los instrumentos</h2>
+    <p class="lede">Los gráficos se actualizan en vivo. Comparan lo que se pierde (energía) con lo que se conserva (momento angular) y muestran cómo queda repartida la masa.</p>
+    <div class="grid">
+      <figure class="chart">
+        <h3>El momento angular total no cambia</h3>
+        <canvas id="cL" aria-label="Gráfico de momento angular por componente"></canvas>
+        <div class="keyrow" id="kL"></div>
+        <figcaption>Solo se reparte entre el gas, los cuerpos que se forman y la estrella o núcleo. La línea punteada es el total.</figcaption>
+      </figure>
+      <figure class="chart">
+        <h3>La energía sí se pierde</h3>
+        <canvas id="cE" aria-label="Gráfico de energía irradiada acumulada"></canvas>
+        <div class="keyrow" id="kE"></div>
+        <figcaption>En cada choque el gas se calienta y emite luz. Esa energía sale del sistema, el giro no.</figcaption>
+      </figure>
+      <figure class="chart">
+        <h3>Partícula testigo: la patinadora</h3>
+        <canvas id="cT" aria-label="Gráfico de radio, rapidez y momento angular de la partícula testigo"></canvas>
+        <div class="keyrow" id="kT"></div>
+        <figcaption>Mientras cae, su distancia al eje baja y su rapidez sube en la misma proporción: r·v se mantiene. Después, el roce con sus vecinas puede cambiarlo un poco, y ese giro lo recibe otro gas.</figcaption>
+      </figure>
+      <figure class="chart">
+        <h3>Curva de rotación</h3>
+        <canvas id="cV" aria-label="Rapidez orbital versus distancia al centro"></canvas>
+        <div class="keyrow" id="kV"></div>
+        <figcaption id="capV">Rapidez de cada partícula del disco según su distancia al centro.</figcaption>
+      </figure>
+      <figure class="chart">
+        <h3>Cómo se reparte la masa</h3>
+        <canvas id="cS" aria-label="Densidad superficial de masa versus distancia, en escala logarítmica"></canvas>
+        <div class="keyrow" id="kS"></div>
+        <figcaption id="capS">Masa por unidad de área del disco (escalas logarítmicas).</figcaption>
+      </figure>
+      <figure class="chart">
+        <h3 id="tX">Cuerpos formados</h3>
+        <canvas id="cX" aria-label="Gráfico de cuerpos formados o historia de formación estelar"></canvas>
+        <div class="keyrow" id="kX"></div>
+        <figcaption id="capX"></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="notes">
+    <article>
+      <h2>Qué hay detrás de las partículas</h2>
+      <p>Cada punto es un paquete de gas. Todos sienten la gravedad de la estrella central y de la masa que tienen más adentro. Entre vecinos hay presión (se empujan) y choques que frenan su acercamiento. Estas fuerzas actúan siempre a lo largo de la línea que une a dos partículas, con igual magnitud y sentido contrario, por eso no pueden crear ni destruir momento angular. El programa lo comprueba en cada paso: el total se mantiene igual hasta la séptima cifra.</p>
+      <p>Cuando dos cuerpos sólidos se unen, el giro que traían alrededor de su centro común no desaparece: pasa a ser la rotación del cuerpo nuevo.</p>
+    </article>
+    <article>
+      <h2>Experimentos para la clase</h2>
+      <ol>
+        <li><span class="tag">Sin rotación.</span> Lleva la rotación inicial a cero. ¿Se forma un disco? ¿A dónde va el gas?</li>
+        <li><span class="tag">Más giro.</span> Súbela al máximo. ¿El disco crece o se achica? ¿Qué pasa con la masa de la estrella?</li>
+        <li><span class="tag">Sin choques.</span> Baja la fricción a cero. La nube rebota, pero no se aplana. ¿Qué tiene que perder el gas para quedar en un disco?</li>
+        <li><span class="tag">Colorea por momento angular.</span> Al final, ¿qué partículas quedan lejos del centro: las que traían mucho o poco giro?</li>
+        <li><span class="tag">Galaxia.</span> Compara su curva de rotación con la del sistema estelar. ¿Qué tendría que haber para que las estrellas lejanas giren tan rápido?</li>
+      </ol>
+    </article>
+    <article>
+      <h2>Lo que el modelo simplifica</h2>
+      <ul>
+        <li>La gravedad entre partículas se calcula como si la masa estuviera repartida en capas esféricas. Por eso los brazos espirales no surgen solos: la onda espiral de la galaxia está impuesta, y el momento angular que intercambia con el gas se contabiliza aparte.</li>
+        <li>La fricción real de los discos viene de turbulencia magnética, aquí se representa con choques entre vecinos.</li>
+        <li>Los chorros bipolares se representan como una regla: se llevan el 85 % del giro y el 10 % de la masa que cae a la protoestrella.</li>
+        <li>Las escalas están comprimidas para que todo quepa en pantalla. Un núcleo de nube real colapsa en unos 100 000 años, y los planetas tardan entre 1 y 10 millones de años en formarse. El disco simulado es más grande y masivo que el que tuvo el Sol.</li>
+        <li>Cada partícula de gas representa más de 100 masas terrestres de gas, por eso los gigantes gaseosos crecen “a saltos”.</li>
+      </ul>
+    </article>
+  </section>
+  <footer>Unidad “El Universo”, II° medio. Simulación de N partículas con integrador de salto de rana (leapfrog), que conserva exactamente el momento angular de las fuerzas centrales.</footer>
+</div>
+
+<script>
+// ===== Núcleo físico: colapso de nubes en rotación y discos de acreción =====
+// Unidades: G = 1. Todas las interacciones entre partículas son fuerzas centrales
+// por pares (presión y fricción) o fuerzas centrales respecto del origen (gravedad
+// monopolar), por lo que el momento angular total se conserva exactamente.
+function createSim(opts) {
+  const scen = opts.scenario; // 'star' | 'galaxy'
+  const N0 = opts.N || 2500;
+  const rng = mulberry32(opts.seed || 12345);
+  const CAP = N0 + (scen === 'star' ? 1100 : 0);
+
+  const x = new Float64Array(CAP), y = new Float64Array(CAP), z = new Float64Array(CAP);
+  const vx = new Float64Array(CAP), vy = new Float64Array(CAP), vz = new Float64Array(CAP);
+  const ax = new Float64Array(CAP), ay = new Float64Array(CAP), az = new Float64Array(CAP);
+  const m = new Float64Array(CAP), j0 = new Float64Array(CAP), born = new Float64Array(CAP);
+  const spz = new Float64Array(CAP), rho = new Float64Array(CAP), rad = new Float64Array(CAP);
+  const type = new Uint8Array(CAP); // 0 gas, 1 sólido, 2 estrella (galaxia), 255 muerto
+  const cx = new Int32Array(CAP), cy = new Int32Array(CAP), cz = new Int32Array(CAP);
+  const nxt = new Int32Array(CAP);
+  const TABLE = 16384, head = new Int32Array(TABLE);
+  const NB = 640, LRMIN = Math.log(1e-3), LRMAX = Math.log(40), DL = (LRMAX - LRMIN) / NB;
+  const binM = new Float64Array(NB), cumM = new Float64Array(NB + 1);
+
+  const P = {};
+  if (scen === 'star') {
+    Object.assign(P, {
+      Mgas: 1, Mc: 0.05, R0: 1, beta: opts.rot ?? 0.08, h: 0.03, eps: 0.01,
+      rAcc: 0.035, K: 0.5, nu: 60, dt: 0.0012, halo: false,
+      tff: 1.085, tCond: 3.2, tWind: 8.5, tauWind: 1.4, dustIn: 0.0008, dustOut: 0.007, rSnow: 0.12,
+      Mcore: 4e-5, Mgiant: 1.2e-3, pGas: 0.0005, fJetM: 0.1, fJetL: 0.85, rs0: 0.0035, fgs: 0.6, fss: 0.3,
+    });
+  } else {
+    Object.assign(P, {
+      Mgas: 0.2, Mc: 0.001, R0: 1, Omega: opts.rot ?? 0.4, h: 0.022, eps: 0.006,
+      rAcc: 0.006, K: 0.07, nu: 40, dt: 0.002, halo: true, v0: 1, rc: 0.04,
+      sfEff: 0.2, rhoTh: (opts.rhoTh ?? 1.5) * 0.2 / N0, spiral: opts.spiral ?? true, spAmp: 0.045,
+      spPitch: 16 * Math.PI / 180, spOmega: 7, spRd: 0.14, tSpiral: 3,
+    });
+  }
+  P.visc = opts.visc ?? 1;
+  P.h *= Math.cbrt((scen === 'star' ? 2500 : 2000) / N0); // mismo número de vecinas con menos partículas
+  P.spStart = P.tSpiral || 0;
+
+  const S = {
+    scen, P, CAP, n: N0, t: 0, x, y, z, vx, vy, vz, m, type, j0, born, spz, rad, rho,
+    Mc: P.Mc, Lc: [0, 0, 0], Lwind: 0, Ljet: 0, Mjet: 0, jetRate: 0, Lspiral: 0, Erad: 0, Lz0: 0, Eg0: 0,
+    condensed: false, tracer: -1, jmax: 1, events: [], sfHist: [], sfAcc: 0,
+  };
+
+  // ---------- condiciones iniciales ----------
+  const mp = P.Mgas / N0;
+  let Om;
+  if (scen === 'star') Om = Math.sqrt(3 * P.beta * (P.Mgas + P.Mc) / P.R0 ** 3);
+  else Om = P.Omega;
+  for (let i = 0; i < N0; i++) {
+    let a, b, c;
+    do { a = 2 * rng() - 1; b = 2 * rng() - 1; c = 2 * rng() - 1; } while (a * a + b * b + c * c > 1);
+    x[i] = a * P.R0; y[i] = b * P.R0; z[i] = c * P.R0;
+    const turb = scen === 'star' ? 0.04 : 0.03;
+    vx[i] = -Om * y[i] + turb * gauss(rng);
+    vy[i] = Om * x[i] + turb * gauss(rng);
+    vz[i] = turb * gauss(rng);
+    m[i] = mp; type[i] = 0;
+  }
+  // remover momento lineal neto de la turbulencia
+  let px = 0, py = 0, pz = 0;
+  for (let i = 0; i < N0; i++) { px += vx[i]; py += vy[i]; pz += vz[i]; }
+  px /= N0; py /= N0; pz /= N0;
+  let jm = 0;
+  for (let i = 0; i < N0; i++) {
+    vx[i] -= px; vy[i] -= py; vz[i] -= pz;
+    j0[i] = x[i] * vy[i] - y[i] * vx[i];
+    if (j0[i] > jm) jm = j0[i];
+  }
+  S.jmax = jm || 1;
+  // partícula testigo: alta j, cerca del plano ecuatorial
+  let best = -1, bj = -1;
+  for (let i = 0; i < N0; i++) {
+    const R = Math.hypot(x[i], y[i]);
+    const [ra, rb] = scen === 'star' ? [0.6, 0.92] : [0.4, 0.55];
+    if (Math.abs(z[i]) < 0.1 && R > ra && R < rb && j0[i] > bj) { bj = j0[i]; best = i; }
+  }
+  S.tracer = best;
+  S.tr = { R: [], v: [], j: [], t: [], R0: 0, v0: 0, j00: 0 };
+
+  // ---------- gravedad ----------
+  function binIndex(r) {
+    let k = Math.floor((Math.log(r) - LRMIN) / DL);
+    return k < 0 ? 0 : (k >= NB ? NB - 1 : k);
+  }
+  function Min(r) { // masa interior (estrella + materia en partículas)
+    const lr = Math.log(r);
+    let f = (lr - LRMIN) / DL, k = Math.floor(f);
+    if (k < 0) return S.Mc;
+    if (k >= NB) return cumM[NB];
+    return cumM[k] + binM[k] * (f - k);
+  }
+  S.Min = Min;
+  function vcirc2(R) {
+    let v2 = Min(R) * R * R / Math.pow(R * R + P.eps * P.eps, 1.5);
+    if (P.halo) v2 += P.v0 * P.v0 * R * R / (R * R + P.rc * P.rc);
+    return v2;
+  }
+  S.vcirc2 = vcirc2;
+
+  function spiralAmp(t) {
+    if (!P.spiral || scen !== 'galaxy') return 0;
+    const s = Math.min(1, Math.max(0, (t - P.spStart) / 2));
+    return P.spAmp * s * s * (3 - 2 * s);
+  }
+
+  function gravity() {
+    binM.fill(0);
+    for (let i = 0; i < S.n; i++) {
+      if (type[i] === 255) continue;
+      const r = Math.sqrt(x[i] * x[i] + y[i] * y[i] + z[i] * z[i]) + 1e-12;
+      binM[binIndex(r)] += m[i];
+    }
+    cumM[0] = S.Mc;
+    for (let k = 0; k < NB; k++) cumM[k + 1] = cumM[k] + binM[k];
+    const e2 = P.eps * P.eps;
+    const A = spiralAmp(S.t);
+    const cotp = 1 / Math.tan(P.spPitch || 1), kk = 2 * cotp;
+    let torque = 0;
+    for (let i = 0; i < S.n; i++) {
+      if (type[i] === 255) continue;
+      const r2 = x[i] * x[i] + y[i] * y[i] + z[i] * z[i];
+      const r = Math.sqrt(r2) + 1e-12;
+      let g = Min(r) / Math.pow(r2 + e2, 1.5);
+      if (P.halo) g += P.v0 * P.v0 / (r2 + P.rc * P.rc);
+      ax[i] = -g * x[i]; ay[i] = -g * y[i]; az[i] = -g * z[i];
+      if (A > 0 && type[i] !== 1) {
+        const R = Math.hypot(x[i], y[i]) + 1e-9;
+        const phi = Math.atan2(y[i], x[i]);
+        const u = R / P.spRd;
+        const amp = A * u * Math.exp(1 - u);           // A(R)
+        const damp = A * Math.exp(1 - u) * (1 - u) / P.spRd; // A'(R)
+        const s = 2 * (phi - P.spOmega * S.t) + kk * Math.log(R);
+        const cs = Math.cos(s), sn = Math.sin(s);
+        // Φ = amp cos s ; F_R = -(A' cos s - amp sin s * kk/R) ; F_φ = -(1/R)(-2 amp sin s)
+        const FR = -(damp * cs - amp * sn * kk / R);
+        const Fp = 2 * amp * sn / R;
+        const c = x[i] / R, sphi = y[i] / R;
+        ax[i] += FR * c - Fp * sphi;
+        ay[i] += FR * sphi + Fp * c;
+        torque += m[i] * R * Fp;
+      }
+    }
+    return torque;
+  }
+
+  // ---------- interacciones por pares ----------
+  function hash(a, b, c) { return ((a * 73856093) ^ (b * 19349663) ^ (c * 83492791)) & (TABLE - 1); }
+
+  const mergeQ = [];
+  function doMerges() {
+    for (let q = 0; q < mergeQ.length; q += 2) {
+      const a = mergeQ[q], b = mergeQ[q + 1];
+      if (type[a] === 255 || type[b] === 255) continue;
+      if (type[a] === 1 && type[b] === 0 && m[a] > P.Mgiant) continue;
+      merge(a, b);
+    }
+    mergeQ.length = 0;
+  }
+  function pairs(dt) {
+    const h = P.h, ih = 1 / h, h2 = h * h;
+    head.fill(-1);
+    for (let i = 0; i < S.n; i++) {
+      rho[i] = 0;
+      const tp = type[i];
+      if (tp === 255 || tp === 2) continue;
+      const a = Math.floor(x[i] * ih), b = Math.floor(y[i] * ih), c = Math.floor(z[i] * ih);
+      cx[i] = a; cy[i] = b; cz[i] = c;
+      const k = hash(a, b, c);
+      nxt[i] = head[k]; head[k] = i;
+    }
+    const nuG = P.nu * P.visc * dt;
+    const K = P.K;
+    const mref = P.Mgas / N0;
+    for (let i = 0; i < S.n; i++) {
+      if (type[i] === 255 || type[i] === 2) continue;
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+        const A = cx[i] + dx, B = cy[i] + dy, C = cz[i] + dz;
+        let j = head[hash(A, B, C)];
+        for (; j !== -1; j = nxt[j]) {
+          if (j <= i) continue;
+          if (cx[j] !== A || cy[j] !== B || cz[j] !== C) continue;
+          const ti = type[i], tj = type[j];
+          if (ti === 255) break;
+          if (tj === 255) continue;
+          const rx = x[i] - x[j], ry = y[i] - y[j], rz = z[i] - z[j];
+          const d2 = rx * rx + ry * ry + rz * rz;
+          if (d2 >= h2 || d2 < 1e-18) continue;
+          const d = Math.sqrt(d2), ux = rx / d, uy = ry / d, uz = rz / d;
+          const w = 1 - d / h;
+          const dvx = vx[i] - vx[j], dvy = vy[i] - vy[j], dvz = vz[i] - vz[j];
+          const vr = dvx * ux + dvy * uy + dvz * uz;
+          if (ti === 0 && tj === 0) {
+            // presión (repulsión por pares)
+            const f = K * w * w / mref;
+            ax[i] += f * m[j] * ux; ay[i] += f * m[j] * uy; az[i] += f * m[j] * uz;
+            ax[j] -= f * m[i] * ux; ay[j] -= f * m[i] * uy; az[j] -= f * m[i] * uz;
+            rho[i] += m[j] * w * w; rho[j] += m[i] * w * w;
+            if (vr < 0) applyVisc(i, j, ux, uy, uz, vr, Math.min(0.5, nuG * w));
+          } else if (ti === 1 && tj === 1) {
+            const rr = rad[i] + rad[j];
+            const vrel2 = dvx * dvx + dvy * dvy + dvz * dvz + 1e-12;
+            const vesc2 = 2 * (m[i] + m[j]) / rr;
+            const Rm = Math.hypot(x[i], y[i]);
+            const rH = Rm * Math.cbrt((m[i] + m[j]) / (3 * S.Mc));
+            const rcap = Math.min(h, rr * Math.sqrt(1 + vesc2 / vrel2), Math.max(rr, 2.5 * rH));
+            if (d < rcap) { mergeQ.push(i, j); continue; }
+            if (vr < 0) applyVisc(i, j, ux, uy, uz, vr, Math.min(0.5, nuG * w * P.fss));
+          } else {
+            // gas-sólido: fricción y, si el sólido es un núcleo masivo, captura de gas
+            const s = ti === 1 ? i : j, g = ti === 1 ? j : i;
+            if (m[s] > P.Mcore && m[s] < P.Mgiant && d < 0.7 * h && rng() < P.pGas) {
+              mergeQ.push(s, g); continue;
+            }
+            if (vr < 0) applyVisc(i, j, ux, uy, uz, vr, Math.min(0.5, nuG * w * P.fgs));
+          }
+        }
+      }
+    }
+  }
+
+  function applyVisc(i, j, ux, uy, uz, vr, c) {
+    const mi = m[i], mj = m[j], M = mi + mj;
+    const dv = -c * vr; // >0
+    const fi = dv * mj / M, fj = dv * mi / M;
+    vx[i] += fi * ux; vy[i] += fi * uy; vz[i] += fi * uz;
+    vx[j] -= fj * ux; vy[j] -= fj * uy; vz[j] -= fj * uz;
+    const mu = mi * mj / M;
+    S.Erad += 0.5 * mu * vr * vr * (1 - (1 - c) * (1 - c));
+  }
+
+  // fusiona j en i conservando masa, momento y momento angular (el sobrante va al espín)
+  function merge(i, j) {
+    const mi = m[i], mj = m[j], M = mi + mj;
+    const Lz = mi * (x[i] * vy[i] - y[i] * vx[i]) + mj * (x[j] * vy[j] - y[j] * vx[j]);
+    const dvx = vx[i] - vx[j], dvy = vy[i] - vy[j], dvz = vz[i] - vz[j];
+    S.Erad += 0.5 * mi * mj / M * (dvx * dvx + dvy * dvy + dvz * dvz);
+    x[i] = (mi * x[i] + mj * x[j]) / M; y[i] = (mi * y[i] + mj * y[j]) / M; z[i] = (mi * z[i] + mj * z[j]) / M;
+    vx[i] = (mi * vx[i] + mj * vx[j]) / M; vy[i] = (mi * vy[i] + mj * vy[j]) / M; vz[i] = (mi * vz[i] + mj * vz[j]) / M;
+    const Lnew = M * (x[i] * vy[i] - y[i] * vx[i]);
+    spz[i] += spz[j] + (Lz - Lnew);
+    m[i] = M; type[j] = 255;
+    if (type[i] === 1) rad[i] = P.rs0 * Math.cbrt(M / S.msolid0);
+    if (j === S.tracer) S.tracer = -1;
+  }
+
+  function accreteAndWind(dt) {
+    const ra2 = P.rAcc * P.rAcc;
+    const windOn = scen === 'star' && S.t > P.tWind * P.tff;
+    const pw = dt / (P.tauWind * P.tff);
+    for (let i = 0; i < S.n; i++) {
+      const tp = type[i];
+      if (tp === 255) continue;
+      const r2 = x[i] * x[i] + y[i] * y[i] + z[i] * z[i];
+      if (r2 < ra2) {
+        const fm = scen === 'star' ? P.fJetM : 0, fl = scen === 'star' ? P.fJetL : 0;
+        const Lzi = m[i] * (x[i] * vy[i] - y[i] * vx[i]) + spz[i];
+        S.Mc += m[i] * (1 - fm);
+        S.Mjet += m[i] * fm; S.jetRate += m[i];
+        S.Lc[0] += m[i] * (y[i] * vz[i] - z[i] * vy[i]);
+        S.Lc[1] += m[i] * (z[i] * vx[i] - x[i] * vz[i]);
+        S.Lc[2] += Lzi * (1 - fl); S.Ljet += Lzi * fl;
+        S.Erad += m[i] * S.Mc / P.rAcc * 0.5;
+        type[i] = 255;
+        if (i === S.tracer) S.tracer = -1;
+        continue;
+      }
+      if (windOn && tp === 0 && rng() < pw) {
+        S.Lwind += m[i] * (x[i] * vy[i] - y[i] * vx[i]);
+        type[i] = 255;
+        if (i === S.tracer) S.tracer = -1;
+      }
+    }
+  }
+
+  function condense() {
+    // el polvo (1 % de la masa del gas) se separa del gas y empieza a aglomerarse
+    const cand = [];
+    for (let i = 0; i < S.n; i++) {
+      if (type[i] !== 0) continue;
+      const R = Math.hypot(x[i], y[i]);
+      if (R > 2.2 * P.rAcc && Math.abs(z[i]) < 0.25 * R) cand.push(i);
+    }
+    shuffle(cand, rng);
+    const K = Math.min(cand.length, CAP - S.n, 1000);
+    let ms = 0;
+    const dustAt = g => Math.hypot(x[g], y[g]) > P.rSnow ? P.dustOut : P.dustIn;
+    for (let q = 0; q < K; q++) ms += m[cand[q]] * dustAt(cand[q]);
+    S.msolid0 = ms / Math.max(1, K);
+    for (let q = 0; q < K; q++) {
+      const g = cand[q], k = S.n++;
+      const md = m[g] * dustAt(g);
+      m[g] -= md;
+      x[k] = x[g]; y[k] = y[g]; z[k] = z[g]; vx[k] = vx[g]; vy[k] = vy[g]; vz[k] = vz[g];
+      m[k] = md; type[k] = 1; spz[k] = 0; j0[k] = j0[g]; born[k] = S.t;
+      rad[k] = P.rs0 * Math.cbrt(md / S.msolid0);
+      ax[k] = ax[g]; ay[k] = ay[g]; az[k] = az[g];
+    }
+    S.condensed = true;
+  }
+
+  function starFormation(dt) {
+    let formed = 0;
+    for (let i = 0; i < S.n; i++) {
+      if (type[i] !== 0) continue;
+      const r = rho[i];
+      if (r > P.rhoTh) {
+        const p = P.sfEff * dt * Math.sqrt(r / P.rhoTh);
+        if (rng() < p) { type[i] = 2; born[i] = S.t; formed += m[i]; }
+      }
+    }
+    S.sfAcc += formed;
+  }
+
+  // ---------- paso de integración (kick-drift-kick) ----------
+  let first = true;
+  function step() {
+    const dt = P.dt;
+    if (first) { S.tauPrev = gravity(); pairs(0); first = false; }
+    for (let i = 0; i < S.n; i++) {
+      if (type[i] === 255) continue;
+      vx[i] += ax[i] * dt * 0.5; vy[i] += ay[i] * dt * 0.5; vz[i] += az[i] * dt * 0.5;
+      x[i] += vx[i] * dt; y[i] += vy[i] * dt; z[i] += vz[i] * dt;
+    }
+    S.t += dt;
+    accreteAndWind(dt);
+    doMerges();
+    if (scen === 'star' && !S.condensed && S.t > P.tCond * P.tff) condense();
+    const tq = gravity();
+    S.Lspiral -= 0.5 * (S.tauPrev + tq) * dt; // momento angular entregado a la onda espiral
+    S.tauPrev = tq;
+    pairs(dt);
+    if (scen === 'galaxy') starFormation(dt);
+    for (let i = 0; i < S.n; i++) {
+      if (type[i] === 255) continue;
+      vx[i] += ax[i] * dt * 0.5; vy[i] += ay[i] * dt * 0.5; vz[i] += az[i] * dt * 0.5;
+    }
+  }
+
+  // ---------- diagnósticos ----------
+  function ledger() {
+    let Lg = 0, Ls = 0, Lspin = 0, Lst = 0;
+    for (let i = 0; i < S.n; i++) {
+      const tp = type[i];
+      if (tp === 255) continue;
+      const L = m[i] * (x[i] * vy[i] - y[i] * vx[i]);
+      if (tp === 0) Lg += L; else if (tp === 1) { Ls += L; Lspin += spz[i]; } else Lst += L;
+    }
+    return { gas: Lg, solid: Ls, spin: Lspin, stars: Lst, central: S.Lc[2], wind: S.Lwind, spiral: S.Lspiral, jet: S.Ljet,
+      total: Lg + Ls + Lspin + Lst + S.Lc[2] + S.Lwind + S.Lspiral + S.Ljet };
+  }
+  S.ledger = ledger;
+  function potentialEnergy() {
+    let U = 0;
+    for (let i = 0; i < S.n; i++) {
+      if (type[i] === 255) continue;
+      const r = Math.sqrt(x[i] * x[i] + y[i] * y[i] + z[i] * z[i]) + 1e-12;
+      U -= m[i] * Min(r) / Math.sqrt(r * r + P.eps * P.eps);
+    }
+    return U;
+  }
+  S.step = step; S.gravity = gravity;
+  gravity();
+  S.Lz0 = ledger().total;
+  S.Eg0 = Math.abs(potentialEnergy());
+  return S;
+}
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function gauss(r) { let u = 0, v = 0; while (u === 0) u = r(); v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } }
+
+if (typeof module !== 'undefined') module.exports = { createSim };
+
+</script>
+<script>
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const fmt = (v, d=2) => Number(v).toLocaleString('es-CL', {minimumFractionDigits:d, maximumFractionDigits:d});
+const clamp = (v,a,b) => v<a?a:(v>b?b:v);
+const small = matchMedia('(max-width: 720px)').matches || (navigator.hardwareConcurrency||8) <= 4;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- configuración por escenario ----------
+const CFG = {
+  star: {
+    N: small ? 1500 : 2500, tEnd: 13, unit: s => s.P.tff, viewMin: 0.26, view0: 1.18,
+    rot: v => 0.2 * v / 100, rotLabel: v => v === 0 ? 'nula' : (v < 25 ? 'lenta' : (v < 60 ? 'moderada' : 'rápida')), rotDefault: 40,
+    phases: [
+      {t:0, name:'Colapso de la nube', sub:'La gravedad junta el gas',
+       text:'Un núcleo de nube molecular, frío y oscuro, se desploma por su propia gravedad. Gira muy lento, pero al encogerse gira cada vez más rápido: cada porción de gas conserva su momento angular, L = m·r·v. Si r disminuye, v tiene que aumentar.'},
+      {t:1.0, name:'Nace el disco protoplanetario', sub:'Lo que cae choca, pierde energía y se aplana',
+       text:'El gas que llega desde arriba y desde abajo choca, se frena y se calienta, y esa energía se irradia. El giro, en cambio, no se puede perder: el gas queda orbitando en un disco plano. La protoestrella crece con el gas que cae por el borde interno y lanza chorros por sus polos.'},
+      {t:3.2, name:'Planetesimales y protoplanetas', sub:'Los granos de polvo se pegan',
+       text:'El polvo (alrededor del 1 % de la masa) se separa del gas y sus granos se pegan al chocar. Los cuerpos más grandes atraen más material y crecen más rápido. Más allá de la línea de nieve hay hielo, los núcleos crecen más y pueden atrapar gas: así nacen los gigantes gaseosos.'},
+      {t:8.5, name:'El gas se dispersa', sub:'Queda un sistema planetario',
+       text:'El viento y la radiación de la estrella barren el gas que sobra. Lo que queda es una estrella con planetas en órbitas casi circulares y casi en un mismo plano: la herencia del disco. Toda la estructura sigue girando en el mismo sentido que la nube original.'},
+    ],
+  },
+  galaxy: {
+    N: small ? 1400 : 2000, tEnd: 18, unit: () => 1, viewMin: 0.2, view0: 1.18,
+    rot: v => 0.6 * v / 100, rotLabel: v => v === 0 ? 'nula' : (v < 30 ? 'lenta' : (v < 75 ? 'moderada' : 'rápida')), rotDefault: 67,
+    phases: [
+      {t:0, name:'El gas cae en un halo de materia oscura', sub:'Un halo invisible, unas cinco veces más masivo',
+       text:'Una gran nube de gas cae dentro de un halo de materia oscura, que no emite luz pero aporta la mayor parte de la gravedad. Igual que en una nube estelar, el gas gira cada vez más rápido a medida que se concentra.'},
+      {t:2.2, name:'Se forman el bulbo y el disco', sub:'Poco giro: centro. Mucho giro: disco',
+       text:'El gas del centro tiene poco momento angular: se concentra y forma estrellas pronto, que quedan en un bulbo redondeado. El gas de afuera, con más momento angular, choca, pierde energía y se asienta en un disco delgado y extenso.'},
+      {t:5, name:'Un disco con brazos espirales', sub:'Las estrellas nacen donde el gas se comprime',
+       text:'Una onda de densidad comprime el gas en brazos espirales y ahí nacen estrellas jóvenes, azules y brillantes. Las estrellas viejas, amarillentas, se reparten por todo el disco y el bulbo. Fíjate en la curva de rotación: lejos del centro las estrellas no se frenan.'},
+    ],
+  }
+};
+const LCOL = { gas:'#D98A2B', solid:'#2E9C8F', stars:'#5B8DEF', spin:'#8E6BD8', central:'#E2C044', jet:'#D9577A', wind:'#7F8BA3', spiral:'#9AA7C2' };
+
+// ---------- estado ----------
+const st = {
+  scen:'star', sim:null, running:!reduce, ended:false, speed:7, visc:1, color:'real',
+  rotSlider:{star:CFG.star.rotDefault, galaxy:CFG.galaxy.rotDefault},
+  yaw:0.5, tilt:1.05, tTilt:1.05, tYaw:null, viewR:1.18, follow:true, tracer:true, spiral:true,
+  hist:[], trail:[], frame:0, jetLum:0, p90:1, sfLast:0, lastT:0, phase:-1,
+};
+
+// ---------- lienzo principal ----------
+const cv = $('#sky'), ctx = cv.getContext('2d');
+let W=0, H=0, DPR=1, starfield=null;
+function sizeStage(){
+  const box = $('#stage').getBoundingClientRect();
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  const w = box.width;
+  const ratio = w < 640 ? 1.05 : 0.68;
+  const h = Math.min(w * ratio, window.innerHeight * 0.78);
+  cv.style.height = h + 'px';
+  W = Math.round(w * DPR); H = Math.round(h * DPR);
+  cv.width = W; cv.height = H;
+  buildStarfield();
+}
+function buildStarfield(){
+  starfield = document.createElement('canvas');
+  starfield.width = W; starfield.height = H;
+  const c = starfield.getContext('2d');
+  const g = c.createRadialGradient(W*0.5,H*0.45,0,W*0.5,H*0.5,Math.max(W,H)*0.75);
+  g.addColorStop(0,'#0c1430'); g.addColorStop(1,'#04070f');
+  c.fillStyle = g; c.fillRect(0,0,W,H);
+  const r = mulberry32(7), n = Math.round(W*H/2600);
+  for (let i=0;i<n;i++){
+    const a = Math.pow(r(),3)*0.8+0.08, s = r()<0.04 ? 1.6 : 0.9;
+    c.fillStyle = `rgba(${200+r()*55|0},${205+r()*50|0},255,${a})`;
+    c.fillRect(r()*W, r()*H, s*DPR, s*DPR);
+  }
+}
+
+// sprites de brillo
+function sprite(hex, size){
+  size = Math.max(8, size);
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d'), r = size/2;
+  const gr = g.createRadialGradient(r,r,0,r,r,r);
+  const [R,G,B] = hexRgb(hex);
+  gr.addColorStop(0,`rgba(${R},${G},${B},1)`);
+  gr.addColorStop(0.35,`rgba(${R},${G},${B},0.45)`);
+  gr.addColorStop(1,`rgba(${R},${G},${B},0)`);
+  g.fillStyle = gr; g.fillRect(0,0,size,size);
+  return c;
+}
+function hexRgb(h){ const n = parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
+function ramp(stops, n){
+  const out=[]; for(let i=0;i<n;i++){ const f=i/(n-1)*(stops.length-1), k=Math.min(stops.length-2,Math.floor(f)), u=f-k;
+    const a=hexRgb(stops[k]), b=hexRgb(stops[k+1]);
+    out.push('#'+a.map((v,q)=>Math.round(v+(b[q]-v)*u).toString(16).padStart(2,'0')).join('')); }
+  return out;
+}
+const PAL = {
+  temp: ramp(['#fff3d6','#ffd27f','#ffa54f','#ef6f38','#c4452c','#7d2a2a'], 24),
+  seq:  ramp(['#6a4cff','#9a5ff0','#cf63b8','#f0778a','#fca35b','#f9df4a'], 24),
+  gasG: ['#4e5fd6','#7d7cff','#c278e6','#ff6f9a'],
+  age:  ['#a9c8ff','#f3f1ff','#ffe1a6','#ffb36f'],
+};
+const SPR = {};
+function buildSprites(){
+  const s = Math.round(10*DPR), sb = Math.round(14*DPR);
+  SPR.temp = PAL.temp.map(c=>sprite(c,32)); SPR.seq = PAL.seq.map(c=>sprite(c,32));
+  SPR.gasG = PAL.gasG.map(c=>sprite(c,32)); SPR.age = PAL.age.map(c=>sprite(c,Math.round(8*DPR)));
+}
+
+// ---------- simulación ----------
+function newSim(){
+  const c = CFG[st.scen];
+  st.sim = createSim({ scenario: st.scen, N: c.N, rot: c.rot(st.rotSlider[st.scen]), visc: st.visc, spiral: st.spiral, seed: 20261105 });
+  st.hist = []; st.trail = []; st.ended = false; st.frame = 0; st.jetLum = 0; st.phase = -1;
+  st.viewR = c.view0; st.p90 = 1; st.sfLast = 0; st.lastT = 0; st.tPrev = 0;
+  const S = st.sim;
+  S.Lref = Math.abs(S.Lz0);
+  S.lowL = S.Lref < 0.01 * S.P.Mgas * S.P.R0;
+  const i = S.tracer;
+  if (i >= 0){ const R = Math.hypot(S.x[i],S.y[i]); S.tr0 = {R, v:(S.x[i]*S.vy[i]-S.y[i]*S.vx[i])/R, j:S.x[i]*S.vy[i]-S.y[i]*S.vx[i]}; }
+  sample(); buildTimeline(); updateStory(true); setPlay();
+}
+function sample(){
+  const S = st.sim, L = S.ledger(), n = S.Lref || 1;
+  const rec = { t: S.t / CFG[st.scen].unit(S), L:{}, E: S.Erad / S.Eg0 };
+  for (const k of ['gas','solid','stars','spin','central','jet','wind','spiral','total']) rec.L[k] = L[k] / n;
+  const i = S.tracer;
+  if (i >= 0 && S.type[i] !== 255 && S.tr0){
+    const R = Math.hypot(S.x[i],S.y[i]) || 1e-9, jz = S.x[i]*S.vy[i]-S.y[i]*S.vx[i];
+    rec.tr = { R: R/S.tr0.R, v: (jz/R)/S.tr0.v, j: jz/S.tr0.j };
+  }
+  if (st.scen === 'galaxy'){
+    const dt = S.t - st.lastT;
+    rec.sfr = dt > 0 ? (S.sfAcc - st.sfLast) / dt / S.P.Mgas : 0;
+    st.sfLast = S.sfAcc; st.lastT = S.t;
+  }
+  st.hist.push(rec);
+  if (st.hist.length > 900){ st.hist = st.hist.filter((_,k)=> k%2===0 || k===st.hist.length-1); }
+}
+
+// ---------- proyección ----------
+let cY=1,sY=0,cT=1,sT=0,SC=1,CX=0,CY=0;
+function setProj(){
+  cY=Math.cos(st.yaw); sY=Math.sin(st.yaw); cT=Math.cos(st.tilt); sT=Math.sin(st.tilt);
+  SC = Math.min(W,H)/2/st.viewR; CX=W/2; CY=H/2 + H*0.03;
+}
+function px(x,y,z){ return CX + SC*(x*cY - y*sY); }
+function py(x,y,z){ const yp = x*sY + y*cY; return CY - SC*(yp*cT + z*sT); }
+
+// ---------- dibujo ----------
+function render(){
+  const S = st.sim, P = S.P, n = S.n, scen = st.scen;
+  setProj();
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.drawImage(starfield,0,0);
+  const x=S.x,y=S.y,z=S.z,vx=S.vx,vy=S.vy,type=S.type,m=S.m;
+
+  // guías: halo y línea de nieve
+  ctx.lineWidth = 1*DPR;
+  if (scen === 'galaxy'){
+    const rr = SC*1.0;
+    if (rr < Math.max(W,H)*0.9){
+      ctx.setLineDash([4*DPR,6*DPR]); ctx.strokeStyle='rgba(150,165,210,.35)';
+      ctx.beginPath(); ctx.arc(CX,CY,rr,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle='rgba(170,182,220,.75)'; ctx.font=`${12*DPR}px Atkinson Hyperlegible, sans-serif`;
+      ctx.fillText('halo de materia oscura (no emite luz)', CX+rr*0.72, CY-rr*0.72);
+    }
+  }
+  if (scen === 'star' && S.condensed){
+    ellipse(P.rSnow, 'rgba(170,215,255,.45)', [3*DPR,5*DPR]);
+    ctx.fillStyle='rgba(180,220,255,.8)'; ctx.font=`${12*DPR}px Atkinson Hyperlegible, sans-serif`;
+    ctx.fillText('línea de nieve', px(P.rSnow*0.72,-P.rSnow*0.72,0)+6*DPR, py(P.rSnow*0.72,-P.rSnow*0.72,0));
+    // órbitas de los cuerpos grandes
+    for (let i=0;i<n;i++) if (type[i]===1 && m[i]*333000 > 5){ ellipse(Math.hypot(x[i],y[i]), m[i] > 3*P.Mcore ? 'rgba(255,230,190,.22)' : 'rgba(255,255,255,.08)', null); }
+  }
+
+  // gas y estrellas (luz aditiva)
+  ctx.globalCompositeOperation = 'lighter';
+  const col = st.color;
+  const gs = Math.round(clamp(1.25*P.h*SC, 9*DPR, 44*DPR)), gh = gs/2;
+  ctx.globalAlpha = clamp((scen==='star' ? 0.5 : 0.3) * Math.pow(12*DPR/gs, 0.85), 0.08, 0.45);
+  const jmax = S.jmax, lw0 = scen==='star' ? -0.5 : -0.6, lw1 = scen==='star' ? 2.2 : 1.7;
+  for (let i=0;i<n;i++){
+    const tp = type[i]; if (tp !== 0 && !(tp===2 && col!=='real')) continue;
+    let spr;
+    if (col === 'j') spr = SPR.seq[clamp(Math.round(23*S.j0[i]/jmax),0,23)];
+    else if (col === 'w'){ const R2 = x[i]*x[i]+y[i]*y[i]+1e-9; const w = Math.abs(x[i]*vy[i]-y[i]*vx[i])/R2;
+      spr = SPR.seq[clamp(Math.round(23*(Math.log10(w+1e-6)-lw0)/(lw1-lw0)),0,23)]; }
+    else if (scen === 'star'){ const r = Math.sqrt(x[i]*x[i]+y[i]*y[i]+z[i]*z[i]);
+      spr = SPR.temp[clamp(Math.round(23*Math.log(r/0.03)/Math.log(0.8/0.03)),0,23)]; }
+    else { const f = S.rho[i]/P.rhoTh; spr = SPR.gasG[f > 1 ? 3 : (f > 0.6 ? 2 : (f > 0.3 ? 1 : 0))]; }
+    ctx.drawImage(spr, px(x[i],y[i],z[i])-gh, py(x[i],y[i],z[i])-gh, gs, gs);
+  }
+  if (scen === 'galaxy' && col === 'real'){
+    ctx.globalAlpha = 0.8; const ss = Math.round(8*DPR), sh = ss/2;
+    for (let i=0;i<n;i++){ if (type[i]!==2) continue;
+      const age = S.t - S.born[i];
+      const k = age < 0.9 ? 0 : (age < 2.2 ? 1 : (age < 5 ? 2 : 3));
+      ctx.drawImage(SPR.age[k], px(x[i],y[i],z[i])-sh, py(x[i],y[i],z[i])-sh, ss, ss);
+    }
+  }
+
+  // objeto central
+  ctx.globalAlpha = 1;
+  const ccx = px(0,0,0), ccy = py(0,0,0);
+  if (scen === 'star'){
+    const M = S.Mc, rr = (10 + 26*Math.sqrt(M))*DPR;
+    const c1 = M < 0.25 ? '255,140,80' : (M < 0.5 ? '255,200,120' : '255,240,210');
+    const g = ctx.createRadialGradient(ccx,ccy,0,ccx,ccy,rr);
+    g.addColorStop(0,`rgba(${c1},1)`); g.addColorStop(0.18,`rgba(${c1},.8)`); g.addColorStop(1,`rgba(${c1},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ccx,ccy,rr,0,Math.PI*2); ctx.fill();
+    // chorros bipolares
+    const len = Math.min(0.55, 0.5*Math.sqrt(st.jetLum/0.6)) * Math.min(W,H);
+    if (len > 4*DPR && Math.abs(sT) > 0.05){
+      for (const sgn of [1,-1]){
+        const ex = ccx, ey = ccy - sgn*len*sT;
+        const gr = ctx.createLinearGradient(ccx,ccy,ex,ey);
+        gr.addColorStop(0,'rgba(160,210,255,.85)'); gr.addColorStop(1,'rgba(160,210,255,0)');
+        ctx.strokeStyle = gr; ctx.lineWidth = 3*DPR; ctx.beginPath(); ctx.moveTo(ccx,ccy); ctx.lineTo(ex,ey); ctx.stroke();
+        ctx.lineWidth = 1*DPR; ctx.beginPath(); ctx.moveTo(ccx-4*DPR,ccy); ctx.lineTo(ex,ey); ctx.moveTo(ccx+4*DPR,ccy); ctx.lineTo(ex,ey); ctx.stroke();
+      }
+    }
+  } else {
+    const rr = 9*DPR, g = ctx.createRadialGradient(ccx,ccy,0,ccx,ccy,rr);
+    g.addColorStop(0,'rgba(255,245,225,1)'); g.addColorStop(1,'rgba(255,230,190,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ccx,ccy,rr,0,Math.PI*2); ctx.fill();
+  }
+
+  // sólidos y planetas
+  ctx.globalCompositeOperation = 'source-over';
+  if (scen === 'star' && S.condensed){
+    const m0 = S.msolid0;
+    for (let i=0;i<n;i++){ if (type[i]!==1) continue;
+      const X = px(x[i],y[i],z[i]), Y = py(x[i],y[i],z[i]), q = m[i]/m0;
+      if (col !== 'real'){ ctx.fillStyle = PAL.seq[clamp(Math.round(23*S.j0[i]/jmax),0,23)]; }
+      if (q < 3){ ctx.fillStyle = col==='real' ? 'rgba(185,192,208,.85)' : ctx.fillStyle; ctx.fillRect(X-0.8*DPR,Y-0.8*DPR,1.6*DPR,1.6*DPR); continue; }
+      const R = Math.hypot(x[i],y[i]);
+      const giant = m[i] > 3*P.Mcore;
+      const r = (giant ? 4.2 + 1.6*Math.cbrt(m[i]/P.Mgiant) : 1.4 + 0.9*Math.cbrt(q)) * DPR;
+      if (col === 'real') ctx.fillStyle = giant ? '#E9C48E' : (R > P.rSnow ? '#BFD8EC' : '#C79E78');
+      ctx.beginPath(); ctx.arc(X,Y,r,0,Math.PI*2); ctx.fill();
+      if (giant){ ctx.strokeStyle='rgba(120,80,40,.8)'; ctx.lineWidth=1*DPR; ctx.beginPath(); ctx.moveTo(X-r*0.9,Y-r*0.25); ctx.lineTo(X+r*0.9,Y-r*0.25); ctx.moveTo(X-r*0.85,Y+r*0.35); ctx.lineTo(X+r*0.85,Y+r*0.35); ctx.stroke(); }
+    }
+  }
+
+  // partícula testigo
+  const t = S.tracer;
+  if (st.tracer && t >= 0 && S.type[t] !== 255){
+    ctx.lineWidth = 1.4*DPR; const tl = st.trail.length;
+    for (let k=1;k<tl;k++){ const a=st.trail[k-1], b=st.trail[k];
+      ctx.strokeStyle = `rgba(255,255,255,${(0.6*k/tl).toFixed(3)})`; ctx.beginPath();
+      ctx.moveTo(px(a[0],a[1],a[2]), py(a[0],a[1],a[2])); ctx.lineTo(px(b[0],b[1],b[2]), py(b[0],b[1],b[2])); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    const X = px(x[t],y[t],z[t]), Y = py(x[t],y[t],z[t]);
+    ctx.lineWidth = 2*DPR; ctx.beginPath(); ctx.arc(X,Y,6*DPR,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font=`700 ${12*DPR}px Atkinson Hyperlegible, sans-serif`; ctx.fillText('testigo', X+9*DPR, Y-8*DPR);
+  }
+
+  // barra de escala
+  scaleBar();
+}
+function ellipse(R, color, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = 1*DPR; ctx.setLineDash(dash||[]);
+  ctx.beginPath();
+  for (let k=0;k<=72;k++){ const a=k/72*Math.PI*2, X=px(R*Math.cos(a),R*Math.sin(a),0), Y=py(R*Math.cos(a),R*Math.sin(a),0); k?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }
+  ctx.stroke(); ctx.setLineDash([]);
+}
+function scaleBar(){
+  // 1 unidad = 10 000 UA (nube) o 50 kpc ≈ 163 000 años luz (galaxia)
+  const perUnit = st.scen==='star' ? 10000 : 163000, unitName = st.scen==='star' ? 'UA' : 'años luz';
+  const target = st.viewR*0.45*perUnit;
+  const p10 = Math.pow(10, Math.floor(Math.log10(target)));
+  const nice = [1,2,5].map(f=>f*p10).filter(v=>v<=target).pop() || p10;
+  const len = nice/perUnit*SC;
+  const x0 = W - 16*DPR - len, y0 = H - 34*DPR;
+  ctx.strokeStyle='rgba(220,226,240,.9)'; ctx.lineWidth=1.5*DPR; ctx.beginPath();
+  ctx.moveTo(x0,y0-4*DPR); ctx.lineTo(x0,y0); ctx.lineTo(x0+len,y0); ctx.lineTo(x0+len,y0-4*DPR); ctx.stroke();
+  ctx.fillStyle='rgba(220,226,240,.95)'; ctx.font=`${12*DPR}px Atkinson Hyperlegible, sans-serif`; ctx.textAlign='right';
+  ctx.fillText(`${nice.toLocaleString('es-CL')} ${unitName}`, x0+len, y0-8*DPR); ctx.textAlign='left';
+}
+
+// ---------- leyenda del lienzo ----------
+function updateLegend(){
+  const el = $('#legend');
+  if (st.color === 'j' || st.color === 'w'){
+    const g = `linear-gradient(90deg, ${PAL.seq.filter((_,k)=>k%4===0).join(',')}, ${PAL.seq[23]})`;
+    el.innerHTML = `<span>${st.color==='j' ? 'Momento angular inicial' : 'Rapidez de giro'}</span><div class="grad" style="background:${g}"></div><div class="ends"><span>${st.color==='j'?'poco':'lento'}</span><span>${st.color==='j'?'mucho':'rápido'}</span></div>`;
+  } else if (st.scen === 'star'){
+    el.innerHTML = `<div class="keys"><span><i style="background:#ffd27f"></i>gas caliente</span><span><i style="background:#c4452c"></i>gas frío</span><span><i style="background:#C79E78"></i>rocoso</span><span><i style="background:#BFD8EC"></i>helado</span><span><i style="background:#E9C48E"></i>gigante gaseoso</span></div>`;
+  } else {
+    el.innerHTML = `<div class="keys"><span><i style="background:#7d7cff"></i>gas</span><span><i style="background:#ff6f9a"></i>gas comprimido que forma estrellas</span><span><i style="background:#a9c8ff"></i>estrellas jóvenes</span><span><i style="background:#ffb36f"></i>estrellas viejas</span></div>`;
+  }
+}
+
+// ---------- panel de relato ----------
+function currentPhase(){
+  const ph = CFG[st.scen].phases, tt = st.sim.t / CFG[st.scen].unit(st.sim);
+  let k = 0; ph.forEach((p,i)=>{ if (tt >= p.t) k = i; }); return k;
+}
+function buildTimeline(){
+  const ph = CFG[st.scen].phases;
+  $('#timeline').style.setProperty('--cols', ph.length);
+  $('#timeline').innerHTML = ph.map((p,i)=>`<li data-k="${i}"><b>${p.name}</b>${p.sub}</li>`).join('');
+}
+function updateStory(force){
+  const k = currentPhase();
+  if (k === st.phase && !force) return;
+  st.phase = k;
+  const p = CFG[st.scen].phases[k];
+  let text = p.text;
+  if (st.scen==='galaxy' && k===2 && !st.spiral) text = 'Sin la onda espiral el disco queda liso: las estrellas nacen donde el gas es más denso, sobre todo cerca del centro. Fíjate en la curva de rotación: lejos del centro las estrellas no se frenan.';
+  $('#storyTitle').textContent = p.name; $('#storyText').textContent = text;
+  $('#hudPhase').firstChild.textContent = p.name; $('#hudSub').textContent = p.sub;
+  document.querySelectorAll('#timeline li').forEach((li,i)=> li.dataset.state = i<k ? 'done' : (i===k ? 'now' : ''));
+}
+function updateReads(){
+  const S = st.sim, L = st.hist[st.hist.length-1];
+  const Ltxt = S.lowL ? 'casi nulo' : fmt(100*L.L.total, 4) + ' %';
+  let html = `<div class="big"><dt>Momento angular total</dt><dd>${Ltxt}</dd></div>`;
+  if (st.scen === 'star'){
+    let mg=0, nb=0, ng=0; const P=S.P;
+    for (let i=0;i<S.n;i++){ const tp=S.type[i]; if (tp===0) mg+=S.m[i]; else if (tp===1 && S.m[i]*333000 >= 5){ nb++; if (S.m[i] > 3*P.Mcore) ng++; } }
+    html += `<div><dt>Masa de la estrella</dt><dd>${fmt(S.Mc,2)} M☉</dd></div>
+             <div><dt>Gas fuera de la estrella</dt><dd>${fmt(mg,2)} M☉</dd></div>
+             <div><dt>Planetas en formación (más de 5 M⊕)</dt><dd>${S.condensed ? nb + (ng ? ` (${ng} gigantes)` : '') : 'aún no'}</dd></div>`;
+  } else {
+    let mg=0, ms=0; for (let i=0;i<S.n;i++){ if (S.type[i]===0) mg+=S.m[i]; else if (S.type[i]===2) ms+=S.m[i]; }
+    const tot = S.P.Mgas;
+    html += `<div><dt>Gas convertido en estrellas</dt><dd>${fmt(100*ms/tot,0)} %</dd></div>
+             <div><dt>Gas que queda</dt><dd>${fmt(100*mg/tot,0)} %</dd></div>
+             <div><dt>Caído al núcleo</dt><dd>${fmt(100*(S.Mc-0.001)/tot,1)} %</dd></div>`;
+  }
+  $('#reads').innerHTML = html;
+  const tt = S.t / CFG[st.scen].unit(S);
+  $('#hudClock').innerHTML = st.scen==='star'
+    ? `<b>${fmt(tt,1)}</b> tiempos de caída libre<br><span style="color:#AEB7CE">≈ ${fmt(tt*0.1,2)} millones de años</span>`
+    : `<b>${fmt(tt*0.222,2)}</b> mil millones de años`;
+}
+
+// ---------- gráficos ----------
+let CC = {};
+function readColors(){ const cs = getComputedStyle(document.documentElement);
+  CC = { grid: cs.getPropertyValue('--chart-grid').trim(), ink: cs.getPropertyValue('--chart-ink').trim(), muted: cs.getPropertyValue('--muted').trim(), accent: cs.getPropertyValue('--accent').trim(), accent2: cs.getPropertyValue('--accent-2').trim(), text: cs.getPropertyValue('--ink').trim() }; }
+function prep(id){
+  const c = document.getElementById(id), r = c.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio||1);
+  const w = Math.max(50, Math.round(r.width*d)), h = Math.max(50, Math.round(r.height*d));
+  if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,r.width,r.height);
+  return { g, w:r.width, h:r.height };
+}
+function frame2(o, ax){
+  const { g, w, h } = o, m = { l:48, r:8, t:8, b:30 };
+  const X = v => m.l + (w-m.l-m.r) * (ax.x.log ? (Math.log10(v)-Math.log10(ax.x.min))/(Math.log10(ax.x.max)-Math.log10(ax.x.min)) : (v-ax.x.min)/(ax.x.max-ax.x.min));
+  const Y = v => h-m.b - (h-m.t-m.b) * (ax.y.log ? (Math.log10(v)-Math.log10(ax.y.min))/(Math.log10(ax.y.max)-Math.log10(ax.y.min)) : (v-ax.y.min)/(ax.y.max-ax.y.min));
+  g.font = '11.5px Atkinson Hyperlegible, sans-serif'; g.lineWidth = 1;
+  const ticks = (a) => {
+    if (a.log){ const out=[]; for (let e=Math.ceil(Math.log10(a.min)); e<=Math.floor(Math.log10(a.max)); e++) out.push(Math.pow(10,e)); return out; }
+    const span = a.max-a.min, step0 = span/4, p = Math.pow(10,Math.floor(Math.log10(step0))), st0 = [1,2,2.5,5,10].map(f=>f*p).find(s=>s>=step0) || p*10;
+    const out=[]; for (let v=Math.ceil(a.min/st0)*st0; v<=a.max+1e-9; v+=st0) out.push(+v.toFixed(10)); return out;
+  };
+  const lab = (v, a) => a.log ? (v>=1000||v<0.01 ? '10'+sup(Math.round(Math.log10(v))) : v.toLocaleString('es-CL')) : v.toLocaleString('es-CL',{maximumFractionDigits:2});
+  g.strokeStyle = CC.grid; g.fillStyle = CC.ink;
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  ticks(ax.y).forEach(v=>{ const yy=Y(v); g.beginPath(); g.moveTo(m.l,yy); g.lineTo(w-m.r,yy); g.stroke(); g.fillText(lab(v,ax.y), m.l-5, yy); });
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  ticks(ax.x).forEach(v=>{ const xx=X(v); g.beginPath(); g.moveTo(xx,m.t); g.lineTo(xx,h-m.b); g.stroke(); g.fillText(lab(v,ax.x), xx, h-m.b+4); });
+  g.fillStyle = CC.muted; g.textAlign='right'; g.textBaseline='bottom'; g.fillText(ax.x.label, w-m.r, h-1);
+  g.save(); g.translate(8, m.t); g.rotate(-Math.PI/2); g.textAlign='right'; g.textBaseline='top'; g.fillText(ax.y.label, 0, -8); g.restore();
+  g.save(); g.beginPath(); g.rect(m.l, m.t, w-m.l-m.r, h-m.t-m.b); g.clip();
+  return { X, Y, m, done: ()=>g.restore() };
+}
+function sup(n){ const s='⁰¹²³⁴⁵⁶⁷⁸⁹'; return (n<0?'⁻':'')+String(Math.abs(n)).split('').map(c=>s[+c]).join(''); }
+function line(g, pts, X, Y, color, width, dash){
+  g.strokeStyle = color; g.lineWidth = width||2; g.setLineDash(dash||[]); g.beginPath();
+  let started=false; pts.forEach(p=>{ if (p[1]==null||!isFinite(p[1])) return; const xx=X(p[0]), yy=Y(p[1]); started?g.lineTo(xx,yy):(g.moveTo(xx,yy),started=true); });
+  g.stroke(); g.setLineDash([]);
+}
+function tlabel(){ return st.scen==='star' ? 'tiempo (en tiempos de caída libre)' : 'tiempo (1 = 222 millones de años)'; }
+function tmax(){ const h = st.hist; return Math.max(1, h.length ? h[h.length-1].t : 1); }
+
+function chartL(){
+  const o = prep('cL'), S = st.sim, h = st.hist;
+  if (S.lowL){ o.g.fillStyle = CC.muted; o.g.font='14px Atkinson Hyperlegible, sans-serif'; o.g.textAlign='center';
+    o.g.fillText('La nube casi no gira:', o.w/2, o.h/2-10); o.g.fillText('no hay momento angular que repartir.', o.w/2, o.h/2+10); $('#kL').innerHTML=''; return; }
+  const keys = st.scen==='star' ? ['gas','solid','spin','central','jet','wind'] : ['gas','stars','central'];
+  const names = { gas:'gas', solid:'órbitas de sólidos y planetas', spin:'giro de los cuerpos', central: st.scen==='star'?'giro de la estrella':'núcleo', jet:'chorros', wind:'viento', stars:'estrellas', spiral:'intercambio con la espiral' };
+  const ax = frame2(o, { x:{min:0,max:tmax(),label: tlabel()}, y:{min: st.scen==='galaxy'?-0.1:0, max:1.15, label:'L / L inicial'} });
+  const { g } = o;
+  let base = h.map(()=>0);
+  keys.forEach(k=>{
+    const top = h.map((r,i)=> base[i] + Math.max(0, r.L[k]));
+    g.fillStyle = LCOL[k]; g.globalAlpha = 0.85; g.beginPath();
+    h.forEach((r,i)=>{ const xx=ax.X(r.t), yy=ax.Y(top[i]); i?g.lineTo(xx,yy):g.moveTo(xx,yy); });
+    for (let i=h.length-1;i>=0;i--) g.lineTo(ax.X(h[i].t), ax.Y(base[i]));
+    g.closePath(); g.fill(); g.globalAlpha = 1; base = top;
+  });
+  if (st.scen==='galaxy') line(g, h.map(r=>[r.t, r.L.spiral]), ax.X, ax.Y, LCOL.spiral, 2);
+  line(g, h.map(r=>[r.t, r.L.total]), ax.X, ax.Y, CC.text, 2, [5,4]);
+  ax.done();
+  const last = h[h.length-1];
+  const ks = st.scen==='galaxy' ? keys.concat('spiral') : keys;
+  $('#kL').innerHTML = ks.map(k=>`<span><i style="background:${LCOL[k]}" class="${k==='spiral'?'ln':''}"></i>${names[k]} ${fmt(Math.abs(last.L[k])<0.005?0:100*last.L[k],0)} %</span>`).join('') + `<span><i class="dash" style="color:${CC.text}"></i>total ${fmt(100*last.L.total,3)} %</span>`;
+}
+function chartE(){
+  const o = prep('cE'), h = st.hist; const mx = Math.max(0.5, ...h.map(r=>r.E))*1.1;
+  const ax = frame2(o, { x:{min:0,max:tmax(),label:tlabel()}, y:{min:0,max:mx,label:'energía irradiada'} });
+  line(o.g, h.map(r=>[r.t,r.E]), ax.X, ax.Y, CC.accent, 2.4);
+  ax.done();
+  $('#kE').innerHTML = `<span><i class="ln" style="background:${CC.accent}"></i>energía irradiada acumulada, en unidades de la energía gravitacional inicial de la nube</span>`;
+}
+function chartT(){
+  const o = prep('cT'), h = st.hist.filter(r=>r.tr);
+  if (!h.length || !st.sim.tr0){ o.g.fillStyle=CC.muted; o.g.font='14px Atkinson Hyperlegible, sans-serif'; o.g.textAlign='center'; o.g.fillText('La partícula testigo cayó al centro.', o.w/2, o.h/2); $('#kT').innerHTML=''; return; }
+  const mx = Math.max(2, ...h.map(r=>Math.max(r.tr.v, r.tr.R)))*1.08;
+  const ax = frame2(o, { x:{min:0,max:tmax(),label:tlabel()}, y:{min:0.05,max:mx,label:'valor / valor inicial', log:true} });
+  line(o.g, h.map(r=>[r.t,r.tr.R]), ax.X, ax.Y, '#5B8DEF', 2);
+  line(o.g, h.map(r=>[r.t,r.tr.v]), ax.X, ax.Y, '#D9577A', 2);
+  line(o.g, h.map(r=>[r.t,r.tr.j]), ax.X, ax.Y, CC.text, 2.4, [5,4]);
+  ax.done();
+  const l = h[h.length-1].tr;
+  $('#kT').innerHTML = `<span><i class="ln" style="background:#5B8DEF"></i>distancia al eje r: ×${fmt(l.R,2)}</span><span><i class="ln" style="background:#D9577A"></i>rapidez de giro v: ×${fmt(l.v,2)}</span><span><i class="dash" style="color:${CC.text}"></i>r·v: ×${fmt(l.j,2)}</span>`;
+}
+function chartV(){
+  const o = prep('cV'), S = st.sim, P = S.P;
+  const Rmax = Math.max(0.15, Math.min(1, st.p90*1.1));
+  const pts = [], step = Math.max(1, Math.floor(S.n/450));
+  let vmax = 0.5;
+  for (let i=0;i<S.n;i+=step){ const tp=S.type[i]; if (tp===255) continue;
+    const R = Math.hypot(S.x[i],S.y[i]); if (R>Rmax || Math.abs(S.z[i]) > 0.35*R) continue;
+    const v = (S.x[i]*S.vy[i]-S.y[i]*S.vx[i])/R; pts.push([R,v,tp]); }
+  const curve = [], kep = [];
+  for (let k=1;k<=60;k++){ const R = Rmax*k/60; const vc = Math.sqrt(S.vcirc2(R)); curve.push([R,vc]); vmax=Math.max(vmax,vc);
+    if (st.scen==='galaxy'){ const e2=P.eps*P.eps; kep.push([R, Math.sqrt(S.Min(R)*R*R/Math.pow(R*R+e2,1.5))]); } }
+  pts.forEach(p=>{ if (p[1]>vmax) vmax=Math.min(p[1], vmax*1.6); });
+  const ax = frame2(o, { x:{min:0,max:Rmax,label:'distancia al centro'}, y:{min:0,max:vmax*1.1,label:'rapidez orbital'} });
+  const g = o.g;
+  pts.forEach(p=>{ g.fillStyle = p[2]===0 ? 'rgba(217,138,43,.55)' : (p[2]===2 ? 'rgba(91,141,239,.6)' : 'rgba(46,156,143,.9)'); g.fillRect(ax.X(p[0])-1.5, ax.Y(p[1])-1.5, 3, 3); });
+  line(g, curve, ax.X, ax.Y, CC.text, 2);
+  if (st.scen==='galaxy') line(g, kep, ax.X, ax.Y, CC.text, 2, [5,4]);
+  ax.done();
+  $('#kV').innerHTML = st.scen==='star'
+    ? `<span><i style="background:rgba(217,138,43,.8)"></i>gas</span><span><i style="background:#2E9C8F"></i>sólidos</span><span><i class="ln" style="background:${CC.text}"></i>órbita circular (Kepler: v ∝ 1/√r)</span>`
+    : `<span><i style="background:rgba(217,138,43,.8)"></i>gas</span><span><i style="background:#5B8DEF"></i>estrellas</span><span><i class="ln" style="background:${CC.text}"></i>con materia oscura</span><span><i class="dash" style="color:${CC.text}"></i>solo materia visible</span>`;
+  $('#capV').textContent = st.scen==='star'
+    ? 'Casi toda la masa está en la estrella: los planetas cercanos giran mucho más rápido que los lejanos, como en el Sistema Solar.'
+    : 'La rapidez se mantiene casi constante lejos del centro. Solo con la materia visible (línea punteada) debería disminuir: esa diferencia es la evidencia de la materia oscura.';
+}
+function chartS(){
+  const o = prep('cS'), S = st.sim, P = S.P;
+  const R0 = st.scen==='star' ? 0.03 : 0.006, R1 = st.scen==='star' ? 1.0 : 0.7, NBb = 18;
+  const a = new Float64Array(NBb), b = new Float64Array(NBb), lr0 = Math.log(R0), dl = (Math.log(R1)-lr0)/NBb;
+  for (let i=0;i<S.n;i++){ const tp=S.type[i]; if (tp===255) continue; const R=Math.hypot(S.x[i],S.y[i]); if (R<R0||R>=R1) continue;
+    const k = Math.floor((Math.log(R)-lr0)/dl); if (tp===0) a[k]+=S.m[i]; else b[k]+=S.m[i]; }
+  const ga=[], gb=[]; let ymin=Infinity, ymax=0;
+  for (let k=0;k<NBb;k++){ const r1=Math.exp(lr0+k*dl), r2=Math.exp(lr0+(k+1)*dl), A=Math.PI*(r2*r2-r1*r1), rc=Math.sqrt(r1*r2);
+    if (a[k]>0){ const v=a[k]/A; ga.push([rc,v]); ymin=Math.min(ymin,v); ymax=Math.max(ymax,v); }
+    if (b[k]>0){ const v=b[k]/A; gb.push([rc,v]); ymin=Math.min(ymin,v); ymax=Math.max(ymax,v); } }
+  if (!isFinite(ymin)) { ymin=1e-3; ymax=1; }
+  ymin = Math.pow(10, Math.floor(Math.log10(ymin))); ymax = Math.pow(10, Math.ceil(Math.log10(ymax)));
+  if (ymax/ymin < 100) ymin = ymax/100;
+  const ax = frame2(o, { x:{min:R0,max:R1,log:true,label:'distancia al centro'}, y:{min:ymin,max:ymax,log:true,label:'masa por área'} });
+  const g = o.g;
+  // referencia de pendiente
+  const disk = currentPhase() >= 1;
+  if (disk && ga.length){
+    const slope = st.scen==='star' ? -1.5 : -1;
+    const anchor = ga[Math.floor(ga.length/2)];
+    const ref = [[R0, anchor[1]*Math.pow(R0/anchor[0],slope)], [R1, anchor[1]*Math.pow(R1/anchor[0],slope)]];
+    line(g, ref, ax.X, ax.Y, CC.muted, 1.5, [4,4]);
+  }
+  line(g, ga, ax.X, ax.Y, LCOL.gas, 2.4);
+  if (gb.length) line(g, gb, ax.X, ax.Y, st.scen==='star' ? LCOL.solid : LCOL.stars, 2.4);
+  ax.done();
+  $('#kS').innerHTML = `<span><i class="ln" style="background:${LCOL.gas}"></i>gas</span>` +
+    (st.scen==='star' ? `<span><i class="ln" style="background:${LCOL.solid}"></i>sólidos</span><span><i class="dash" style="color:${CC.muted}"></i>pendiente −3/2 (estimación para el disco del Sol)</span>`
+                      : `<span><i class="ln" style="background:${LCOL.stars}"></i>estrellas</span><span><i class="dash" style="color:${CC.muted}"></i>pendiente −1 (disco de referencia)</span>`);
+  $('#capS').textContent = st.scen==='star'
+    ? 'La masa se concentra hacia el centro. Como cada paquete de gas se ubica donde su momento angular le permite orbitar, la nube en rotación deja un disco que adelgaza hacia afuera.'
+    : 'Las estrellas se concentran en el centro (bulbo) y el gas se extiende más lejos, porque el gas exterior traía más momento angular y forma estrellas más lento.';
+}
+function chartX(){
+  const o = prep('cX'), S = st.sim, P = S.P, g = o.g;
+  if (st.scen === 'star'){
+    $('#tX').textContent = 'Cuerpos formados';
+    const pts = [];
+    if (S.condensed) for (let i=0;i<S.n;i++){ if (S.type[i]!==1) continue; const me=S.m[i]*333000; if (me<0.3) continue; pts.push([Math.hypot(S.x[i],S.y[i]), me, S.m[i]>3*P.Mcore]); }
+    const ax = frame2(o, { x:{min:0.03,max:1,log:true,label:'distancia a la estrella'}, y:{min:0.1,max:3000,log:true,label:'masa (M⊕)'} });
+    const xs = ax.X(P.rSnow); g.strokeStyle='rgba(120,170,220,.7)'; g.setLineDash([4,4]); g.beginPath(); g.moveTo(xs,0); g.lineTo(xs,o.h); g.stroke(); g.setLineDash([]);
+    [[1,'Tierra'],[318,'Júpiter']].forEach(([v,n])=>{ const yy=ax.Y(v); g.strokeStyle=CC.grid; g.beginPath(); g.moveTo(ax.m.l,yy); g.lineTo(o.w,yy); g.stroke(); g.fillStyle=CC.muted; g.textAlign='right'; g.textBaseline='bottom'; g.fillText(n, o.w-10, yy-2); });
+    pts.forEach(p=>{ const r = clamp(1.5+1.6*Math.cbrt(p[1]/5),1.5,9); g.fillStyle = p[2] ? '#D9A55A' : (p[0]>P.rSnow ? '#6FA6CF' : '#B07A4F'); g.beginPath(); g.arc(ax.X(clamp(p[0],0.031,0.99)), ax.Y(clamp(p[1],0.11,2900)), r, 0, Math.PI*2); g.fill(); });
+    ax.done();
+    $('#kX').innerHTML = `<span><i style="background:#B07A4F"></i>rocosos</span><span><i style="background:#6FA6CF"></i>helados</span><span><i style="background:#D9A55A"></i>gigantes gaseosos</span><span><i class="dash" style="color:rgba(120,170,220,1)"></i>línea de nieve</span>`;
+    $('#capX').textContent = S.condensed ? 'Cada punto es un cuerpo. Los que superan unas 13 masas terrestres atraen el gas del disco y se vuelven gigantes, sobre todo más allá de la línea de nieve.' : 'Aparecerá cuando el polvo empiece a aglomerarse.';
+  } else {
+    $('#tX').textContent = 'Ritmo de formación de estrellas';
+    const h = st.hist.filter(r=>r.sfr!=null); const sm = [];
+    for (let i=0;i<h.length;i++){ let s=0,c=0; for (let k=Math.max(0,i-14);k<=i;k++){ s+=h[k].sfr; c++; } sm.push([h[i].t*0.222, s/c*100/0.222]); }
+    const mx = Math.max(1, ...sm.map(p=>p[1]))*1.15;
+    const ax = frame2(o, { x:{min:0,max:tmax()*0.222,label:'miles de millones de años'}, y:{min:0,max:mx,label:'% del gas por mil millones de años'} });
+    line(g, sm, ax.X, ax.Y, '#5B8DEF', 2.4);
+    ax.done();
+    $('#kX').innerHTML = `<span><i class="ln" style="background:#5B8DEF"></i>gas que se convierte en estrellas</span>`;
+    $('#capX').textContent = 'Hay un estallido de formación estelar mientras el gas cae y se comprime. Después, el disco sigue formando estrellas a un ritmo más tranquilo.';
+  }
+}
+function charts(all){
+  chartL(); chartE(); chartT();
+  if (all){ chartV(); chartS(); chartX(); }
+}
+
+// ---------- bucle principal ----------
+let lastFrame = performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  const S = st.sim, c = CFG[st.scen];
+  const fdt = Math.min(0.1, (now - lastFrame)/1000); lastFrame = now;
+  if (st.running){
+    const t0 = performance.now();
+    for (let k=0;k<st.speed;k++){ S.step(); if (performance.now()-t0 > 14) break; }
+    if (S.tracer >= 0){ st.trail.push([S.x[S.tracer],S.y[S.tracer],S.z[S.tracer]]); if (st.trail.length > 90) st.trail.shift(); }
+    const dSim = S.t - (st.tPrev ?? S.t); st.tPrev = S.t;
+    if (dSim > 0){ st.jetLum = st.jetLum*0.92 + 0.08*(S.jetRate/dSim); } S.jetRate = 0;
+    sample();
+    if (!st.ended && S.t/c.unit(S) >= c.tEnd){ st.ended = true; st.running = false; setPlay(); }
+  }
+  // cámara
+  if (st.frame % 10 === 0){
+    const rs=[]; for (let i=0;i<S.n;i+=2){ const tp=S.type[i]; if (tp===255 || (st.scen==='galaxy' && tp!==0)) continue; rs.push(Math.sqrt(S.x[i]**2+S.y[i]**2+S.z[i]**2)); }
+    rs.sort((a,b)=>a-b); st.p90 = rs.length ? rs[Math.floor(rs.length*(st.scen==='galaxy'?0.88:0.92))] : st.p90;
+  }
+  if (st.follow){ const target = Math.max(c.viewMin, Math.min(c.view0, st.p90*1.12)); st.viewR += (target - st.viewR)*0.03; }
+  st.tilt += (st.tTilt - st.tilt)*0.12;
+  if (st.tYaw != null){ st.yaw += (st.tYaw - st.yaw)*0.12; if (Math.abs(st.tYaw-st.yaw)<1e-3) st.tYaw=null; }
+  render();
+  if (st.frame % 3 === 0){ updateStory(false); updateReads(); }
+  if (st.frame % 5 === 0) charts(st.frame % 15 === 0);
+  st.frame++;
+}
+
+// ---------- interfaz ----------
+function setPlay(){ $('#play').textContent = st.running ? 'Pausar' : (st.ended ? 'Continuar' : 'Reanudar'); }
+function setScenario(s){
+  st.scen = s;
+  $('#tab-star').setAttribute('aria-selected', s==='star'); $('#tab-galaxy').setAttribute('aria-selected', s==='galaxy');
+  $('#spiralWrap').classList.toggle('hidden', s!=='galaxy');
+  $('#rot').value = st.rotSlider[s]; rotOut();
+  st.tTilt = 1.05; st.running = !reduce;
+  updateLegend(); newSim(); charts(true);
+}
+function rotOut(){ const v = +$('#rot').value; $('#rotOut').textContent = CFG[st.scen].rotLabel(v); }
+$('#tab-star').onclick = () => setScenario('star');
+$('#tab-galaxy').onclick = () => setScenario('galaxy');
+$('#play').onclick = () => { st.running = !st.running; setPlay(); };
+$('#reset').onclick = () => { st.running = true; newSim(); charts(true); };
+$('#speed').oninput = e => { st.speed = +e.target.value; $('#speedOut').textContent = '×' + st.speed; };
+let rotTimer = null;
+$('#rot').oninput = e => { st.rotSlider[st.scen] = +e.target.value; rotOut(); clearTimeout(rotTimer); rotTimer = setTimeout(()=>{ st.running = true; newSim(); charts(true); }, 350); };
+$('#visc').oninput = e => { st.visc = +e.target.value/100; st.sim.P.visc = st.visc; $('#viscOut').textContent = st.visc === 0 ? 'sin choques' : '×' + fmt(st.visc,2); };
+$('#colorBy').onchange = e => { st.color = e.target.value; updateLegend(); };
+$('#follow').onchange = e => { st.follow = e.target.checked; };
+$('#tracerOn').onchange = e => { st.tracer = e.target.checked; };
+$('#spiral').onchange = e => { st.spiral = e.target.checked; const P = st.sim.P; P.spiral = st.spiral; if (st.spiral) P.spStart = Math.max(P.tSpiral, st.sim.t); updateStory(true); };
+document.querySelectorAll('#views button').forEach(b => b.onclick = () => {
+  const v = b.dataset.view; st.tTilt = v==='edge' ? Math.PI/2 - 0.02 : (v==='face' ? 0 : 1.05);
+});
+document.addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)){ e.preventDefault(); $('#play').click(); } });
+
+// arrastrar, rueda y pellizco
+const ptrs = new Map(); let pinch0 = 0, view0 = 1;
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if (ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch0 = Math.hypot(a.x-b.x,a.y-b.y); view0 = st.viewR; } });
+cv.addEventListener('pointermove', e => { const p = ptrs.get(e.pointerId); if (!p) return;
+  if (ptrs.size===1){ st.yaw += (e.clientX-p.x)*0.008; st.tTilt = clamp(st.tTilt + (e.clientY-p.y)*0.008, 0, Math.PI/2); st.tilt = st.tTilt; st.tYaw=null; }
+  p.x=e.clientX; p.y=e.clientY;
+  if (ptrs.size===2){ const [a,b]=[...ptrs.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); if (pinch0>0){ st.viewR = clamp(view0*pinch0/d, 0.05, 2.5); stopFollow(); } } });
+const up = e => { ptrs.delete(e.pointerId); if (ptrs.size<2) pinch0=0; };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); st.viewR = clamp(st.viewR*Math.exp(e.deltaY*0.0012), 0.05, 2.5); stopFollow(); }, {passive:false});
+cv.addEventListener('keydown', e => { const k=e.key; if (k==='ArrowLeft') st.yaw-=0.1; else if (k==='ArrowRight') st.yaw+=0.1; else if (k==='ArrowUp') st.tTilt=clamp(st.tTilt-0.1,0,Math.PI/2); else if (k==='ArrowDown') st.tTilt=clamp(st.tTilt+0.1,0,Math.PI/2); else return; e.preventDefault(); });
+function stopFollow(){ st.follow=false; $('#follow').checked=false; }
+
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ readColors(); charts(true); });
+new MutationObserver(()=>{ readColors(); charts(true); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+let rz=null; window.addEventListener('resize', ()=>{ clearTimeout(rz); rz=setTimeout(()=>{ sizeStage(); buildSprites(); charts(true); },150); });
+
+window.GAS={st,newSim,charts,setScenario,setPlay,
+  cf(k){const r=$('#rot'),v=$('#visc');
+    if(st.scen!=='star') setScenario('star');
+    const rot=k==='norot'?0:(k==='fast'?100:CFG.star.rotDefault), vis=k==='nocol'?0:100;
+    v.value=vis; v.oninput({target:v}); r.value=rot; st.rotSlider.star=rot; rotOut();
+    st.running=true; newSim(); st.sim.P.visc=st.visc; charts(true); setPlay();
+    document.querySelectorAll('#cfBtns button').forEach(b=>b.classList.toggle('on',b.dataset.cf===k));},
+  view(v){st.tTilt = v==='edge' ? Math.PI/2 - 0.02 : (v==='face' ? 0 : 1.05);},
+  color(c){$('#colorBy').value=c;$('#colorBy').onchange({target:$('#colorBy')});}};
+document.querySelectorAll('#cfBtns button').forEach(b=>b.onclick=()=>window.GAS.cf(b.dataset.cf));
+// arranque
+readColors(); sizeStage(); buildSprites();
+$('#speedOut').textContent = '×' + st.speed; $('#viscOut').textContent = '×1,00';
+setScenario('star');
+requestAnimationFrame(loop);
+})();
+</script>
+<script>
+/* ===== KIT común de simuladores (El Universo) =====
+   Perfiles proyectar/explorar, modo claro (L), paneles (P), secuencias (S),
+   pantalla negra para que el curso se comprometa (V, B o .), ayuda (?), pantalla completa (F). */
+(function(){
+'use strict';
+const H=document.documentElement;
+const st={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+const KIT=window.KIT={cfg:null,proy:true,light:false,clean:true,asking:false,seq:0,step:-1};
+const el=(t,a,h)=>{const e=document.createElement(t);if(a)for(const k in a)e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e;};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const BASEKEYS=[['I','Proyectar (todo el curso) o explorar (cada estudiante)'],['L','Modo claro, solo para salas muy iluminadas'],
+  ['P','Mostrar u ocultar los paneles'],['S','Abrir o cerrar las secuencias'],['[ ]','Paso anterior o siguiente de la secuencia'],
+  ['V, B o .','Pantalla negra con la pregunta: el curso se compromete antes de ver'],['F','Pantalla completa'],['?','Esta ayuda'],['Esc','Cerrar lo que esté abierto']];
+KIT.init=function(cfg){
+  KIT.cfg=cfg;const id=cfg.id||'sim';
+  KIT.proy=(st.get(id+'-perfil')||cfg.profile||'proy')==='proy';
+  KIT.light=st.get(id+'-tema')==='claro';
+  KIT.clean=!(!KIT.proy&&cfg.panelsOpenInd);
+  /* barra */
+  const bar=el('div',{id:'kitbar',role:'toolbar','aria-label':'Herramientas del simulador'});
+  if(cfg.barPos)cfg.barPos.split(' ').forEach(c=>bar.classList.add('kit-'+c));
+  bar.innerHTML='<div class="kseg" role="group" aria-label="Perfil"><button data-k="proy" title="Proyectar (I)">Proyectar</button><button data-k="ind" title="Explorar (I)">Explorar</button></div>'+
+    (cfg.model?'<div class="kseg" role="group" aria-label="Modelo"><button data-m="0" title="Modelo (M)">'+esc(cfg.model.labels[0])+'</button><button data-m="1" title="Modelo (M)">'+esc(cfg.model.labels[1])+'</button></div>':'')+
+    '<button data-k="panels" title="Paneles (P)">▤<span class="klong"> Paneles</span></button>'+
+    (cfg.seqs&&cfg.seqs.length?'<button data-k="seq" title="Secuencias (S)">☰<span class="klong"> Secuencias</span></button>':'')+
+    '<button data-k="light" title="Modo claro (L)">☼<span class="klong"> Claro</span></button><button data-k="help" title="Ayuda (?)">?</button>';
+  if(cfg.mount){const m=typeof cfg.mount==='string'?document.querySelector(cfg.mount):cfg.mount;bar.classList.add('kit-inline');m.appendChild(bar);}else document.body.appendChild(bar);
+  const note=el('div',{id:'kitnote','aria-live':'polite'});document.body.appendChild(note);
+  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+    if(k==='proy'||k==='ind')KIT.setProfile(k==='proy');else if(k==='panels')KIT.setPanels(KIT.clean);
+    else if(k==='seq')KIT.toggleSeq();else if(k==='light')KIT.setLight(!KIT.light);else if(k==='help')KIT.toggleHelp();
+    else if(b.dataset.m!=null){cfg.model.set(+b.dataset.m);KIT.syncModel();}});
+  /* secuencias */
+  if(cfg.seqs&&cfg.seqs.length){
+    const d=el('aside',{id:'kitseq','aria-label':'Secuencias de clase'});
+    d.innerHTML='<header><h2>Secuencias de clase</h2><button class="kbtn" data-x="1" aria-label="Cerrar">✕</button></header><div class="ktabs"></div><div class="kintro"></div><ol></ol>'+
+      '<div class="kfoot">«Preparar» deja la pantalla lista para ese paso. «Pantalla negra» muestra solo la pregunta. Teclas: [ y ] para cambiar de paso.</div>';
+    document.body.appendChild(d);
+    d.querySelector('[data-x]').onclick=()=>KIT.toggleSeq(false);
+    const tabs=d.querySelector('.ktabs');
+    cfg.seqs.forEach((s,i)=>{const b=el('button',{},esc(s.name));b.onclick=()=>{KIT.seq=i;KIT.step=-1;KIT.renderSeq();};tabs.appendChild(b);});
+    d.querySelector('ol').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;
+      const b=e.target.closest('button');if(b&&b.dataset.a==='prep'){KIT.goStep(i,true);}else if(b&&b.dataset.a==='ask'){KIT.goStep(i,false);KIT.setAsking(true);}else{KIT.step=i;KIT.renderSeq();}});
+    KIT.renderSeq();
+  }
+  /* pantalla negra, ayuda, aviso */
+  document.body.appendChild(el('div',{id:'kitask','aria-live':'polite'}));
+  const hp=el('div',{id:'kithelp',role:'dialog','aria-label':'Teclas'});
+  const rows=a=>a.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('');
+  hp.innerHTML='<div class="kbox"><h2 style="margin:0 0 6px;font-size:18px">'+esc(cfg.title||'Teclas')+'</h2>'+(cfg.about?'<p style="margin:0 0 8px">'+cfg.about+'</p>':'')+
+    (cfg.keys&&cfg.keys.length?'<h3>Este simulador</h3><table>'+rows(cfg.keys)+'</table>':'')+'<h3>Todos los simuladores</h3><table>'+rows(BASEKEYS)+'</table>'+
+    '<p style="margin:10px 0 0;opacity:.7;font-size:12.5px">Funciona sin internet. Un control remoto de presentaciones sirve: su botón de pantalla negra (B o .) activa la pregunta.</p>'+
+    '<p style="margin:10px 0 0"><button class="kbtn" style="all:unset;cursor:pointer;padding:8px 12px;border-radius:8px;background:#ffd66b;color:#141414;font-weight:700">Cerrar</button></p></div>';
+  hp.addEventListener('click',e=>{if(e.target===hp||e.target.closest('button'))KIT.toggleHelp(false);});
+  document.body.appendChild(hp);
+  const hint=el('div',{id:'kithint'},'? teclas · S secuencias · P paneles · L modo claro');document.body.appendChild(hint);
+  const hideHint=()=>hint.classList.add('off');setTimeout(hideHint,12000);addEventListener('keydown',hideHint,{once:true});addEventListener('pointerdown',hideHint,{once:true});
+  /* teclas */
+  document.addEventListener('keydown',e=>{
+    if(e.target.closest&&e.target.closest('input[type=text],input[type=number],textarea,select,[contenteditable]'))return;
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    const k=e.key,low=k.length===1?k.toLowerCase():k;
+    if(KIT.asking&&!(low==='v'||low==='b'||k==='.'||k==='Escape'))return;
+    let done=true;
+    if(low==='v'||low==='b'||k==='.')KIT.setAsking(!KIT.asking);
+    else if(low==='l')KIT.setLight(!KIT.light);
+    else if(low==='p')KIT.setPanels(KIT.clean);
+    else if(low==='i')KIT.setProfile(!KIT.proy);
+    else if(low==='s'&&cfg.seqs)KIT.toggleSeq();
+    else if(k===']'&&cfg.seqs)KIT.goStep(Math.min(KIT.step+1,cfg.seqs[KIT.seq].steps.length-1),true);
+    else if(k==='['&&cfg.seqs)KIT.goStep(Math.max(KIT.step-1,0),true);
+    else if(low==='m'&&cfg.model){cfg.model.set(1-cfg.model.get());KIT.syncModel();}
+    else if(low==='f')KIT.full();
+    else if(k==='?')KIT.toggleHelp();
+    else if(k==='Escape'){KIT.toggleHelp(false);KIT.toggleSeq(false);KIT.setAsking(false);}
+    else done=false;
+    if(done){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
+  KIT.setProfile(KIT.proy,true);KIT.setLight(KIT.light,true);KIT.setPanels(!KIT.clean,true);KIT.syncModel();
+};
+KIT.setProfile=function(p,init){KIT.proy=p;H.classList.toggle('kit-proy',p);H.classList.toggle('kit-ind',!p);
+  document.querySelectorAll('#kitbar [data-k=proy],#kitbar [data-k=ind]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k==='proy')===p));
+  st.set(KIT.cfg.id+'-perfil',p?'proy':'ind');
+  if(!init&&KIT.cfg.panelsOpenInd)KIT.setPanels(!p);
+  KIT.cfg.onProfile&&KIT.cfg.onProfile(p,init);fire();};
+KIT.setLight=function(l,init){KIT.light=l;H.classList.toggle('kit-light',l);st.set(KIT.cfg.id+'-tema',l?'claro':'oscuro');
+  const b=document.querySelector('#kitbar [data-k=light]');if(b){b.setAttribute('aria-pressed',l);b.innerHTML=l?'☾<span class="klong"> Oscuro</span>':'☼<span class="klong"> Claro</span>';}
+  KIT.cfg.onTheme&&KIT.cfg.onTheme(l,init);fire();};
+KIT.setPanels=function(show,init){KIT.clean=!show;H.classList.toggle('kit-clean',!show);
+  const b=document.querySelector('#kitbar [data-k=panels]');if(b)b.setAttribute('aria-pressed',show);
+  KIT.cfg.onPanels&&KIT.cfg.onPanels(show,init);fire();};
+KIT.note=function(html){const n=document.getElementById('kitnote');if(!n)return;n.innerHTML=html||'';n.classList.toggle('on',!!html);};
+KIT.syncModel=function(){const m=KIT.cfg.model;if(!m)return;const v=m.get();document.querySelectorAll('#kitbar [data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===v));};
+KIT.toggleSeq=function(on){const d=document.getElementById('kitseq');if(!d)return;d.classList.toggle('on',on==null?!d.classList.contains('on'):on);};
+KIT.toggleHelp=function(on){const d=document.getElementById('kithelp');d.classList.toggle('on',on==null?!d.classList.contains('on'):on);};
+KIT.question=function(){const s=KIT.cfg.seqs&&KIT.cfg.seqs[KIT.seq];const p=s&&s.steps[KIT.step];return (p&&p.q)||KIT.cfg.ask||'¿Qué crees que va a pasar? Escríbelo antes de mirar.';};
+KIT.setAsking=function(on,q){KIT.asking=on;const a=document.getElementById('kitask');
+  a.innerHTML='<div>'+esc(q||KIT.question())+'<small>Escribe tu respuesta y por qué. V, B o . para volver.</small></div>';a.classList.toggle('on',on);
+  KIT.cfg.onAsk&&KIT.cfg.onAsk(on);};
+KIT.goStep=function(i,prep){KIT.step=i;const s=KIT.cfg.seqs[KIT.seq].steps[i];KIT.setAsking(false);if(prep&&s&&s.prep)s.prep();KIT.renderSeq();};
+KIT.renderSeq=function(){const d=document.getElementById('kitseq');if(!d)return;const s=KIT.cfg.seqs[KIT.seq];
+  d.querySelectorAll('.ktabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===KIT.seq));
+  d.querySelector('.kintro').innerHTML=s.intro||'';
+  d.querySelector('ol').innerHTML=s.steps.map((p,i)=>'<li data-i="'+i+'" class="'+(i===KIT.step?'on':'')+'"><b>'+p.t+'</b>'+p.d+
+    ((p.prep||p.q)?'<div class="kacts">'+(p.prep?'<button class="kbtn kprep" data-a="prep">Preparar</button>':'')+(p.q?'<button class="kbtn" data-a="ask">Pantalla negra</button>':'')+'</div>':'')+'</li>').join('');
+  const on=d.querySelector('li.on');if(on)on.scrollIntoView({block:'nearest'});};
+KIT.full=function(){if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen&&document.exitFullscreen();};
+function fire(){dispatchEvent(new Event('resize'));}
+})();
+
+</script>
+<script>
+(function(){
+const G=window.GAS;
+document.addEventListener('keydown',e=>{ if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const k=e.key.toLowerCase();
+  if(k==='r'){G.newSim();G.charts(true);} else if(k==='1') G.setScenario('star'); else if(k==='2') G.setScenario('galaxy');
+  else if(k==='0') G.cf('norot'); else if(k==='c') G.cf('nocol'); else if(k==='n') G.cf('normal'); });
+KIT.init({id:'gas-a-mundos',title:'Del gas a los mundos',mount:'header.top',
+  about:'Una nube de gas que gira se desploma por su gravedad y forma un disco. Lo que se conserva (el momento angular) frente a lo que se pierde (la energía, en los choques). Botones de contrafactuales: sin giro, sin choques, mucho giro.',
+  keys:[['Espacio','Pausar o seguir'],['R','Reiniciar'],['1 / 2','Sistema estelar / Galaxia'],['0','¿Y sin giro?'],['C','¿Y sin choques?'],['N','Normal'],['Flechas','Girar la vista']],
+  onTheme:l=>{document.documentElement.setAttribute('data-theme',l?'light':'dark');},
+  onPanels:()=>{setTimeout(()=>dispatchEvent(new Event('resize')),60);},
+  ask:'Si la nube casi no gira al comienzo, ¿por qué termina girando tan rápido?',
+  seqs:[
+   {name:'Modelización',intro:'Construir el modelo de disco: qué se conserva y qué se pierde.',steps:[
+    {t:'Antes de mirar',d:'Dibujar en el cuaderno cómo quedará una nube de gas redonda que gira lento y se encoge por su gravedad.',q:'¿Qué forma tendrá una nube de gas que gira lento y se encoge?',prep:()=>G.cf('normal')},
+    {t:'La patinadora',d:'Seguir a la partícula testigo: al acercarse al centro gira más rápido. L = m·r·v se mantiene: si r baja, v sube.',prep:()=>{G.cf('normal');G.view('face');}},
+    {t:'¿Por qué plano?',d:'Mirar de canto. Lo que cae desde arriba y desde abajo choca y pierde energía; el giro no se pierde. Por eso queda un disco y no una esfera.',prep:()=>G.view('edge')},
+    {t:'Conservado y perdido',d:'Leer los instrumentos: el momento angular total se mantiene en 100 %; la energía irradiada crece. Comparar con el dibujo inicial.',prep:()=>G.view('tilt')},
+    {t:'Volver al dibujo',d:'Corregir el dibujo inicial con una flecha de giro y una nota: qué se conserva, qué se pierde, por qué es plano.'}
+   ]},
+   {name:'Indagación',intro:'Contrafactuales: quitar una causa para ver qué hace.',steps:[
+    {t:'Sin giro',d:'Predecir y luego probar: si la nube no gira nada, ¿se forma un disco?',q:'Si la nube no gira nada, ¿se forma un disco?',prep:()=>G.cf('norot')},
+    {t:'Sin choques',d:'Ahora con giro pero sin choques. La nube rebota y no se aplana. ¿Qué tiene que perder el gas para quedar en un disco?',prep:()=>G.cf('nocol')},
+    {t:'Mucho giro',d:'Con el máximo de giro: ¿el disco crece o se achica? ¿Qué pasa con la masa de la estrella?',prep:()=>G.cf('fast')},
+    {t:'Colorear por giro inicial',d:'¿Qué partículas quedan lejos del centro: las que traían mucho o poco giro?',prep:()=>{G.cf('normal');G.color('j');}},
+    {t:'Conclusión',d:'Cada grupo escribe una regla: «Para que se forme un disco hace falta… y …», con la prueba de cada parte.',prep:()=>G.color('real')}
+   ]},
+   {name:'Historia y NdC',intro:'Una idea de hace 250 años que hoy se puede fotografiar.',steps:[
+    {t:'Kant y Laplace',d:'Kant (1755) y Laplace (1796) propusieron que el Sistema Solar nació de una nebulosa que gira y se aplana. Era una explicación de por qué los planetas giran en el mismo sentido y casi en un plano.'},
+    {t:'La foto de ALMA',d:'En 2014 ALMA, en el desierto de Atacama, fotografió el disco con anillos de la estrella joven HL Tauri. ¿Qué cambia cuando una hipótesis se puede observar?'},
+    {t:'Las galaxias no cuadran',d:'Escenario Galaxia: la rapidez de las estrellas lejanas no baja como debería. Vera Rubin midió esas curvas en los años setenta. ¿Qué tendría que haber para explicarlo?',prep:()=>G.setScenario('galaxy')},
+    {t:'Modelo y simplificación',d:'Leer «Lo que el modelo simplifica». ¿Qué de lo que vimos es real y qué es un recurso del modelo?',prep:()=>G.setScenario('star')}
+   ]},
+   {name:'Sociocientífico',intro:'Observar el cielo desde territorios con historia.',steps:[
+    {t:'Situación',d:'Los grandes observatorios de Chile, como ALMA, están en el norte, en territorios del pueblo lickanantay (atacameño) y de otras comunidades.'},
+    {t:'Preguntas',d:'¿Quién debería decidir sobre el uso de esos territorios? ¿Qué debería recibir la comunidad local? ¿Qué gana el país?'},
+    {t:'Argumentar',d:'Cada grupo toma una postura y la defiende con al menos una prueba y una objeción posible.'}
+   ]}
+  ]});
+})();
+
+</script>
+</body>
+</html>

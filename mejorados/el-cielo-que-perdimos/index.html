@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El cielo que perdimos</title>
+<style>
+:root{--bg:#070a14;--panel:#111729;--line:#25304d;--text:#e8ecf6;--muted:#9aa6c2;--acc:#ffd27a;--red:#ff6b6b;--blue:#7ab8ff}
+html[data-theme="light"]{--bg:#eef1f7;--panel:#ffffff;--line:#cfd6e6;--text:#141a2b;--muted:#55607a;--acc:#9a5b00;--red:#c62828;--blue:#1d5fb8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 18px 6px}
+header h1{font-size:24px;margin:0;letter-spacing:-.01em}
+header h1 small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.tabs{display:flex;gap:6px}
+.tabs button{font:inherit;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--text);color:var(--bg)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:8px 18px 18px}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#02030a;min-height:300px;height:calc(100vh - 110px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:14px;top:12px;color:#e8ecf6;text-shadow:0 1px 4px #000;pointer-events:none}
+.hud b{font-size:22px}
+.hud .big{font-size:40px;font-weight:800;line-height:1}
+.quick{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.quick button{font:inherit;font-size:14px;font-weight:700;padding:6px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(10,14,30,.7);color:#e8ecf6;cursor:pointer}
+.quick button[aria-pressed="true"]{background:#ffd27a;color:#111;border-color:#ffd27a}
+html.kit-proy .quick button{font-size:17px;padding:8px 14px}
+.hud2{position:absolute;right:14px;top:12px;text-align:right;color:#e8ecf6;text-shadow:0 1px 4px #000;pointer-events:none;font-size:14px}
+aside{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card h2{font-size:16px;margin:0 0 8px}
+.card p{margin:6px 0;font-size:14px;color:var(--muted)}
+label.f{display:block;font-weight:700;font-size:14px;margin:8px 0 4px}
+input[type=range]{width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button,.btn{font:inherit;font-size:14px;font-weight:700;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--acc);color:#111;border-color:var(--acc)}
+.btn.red{border-color:var(--red);color:var(--red)}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0}
+.out{font-variant-numeric:tabular-nums;font-weight:800}
+.ev{font-size:13px;color:var(--muted);max-height:120px;overflow:auto;margin:0;padding-left:18px}
+.toy{font-size:12px;color:var(--muted)}
+[hidden]{display:none!important}
+html.kit-proy .card p,html.kit-proy .chk{font-size:16px}
+html.kit-proy .hud .big{font-size:56px}
+html.kit-clean main{grid-template-columns:1fr}
+html.kit-clean aside{display:none}
+@media (max-width:900px){main{grid-template-columns:1fr}.stage{height:62vh}}
+@media (max-height:460px) and (orientation:landscape){.hud2{display:none}header h1 small{display:none}header h1{font-size:18px}.stage{height:calc(100vh - 70px)}main{grid-template-columns:minmax(0,1fr) 260px}}
+</style>
+<style>
+/* ===== KIT común de simuladores (El Universo) ===== */
+#kitbar{position:fixed;z-index:900;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;
+  padding:5px;border-radius:12px;background:rgba(6,12,22,.82);border:1px solid rgba(180,200,230,.22);
+  font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e8eef6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .3s}
+#kitbar.kit-inline{position:static;transform:none;display:inline-flex;flex-wrap:wrap;margin-top:8px;padding:3px;background:rgba(255,255,255,.05)}
+html.kit-proy #kitbar.kit-inline{opacity:1}
+#kitnote{position:fixed;z-index:890;left:50%;top:64px;transform:translateX(-50%);max-width:min(720px,80vw);display:none;text-align:center;
+  background:rgba(40,28,0,.88);color:#ffe9a8;border:1px solid #ffd66b;border-radius:10px;padding:8px 14px;font:600 14px/1.35 system-ui,sans-serif}
+#kitnote.on{display:block}
+html.kit-proy #kitnote{font-size:19px}
+html.kit-light #kitnote{background:#fff6d6;color:#3a2a00;border-color:#b58900}
+#kitbar.kit-right{left:auto;right:10px;transform:none}
+#kitbar.kit-left{left:10px;transform:none}
+#kitbar.kit-bottom{top:auto;bottom:10px}
+html.kit-proy #kitbar{opacity:.38}
+html.kit-proy #kitbar:hover,html.kit-proy #kitbar:focus-within{opacity:1}
+#kitbar button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;color:inherit;white-space:nowrap}
+#kitbar button:hover{background:rgba(255,255,255,.10)}
+#kitbar button:focus-visible{outline:2px solid #ffd66b}
+#kitbar .kseg{display:flex;background:rgba(255,255,255,.07);border-radius:9px;padding:2px}
+#kitbar .kseg button{padding:7px 9px}
+#kitbar .kseg button[aria-pressed="true"]{background:#ffd66b;color:#141414}
+html.kit-light #kitbar{background:rgba(255,255,255,.94);color:#111;border-color:rgba(0,0,0,.25)}
+html.kit-light #kitbar button:hover{background:rgba(0,0,0,.07)}
+html.kit-light #kitbar .kseg{background:rgba(0,0,0,.06)}
+html.kit-light #kitbar .kseg button[aria-pressed="true"]{background:#111;color:#fff}
+
+#kitseq{position:fixed;z-index:950;top:0;right:0;bottom:0;width:min(440px,100vw);background:rgba(8,14,26,.97);color:#e8eef6;
+  border-left:1px solid rgba(180,200,230,.25);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s;
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#kitseq.on{transform:none}
+html.kit-light #kitseq{background:#fff;color:#111;border-color:#bbb}
+#kitseq header{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}
+#kitseq header h2{margin:0;font-size:17px;flex:1}
+#kitseq .ktabs{display:flex;flex-wrap:wrap;gap:4px;padding:0 14px 8px}
+#kitseq .ktabs button,#kitseq .kbtn{all:unset;cursor:pointer;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.08);font-weight:600;font-size:13px}
+html.kit-light #kitseq .ktabs button,html.kit-light #kitseq .kbtn{background:rgba(0,0,0,.07)}
+#kitseq .ktabs button[aria-pressed="true"]{background:#ffd66b;color:#141414}
+#kitseq .kintro{padding:0 14px 8px;font-size:13.5px;opacity:.85}
+#kitseq ol{margin:0;padding:0 14px 20px 14px;list-style:none;overflow:auto;flex:1;counter-reset:k}
+#kitseq li{counter-increment:k;border:1px solid rgba(180,200,230,.18);border-radius:10px;padding:10px 12px 10px 40px;margin:0 0 8px;position:relative;cursor:pointer}
+html.kit-light #kitseq li{border-color:#ccc}
+#kitseq li::before{content:counter(k);position:absolute;left:10px;top:10px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-weight:700;font-size:12px}
+html.kit-light #kitseq li::before{background:rgba(0,0,0,.08)}
+#kitseq li.on{border-color:#ffd66b;box-shadow:0 0 0 1px #ffd66b inset}
+#kitseq li b{display:block;margin-bottom:2px}
+#kitseq li .kacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#kitseq .kbtn.kprep{background:#ffd66b;color:#141414}
+#kitseq .kfoot{padding:8px 14px 12px;font-size:12px;opacity:.7;border-top:1px solid rgba(180,200,230,.18)}
+
+#kitask{position:fixed;inset:0;z-index:980;background:#000;color:#fff;display:none;place-items:center;text-align:center;padding:6vh 7vw;
+  font:700 clamp(26px,4.6vw,64px)/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#kitask.on{display:grid}
+#kitask small{display:block;margin-top:4vh;font:500 clamp(13px,1.5vw,20px)/1.3 system-ui,sans-serif;opacity:.55}
+
+#kithelp{position:fixed;inset:0;z-index:990;background:rgba(0,0,0,.6);display:none;place-items:center}
+#kithelp.on{display:grid}
+#kithelp .kbox{background:#0b1424;color:#e8eef6;border-radius:14px;padding:18px 20px;max-width:min(620px,92vw);max-height:86vh;overflow:auto;font:14px/1.45 system-ui,sans-serif}
+html.kit-light #kithelp .kbox{background:#fff;color:#111}
+#kithelp table{border-collapse:collapse;width:100%}
+#kithelp td{padding:4px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top}
+#kithelp td:first-child{white-space:nowrap;font-weight:700}
+#kithelp h3{margin:12px 0 4px;font-size:14px}
+#kithint{position:fixed;z-index:960;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:8px 14px;border-radius:10px;
+  font:600 13px/1.3 system-ui,sans-serif;transition:opacity .6s;pointer-events:none}
+#kithint.off{opacity:0}
+@media (max-width:640px){
+  #kitbar{top:auto;bottom:8px;font-size:12px;padding:3px;gap:3px}
+  #kitbar button{padding:7px 7px}
+  #kitbar .klong{display:none}
+  #kitseq{top:auto;height:72vh;width:100vw;border-left:0;border-top:1px solid rgba(180,200,230,.25);transform:translateY(105%)}
+  #kitseq.on{transform:none}
+}
+@media (max-height:460px) and (orientation:landscape){
+  #kitbar .klong{display:none}
+  #kitbar{top:6px;padding:3px}
+  #kitbar button{padding:6px 7px}
+}
+
+</style>
+</head>
+<body>
+<header>
+  <h1>El cielo que perdimos<small>Contaminación lumínica, satélites y basura orbital</small></h1>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tb-cielo" aria-selected="true">Cielo</button>
+    <button role="tab" id="tb-orbita" aria-selected="false">Basura orbital</button>
+  </nav>
+</header>
+
+<main id="p-cielo">
+  <div class="stage" id="stSky">
+    <canvas id="sky" aria-label="Cielo nocturno con Orión visto desde Chile"></canvas>
+    <div class="hud"><div class="big" id="nStars">0</div>estrellas visibles en todo el cielo<br><b id="skyName"></b></div>
+    <div class="quick" id="qSky"><button data-g="0">Oscuro</button><button data-g="35">Rural</button><button data-g="62">Suburbano</button><button data-g="92">Urbano</button></div>
+    <div class="hud2" id="skyNote">Orión mirando al norte, como se ve desde Chile en verano</div>
+  </div>
+  <aside id="asSky">
+    <div class="card">
+      <h2>Luz de la ciudad</h2>
+      <input type="range" id="glow" min="0" max="100" value="0" aria-label="Luz de la ciudad">
+      <div class="seg" id="glowSeg">
+        <button data-g="0" aria-pressed="true">Oscuro</button><button data-g="35">Rural</button><button data-g="62">Suburbano</button><button data-g="92">Urbano</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="shield"> Luminarias apantalladas que alumbran solo hacia abajo (como exige la norma lumínica)</label>
+      <p id="glowTxt"></p>
+    </div>
+    <div class="card">
+      <h2>Satélites en el cielo</h2>
+      <div class="seg" id="satSeg">
+        <button data-s="0">1990</button><button data-s="1">2019</button><button data-s="2" aria-pressed="true">Hoy</button><button data-s="3">2035 (proyección)</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="expo"> Foto de 30 segundos, como la cámara de un telescopio</label>
+      <label class="chk"><input type="checkbox" id="names" checked> Nombres</label>
+      <p class="toy">Cantidades ilustrativas: muestran la tendencia, no un conteo real.</p>
+    </div>
+  </aside>
+</main>
+
+<main id="p-orbita" hidden>
+  <div class="stage" id="stOrb">
+    <canvas id="orb" aria-label="La Tierra rodeada de satélites y fragmentos en órbita baja"></canvas>
+    <div class="hud"><div class="big" id="yr">2026</div><span id="tot"></span></div>
+    <div class="quick" id="qOrb"><button id="qPlay">Pausar</button><button data-l="0">Sin lanzamientos</button><button data-l="3000">3.000 al año</button><button data-l="6000">6.000 al año</button><button id="qMit">Retirar satélites: sí</button></div>
+    <div class="hud2"><span style="color:#7ab8ff">●</span> satélites activos &nbsp; <span style="color:#ff8a65">●</span> basura</div>
+  </div>
+  <aside id="asOrb">
+    <div class="card">
+      <h2>Modelo de juguete</h2>
+      <div class="row" style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn" id="oPlay">Pausar</button><button class="btn" id="oReset">Reiniciar</button><button class="btn red" id="oAsat">Ensayo antisatélite</button>
+      </div>
+      <label class="f">Lanzamientos por año</label>
+      <div class="seg" id="lSeg"><button data-l="0">Ninguno</button><button data-l="1000">1.000</button><button data-l="3000" aria-pressed="true">3.000</button><button data-l="6000">6.000</button></div>
+      <label class="chk"><input type="checkbox" id="mitig" checked> Retirar cada satélite al final de su vida (lo baja a quemarse en la atmósfera)</label>
+      <label class="chk"><input type="checkbox" id="nocol"> ¿Y si nunca chocaran?</label>
+      <canvas id="graph" height="150" style="width:100%;height:150px;display:block;margin-top:6px"></canvas>
+      <p class="toy">Cada choque convierte dos objetos en cientos de fragmentos. Más fragmentos, más choques: retroalimentación positiva (síndrome de Kessler). Los números muestran la forma del fenómeno, no predicen el futuro.</p>
+      <ul class="ev" id="evs"></ul>
+    </div>
+    <div class="card">
+      <h2>¿Por qué un tornillo es un proyectil?</h2>
+      <label class="f">Tamaño del fragmento: <span class="out" id="dOut"></span></label>
+      <input type="range" id="dSl" min="0" max="100" value="50">
+      <label class="f">Rapidez relativa del choque: <span class="out" id="vOut"></span></label>
+      <input type="range" id="vSl" min="1" max="15" value="10">
+      <p id="eOut"></p>
+    </div>
+  </aside>
+</main>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const nf=(x,d=0)=>x.toLocaleString('es-CL',{maximumFractionDigits:d,minimumFractionDigits:d});
+let tab='cielo';
+function setTab(t){tab=t;['cielo','orbita'].forEach(k=>{$('#p-'+k).hidden=k!==t;$('#tb-'+k).setAttribute('aria-selected',k===t);});fitAll();}
+$('#tb-cielo').onclick=()=>setTab('cielo'); $('#tb-orbita').onclick=()=>setTab('orbita');
+
+/* ================= CIELO ================= */
+const sky=$('#sky'), g=sky.getContext('2d');
+let W=0,H=0,DPR=1;
+function fit(c){const r=c.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);c.width=Math.max(1,r.width*DPR);c.height=Math.max(1,r.height*DPR);return [r.width,r.height];}
+// estrellas de fondo: N(<m) crece ~3 veces por magnitud
+let rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(12345);
+const BG=[];for(let i=0;i<4200;i++){const m=7.2+Math.log(rnd())/Math.log(3);if(m<1.8)continue;BG.push({x:rnd(),y:rnd(),m,tw:rnd()*6.28});}
+const MW=[];for(let i=0;i<2600;i++){const t=rnd(),w=(rnd()+rnd()+rnd()-1.5)*0.09;MW.push({x:t,y:0.95-0.9*t+w+0.05*Math.sin(t*7),a:rnd()});}
+// Orión y vecinas (AR en horas, Dec en grados, magnitud). Vista desde el hemisferio sur: rotada 180°
+const NAMED=[['Betelgeuse',5.92,7.4,0.5],['Rigel',5.24,-8.2,0.13],['Bellatrix',5.42,6.35,1.64],['Mintaka',5.53,-0.3,2.25],['Alnilam',5.6,-1.2,1.69],['Alnitak',5.68,-1.94,1.77],['Saiph',5.8,-9.67,2.09],['Meissa',5.59,9.93,3.39],['Sirio',6.75,-16.72,-1.46],['Aldebarán',4.6,16.5,0.85],['Proción',7.65,5.2,0.34]];
+const LINES=[[0,2],[2,3],[3,4],[4,5],[5,6],[6,1],[1,3],[0,5],[0,7],[2,7]];
+const sk={glow:0,shield:false,sat:2,expo:false,names:true};
+const SATN=[0,3,9,28], sats=[], trails=[];
+function newSat(t){const a=rnd()*6.28,sp=0.025+rnd()*0.025;return {x:rnd(),y:rnd(),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*0.7,m:2.6+rnd()*2.2,born:t,life:12+rnd()*20};}
+function lim(){const s=sk.glow/100*(sk.shield?0.62:1);return 6.5-4.1*s;}
+function skyName(){const s=sk.glow/100*(sk.shield?0.62:1);return s<.2?'Cielo oscuro: cordillera o desierto':s<.48?'Cielo rural':s<.75?'Cielo suburbano':'Cielo urbano';}
+function proj(ra,dec,w,h){const sc=Math.min(w,h)/44;return [w/2+(ra-5.6)*15*sc, h*0.48+dec*sc];}
+let last=performance.now(), T=0;
+function drawSky(now){
+  const [w,h]=[sky.width/DPR,sky.height/DPR]; g.setTransform(DPR,0,0,DPR,0,0);
+  const L=lim(), s=sk.glow/100*(sk.shield?0.62:1);
+  // fondo y brillo del cielo
+  const top=`rgb(${2+28*s|0},${3+30*s|0},${10+40*s|0})`, bot=`rgb(${2+120*s|0},${3+75*s|0},${10+45*s|0})`;
+  const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,top);gr.addColorStop(1,bot);
+  if(!sk.expo){g.fillStyle=gr;g.fillRect(0,0,w,h);}
+  else{g.globalAlpha=0.012;g.fillStyle=gr;g.fillRect(0,0,w,h);g.globalAlpha=1;}
+  // Vía Láctea
+  const mwA=clamp((L-5.4)/1.1,0,1);
+  if(mwA>0){g.fillStyle='#cfd8ff';for(const p of MW){g.globalAlpha=0.05*mwA*(0.4+p.a);g.fillRect(p.x*w,p.y*h,1.6,1.6);}g.globalAlpha=1;}
+  // estrellas de fondo
+  for(const st of BG){if(st.m>=L)continue;const a=clamp((L-st.m)/1.2,0,1)*(0.85+0.15*Math.sin(T*3+st.tw));const r=Math.max(0.45,1.9-0.24*st.m);
+    g.globalAlpha=a;g.fillStyle='#fff';g.beginPath();g.arc(st.x*w,st.y*h,r,0,6.283);g.fill();}
+  g.globalAlpha=1;
+  // Orión
+  const P=NAMED.map(n=>proj(n[1],n[2],w,h));
+  if(sk.names){g.strokeStyle='rgba(140,170,255,.35)';g.lineWidth=1.2;g.beginPath();for(const [a,b] of LINES){if(NAMED[a][3]<L&&NAMED[b][3]<L){g.moveTo(...P[a]);g.lineTo(...P[b]);}}g.stroke();}
+  NAMED.forEach((n,i)=>{if(n[3]>=L)return;const a=clamp((L-n[3])/1.0,0,1);const r=Math.max(1.2,3.6-0.7*n[3]);
+    const col=i===0?'#ffb37a':i===9?'#ffc58a':'#eef3ff';
+    g.globalAlpha=a*(0.9+0.1*Math.sin(T*4+i));g.fillStyle=col;g.shadowColor=col;g.shadowBlur=8;g.beginPath();g.arc(P[i][0],P[i][1],r,0,6.283);g.fill();g.shadowBlur=0;
+    if(sk.names&&[0,1,8,9].includes(i)){g.globalAlpha=a*0.85;g.fillStyle='#c9d4f2';g.font='13px system-ui';g.fillText(n[0],P[i][0]+8,P[i][1]-6);}});
+  if(sk.names&&NAMED[4][3]<L){g.globalAlpha=.85;g.fillStyle='#c9d4f2';g.font='bold 13px system-ui';g.fillText('Las Tres Marías',P[4][0]-50,P[4][1]+22);}
+  g.globalAlpha=1;
+  // satélites
+  const want=SATN[sk.sat];
+  while(sats.length<want)sats.push(newSat(T));
+  if(sats.length>want)sats.length=want;
+  for(let i=0;i<sats.length;i++){const q=sats[i];
+    const x=q.x*w,y=q.y*h;
+    if(q.m<L+1.2){const a=clamp((L+1.2-q.m)/1.2,0,1);
+      if(sk.expo){g.strokeStyle=`rgba(255,255,255,${0.5*a})`;g.lineWidth=1.3;g.beginPath();g.moveTo(q.px??x,q.py??y);g.lineTo(x,y);g.stroke();}
+      else{g.globalAlpha=a;g.fillStyle='#fff';g.beginPath();g.arc(x,y,1.5,0,6.283);g.fill();g.globalAlpha=1;}}
+    q.px=x;q.py=y;
+    if(q.x<-.05||q.x>1.05||q.y<-.05||q.y>1.05||T-q.born>q.life){sats[i]=newSat(T);sats[i].x=rnd()<.5?-0.02:1.02;}
+  }
+  const N=Math.round(0.5*15*Math.pow(3,L-1));
+  $('#nStars').textContent=nf(N); $('#skyName').textContent=skyName();
+}
+function stepSats(dt){for(const q of sats){q.x+=q.vx*dt;q.y+=q.vy*dt;}}
+function glowTxt(){const s=sk.glow;$('#glowTxt').textContent=s<20?'Se ven miles de estrellas y la Vía Láctea.':s<48?'Se pierde la Vía Láctea; Orión todavía se lee completo.':s<75?'Quedan unas pocas estrellas de Orión. El cinturón cuesta distinguirlo.':'Unas pocas estrellas brillantes. Lo que se mueve (los satélites) se ve casi tanto como lo que está.';}
+function setGlow(v){sk.glow=v;$('#glow').value=v;document.querySelectorAll('#glowSeg button,#qSky button').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.g-v)<6));glowTxt();clearExpo();}
+function setSat(i){sk.sat=i;document.querySelectorAll('#satSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===i));}
+function setExpo(on){sk.expo=on;$('#expo').checked=on;clearExpo();}
+function clearExpo(){expoClear=true;}
+let expoClear=true;
+$('#glow').oninput=e=>setGlow(+e.target.value);
+$('#qSky').onclick=e=>{const b=e.target.closest('button');if(b)setGlow(+b.dataset.g);};
+$('#glowSeg').onclick=e=>{const b=e.target.closest('button');if(b)setGlow(+b.dataset.g);};
+$('#satSeg').onclick=e=>{const b=e.target.closest('button');if(b){setSat(+b.dataset.s);clearExpo();}};
+$('#shield').onchange=e=>{sk.shield=e.target.checked;clearExpo();};
+$('#expo').onchange=e=>setExpo(e.target.checked);
+$('#names').onchange=e=>{sk.names=e.target.checked;clearExpo();};
+
+/* ================= ÓRBITA ================= */
+const oc=$('#orb'), og=oc.getContext('2d'), gc=$('#graph'), gg=gc.getContext('2d');
+const O={run:true,year:2026,S:11000,D:29000,L:3000,mitig:true,nocol:false,hist:[],cols:[],events:[],acc:0,ended:false};
+const K=1.0e-10, FRAG=1500, LIFE=6, DECAY=0.02;
+const dots=[];for(let i=0;i<2600;i++)dots.push({r:1.12+Math.pow(rnd(),1.6)*0.32,a:rnd()*6.283,inc:(rnd()-.5)*1.6,w:0,deb:false});
+dots.forEach(d=>d.w=0.9/Math.pow(d.r,1.5));
+function oReset(){Object.assign(O,{year:2026,S:11000,D:29000,hist:[{y:2026,n:40000,d:29000}],cols:[],events:[],acc:0,ended:false,run:true});ev('2026: unos 40.000 objetos rastreados en órbita, cerca de 11.000 son satélites activos (cifras redondeadas).');syncO();}
+function ev(t){O.events.unshift(t);if(O.events.length>8)O.events.length=8;$('#evs').innerHTML=O.events.map(x=>'<li>'+x+'</li>').join('');}
+function pois(mu){let L=Math.exp(-mu),k=0,p=1;do{k++;p*=rnd();}while(p>L&&k<50);return k-1;}
+function yearStep(){
+  const S=O.S,D=O.D,N=S+D;
+  const retire=S/LIFE;
+  let nS=S+O.L-retire, nD=D+(O.mitig?0.1:1)*retire-DECAY*D;
+  let nc=0;
+  if(!O.nocol){nc=pois(K*N*N);for(let i=0;i<nc;i++){const killS=rnd()<S/N;if(killS)nS-=1;nD+=FRAG;}}
+  O.S=Math.max(0,nS);O.D=Math.max(0,nD);O.year++;
+  if(nc>0){O.cols.push(O.year);ev(`${O.year}: ${nc===1?'un choque':nc+' choques'} → +${nf(nc*FRAG)} fragmentos.`);}
+  O.hist.push({y:O.year,n:O.S+O.D,d:O.D});
+  if(O.D>250000&&!O.ended){O.ended=true;ev(`${O.year}: la órbita baja queda inutilizable. Los choques se alimentan solos.`);}
+  if(O.year>=2126){O.run=false;syncO();}
+}
+function syncO(){$('#oPlay').textContent=$('#qPlay').textContent=O.run?'Pausar':(O.year>=2126?'Otra vez':'Seguir');$('#qMit').textContent='Retirar satélites: '+(O.mitig?'sí':'no');$('#qMit').setAttribute('aria-pressed',O.mitig);}
+$('#oPlay').onclick=()=>{if(O.year>=2126)oReset();else{O.run=!O.run;syncO();}};
+$('#oReset').onclick=oReset;
+$('#oAsat').onclick=()=>{O.D+=3000;ev(`${O.year}: ensayo antisatélite → +3.000 fragmentos (como el de 2007).`);};
+$('#lSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setL(+b.dataset.l);};
+$('#qOrb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='qPlay')$('#oPlay').click();else if(b.id==='qMit'){O.mitig=!O.mitig;$('#mitig').checked=O.mitig;syncO();}else setL(+b.dataset.l);};
+function setL(v){O.L=v;document.querySelectorAll('#lSeg button,#qOrb [data-l]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.l===v));}
+$('#mitig').onchange=e=>{O.mitig=e.target.checked;syncO();};
+$('#nocol').onchange=e=>O.nocol=e.target.checked;
+function drawOrb(dt){
+  const w=oc.width/DPR,h=oc.height/DPR;og.setTransform(DPR,0,0,DPR,0,0);
+  og.fillStyle='#02030a';og.fillRect(0,0,w,h);
+  const cx=w/2,cy=h/2,R=Math.min(w,h)*0.27;
+  const N=O.S+O.D, show=Math.min(dots.length,Math.round(N/100)), fS=N>0?O.S/N:0;
+  for(let i=0;i<show;i++){const d=dots[i];d.a+=d.w*dt*0.6;
+    const x=Math.cos(d.a)*d.r*R, y=Math.sin(d.a)*d.r*R*Math.cos(d.inc)*0.55+Math.sin(d.a)*d.r*R*Math.sin(d.inc)*0.25;
+    if(Math.sin(d.a)>=0)continue;
+    og.fillStyle=(i/show)<fS?'#7ab8ff':'#ff8a65';og.globalAlpha=.85;og.fillRect(cx+x-1,cy+y-1,2,2);}
+  og.globalAlpha=1;
+  const eg=og.createRadialGradient(cx-R*.35,cy-R*.35,R*.1,cx,cy,R);eg.addColorStop(0,'#5fa8ff');eg.addColorStop(.7,'#1f5fb0');eg.addColorStop(1,'#0b2550');
+  og.fillStyle=eg;og.beginPath();og.arc(cx,cy,R,0,6.283);og.fill();
+  for(let i=0;i<show;i++){const d=dots[i];if(Math.sin(d.a)<0)continue;
+    const x=Math.cos(d.a)*d.r*R, y=Math.sin(d.a)*d.r*R*Math.cos(d.inc)*0.55+Math.sin(d.a)*d.r*R*Math.sin(d.inc)*0.25;
+    og.fillStyle=(i/show)<fS?'#7ab8ff':'#ff8a65';og.globalAlpha=.85;og.fillRect(cx+x-1,cy+y-1,2,2);}
+  og.globalAlpha=1;
+  $('#yr').textContent=O.year;
+  $('#tot').innerHTML=`${nf(O.S+O.D)} objetos rastreados<br>${nf(O.S)} activos · ${nf(O.D)} basura${show>=dots.length?'<br><small>(cada punto = 100 objetos; la pantalla ya no alcanza)</small>':'<br><small>cada punto = 100 objetos</small>'}`;
+}
+function drawGraph(){
+  const [w,h]=fit(gc);gg.setTransform(DPR,0,0,DPR,0,0);gg.clearRect(0,0,w,h);
+  const cs=getComputedStyle(document.documentElement);
+  const mx=Math.max(80000,...O.hist.map(p=>p.n));
+  const X=y=>30+(y-2026)/100*(w-36), Y=n=>h-18-(n/mx)*(h-28);
+  gg.strokeStyle=cs.getPropertyValue('--line');gg.beginPath();gg.moveTo(30,h-18);gg.lineTo(w-4,h-18);gg.moveTo(30,6);gg.lineTo(30,h-18);gg.stroke();
+  gg.fillStyle=cs.getPropertyValue('--muted');gg.font='11px system-ui';gg.fillText('2026',30,h-4);gg.fillText('2126',w-30,h-4);gg.fillText(nf(mx/1000)+' mil',2,12);
+  gg.strokeStyle='#ff8a65';gg.lineWidth=2;gg.beginPath();O.hist.forEach((p,i)=>i?gg.lineTo(X(p.y),Y(p.d)):gg.moveTo(X(p.y),Y(p.d)));gg.stroke();
+  gg.strokeStyle='#7ab8ff';gg.beginPath();O.hist.forEach((p,i)=>i?gg.lineTo(X(p.y),Y(p.n-p.d)):gg.moveTo(X(p.y),Y(p.n-p.d)));gg.stroke();
+  gg.fillStyle=cs.getPropertyValue('--red');for(const y of O.cols)gg.fillRect(X(y)-1,h-24,2,6);
+}
+/* energía de un fragmento (esfera de aluminio) */
+function energy(){
+  const dmm=Math.pow(10,(+$('#dSl').value)/50)*1, v=+$('#vSl').value*1000;
+  const r=dmm/2000, m=2700*4/3*Math.PI*r*r*r, E=0.5*m*v*v, vc=Math.sqrt(2*E/1000)*3.6;
+  $('#dOut').textContent=dmm<10?nf(dmm,1)+' mm':nf(dmm/10,1)+' cm';
+  $('#vOut').textContent=nf(v/1000)+' km/s';
+  const Et=E<1e3?nf(E,0)+' J':E<1e6?nf(E/1e3,1)+' kJ':nf(E/1e6,1)+' MJ';
+  const ms=m<1e-3?nf(m*1e6,0)+' mg':m<1?nf(m*1e3,1)+' g':nf(m,2)+' kg';
+  $('#eOut').innerHTML=`Masa (aluminio): <b>${ms}</b>. Energía cinética: <b>${Et}</b>.<br>Es como un auto de 1.000 kg a <b>${vc<1?nf(vc,2):nf(vc,0)} km/h</b>${vc>300?' (más rápido que cualquier auto)':''}. La energía crece con el cuadrado de la rapidez.`;
+}
+$('#dSl').oninput=energy;$('#vSl').oninput=energy;
+
+/* ================= bucle ================= */
+function fitAll(){fit(sky);fit(oc);clearExpo();drawGraph();}
+addEventListener('resize',fitAll);
+let gAcc=0;
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;T+=dt;
+  if(tab==='cielo'){ if(expoClear){expoClear=false;const e=sk.expo;sk.expo=false;drawSky(now);sk.expo=e;} stepSats(dt); drawSky(now);}
+  else{ if(O.run){O.acc+=dt;while(O.acc>=0.5){O.acc-=0.5;yearStep();}} drawOrb(dt); gAcc+=dt; if(gAcc>0.25){gAcc=0;drawGraph();}}
+  requestAnimationFrame(loop);
+}
+oReset(); setGlow(0); setSat(2); setL(3000); energy(); fitAll(); requestAnimationFrame(loop);
+window.CIELO={setTab,setGlow,setSat,setExpo,setShield:v=>{sk.shield=v;$('#shield').checked=v;clearExpo();},
+  setL,mitig:v=>{O.mitig=v;$('#mitig').checked=v;syncO();},nocol:v=>{O.nocol=v;$('#nocol').checked=v;},reset:oReset,asat:()=>$('#oAsat').click(),
+  toggle:()=>{if(tab==='orbita')$('#oPlay').click();},frag:(d,v)=>{$('#dSl').value=Math.round(50*Math.log10(d));$('#vSl').value=v;energy();}};
+})();
+</script>
+<script>
+/* ===== KIT común de simuladores (El Universo) =====
+   Perfiles proyectar/explorar, modo claro (L), paneles (P), secuencias (S),
+   pantalla negra para que el curso se comprometa (V, B o .), ayuda (?), pantalla completa (F). */
+(function(){
+'use strict';
+const H=document.documentElement;
+const st={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+const KIT=window.KIT={cfg:null,proy:true,light:false,clean:true,asking:false,seq:0,step:-1};
+const el=(t,a,h)=>{const e=document.createElement(t);if(a)for(const k in a)e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e;};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const BASEKEYS=[['I','Proyectar (todo el curso) o explorar (cada estudiante)'],['L','Modo claro, solo para salas muy iluminadas'],
+  ['P','Mostrar u ocultar los paneles'],['S','Abrir o cerrar las secuencias'],['[ ]','Paso anterior o siguiente de la secuencia'],
+  ['V, B o .','Pantalla negra con la pregunta: el curso se compromete antes de ver'],['F','Pantalla completa'],['?','Esta ayuda'],['Esc','Cerrar lo que esté abierto']];
+KIT.init=function(cfg){
+  KIT.cfg=cfg;const id=cfg.id||'sim';
+  KIT.proy=(st.get(id+'-perfil')||cfg.profile||'proy')==='proy';
+  KIT.light=st.get(id+'-tema')==='claro';
+  KIT.clean=!(!KIT.proy&&cfg.panelsOpenInd);
+  /* barra */
+  const bar=el('div',{id:'kitbar',role:'toolbar','aria-label':'Herramientas del simulador'});
+  if(cfg.barPos)cfg.barPos.split(' ').forEach(c=>bar.classList.add('kit-'+c));
+  bar.innerHTML='<div class="kseg" role="group" aria-label="Perfil"><button data-k="proy" title="Proyectar (I)">Proyectar</button><button data-k="ind" title="Explorar (I)">Explorar</button></div>'+
+    (cfg.model?'<div class="kseg" role="group" aria-label="Modelo"><button data-m="0" title="Modelo (M)">'+esc(cfg.model.labels[0])+'</button><button data-m="1" title="Modelo (M)">'+esc(cfg.model.labels[1])+'</button></div>':'')+
+    '<button data-k="panels" title="Paneles (P)">▤<span class="klong"> Paneles</span></button>'+
+    (cfg.seqs&&cfg.seqs.length?'<button data-k="seq" title="Secuencias (S)">☰<span class="klong"> Secuencias</span></button>':'')+
+    '<button data-k="light" title="Modo claro (L)">☼<span class="klong"> Claro</span></button><button data-k="help" title="Ayuda (?)">?</button>';
+  if(cfg.mount){const m=typeof cfg.mount==='string'?document.querySelector(cfg.mount):cfg.mount;bar.classList.add('kit-inline');m.appendChild(bar);}else document.body.appendChild(bar);
+  const note=el('div',{id:'kitnote','aria-live':'polite'});document.body.appendChild(note);
+  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+    if(k==='proy'||k==='ind')KIT.setProfile(k==='proy');else if(k==='panels')KIT.setPanels(KIT.clean);
+    else if(k==='seq')KIT.toggleSeq();else if(k==='light')KIT.setLight(!KIT.light);else if(k==='help')KIT.toggleHelp();
+    else if(b.dataset.m!=null){cfg.model.set(+b.dataset.m);KIT.syncModel();}});
+  /* secuencias */
+  if(cfg.seqs&&cfg.seqs.length){
+    const d=el('aside',{id:'kitseq','aria-label':'Secuencias de clase'});
+    d.innerHTML='<header><h2>Secuencias de clase</h2><button class="kbtn" data-x="1" aria-label="Cerrar">✕</button></header><div class="ktabs"></div><div class="kintro"></div><ol></ol>'+
+      '<div class="kfoot">«Preparar» deja la pantalla lista para ese paso. «Pantalla negra» muestra solo la pregunta. Teclas: [ y ] para cambiar de paso.</div>';
+    document.body.appendChild(d);
+    d.querySelector('[data-x]').onclick=()=>KIT.toggleSeq(false);
+    const tabs=d.querySelector('.ktabs');
+    cfg.seqs.forEach((s,i)=>{const b=el('button',{},esc(s.name));b.onclick=()=>{KIT.seq=i;KIT.step=-1;KIT.renderSeq();};tabs.appendChild(b);});
+    d.querySelector('ol').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;
+      const b=e.target.closest('button');if(b&&b.dataset.a==='prep'){KIT.goStep(i,true);}else if(b&&b.dataset.a==='ask'){KIT.goStep(i,false);KIT.setAsking(true);}else{KIT.step=i;KIT.renderSeq();}});
+    KIT.renderSeq();
+  }
+  /* pantalla negra, ayuda, aviso */
+  document.body.appendChild(el('div',{id:'kitask','aria-live':'polite'}));
+  const hp=el('div',{id:'kithelp',role:'dialog','aria-label':'Teclas'});
+  const rows=a=>a.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('');
+  hp.innerHTML='<div class="kbox"><h2 style="margin:0 0 6px;font-size:18px">'+esc(cfg.title||'Teclas')+'</h2>'+(cfg.about?'<p style="margin:0 0 8px">'+cfg.about+'</p>':'')+
+    (cfg.keys&&cfg.keys.length?'<h3>Este simulador</h3><table>'+rows(cfg.keys)+'</table>':'')+'<h3>Todos los simuladores</h3><table>'+rows(BASEKEYS)+'</table>'+
+    '<p style="margin:10px 0 0;opacity:.7;font-size:12.5px">Funciona sin internet. Un control remoto de presentaciones sirve: su botón de pantalla negra (B o .) activa la pregunta.</p>'+
+    '<p style="margin:10px 0 0"><button class="kbtn" style="all:unset;cursor:pointer;padding:8px 12px;border-radius:8px;background:#ffd66b;color:#141414;font-weight:700">Cerrar</button></p></div>';
+  hp.addEventListener('click',e=>{if(e.target===hp||e.target.closest('button'))KIT.toggleHelp(false);});
+  document.body.appendChild(hp);
+  const hint=el('div',{id:'kithint'},'? teclas · S secuencias · P paneles · L modo claro');document.body.appendChild(hint);
+  const hideHint=()=>hint.classList.add('off');setTimeout(hideHint,12000);addEventListener('keydown',hideHint,{once:true});addEventListener('pointerdown',hideHint,{once:true});
+  /* teclas */
+  document.addEventListener('keydown',e=>{
+    if(e.target.closest&&e.target.closest('input[type=text],input[type=number],textarea,select,[contenteditable]'))return;
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    const k=e.key,low=k.length===1?k.toLowerCase():k;
+    if(KIT.asking&&!(low==='v'||low==='b'||k==='.'||k==='Escape'))return;
+    let done=true;
+    if(low==='v'||low==='b'||k==='.')KIT.setAsking(!KIT.asking);
+    else if(low==='l')KIT.setLight(!KIT.light);
+    else if(low==='p')KIT.setPanels(KIT.clean);
+    else if(low==='i')KIT.setProfile(!KIT.proy);
+    else if(low==='s'&&cfg.seqs)KIT.toggleSeq();
+    else if(k===']'&&cfg.seqs)KIT.goStep(Math.min(KIT.step+1,cfg.seqs[KIT.seq].steps.length-1),true);
+    else if(k==='['&&cfg.seqs)KIT.goStep(Math.max(KIT.step-1,0),true);
+    else if(low==='m'&&cfg.model){cfg.model.set(1-cfg.model.get());KIT.syncModel();}
+    else if(low==='f')KIT.full();
+    else if(k==='?')KIT.toggleHelp();
+    else if(k==='Escape'){KIT.toggleHelp(false);KIT.toggleSeq(false);KIT.setAsking(false);}
+    else done=false;
+    if(done){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
+  KIT.setProfile(KIT.proy,true);KIT.setLight(KIT.light,true);KIT.setPanels(!KIT.clean,true);KIT.syncModel();
+};
+KIT.setProfile=function(p,init){KIT.proy=p;H.classList.toggle('kit-proy',p);H.classList.toggle('kit-ind',!p);
+  document.querySelectorAll('#kitbar [data-k=proy],#kitbar [data-k=ind]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k==='proy')===p));
+  st.set(KIT.cfg.id+'-perfil',p?'proy':'ind');
+  if(!init&&KIT.cfg.panelsOpenInd)KIT.setPanels(!p);
+  KIT.cfg.onProfile&&KIT.cfg.onProfile(p,init);fire();};
+KIT.setLight=function(l,init){KIT.light=l;H.classList.toggle('kit-light',l);st.set(KIT.cfg.id+'-tema',l?'claro':'oscuro');
+  const b=document.querySelector('#kitbar [data-k=light]');if(b){b.setAttribute('aria-pressed',l);b.innerHTML=l?'☾<span class="klong"> Oscuro</span>':'☼<span class="klong"> Claro</span>';}
+  KIT.cfg.onTheme&&KIT.cfg.onTheme(l,init);fire();};
+KIT.setPanels=function(show,init){KIT.clean=!show;H.classList.toggle('kit-clean',!show);
+  const b=document.querySelector('#kitbar [data-k=panels]');if(b)b.setAttribute('aria-pressed',show);
+  KIT.cfg.onPanels&&KIT.cfg.onPanels(show,init);fire();};
+KIT.note=function(html){const n=document.getElementById('kitnote');if(!n)return;n.innerHTML=html||'';n.classList.toggle('on',!!html);};
+KIT.syncModel=function(){const m=KIT.cfg.model;if(!m)return;const v=m.get();document.querySelectorAll('#kitbar [data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===v));};
+KIT.toggleSeq=function(on){const d=document.getElementById('kitseq');if(!d)return;d.classList.toggle('on',on==null?!d.classList.contains('on'):on);};
+KIT.toggleHelp=function(on){const d=document.getElementById('kithelp');d.classList.toggle('on',on==null?!d.classList.contains('on'):on);};
+KIT.question=function(){const s=KIT.cfg.seqs&&KIT.cfg.seqs[KIT.seq];const p=s&&s.steps[KIT.step];return (p&&p.q)||KIT.cfg.ask||'¿Qué crees que va a pasar? Escríbelo antes de mirar.';};
+KIT.setAsking=function(on,q){KIT.asking=on;const a=document.getElementById('kitask');
+  a.innerHTML='<div>'+esc(q||KIT.question())+'<small>Escribe tu respuesta y por qué. V, B o . para volver.</small></div>';a.classList.toggle('on',on);
+  KIT.cfg.onAsk&&KIT.cfg.onAsk(on);};
+KIT.goStep=function(i,prep){KIT.step=i;const s=KIT.cfg.seqs[KIT.seq].steps[i];KIT.setAsking(false);if(prep&&s&&s.prep)s.prep();KIT.renderSeq();};
+KIT.renderSeq=function(){const d=document.getElementById('kitseq');if(!d)return;const s=KIT.cfg.seqs[KIT.seq];
+  d.querySelectorAll('.ktabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===KIT.seq));
+  d.querySelector('.kintro').innerHTML=s.intro||'';
+  d.querySelector('ol').innerHTML=s.steps.map((p,i)=>'<li data-i="'+i+'" class="'+(i===KIT.step?'on':'')+'"><b>'+p.t+'</b>'+p.d+
+    ((p.prep||p.q)?'<div class="kacts">'+(p.prep?'<button class="kbtn kprep" data-a="prep">Preparar</button>':'')+(p.q?'<button class="kbtn" data-a="ask">Pantalla negra</button>':'')+'</div>':'')+'</li>').join('');
+  const on=d.querySelector('li.on');if(on)on.scrollIntoView({block:'nearest'});};
+KIT.full=function(){if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen&&document.exitFullscreen();};
+function fire(){dispatchEvent(new Event('resize'));}
+})();
+
+</script>
+<script>
+(function(){
+const C=window.CIELO;
+document.addEventListener('keydown',e=>{ if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const k=e.key.toLowerCase();
+  if(k==='1'){C.setTab('cielo');C.setGlow(0);} else if(k==='2'){C.setTab('cielo');C.setGlow(35);} else if(k==='3'){C.setTab('cielo');C.setGlow(62);} else if(k==='4'){C.setTab('cielo');C.setGlow(92);}
+  else if(k==='o') C.setTab('orbita'); else if(k==='c') C.setTab('cielo');
+  else if(e.code==='Space'){e.preventDefault();C.toggle();} else if(k==='r') C.reset(); });
+KIT.init({id:'cielo-perdido',title:'El cielo que perdimos',mount:'header',
+  about:'Dos capas del mismo problema. Cielo: cuántas estrellas se ven según la luz de la ciudad y cuántos satélites cruzan. Basura orbital: un modelo de juguete del síndrome de Kessler (cada choque fabrica más fragmentos) y la energía de un fragmento. Nace de la ficha «Primero dejamos de necesitar el cielo».',
+  keys:[['1 2 3 4','Cielo oscuro, rural, suburbano, urbano'],['C / O','Cielo / Basura orbital'],['Espacio','Pausar el modelo orbital'],['R','Reiniciar el modelo orbital']],
+  onTheme:l=>{document.documentElement.setAttribute('data-theme',l?'light':'dark');},
+  onPanels:()=>{setTimeout(()=>dispatchEvent(new Event('resize')),60);},
+  ask:'¿Cuántas estrellas crees que se ven esta noche desde tu casa?',
+  seqs:[
+   {name:'Sociocientífico',intro:'Una pérdida que casi nadie reclama. Tres capas: física, perceptual y cultural.',steps:[
+    {t:'Desde tu casa',d:'Cada estudiante estima cuántas estrellas ve desde su casa una noche despejada.',q:'¿Cuántas estrellas se ven esta noche desde tu casa?',prep:()=>{C.setTab('cielo');C.setGlow(92);}},
+    {t:'El mismo cielo, cuatro veces',d:'Bajar la luz de la ciudad de urbano a oscuro. Desde la cordillera o el desierto se ven miles; en la ciudad, unas decenas.',prep:()=>{C.setGlow(0);}},
+    {t:'Hay ley',d:'Chile tiene una norma lumínica (DS 1/2022 del Ministerio del Medio Ambiente) vigente en todo el país desde octubre de 2024. Activar las luminarias apantalladas en el cielo suburbano.',prep:()=>{C.setGlow(62);C.setShield(true);}},
+    {t:'La pregunta',d:'Si existe la norma, ¿por qué casi nadie sabe que perdió algo? ¿Qué tendría que pasar para que se cumpla?',q:'Si existe la norma, ¿por qué casi nadie sabe que perdió el cielo?',prep:()=>C.setShield(false)},
+    {t:'Posturas',d:'Cada grupo defiende una postura (municipio, observatorio, comercio, vecinos) con al menos una prueba y una objeción.'}
+   ]},
+   {name:'Modelización',intro:'El síndrome de Kessler: un modelo de retroalimentación positiva.',steps:[
+    {t:'El bucle',d:'Choque → más fragmentos → más blancos → más choques. Dibujar el bucle en la pizarra antes de ver el modelo.',prep:()=>{C.setTab('orbita');C.reset();}},
+    {t:'¿Y si nunca chocaran?',d:'Activar «¿Y si nunca chocaran?». La basura crece solo por los satélites que no se retiran. ¿Qué forma tiene la curva?',prep:()=>{C.reset();C.nocol(true);}},
+    {t:'Con choques',d:'Quitar esa opción y subir a 6.000 lanzamientos sin retirar satélites. ¿Cuándo la curva se dispara?',prep:()=>{C.reset();C.nocol(false);C.setL(6000);C.mitig(false);}},
+    {t:'Detener los lanzamientos',d:'Cuando la basura ya es mucha, poner lanzamientos en «Ninguno». ¿Se detiene el crecimiento? Si no, el bucle ya se alimenta solo.',prep:()=>{C.setL(0);}},
+    {t:'Qué hace un modelo',d:'Este modelo no predice años: muestra una forma (un umbral y una curva que se dispara). ¿Para qué sirve entonces: predecir, explicar o decidir?',prep:()=>{C.setL(3000);C.mitig(true);}}
+   ]},
+   {name:'Indagación',intro:'Auditar cifras con física: el tornillo que es un proyectil.',steps:[
+    {t:'Predecir',d:'Un fragmento de 1 cm choca a 10 km/s. ¿Con qué se compara su energía: una pelota de tenis, un auto, un camión?',q:'Un fragmento de 1 cm a 10 km/s: ¿pelota, auto o camión?',prep:()=>{C.setTab('orbita');C.frag(10,10);}},
+    {t:'Calcular',d:'E = ½·m·v². Con aluminio, 1 cm pesa cerca de 1,4 g. Calcular a mano y comparar con el panel.'},
+    {t:'Variar la rapidez',d:'Bajar la rapidez a la mitad. ¿La energía baja a la mitad? Comprobar que baja a la cuarta parte.',prep:()=>C.frag(10,5)},
+    {t:'Auditar una fuente',d:'Un video decía «12.900.000 kg equivalen a 2.580 autos». Recalcular con autos de 1.400 kg (son unos 9.000). ¿Qué más conviene verificar antes de creerle a un video?',prep:()=>C.frag(10,10)}
+   ]},
+   {name:'Historia y NdC',intro:'Lo que el cielo fue y lo que la ciencia necesita de él.',steps:[
+    {t:'Calendario y brújula',d:'Por miles de años el cielo fue calendario y orientación. En Chile el cinturón de Orión se llama «las Tres Marías». ¿Qué otros nombres del cielo conocen en sus familias?',prep:()=>{C.setTab('cielo');C.setGlow(0);}},
+    {t:'La foto de 30 segundos',d:'Activar la foto de 30 segundos con los satélites de 2035. Así se ven las rayas que arruinan imágenes de telescopios como el Observatorio Vera C. Rubin, en Chile.',prep:()=>{C.setSat(3);C.setExpo(true);}},
+    {t:'¿Quién decide?',d:'Los satélites los lanzan empresas de pocos países, pero el cielo es de todos. ¿Quién debería poner las reglas?',prep:()=>{C.setExpo(false);C.setSat(2);}}
+   ]}
+  ]});
+})();
+
+</script>
+</body>
+</html>

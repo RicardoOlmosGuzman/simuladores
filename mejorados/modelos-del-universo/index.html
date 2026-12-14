@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tres modelos del universo · Animaciones para clases</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #080e19;
+    --panel: #101a2a;
+    --panel2: #0b1422;
+    --line: #26364e;
+    --text: #f2f6fc;
+    --muted: #a7b5ca;
+    --cyan: #65d9e8;
+    --gold: #ffd071;
+    --coral: #ff887d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse at 50% -20%, #1b3150 0%, var(--bg) 58%);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.45;
+  }
+  .page { max-width: 1600px; margin: 0 auto; padding: 28px clamp(14px, 2.5vw, 38px) 28px; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+  .eyebrow { color: var(--cyan); text-transform: uppercase; letter-spacing: .17em; font-size: .72rem; font-weight: 800; margin: 0 0 8px; }
+  h1 { margin: 0; font-size: clamp(1.8rem, 3.1vw, 3.15rem); line-height: 1.05; letter-spacing: -.04em; }
+  .intro { max-width: 760px; color: var(--muted); margin: 12px 0 0; font-size: clamp(.95rem, 1.2vw, 1.08rem); }
+  .schematic { flex: 0 0 auto; border: 1px solid #31415a; color: #cad7e9; padding: 9px 12px; border-radius: 999px; font-size: .76rem; background: #0d1726b8; white-space: nowrap; }
+  .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; padding: 12px 14px; margin: 22px 0 20px; border: 1px solid #293950; background: #0c1523d9; border-radius: 16px; }
+  button { font: inherit; cursor: pointer; border: 1px solid #405774; color: var(--text); background: #18273a; border-radius: 10px; padding: 9px 13px; font-weight: 700; transition: background .15s, transform .15s; }
+  button:hover { background: #223751; }
+  button:active { transform: translateY(1px); }
+  button.primary { background: #d4f7fb; border-color: #d4f7fb; color: #09202b; }
+  button.primary:hover { background: #a9edf4; }
+  .speed-control { display: flex; align-items: center; gap: 9px; color: #d2deed; font-size: .88rem; }
+  input[type="range"] { width: 135px; accent-color: var(--cyan); cursor: pointer; }
+  output { color: var(--cyan); font-weight: 800; min-width: 2.2rem; }
+  .check { display: inline-flex; align-items: center; gap: 8px; color: #d2deed; font-size: .88rem; cursor: pointer; }
+  input[type="checkbox"] { accent-color: var(--cyan); width: 16px; height: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+  .card { min-width: 0; background: linear-gradient(180deg, #111d2e 0%, #0d1725 100%); border: 1px solid #293950; border-radius: 20px; overflow: hidden; box-shadow: 0 18px 42px #00000026; }
+  .card-head { padding: 17px 18px 10px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .number { color: #7188a5; font-size: .7rem; letter-spacing: .12em; font-weight: 800; display: block; margin-bottom: 3px; }
+  h2 { margin: 0; font-size: clamp(1.2rem, 1.7vw, 1.55rem); letter-spacing: -.025em; }
+  .date { color: #a4b4ca; font-size: .76rem; margin-top: 4px; }
+  .model-tag { font-size: .67rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; border-radius: 7px; padding: 6px 8px; white-space: nowrap; margin-top: 4px; }
+  .pt .model-tag { color: #ffd98b; background: #49381e70; border: 1px solid #78603a; }
+  .br .model-tag { color: #9be9f0; background: #173c4770; border: 1px solid #2f6975; }
+  .co .model-tag { color: #c1b3ff; background: #30275170; border: 1px solid #5d4d91; }
+  .stage { margin: 0 10px; border-radius: 13px; overflow: hidden; background: #07101d; border: 1px solid #26364e; }
+  .stage svg { width: 100%; height: auto; display: block; aspect-ratio: 440 / 300; }
+  .motion-label { padding: 10px 17px 2px; color: #d9e5f5; font-size: .84rem; min-height: 48px; }
+  .motion-label strong { color: #fff; }
+  .legend { padding: 8px 17px 0; display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; font-size: .71rem; border: 1px solid #2b3d54; border-radius: 999px; color: #c4d2e5; background: #101c2c; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+  .concept { margin: 13px 17px 17px; padding-top: 11px; border-top: 1px solid #293950; color: #aebed2; font-size: .83rem; }
+  .concept b { color: #eaf3ff; }
+  .bottom-note { margin-top: 20px; padding: 15px 17px; border: 1px solid #293950; background: #0d1725c7; border-radius: 14px; display: flex; gap: 12px; align-items: flex-start; color: #b7c6d9; font-size: .89rem; }
+  .bottom-note .bulb { font-size: 1.1rem; line-height: 1.2; }
+  .bottom-note strong { color: #eff7ff; }
+  footer { margin-top: 18px; color: #7f91aa; display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; font-size: .76rem; }
+  .status { margin-left: auto; color: #8ea1ba; font-size: .8rem; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } .card { max-width: 760px; width: 100%; margin: 0 auto; } .card-head { padding-left: 20px; padding-right: 20px; } .motion-label, .legend { padding-left: 20px; padding-right: 20px; } .concept { margin-left: 20px; margin-right: 20px; } }
+  @media (max-width: 680px) { .page { padding: 20px 12px; } header { align-items: flex-start; flex-direction: column; gap: 12px; } .toolbar { gap: 12px; } .status { width: 100%; margin-left: 0; } .speed-control { width: 100%; } input[type="range"] { flex: 1; max-width: 250px; } .model-tag { display: none; } }
+  .strip{margin:8px 10px 0;border-radius:10px;overflow:hidden;border:1px solid #26364e;display:none}
+  .strip svg{width:100%;height:auto;display:block;aspect-ratio:440/120}
+  .strip p{margin:0;padding:4px 8px;font-size:.72rem;color:#a7b5ca;background:#0b1422}
+  html.m-strip .strip{display:block}
+  .venusbox{display:none} html.m-venus .venusbox{display:inline}
+  #matrix{position:fixed;inset:0;z-index:800;background:rgba(3,8,16,.94);display:none;overflow:auto;padding:4vh 4vw}
+  #matrix.on{display:block}
+  #matrix h2{font-size:clamp(1.3rem,2.4vw,2.2rem);margin:0 0 6px}
+  #matrix p{color:#a7b5ca;margin:0 0 12px}
+  #matrix table{border-collapse:collapse;width:100%;font-size:clamp(14px,1.6vw,24px)}
+  #matrix th,#matrix td{border:1px solid #2b3d54;padding:.45em .6em;text-align:left}
+  #matrix thead th{background:#101a2a}
+  #matrix td{text-align:center;cursor:pointer;font-weight:800;width:14%}
+  #matrix td.c1{background:#173d2a;color:#9df0b8}#matrix td.c2{background:#3d3517;color:#ffe08a}#matrix td.c3{background:#3d1a1a;color:#ff9c94}#matrix td.c4{color:#8ea1ba}
+  #matrix .mxbar{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  html.kit-proy .page{max-width:none;padding:12px 14px}
+  html.kit-proy header .intro,html.kit-proy .eyebrow{display:none}
+  html.kit-proy h1{font-size:clamp(1.4rem,2.2vw,2.2rem)}
+  html.kit-proy .motion-label{font-size:1.05rem}
+  html.kit-clean .toolbar,html.kit-clean .legend,html.kit-clean .concept,html.kit-clean .bottom-note,html.kit-clean footer{display:none}
+  html.kit-clean header{margin-bottom:8px}
+  html.kit-light body{background:#f4f6f9;color:#111}
+  html.kit-light .card{background:#fff;border-color:#c9d2dd}
+  html.kit-light .stage svg,html.kit-light .strip svg{filter:invert(1) hue-rotate(180deg)}
+  html.kit-light .motion-label,html.kit-light .motion-label strong,html.kit-light h1,html.kit-light h2{color:#111}
+  html.kit-light .concept,html.kit-light .intro,html.kit-light .date{color:#333}
+  html.kit-light .toolbar,html.kit-light .bottom-note{background:#fff;border-color:#c9d2dd;color:#111}
+  html.kit-light .speed-control,html.kit-light .check{color:#222}
+  @media (max-height:460px) and (orientation:landscape){
+    .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}
+    .card{max-width:none!important}
+    .page{padding:6px!important} header{display:none}
+    .motion-label,.legend,.concept,.card-head .date{display:none}
+    .card-head{padding:6px 8px 4px!important} h2{font-size:1rem}
+    .toolbar{margin:6px 0;padding:6px;gap:6px 10px}
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+</style>
+<style>
+/* ===== KIT común de simuladores (El Universo) ===== */
+#kitbar{position:fixed;z-index:900;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;
+  padding:5px;border-radius:12px;background:rgba(6,12,22,.82);border:1px solid rgba(180,200,230,.22);
+  font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e8eef6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .3s}
+#kitbar.kit-inline{position:static;transform:none;display:inline-flex;flex-wrap:wrap;margin-top:8px;padding:3px;background:rgba(255,255,255,.05)}
+html.kit-proy #kitbar.kit-inline{opacity:1}
+#kitnote{position:fixed;z-index:890;left:50%;top:64px;transform:translateX(-50%);max-width:min(720px,80vw);display:none;text-align:center;
+  background:rgba(40,28,0,.88);color:#ffe9a8;border:1px solid #ffd66b;border-radius:10px;padding:8px 14px;font:600 14px/1.35 system-ui,sans-serif}
+#kitnote.on{display:block}
+html.kit-proy #kitnote{font-size:19px}
+html.kit-light #kitnote{background:#fff6d6;color:#3a2a00;border-color:#b58900}
+#kitbar.kit-right{left:auto;right:10px;transform:none}
+#kitbar.kit-left{left:10px;transform:none}
+#kitbar.kit-bottom{top:auto;bottom:10px}
+html.kit-proy #kitbar{opacity:.38}
+html.kit-proy #kitbar:hover,html.kit-proy #kitbar:focus-within{opacity:1}
+#kitbar button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;color:inherit;white-space:nowrap}
+#kitbar button:hover{background:rgba(255,255,255,.10)}
+#kitbar button:focus-visible{outline:2px solid #ffd66b}
+#kitbar .kseg{display:flex;background:rgba(255,255,255,.07);border-radius:9px;padding:2px}
+#kitbar .kseg button{padding:7px 9px}
+#kitbar .kseg button[aria-pressed="true"]{background:#ffd66b;color:#141414}
+html.kit-light #kitbar{background:rgba(255,255,255,.94);color:#111;border-color:rgba(0,0,0,.25)}
+html.kit-light #kitbar button:hover{background:rgba(0,0,0,.07)}
+html.kit-light #kitbar .kseg{background:rgba(0,0,0,.06)}
+html.kit-light #kitbar .kseg button[aria-pressed="true"]{background:#111;color:#fff}
+
+#kitseq{position:fixed;z-index:950;top:0;right:0;bottom:0;width:min(440px,100vw);background:rgba(8,14,26,.97);color:#e8eef6;
+  border-left:1px solid rgba(180,200,230,.25);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s;
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#kitseq.on{transform:none}
+html.kit-light #kitseq{background:#fff;color:#111;border-color:#bbb}
+#kitseq header{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}
+#kitseq header h2{margin:0;font-size:17px;flex:1}
+#kitseq .ktabs{display:flex;flex-wrap:wrap;gap:4px;padding:0 14px 8px}
+#kitseq .ktabs button,#kitseq .kbtn{all:unset;cursor:pointer;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.08);font-weight:600;font-size:13px}
+html.kit-light #kitseq .ktabs button,html.kit-light #kitseq .kbtn{background:rgba(0,0,0,.07)}
+#kitseq .ktabs button[aria-pressed="true"]{background:#ffd66b;color:#141414}
+#kitseq .kintro{padding:0 14px 8px;font-size:13.5px;opacity:.85}
+#kitseq ol{margin:0;padding:0 14px 20px 14px;list-style:none;overflow:auto;flex:1;counter-reset:k}
+#kitseq li{counter-increment:k;border:1px solid rgba(180,200,230,.18);border-radius:10px;padding:10px 12px 10px 40px;margin:0 0 8px;position:relative;cursor:pointer}
+html.kit-light #kitseq li{border-color:#ccc}
+#kitseq li::before{content:counter(k);position:absolute;left:10px;top:10px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-weight:700;font-size:12px}
+html.kit-light #kitseq li::before{background:rgba(0,0,0,.08)}
+#kitseq li.on{border-color:#ffd66b;box-shadow:0 0 0 1px #ffd66b inset}
+#kitseq li b{display:block;margin-bottom:2px}
+#kitseq li .kacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#kitseq .kbtn.kprep{background:#ffd66b;color:#141414}
+#kitseq .kfoot{padding:8px 14px 12px;font-size:12px;opacity:.7;border-top:1px solid rgba(180,200,230,.18)}
+
+#kitask{position:fixed;inset:0;z-index:980;background:#000;color:#fff;display:none;place-items:center;text-align:center;padding:6vh 7vw;
+  font:700 clamp(26px,4.6vw,64px)/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#kitask.on{display:grid}
+#kitask small{display:block;margin-top:4vh;font:500 clamp(13px,1.5vw,20px)/1.3 system-ui,sans-serif;opacity:.55}
+
+#kithelp{position:fixed;inset:0;z-index:990;background:rgba(0,0,0,.6);display:none;place-items:center}
+#kithelp.on{display:grid}
+#kithelp .kbox{background:#0b1424;color:#e8eef6;border-radius:14px;padding:18px 20px;max-width:min(620px,92vw);max-height:86vh;overflow:auto;font:14px/1.45 system-ui,sans-serif}
+html.kit-light #kithelp .kbox{background:#fff;color:#111}
+#kithelp table{border-collapse:collapse;width:100%}
+#kithelp td{padding:4px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top}
+#kithelp td:first-child{white-space:nowrap;font-weight:700}
+#kithelp h3{margin:12px 0 4px;font-size:14px}
+#kithint{position:fixed;z-index:960;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:8px 14px;border-radius:10px;
+  font:600 13px/1.3 system-ui,sans-serif;transition:opacity .6s;pointer-events:none}
+#kithint.off{opacity:0}
+@media (max-width:640px){
+  #kitbar{top:auto;bottom:8px;font-size:12px;padding:3px;gap:3px}
+  #kitbar button{padding:7px 7px}
+  #kitbar .klong{display:none}
+  #kitseq{top:auto;height:72vh;width:100vw;border-left:0;border-top:1px solid rgba(180,200,230,.25);transform:translateY(105%)}
+  #kitseq.on{transform:none}
+}
+@media (max-height:460px) and (orientation:landscape){
+  #kitbar .klong{display:none}
+  #kitbar{top:6px;padding:3px}
+  #kitbar button{padding:6px 7px}
+}
+
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <p class="eyebrow">Física · modelos del cielo</p>
+      <h1>Tres maneras de explicar el universo</h1>
+      <p class="intro">Observa qué queda quieto, qué se mueve y cómo se explica el recorrido de los planetas en los modelos de Ptolomeo, Brahe y Copérnico.</p>
+    </div>
+    <div class="schematic">Esquema · no a escala · mismo reloj en los tres</div>
+  </header>
+
+  <section class="toolbar" aria-label="Controles de animación">
+    <button type="button" id="playPause" class="primary" aria-pressed="false">Ⅱ Pausar</button>
+    <button type="button" id="reset">↺ Reiniciar</button>
+    <label class="speed-control" for="speed">Velocidad <input id="speed" type="range" min="0.25" max="4" step="0.25" value="1"><output id="speedValue" for="speed">1×</output></label>
+    <label class="check"><input id="chk-trails" type="checkbox" checked> Estela de Marte (E)</label>
+    <label class="check"><input id="chk-strip" type="checkbox"> Marte visto desde la Tierra (D)</label>
+    <label class="check"><input id="chk-venus" type="checkbox"> Venus vista desde la Tierra (N)</label>
+    <label class="check"><input id="chk-parallax" type="checkbox"> Estrella cercana (A)</label>
+    <button type="button" id="mxBtn">Matriz de pruebas (X)</button>
+    <span class="status" id="status" aria-live="polite">Año 1</span>
+  </section>
+
+  <main class="grid">
+    <article class="card pt">
+      <div class="card-head">
+        <div><span class="number">MODELO 01</span><h2>Ptolomeo</h2><div class="date">Almagesto · cerca del año 150</div></div>
+        <span class="model-tag">Geocéntrico</span>
+      </div>
+      <div class="stage"><svg id="svg-pt" viewBox="0 0 440 300" role="img" aria-label="La Tierra permanece en el centro; el Sol y la Luna giran alrededor de ella y Marte se mueve sobre un epiciclo cuyo centro recorre un deferente."></svg></div>
+      <div class="strip"><svg id="strip-pt" viewBox="0 0 440 120" role="img" aria-label="Dirección de Marte vista desde la Tierra, contra las constelaciones, en los últimos tres años"></svg><p>Marte visto desde la Tierra contra las constelaciones (abajo, hace 3 años). En rojo, cuando retrocede.</p></div>
+      <div class="motion-label"><strong>La Tierra está quieta en el centro.</strong> Venus y Marte recorren epiciclos; el de Venus va siempre entre la Tierra y el Sol. El planeta recorre un círculo pequeño que se desplaza sobre otro círculo mayor.</div>
+      <div class="legend">
+        <span class="pill"><i class="dot" style="background:#7fc9ff"></i>Tierra</span><span class="pill"><i class="dot" style="background:#d5dce8"></i>Luna</span><span class="pill"><i class="dot" style="background:#ffd071"></i>Sol</span><span class="pill"><i class="dot" style="background:#f7b85f"></i>Venus (epiciclo)</span><span class="pill"><i class="dot" style="background:#ff756c"></i>Marte (epiciclo)</span>
+      </div>
+      <p class="concept"><b>Idea clave:</b> deferente + epiciclo. La esfera de las estrellas también gira alrededor de la Tierra.</p>
+    </article>
+
+    <article class="card br">
+      <div class="card-head">
+        <div><span class="number">MODELO 02</span><h2>Brahe</h2><div class="date">Modelo de Tycho Brahe · 1588</div></div>
+        <span class="model-tag">Geoheliocéntrico</span>
+      </div>
+      <div class="stage"><svg id="svg-br" viewBox="0 0 440 300" role="img" aria-label="La Tierra está fija en el centro; la Luna y el Sol giran alrededor de la Tierra, mientras los demás planetas giran alrededor del Sol en movimiento."></svg></div>
+      <div class="strip"><svg id="strip-br" viewBox="0 0 440 120" role="img" aria-label="Dirección de Marte vista desde la Tierra, contra las constelaciones, en los últimos tres años"></svg><p>Marte visto desde la Tierra contra las constelaciones (abajo, hace 3 años). En rojo, cuando retrocede.</p></div>
+      <div class="motion-label"><strong>La Tierra sigue inmóvil.</strong> El Sol gira alrededor de ella y los demás planetas giran alrededor del Sol.</div>
+      <div class="legend">
+        <span class="pill"><i class="dot" style="background:#7fc9ff"></i>Tierra</span><span class="pill"><i class="dot" style="background:#d5dce8"></i>Luna</span><span class="pill"><i class="dot" style="background:#ffd071"></i>Sol</span><span class="pill"><i class="dot" style="background:#ff756c"></i>Planetas</span>
+      </div>
+      <p class="concept"><b>Idea clave:</b> el Sol transporta a los planetas en su recorrido alrededor de una Tierra inmóvil.</p>
+    </article>
+
+    <article class="card co">
+      <div class="card-head">
+        <div><span class="number">MODELO 03</span><h2>Copérnico</h2><div class="date">De revolutionibus · 1543</div></div>
+        <span class="model-tag">Heliocéntrico</span>
+      </div>
+      <div class="stage"><svg id="svg-co" viewBox="0 0 440 300" role="img" aria-label="El Sol permanece en el centro; Mercurio, Venus, Tierra, Marte, Júpiter y Saturno orbitan alrededor del Sol, y la Luna orbita alrededor de la Tierra."></svg></div>
+      <div class="strip"><svg id="strip-co" viewBox="0 0 440 120" role="img" aria-label="Dirección de Marte vista desde la Tierra, contra las constelaciones, en los últimos tres años"></svg><p>Marte visto desde la Tierra contra las constelaciones (abajo, hace 3 años). En rojo, cuando retrocede.</p></div>
+      <div class="motion-label"><strong>El Sol está en el centro.</strong> La Tierra gira sobre sí misma y orbita el Sol; la Luna orbita la Tierra.</div>
+      <div class="legend">
+        <span class="pill"><i class="dot" style="background:#ffd071"></i>Sol</span><span class="pill"><i class="dot" style="background:#aeb9c8"></i>Mercurio</span><span class="pill"><i class="dot" style="background:#f7b85f"></i>Venus</span><span class="pill"><i class="dot" style="background:#7fc9ff"></i>Tierra + Luna</span><span class="pill"><i class="dot" style="background:#ff756c"></i>Marte</span><span class="pill"><i class="dot" style="background:#d8b18b"></i>Júpiter</span><span class="pill"><i class="dot" style="background:#d9cc91"></i>Saturno</span>
+      </div>
+      <p class="concept"><b>Idea clave:</b> los planetas orbitan el Sol; los más cercanos se mueven más rápido. Copérnico también conservó epiciclos pequeños para ajustar sus predicciones.</p>
+    </article>
+  </main>
+
+  <aside class="bottom-note"><span class="bulb">✦</span><div><strong>Pregunta para la clase:</strong> ¿Qué objeto está en el centro de cada modelo? ¿En cuál el Sol se mueve alrededor de la Tierra y en cuál la Tierra se mueve alrededor del Sol?</div></aside>
+  <footer><span>Basado en las “Tarjetas de modelos — Clase 2” adjuntas.</span><span>Las distancias, tamaños y velocidades son esquemáticos; no representan proporciones reales.</span></footer>
+</div>
+
+<section id="matrix" aria-label="Matriz de pruebas">
+  <h2>¿Qué modelo explica cada prueba?</h2>
+  <p>Toca una celda para cambiarla: E explica · △ condicional · N no explica · · no decide. Se guarda en este navegador.</p>
+  <table><thead><tr><th>Prueba</th><th>Ptolomeo</th><th>Copérnico</th><th>Brahe</th></tr></thead><tbody id="mxBody"></tbody></table>
+  <div class="mxbar"><button id="mxRef">Mostrar la propuesta (Sobres de pruebas, Clase 2)</button><button id="mxClear">Borrar</button><button id="mxClose" class="primary">Cerrar (X)</button></div>
+</section>
+<script>
+(() => {
+'use strict';
+document.getElementById('mxBtn')&&0;
+const NS='http://www.w3.org/2000/svg', CX=220, CY=150, TAU=Math.PI*2;
+const C={sun:'#ffd071',moon:'#d5dce8',earth:'#7fc9ff',mercury:'#aeb9c8',venus:'#f7b85f',mars:'#ff756c',jupiter:'#d8b18b',saturn:'#d9cc91',orbit:'#526984'};
+/* períodos reales en años: las tres animaciones comparten el mismo reloj */
+const P={mercury:0.2408,venus:0.6152,earth:1,mars:1.8808,jupiter:11.862,saturn:29.457,moon:1/13.37};
+const A={mercury:0.4,venus:2.3,earth:0,mars:1.25,jupiter:2.8,saturn:4.6};  // fases iniciales
+const ang=(k,t)=>TAU*t/P[k]+(A[k]||0);
+const S=window.MOD={t:0,running:true,speed:1,trails:true,strip:false,venus:false,parallax:false};
+function el(tag,attrs={},parent){const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,String(attrs[k]));if(parent)parent.appendChild(n);return n;}
+const circle=(p,x,y,r,a={})=>el('circle',{cx:x,cy:y,r,...a},p);
+function body(p,r,fill){const g=el('g',{},p);circle(g,0,0,r,{fill,stroke:'#f5fbff','stroke-opacity':'.62','stroke-width':'.8'});circle(g,-r*.28,-r*.3,Math.max(1,r*.25),{fill:'#fff','fill-opacity':'.27'});return g;}
+const setXY=(g,x,y)=>g.setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+const pol=(r,a,cx=CX,cy=CY)=>({x:cx+r*Math.cos(a),y:cy-r*Math.sin(a)});
+function base(svg,prefix,label){
+  svg.innerHTML=`<defs>
+   <radialGradient id="${prefix}-sun"><stop offset="0" stop-color="#fff6ce"/><stop offset=".58" stop-color="#ffd071"/><stop offset="1" stop-color="#f39b3d"/></radialGradient>
+   <radialGradient id="${prefix}-earth" cx="30%" cy="25%"><stop offset="0" stop-color="#b9f2ff"/><stop offset=".46" stop-color="#53b8ed"/><stop offset="1" stop-color="#2367b1"/></radialGradient>
+   <filter id="${prefix}-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+   <rect width="440" height="300" fill="#07101d"/>
+   <circle cx="${CX}" cy="${CY}" r="140" fill="none" stroke="#7c94b6" stroke-opacity=".45" stroke-width="1" stroke-dasharray="2 7"/>
+   <text x="10" y="16" fill="#93a8c3" font-size="9" letter-spacing="1">${label}</text>
+   <g class="stars"></g><g class="orbits" fill="none"></g><g class="trails"></g><g class="bodies"></g><g class="venusbox"></g>`;
+  return {orbits:svg.querySelector('.orbits'),trails:svg.querySelector('.trails'),bodies:svg.querySelector('.bodies'),stars:svg.querySelector('.stars'),vbox:svg.querySelector('.venusbox')};
+}
+function orbit(p,r,col,op=.55,dash='none',cx=CX,cy=CY){return circle(p,cx,cy,r,{fill:'none',stroke:col,'stroke-width':1.3,'stroke-opacity':op,'stroke-dasharray':dash});}
+function stars(p,n,rot){const a=[];for(let i=0;i<n;i++){const t=TAU*i/n;a.push({n:circle(p,0,0,i%3?1:1.6,{fill:'#d1e6ff',opacity:i%2?.7:.95}),t});}return {a,rot};}
+function placeStars(s,t){s.a.forEach(o=>{const q=pol(140-((o.t*7)%3)*3,o.t+(s.rot?t*0.6:0));o.n.setAttribute('cx',q.x);o.n.setAttribute('cy',q.y);});}
+function label(p,txt,col){const t=el('text',{fill:col,'font-size':10,'font-weight':600},p);t.textContent=txt;return t;}
+/* recuadro: Venus vista desde la Tierra */
+function venusBox(p){const g=el('g',{transform:'translate(392 30)'},p);el('rect',{x:-44,y:-24,width:88,height:72,rx:8,fill:'#0b1626',stroke:'#2b3d54'},g);
+  const t=el('text',{x:0,y:-11,'text-anchor':'middle',fill:'#c4d2e5','font-size':8.5},g);t.textContent='Venus desde aquí';
+  const disc=circle(g,0,14,10,{fill:'#20262f'});const lit=el('path',{fill:'#f7d9a0'},g);const sz=el('text',{x:0,y:44,'text-anchor':'middle',fill:'#93a8c3','font-size':7.5},g);
+  return {g,disc,lit,sz};}
+function drawPhase(b,alpha,side,r){/* alpha: ángulo de fase (0 = llena). side: +1 iluminada a la derecha */
+  b.disc.setAttribute('r',r);const k=Math.cos(alpha),rx=Math.abs(k)*r,s=side>0?1:0;
+  const gib=k>0;/* más de la mitad iluminada */
+  b.lit.setAttribute('d',`M0 ${14-r} A${r} ${r} 0 0 ${s} 0 ${14+r} A${rx.toFixed(2)} ${r} 0 0 ${gib?s:1-s} 0 ${14-r}Z`);}
+/* ---------- los tres modelos ---------- */
+const M={};
+function build(){
+  // Ptolomeo
+  let g=base(document.getElementById('svg-pt'),'pt','LA TIERRA QUIETA EN EL CENTRO');
+  M.pt={g,st:stars(g.stars,10,true)};
+  orbit(g.orbits,22,C.moon,.35);orbit(g.orbits,66,C.sun,.5,'4 4');orbit(g.orbits,84,C.mars,.45,'4 4');
+  M.pt.earth=body(g.bodies,10,'url(#pt-earth)');setXY(M.pt.earth,CX,CY);
+  M.pt.moon=body(g.bodies,3.5,C.moon);M.pt.sun=body(g.bodies,7,'url(#pt-sun)');M.pt.sun.setAttribute('filter','url(#pt-glow)');
+  M.pt.vEpi=circle(g.bodies,0,0,24.6,{fill:'none',stroke:C.venus,'stroke-opacity':.7,'stroke-dasharray':'3 3'});
+  M.pt.vLine=el('line',{stroke:C.sun,'stroke-opacity':.35,'stroke-dasharray':'2 4'},g.bodies);
+  M.pt.venus=body(g.bodies,4,C.venus);
+  M.pt.mEpi=circle(g.bodies,0,0,55.1,{fill:'none',stroke:C.mars,'stroke-opacity':.7,'stroke-dasharray':'3 3'});
+  M.pt.mars=body(g.bodies,4.6,C.mars);
+  M.pt.trail=el('path',{fill:'none',stroke:C.mars,'stroke-width':1.8,opacity:.8},g.trails);
+  M.pt.vb=venusBox(g.vbox);
+  // Brahe
+  g=base(document.getElementById('svg-br'),'br','LA TIERRA QUIETA · EL SOL LLEVA A LOS PLANETAS');
+  M.br={g,st:stars(g.stars,10,false)};
+  orbit(g.orbits,22,C.moon,.35);orbit(g.orbits,44,C.sun,.55,'4 4');
+  M.br.earth=body(g.bodies,10,'url(#br-earth)');setXY(M.br.earth,CX,CY);
+  M.br.moon=body(g.bodies,3.5,C.moon);M.br.sunOrbits=el('g',{},g.orbits);
+  M.br.R={mercury:17,venus:32,mars:67,jupiter:84,saturn:96};
+  for(const k in M.br.R)orbit(M.br.sunOrbits,M.br.R[k],C[k],.35,'3 4',0,0);
+  M.br.sun=body(g.bodies,7,'url(#br-sun)');M.br.sun.setAttribute('filter','url(#br-glow)');
+  M.br.p={};for(const k in M.br.R)M.br.p[k]=body(g.bodies,{mercury:2.8,venus:4,mars:4.6,jupiter:5.4,saturn:5}[k],C[k]);
+  M.br.trail=el('path',{fill:'none',stroke:C.mars,'stroke-width':1.8,opacity:.8},g.trails);
+  M.br.vb=venusBox(g.vbox);
+  // Copérnico
+  g=base(document.getElementById('svg-co'),'co','EL SOL EN EL CENTRO');
+  M.co={g,st:stars(g.stars,10,false)};
+  M.co.R={mercury:22,venus:40,earth:56,mars:85,jupiter:108,saturn:126};
+  for(const k in M.co.R)orbit(g.orbits,M.co.R[k],C[k],.42);
+  M.co.sun=body(g.bodies,8,'url(#co-sun)');setXY(M.co.sun,CX,CY);M.co.sun.setAttribute('filter','url(#co-glow)');
+  M.co.p={};for(const k in M.co.R)M.co.p[k]=body(g.bodies,{mercury:2.8,venus:4,earth:5.4,mars:4.6,jupiter:5.4,saturn:5}[k],k==='earth'?'url(#co-earth)':C[k]);
+  M.co.moon=body(g.bodies,2.4,C.moon);
+  M.co.lab=label(g.bodies,'Tierra','#c2e8ff');
+  M.co.trail=el('path',{fill:'none',stroke:C.mars,'stroke-width':1.8,opacity:.8},g.trails);
+  M.co.vb=venusBox(g.vbox);
+  // paralaje: una estrella cercana (solo tiene sentido en Copérnico)
+  M.co.near=circle(g.bodies,0,0,3,{fill:'#fff',stroke:'#65d9e8','stroke-width':1.2});M.co.nearLab=label(g.bodies,'estrella cercana','#9be9f0');
+  M.co.nearLine=el('line',{stroke:'#65d9e8','stroke-opacity':.6,'stroke-dasharray':'3 3'},g.bodies);
+  ['pt','br'].forEach(k=>{M[k].near=circle(M[k].g.bodies,0,0,3,{fill:'#fff',stroke:'#65d9e8','stroke-width':1.2});M[k].nearLab=label(M[k].g.bodies,'estrella cercana','#9be9f0');});
+  ['pt','br','co'].forEach(k=>{M[k].label=label(M[k].g.bodies,'Tierra','#b7dfff');});
+  // franjas «desde la Tierra»
+  ['pt','br','co'].forEach(k=>{
+    const sv=document.getElementById('strip-'+k);
+    sv.innerHTML='<rect width="440" height="120" fill="#060d18"/>';
+    const zod=['Aries','Tauro','Géminis','Cáncer','Leo','Virgo','Libra','Escorpio','Sagitario','Capricornio','Acuario','Piscis'];
+    zod.forEach((z,i)=>{const x=10+420*(i+.5)/12;const t=el('text',{x,y:12,'text-anchor':'middle',fill:'#5f7896','font-size':7.5},sv);t.textContent=z;el('line',{x1:10+420*i/12,y1:16,x2:10+420*i/12,y2:118,stroke:'#16263b'},sv);});
+    const tl=el('text',{x:8,y:116,fill:'#5f7896','font-size':7.5},sv);tl.textContent='↓ más antiguo';
+    M[k].sp=el('path',{fill:'none',stroke:'#c4d2e5','stroke-width':2,'stroke-linecap':'round'},sv);
+    M[k].spR=el('path',{fill:'none',stroke:C.mars,'stroke-width':3,'stroke-linecap':'round'},sv);
+    M[k].sd=circle(sv,0,0,4.5,{fill:C.mars,stroke:'#fff','stroke-width':1});
+    M[k].hist=[];
+  });
+}
+/* ---------- posiciones ---------- */
+const H=k=>{const a=ang(k,S.t);return {x:Math.cos(a),y:Math.sin(a)};}; // unidad heliocéntrica
+const RA={mercury:0.387,venus:0.723,earth:1,mars:1.524};
+function phaseInfo(V,E,Sun){/* V,E,Sun en el plano; devuelve ángulo de fase y lado */
+  const ve={x:E.x-V.x,y:E.y-V.y},vs={x:Sun.x-V.x,y:Sun.y-V.y};
+  const c=(ve.x*vs.x+ve.y*vs.y)/Math.hypot(ve.x,ve.y)/Math.hypot(vs.x,vs.y);
+  const alpha=Math.acos(Math.max(-1,Math.min(1,c)));
+  const ev={x:V.x-E.x,y:V.y-E.y},es={x:Sun.x-E.x,y:Sun.y-E.y};
+  const cr=ev.x*es.y-ev.y*es.x; // >0: el Sol queda a la izquierda de Venus visto desde la Tierra
+  return {alpha,side:cr>0?-1:1,dist:Math.hypot(ev.x,ev.y)};
+}
+function frame(){
+  const t=S.t, aE=ang('earth',t), aS=aE+Math.PI;
+  const e=H('earth'),m=H('mars'),v=H('venus');
+  // vector Tierra→Marte y Tierra→Venus (en UA)
+  const dM={x:RA.mars*m.x-e.x,y:RA.mars*m.y-e.y},dV={x:RA.venus*v.x-e.x,y:RA.venus*v.y-e.y};
+  const lam=Math.atan2(dM.y,dM.x);
+  // Ptolomeo
+  {const o=M.pt;placeStars(o.st,t);const moon=pol(22,TAU*t/P.moon);setXY(o.moon,moon.x,moon.y);
+   const sun=pol(66,aS);setXY(o.sun,sun.x,sun.y);
+   const vc=pol(34,aS);setXY(o.vEpi,vc.x,vc.y);o.vEpi.setAttribute('cx',0);o.vEpi.setAttribute('cy',0);
+   const va=ang('venus',t);const vp={x:vc.x+24.6*Math.cos(va),y:vc.y-24.6*Math.sin(va)};setXY(o.venus,vp.x,vp.y);
+   o.vLine.setAttribute('x1',CX);o.vLine.setAttribute('y1',CY);o.vLine.setAttribute('x2',sun.x);o.vLine.setAttribute('y2',sun.y);
+   const mc=pol(84,ang('mars',t));setXY(o.mEpi,mc.x,mc.y);o.mEpi.setAttribute('cx',0);o.mEpi.setAttribute('cy',0);
+   const mp={x:mc.x+55.1*Math.cos(aS),y:mc.y-55.1*Math.sin(aS)};setXY(o.mars,mp.x,mp.y);trail(o,mp);
+   const ph=phaseInfo({x:vp.x,y:-vp.y},{x:CX,y:-CY},{x:sun.x,y:-sun.y});drawPhase(o.vb,ph.alpha,ph.side,Math.max(3,Math.min(13,3.2*66/ph.dist)));
+   o.vb.sz.textContent='siempre creciente';
+   o.label.setAttribute('x',CX+12);o.label.setAttribute('y',CY+16);
+   near(o,CX,CY,false);}
+  // Brahe
+  {const o=M.br;placeStars(o.st,t);const moon=pol(22,TAU*t/P.moon);setXY(o.moon,moon.x,moon.y);
+   const sun=pol(44,aS);setXY(o.sun,sun.x,sun.y);o.sunOrbits.setAttribute('transform',`translate(${sun.x} ${sun.y})`);
+   let mp,vp;for(const k in o.R){const q=pol(o.R[k],ang(k,t),sun.x,sun.y);setXY(o.p[k],q.x,q.y);if(k==='mars')mp=q;if(k==='venus')vp=q;}
+   trail(o,mp);const ph=phaseInfo({x:vp.x,y:-vp.y},{x:CX,y:-CY},{x:sun.x,y:-sun.y});drawPhase(o.vb,ph.alpha,ph.side,Math.max(3,Math.min(13,3.2*44/ph.dist*1.0)));
+   o.vb.sz.textContent=ph.alpha<1.2?'casi llena, pequeña':ph.alpha>2.2?'creciente, grande':'media';
+   o.label.setAttribute('x',CX+12);o.label.setAttribute('y',CY+16);near(o,CX,CY,false);}
+  // Copérnico
+  {const o=M.co;placeStars(o.st,t);let E,mp,vp;
+   for(const k in o.R){const q=pol(o.R[k],ang(k,t));setXY(o.p[k],q.x,q.y);if(k==='earth')E=q;if(k==='mars')mp=q;if(k==='venus')vp=q;}
+   const moon=pol(12,TAU*t/P.moon,E.x,E.y);setXY(o.moon,moon.x,moon.y);
+   o.lab.setAttribute('x',E.x+8);o.lab.setAttribute('y',E.y+14);o.label.setAttribute('x',-99);
+   trail(o,mp);const ph=phaseInfo({x:vp.x,y:-vp.y},{x:E.x,y:-E.y},{x:CX,y:-CY});drawPhase(o.vb,ph.alpha,ph.side,Math.max(3,Math.min(13,3.2*56/ph.dist)));
+   o.vb.sz.textContent=ph.alpha<1.2?'casi llena, pequeña':ph.alpha>2.2?'creciente, grande':'media';
+   near(o,E.x,E.y,true);}
+  // franjas: la dirección de Marte vista desde la Tierra es la misma en los tres modelos
+  ['pt','br','co'].forEach(k=>strip(M[k],lam));
+  document.getElementById('status').textContent='Año '+(Math.floor(t)+1)+' · mes '+(Math.floor((t%1)*12)+1);
+}
+function near(o,ex,ey,moves){
+  const show=S.parallax;[o.near,o.nearLab].forEach(n=>n.style.display=show?'':'none');if(o.nearLine)o.nearLine.style.display=show?'':'none';
+  if(!show)return;const sx=CX+150,sy=CY-120;o.near.setAttribute('cx',sx);o.near.setAttribute('cy',sy);o.nearLab.setAttribute('x',sx-70);o.nearLab.setAttribute('y',sy-8);
+  if(o.nearLine){o.nearLine.setAttribute('x1',ex);o.nearLine.setAttribute('y1',ey);const dx=sx-ex,dy=sy-ey;o.nearLine.setAttribute('x2',ex+dx*3);o.nearLine.setAttribute('y2',ey+dy*3);}
+}
+function trail(o,p){if(!o.tr)o.tr=[];o.tr.push(p);if(o.tr.length>160)o.tr.shift();o.trail.setAttribute('d',S.trails&&o.tr.length>1?o.tr.map((q,i)=>(i?'L':'M')+q.x.toFixed(1)+','+q.y.toFixed(1)).join(' '):'');}
+function strip(o,lam){
+  const x=10+420*(((lam*180/Math.PI)%360+360)%360)/360;
+  o.hist.unshift({x,t:S.t});while(o.hist.length&&S.t-o.hist[o.hist.length-1].t>3.2)o.hist.pop();
+  const Y=tt=>20+(S.t-tt)/3.2*96;let d='',dr='';
+  for(let i=0;i<o.hist.length;i++){const a=o.hist[i],b=o.hist[i+1];if(!b)break;if(Math.abs(a.x-b.x)>200)continue;
+    const seg=`M${b.x.toFixed(1)},${Y(b.t).toFixed(1)}L${a.x.toFixed(1)},${Y(a.t).toFixed(1)}`;if(a.x<b.x-0.01)dr+=seg;else d+=seg;}
+  o.sp.setAttribute('d',d);o.spR.setAttribute('d',dr);o.sd.setAttribute('cx',x);o.sd.setAttribute('cy',20);
+}
+build();
+let last=null;
+function loop(now){if(last!=null&&S.running){const dt=Math.min(0.05,(now-last)/1000);S.t+=dt*S.speed/8;}last=now;frame();requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+/* controles */
+const pp=document.getElementById('playPause');
+S.setRunning=r=>{S.running=r;pp.textContent=r?'Ⅱ Pausar':'▶ Continuar';};
+pp.addEventListener('click',()=>S.setRunning(!S.running));
+document.getElementById('reset').addEventListener('click',()=>{S.t=0;['pt','br','co'].forEach(k=>{M[k].tr=[];M[k].hist=[];});});
+const sp=document.getElementById('speed');sp.addEventListener('input',()=>{S.speed=+sp.value;document.getElementById('speedValue').textContent=S.speed.toLocaleString('es-CL')+'×';});
+S.setTog=(k,v)=>{S[k]=v;const b=document.getElementById('chk-'+k);if(b)b.checked=v;document.documentElement.classList.toggle('m-'+k,v);};
+['trails','strip','venus','parallax'].forEach(k=>{const b=document.getElementById('chk-'+k);if(b)b.addEventListener('change',()=>S.setTog(k,b.checked));});
+S.setTog('trails',true);
+S.reset=()=>document.getElementById('reset').click();
+/* matriz de pruebas */
+const ROWS=[['A','Todo parece girar cada día'],['B','Marte parece retroceder'],['C','Nova (1572) y cometa (1577) más allá de la Luna'],['D','No se ve paralaje estelar (1600)'],
+  ['E','Fases de Venus (Galileo, 1610)'],['F','Lunas de Júpiter (1610)'],['G','Órbita elíptica de Marte (Kepler, 1609)'],['H','Paralaje medida (Bessel, 1838)']];
+const REF=[['E','E','E'],['E','E','E'],['·','·','·'],['E','△','E'],['N','E','E'],['N','E','E'],['N','N','N'],['N','E','N']];
+const CYC=['?','E','△','N','·'];
+let MX;try{MX=JSON.parse(localStorage.getItem('modelos-matriz'))||null;}catch(e){}if(!MX)MX=ROWS.map(()=>['?','?','?']);
+function renderMx(){document.getElementById('mxBody').innerHTML=ROWS.map((r,i)=>'<tr><th><b>'+r[0]+'</b> '+r[1]+'</th>'+MX[i].map((c,j)=>'<td data-i="'+i+'" data-j="'+j+'" class="c'+CYC.indexOf(c)+'">'+c+'</td>').join('')+'</tr>').join('');
+  try{localStorage.setItem('modelos-matriz',JSON.stringify(MX));}catch(e){}}
+document.getElementById('mxBody').addEventListener('click',e=>{const td=e.target.closest('td');if(!td)return;const i=+td.dataset.i,j=+td.dataset.j;MX[i][j]=CYC[(CYC.indexOf(MX[i][j])+1)%CYC.length];renderMx();});
+document.getElementById('mxRef').onclick=()=>{MX=REF.map(r=>r.slice());renderMx();};
+document.getElementById('mxClear').onclick=()=>{MX=ROWS.map(()=>['?','?','?']);renderMx();};
+document.getElementById('mxClose').onclick=()=>S.matrix(false);
+S.matrix=on=>{const m=document.getElementById('matrix');m.classList.toggle('on',on==null?!m.classList.contains('on'):on);};
+S.clearMx=()=>document.getElementById('mxClear').click();
+document.getElementById('mxBtn').onclick=()=>S.matrix(true);
+renderMx();
+addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
+  if(e.key===' ')S.setRunning(!S.running);else if(k==='x')S.matrix();else if(k==='d')S.setTog('strip',!S.strip);else if(k==='n')S.setTog('venus',!S.venus);
+  else if(k==='a')S.setTog('parallax',!S.parallax);else if(k==='e')S.setTog('trails',!S.trails);else if(k==='r')S.reset();
+  else if(e.key==='ArrowRight'){S.speed=Math.min(4,S.speed+0.25);sp.value=S.speed;sp.dispatchEvent(new Event('input'));}
+  else if(e.key==='ArrowLeft'){S.speed=Math.max(0.25,S.speed-0.25);sp.value=S.speed;sp.dispatchEvent(new Event('input'));}
+  else if(e.key==='Escape')S.matrix(false);else return;e.preventDefault();});
+})();
+
+</script>
+<script>
+/* ===== KIT común de simuladores (El Universo) =====
+   Perfiles proyectar/explorar, modo claro (L), paneles (P), secuencias (S),
+   pantalla negra para que el curso se comprometa (V, B o .), ayuda (?), pantalla completa (F). */
+(function(){
+'use strict';
+const H=document.documentElement;
+const st={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+const KIT=window.KIT={cfg:null,proy:true,light:false,clean:true,asking:false,seq:0,step:-1};
+const el=(t,a,h)=>{const e=document.createElement(t);if(a)for(const k in a)e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e;};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const BASEKEYS=[['I','Proyectar (todo el curso) o explorar (cada estudiante)'],['L','Modo claro, solo para salas muy iluminadas'],
+  ['P','Mostrar u ocultar los paneles'],['S','Abrir o cerrar las secuencias'],['[ ]','Paso anterior o siguiente de la secuencia'],
+  ['V, B o .','Pantalla negra con la pregunta: el curso se compromete antes de ver'],['F','Pantalla completa'],['?','Esta ayuda'],['Esc','Cerrar lo que esté abierto']];
+KIT.init=function(cfg){
+  KIT.cfg=cfg;const id=cfg.id||'sim';
+  KIT.proy=(st.get(id+'-perfil')||cfg.profile||'proy')==='proy';
+  KIT.light=st.get(id+'-tema')==='claro';
+  KIT.clean=!(!KIT.proy&&cfg.panelsOpenInd);
+  /* barra */
+  const bar=el('div',{id:'kitbar',role:'toolbar','aria-label':'Herramientas del simulador'});
+  if(cfg.barPos)cfg.barPos.split(' ').forEach(c=>bar.classList.add('kit-'+c));
+  bar.innerHTML='<div class="kseg" role="group" aria-label="Perfil"><button data-k="proy" title="Proyectar (I)">Proyectar</button><button data-k="ind" title="Explorar (I)">Explorar</button></div>'+
+    (cfg.model?'<div class="kseg" role="group" aria-label="Modelo"><button data-m="0" title="Modelo (M)">'+esc(cfg.model.labels[0])+'</button><button data-m="1" title="Modelo (M)">'+esc(cfg.model.labels[1])+'</button></div>':'')+
+    '<button data-k="panels" title="Paneles (P)">▤<span class="klong"> Paneles</span></button>'+
+    (cfg.seqs&&cfg.seqs.length?'<button data-k="seq" title="Secuencias (S)">☰<span class="klong"> Secuencias</span></button>':'')+
+    '<button data-k="light" title="Modo claro (L)">☼<span class="klong"> Claro</span></button><button data-k="help" title="Ayuda (?)">?</button>';
+  if(cfg.mount){const m=typeof cfg.mount==='string'?document.querySelector(cfg.mount):cfg.mount;bar.classList.add('kit-inline');m.appendChild(bar);}else document.body.appendChild(bar);
+  const note=el('div',{id:'kitnote','aria-live':'polite'});document.body.appendChild(note);
+  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+    if(k==='proy'||k==='ind')KIT.setProfile(k==='proy');else if(k==='panels')KIT.setPanels(KIT.clean);
+    else if(k==='seq')KIT.toggleSeq();else if(k==='light')KIT.setLight(!KIT.light);else if(k==='help')KIT.toggleHelp();
+    else if(b.dataset.m!=null){cfg.model.set(+b.dataset.m);KIT.syncModel();}});
+  /* secuencias */
+  if(cfg.seqs&&cfg.seqs.length){
+    const d=el('aside',{id:'kitseq','aria-label':'Secuencias de clase'});
+    d.innerHTML='<header><h2>Secuencias de clase</h2><button class="kbtn" data-x="1" aria-label="Cerrar">✕</button></header><div class="ktabs"></div><div class="kintro"></div><ol></ol>'+
+      '<div class="kfoot">«Preparar» deja la pantalla lista para ese paso. «Pantalla negra» muestra solo la pregunta. Teclas: [ y ] para cambiar de paso.</div>';
+    document.body.appendChild(d);
+    d.querySelector('[data-x]').onclick=()=>KIT.toggleSeq(false);
+    const tabs=d.querySelector('.ktabs');
+    cfg.seqs.forEach((s,i)=>{const b=el('button',{},esc(s.name));b.onclick=()=>{KIT.seq=i;KIT.step=-1;KIT.renderSeq();};tabs.appendChild(b);});
+    d.querySelector('ol').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;
+      const b=e.target.closest('button');if(b&&b.dataset.a==='prep'){KIT.goStep(i,true);}else if(b&&b.dataset.a==='ask'){KIT.goStep(i,false);KIT.setAsking(true);}else{KIT.step=i;KIT.renderSeq();}});
+    KIT.renderSeq();
+  }
+  /* pantalla negra, ayuda, aviso */
+  document.body.appendChild(el('div',{id:'kitask','aria-live':'polite'}));
+  const hp=el('div',{id:'kithelp',role:'dialog','aria-label':'Teclas'});
+  const rows=a=>a.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('');
+  hp.innerHTML='<div class="kbox"><h2 style="margin:0 0 6px;font-size:18px">'+esc(cfg.title||'Teclas')+'</h2>'+(cfg.about?'<p style="margin:0 0 8px">'+cfg.about+'</p>':'')+
+    (cfg.keys&&cfg.keys.length?'<h3>Este simulador</h3><table>'+rows(cfg.keys)+'</table>':'')+'<h3>Todos los simuladores</h3><table>'+rows(BASEKEYS)+'</table>'+
+    '<p style="margin:10px 0 0;opacity:.7;font-size:12.5px">Funciona sin internet. Un control remoto de presentaciones sirve: su botón de pantalla negra (B o .) activa la pregunta.</p>'+
+    '<p style="margin:10px 0 0"><button class="kbtn" style="all:unset;cursor:pointer;padding:8px 12px;border-radius:8px;background:#ffd66b;color:#141414;font-weight:700">Cerrar</button></p></div>';
+  hp.addEventListener('click',e=>{if(e.target===hp||e.target.closest('button'))KIT.toggleHelp(false);});
+  document.body.appendChild(hp);
+  const hint=el('div',{id:'kithint'},'? teclas · S secuencias · P paneles · L modo claro');document.body.appendChild(hint);
+  const hideHint=()=>hint.classList.add('off');setTimeout(hideHint,12000);addEventListener('keydown',hideHint,{once:true});addEventListener('pointerdown',hideHint,{once:true});
+  /* teclas */
+  document.addEventListener('keydown',e=>{
+    if(e.target.closest&&e.target.closest('input[type=text],input[type=number],textarea,select,[contenteditable]'))return;
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    const k=e.key,low=k.length===1?k.toLowerCase():k;
+    if(KIT.asking&&!(low==='v'||low==='b'||k==='.'||k==='Escape'))return;
+    let done=true;
+    if(low==='v'||low==='b'||k==='.')KIT.setAsking(!KIT.asking);
+    else if(low==='l')KIT.setLight(!KIT.light);
+    else if(low==='p')KIT.setPanels(KIT.clean);
+    else if(low==='i')KIT.setProfile(!KIT.proy);
+    else if(low==='s'&&cfg.seqs)KIT.toggleSeq();
+    else if(k===']'&&cfg.seqs)KIT.goStep(Math.min(KIT.step+1,cfg.seqs[KIT.seq].steps.length-1),true);
+    else if(k==='['&&cfg.seqs)KIT.goStep(Math.max(KIT.step-1,0),true);
+    else if(low==='m'&&cfg.model){cfg.model.set(1-cfg.model.get());KIT.syncModel();}
+    else if(low==='f')KIT.full();
+    else if(k==='?')KIT.toggleHelp();
+    else if(k==='Escape'){KIT.toggleHelp(false);KIT.toggleSeq(false);KIT.setAsking(false);}
+    else done=false;
+    if(done){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
+  KIT.setProfile(KIT.proy,true);KIT.setLight(KIT.light,true);KIT.setPanels(!KIT.clean,true);KIT.syncModel();
+};
+KIT.setProfile=function(p,init){KIT.proy=p;H.classList.toggle('kit-proy',p);H.classList.toggle('kit-ind',!p);
+  document.querySelectorAll('#kitbar [data-k=proy],#kitbar [data-k=ind]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k==='proy')===p));
+  st.set(KIT.cfg.id+'-perfil',p?'proy':'ind');
+  if(!init&&KIT.cfg.panelsOpenInd)KIT.setPanels(!p);
+  KIT.cfg.onProfile&&KIT.cfg.onProfile(p,init);fire();};
+KIT.setLight=function(l,init){KIT.light=l;H.classList.toggle('kit-light',l);st.set(KIT.cfg.id+'-tema',l?'claro':'oscuro');
+  const b=document.querySelector('#kitbar [data-k=light]');if(b){b.setAttribute('aria-pressed',l);b.innerHTML=l?'☾<span class="klong"> Oscuro</span>':'☼<span class="klong"> Claro</span>';}
+  KIT.cfg.onTheme&&KIT.cfg.onTheme(l,init);fire();};
+KIT.setPanels=function(show,init){KIT.clean=!show;H.classList.toggle('kit-clean',!show);
+  const b=document.querySelector('#kitbar [data-k=panels]');if(b)b.setAttribute('aria-pressed',show);
+  KIT.cfg.onPanels&&KIT.cfg.onPanels(show,init);fire();};
+KIT.note=function(html){const n=document.getElementById('kitnote');if(!n)return;n.innerHTML=html||'';n.classList.toggle('on',!!html);};
+KIT.syncModel=function(){const m=KIT.cfg.model;if(!m)return;const v=m.get();document.querySelectorAll('#kitbar [data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===v));};
+KIT.toggleSeq=function(on){const d=document.getElementById('kitseq');if(!d)return;d.classList.toggle('on',on==null?!d.classList.contains('on'):on);};
+KIT.toggleHelp=function(on){const d=document.getElementById('kithelp');d.classList.toggle('on',on==null?!d.classList.contains('on'):on);};
+KIT.question=function(){const s=KIT.cfg.seqs&&KIT.cfg.seqs[KIT.seq];const p=s&&s.steps[KIT.step];return (p&&p.q)||KIT.cfg.ask||'¿Qué crees que va a pasar? Escríbelo antes de mirar.';};
+KIT.setAsking=function(on,q){KIT.asking=on;const a=document.getElementById('kitask');
+  a.innerHTML='<div>'+esc(q||KIT.question())+'<small>Escribe tu respuesta y por qué. V, B o . para volver.</small></div>';a.classList.toggle('on',on);
+  KIT.cfg.onAsk&&KIT.cfg.onAsk(on);};
+KIT.goStep=function(i,prep){KIT.step=i;const s=KIT.cfg.seqs[KIT.seq].steps[i];KIT.setAsking(false);if(prep&&s&&s.prep)s.prep();KIT.renderSeq();};
+KIT.renderSeq=function(){const d=document.getElementById('kitseq');if(!d)return;const s=KIT.cfg.seqs[KIT.seq];
+  d.querySelectorAll('.ktabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===KIT.seq));
+  d.querySelector('.kintro').innerHTML=s.intro||'';
+  d.querySelector('ol').innerHTML=s.steps.map((p,i)=>'<li data-i="'+i+'" class="'+(i===KIT.step?'on':'')+'"><b>'+p.t+'</b>'+p.d+
+    ((p.prep||p.q)?'<div class="kacts">'+(p.prep?'<button class="kbtn kprep" data-a="prep">Preparar</button>':'')+(p.q?'<button class="kbtn" data-a="ask">Pantalla negra</button>':'')+'</div>':'')+'</li>').join('');
+  const on=d.querySelector('li.on');if(on)on.scrollIntoView({block:'nearest'});};
+KIT.full=function(){if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen&&document.exitFullscreen();};
+function fire(){dispatchEvent(new Event('resize'));}
+})();
+
+</script>
+<script>
+(function(){
+const M=window.MOD;if(!M)return;
+const base=()=>{KIT.setAsking(false);M.matrix(false);if(!M.running)M.setRunning(true);};
+const lay=(strip,venus,par)=>{M.setTog('strip',strip);M.setTog('venus',venus);M.setTog('parallax',par);};
+KIT.init({
+  id:'modelos',title:'Tres modelos del universo',barPos:'right bottom',
+  about:'Ptolomeo, Brahe y Copérnico con el mismo reloj: Marte y Venus se ven desde la Tierra igual en los tres cuando el modelo lo permite. La pregunta no es cuál es verdadero, sino qué pruebas explica cada uno.',
+  keys:[['Espacio','Pausar o seguir'],['→ ←','Más o menos rápido'],['D','Marte visto desde la Tierra (retrogradación)'],['N','Venus vista desde la Tierra (fases)'],['A','Estrella cercana (paralaje)'],['E','Estela de Marte'],['X','Matriz de pruebas'],['R','Reiniciar']],
+  onPanels:()=>{},
+  ask:'¿Cómo sabemos que la Tierra gira alrededor del Sol?',
+  seqs:[
+   {name:'Historia y NdC',intro:'Modelos rivales y las pruebas que los separan. Sirve con los «Sobres de pruebas» de la Clase 2.',steps:[
+    {t:'La pregunta',d:'¿Cómo sabemos que la Tierra gira alrededor del Sol? Cada grupo escribe qué prueba daría.',q:'¿Cómo sabemos que la Tierra gira alrededor del Sol? ¿Qué prueba darías?',prep:()=>{base();lay(false,false,false);}},
+    {t:'Qué está quieto',d:'Mirar los tres modelos andando: ¿qué está en el centro? ¿Qué gira alrededor de qué?',prep:()=>{base();lay(false,false,false);M.reset();}},
+    {t:'Prueba B: Marte retrocede',d:'Encender «Marte visto desde la Tierra». Las tres franjas son iguales: los tres modelos explican la retrogradación. Una prueba que todos explican no decide.',q:'¿Cuál de los tres modelos puede explicar que Marte retroceda en el cielo?',prep:()=>{base();lay(true,false,false);M.reset();}},
+    {t:'Prueba E: fases de Venus',d:'Galileo, 1610: Venus muestra todas las fases y cambia de tamaño. En Ptolomeo, Venus va siempre entre la Tierra y el Sol: solo podría verse creciente. Descarta a Ptolomeo, pero no decide entre Copérnico y Brahe.',q:'Si Venus se ve a veces casi llena, ¿qué modelo queda descartado?',prep:()=>{base();lay(false,true,false);}},
+    {t:'Prueba D: la paralaje que no se veía',d:'Si la Tierra se mueve, una estrella cercana debería cambiar de dirección durante el año. Hacia 1600 nadie la veía: era un argumento a favor de Brahe. Se midió recién en 1838 (Bessel).',prep:()=>{base();lay(false,false,true);}},
+    {t:'La matriz',d:'Cada grupo completa la matriz de pruebas en su cuaderno; luego se completa proyectada. Dejarla a la vista mientras escriben.',prep:()=>{base();M.clearMx();M.matrix(true);}},
+    {t:'¿Verdadero o falso?',d:'¿Un modelo es verdadero o falso, o explica más o menos? ¿Qué modelo era más razonable en 1610? ¿Y en 1838?',q:'¿Un modelo es verdadero o falso, o puede explicar más o menos?'}
+   ]},
+   {name:'Modelización',intro:'El curso construye un modelo que explique la retrogradación de Marte.',steps:[
+    {t:'Modelo inicial',d:'Cada grupo dibuja el Sol, la Tierra y Marte y predice cómo se mueve Marte en el cielo durante dos años.',q:'¿Cómo se mueve Marte en el cielo, visto desde la Tierra, durante dos años? Dibújalo.',prep:()=>{base();lay(false,false,false);}},
+    {t:'La observación',d:'Franja de Copérnico: Marte avanza, se detiene, retrocede y vuelve a avanzar. ¿Lo predijo algún grupo?',prep:()=>{base();lay(true,false,false);M.reset();}},
+    {t:'Explicar con la Tierra en movimiento',d:'Mirar Copérnico: la Tierra, más rápida, adelanta a Marte. ¿Cuándo pasa el retroceso?'},
+    {t:'Explicar con la Tierra quieta',d:'Mirar Ptolomeo: el epiciclo de Marte da la misma franja. ¿Qué hay que agregar a un modelo para que explique lo mismo?'},
+    {t:'Revisar el modelo',d:'Cada grupo corrige su dibujo y escribe qué explica y qué no explica todavía.'}
+   ]},
+   {name:'Argumentación',intro:'Un juicio en 1610: Copérnico contra Brahe.',steps:[
+    {t:'Los equipos',d:'La mitad del curso defiende a Copérnico y la otra mitad a Brahe, con las pruebas conocidas en 1610 (A a F).',prep:()=>{base();M.clearMx();M.matrix(true);}},
+    {t:'Afirmación, prueba y razonamiento',d:'Cada equipo escribe su mejor argumento con una prueba de la matriz y el razonamiento que las une.'},
+    {t:'Réplica',d:'Cada equipo responde a la prueba del otro. ¿Qué prueba les falta para ganar?'},
+    {t:'Cierre',d:'Agregar G y H (Kepler 1609, Bessel 1838). ¿Cambia el veredicto? Mostrar la propuesta de la matriz.',prep:()=>{base();M.matrix(true);}}
+   ]}
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

@@ -59,7 +59,11 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/pista-kepleriana/",
-  "mejorado": null,
+  "mejorado": {
+   "ruta": "mejorados/pista-kepleriana/",
+   "fecha": "14-12-2026",
+   "nota": "Parte en movimiento y en silencio (suena al primer toque); ritmo rígido 1-1-1-1 como contrafactual; línea de lo que se conserva; plan B en la sala con el Modo curso."
+  },
   "icono": "🏃",
   "pregunta": "¿Por qué los planetas cercanos giran más rápido? (juego de patio)"
  },
@@ -88,7 +92,11 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/del-canon-a-la-orbita/",
-  "mejorado": null,
+  "mejorado": {
+   "ruta": "mejorados/canon-de-newton/",
+   "fecha": "14-12-2026",
+   "nota": "Unido a «El cañón de Newton» mejorado (modo Luna, votación y apuestas). El juego de parábolas no se incluyó porque responde otra pregunta."
+  },
   "icono": "🎯",
   "pregunta": "¿Por qué la Luna no se cae? (juego por equipos)"
  },
@@ -125,7 +133,11 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/modelos-del-universo/",
-  "mejorado": null,
+  "mejorado": {
+   "ruta": "mejorados/modelos-del-universo/",
+   "fecha": "14-12-2026",
+   "nota": "Un solo reloj con periodos reales: los tres modelos muestran el mismo cielo y lo que los distingue son las fases de Venus y la paralaje. Franjas de Marte visto desde la Tierra, matriz de evidencias A–H y secuencias de historia y argumentación."
+  },
   "icono": "🪐",
   "pregunta": "¿Cómo se movía el cielo según Ptolomeo, Brahe y Copérnico?"
  },
@@ -154,7 +166,11 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/guia-evidencias-universo/",
-  "mejorado": null,
+  "mejorado": {
+   "ruta": "mejorados/guia-evidencias-universo/",
+   "fecha": "14-12-2026",
+   "nota": "Kit común (proyectar, modo claro, secuencia «Uso con el curso»), animaciones en movimiento y nota que la conecta con «Tres modelos del universo»."
+  },
   "icono": "🔭",
   "pregunta": "¿Qué modelo del cielo explica mejor las pruebas?"
  },
@@ -183,7 +199,11 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/grados-minutos-segundos/",
-  "mejorado": null,
+  "mejorado": {
+   "ruta": "mejorados/grados-minutos-segundos/",
+   "fecha": "14-12-2026",
+   "nota": "Parte en movimiento, fondo negro, tarjetas nuevas (Urano ≈ 4″ visto por Herschel; meñique ≈ 1° y puño ≈ 10°) y secuencias de indagación, historia y sociocientífica."
+  },
   "icono": "📐",
   "pregunta": "¿Qué tan pequeño es un segundo de arco?"
  },
@@ -198,7 +218,7 @@ window.SIMULADORES = [
   "creado": "29-10",
   "uso": "B · Clase 3 (29-10)",
   "grupo": "G5 Escala angular y Urano",
-  "nota": "No es HTML: es la presentación de Canva de la Clase 3. La animación de la órbita de Urano está en las diapositivas 20 a 26. Se abre en cualquier navegador.",
+  "nota": "No es HTML: es la presentación de Canva de la Clase 3. La animación de la órbita de Urano está en las diapositivas 20 a 26. Se abre en cualquier navegador. Hay un simulador nuevo hecho a partir de estas diapositivas: «Urano y el planeta oculto».",
   "ajeno": null,
   "formato": "PDF",
   "versiones": [
@@ -241,7 +261,11 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/cronologia-cosmica/",
-  "mejorado": null,
+  "mejorado": {
+   "ruta": "mejorados/cronologia-cosmica/",
+   "fecha": "14-12-2026",
+   "nota": "Botón «Versión de 20 minutos» (4 filas, 6 cartas, 2 min por turno) y reloj por turno; el año cósmico se recorre solo en la portada; secuencias con ticket de escala, no de orden."
+  },
   "icono": "⏳",
   "pregunta": "¿Cuándo pasó cada cosa desde el Big Bang?"
  },
@@ -270,7 +294,11 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/del-gas-a-los-mundos/",
-  "mejorado": null,
+  "mejorado": {
+   "ruta": "mejorados/del-gas-a-los-mundos/",
+   "fecha": "14-12-2026",
+   "nota": "Fondo negro, botones de contrafactuales (sin giro, sin choques, mucho giro) y secuencias de modelización, indagación, historia y sociocientífica."
+  },
   "icono": "🌀",
   "pregunta": "¿Por qué una nube de gas termina en un disco que gira?"
  },
@@ -299,7 +327,11 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/mareas-de-chile/",
-  "mejorado": null,
+  "mejorado": {
+   "ruta": "mejorados/mareas-de-chile/",
+   "fecha": "14-12-2026",
+   "nota": "Une el GIF de mareas (C8) con «¿Y si la Tierra no girara?». Modelo rival de un solo abultamiento contra los datos de Valparaíso, abre en la fecha de hoy y parte en movimiento. Kit común: proyectar o explorar, escolar o científico, secuencias de modelización, indagación, historia y sociocientífica."
+  },
   "icono": "🌊",
   "pregunta": "¿Por qué sube y baja el mar dos veces al día?"
  },
@@ -328,7 +360,11 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/canon-de-newton/",
-  "mejorado": null,
+  "mejorado": {
+   "ruta": "mejorados/canon-de-newton/",
+   "fecha": "14-12-2026",
+   "nota": "Une «Del cañón a la órbita» (F3): modo Luna, votación A–D, apuestas por equipo y registro de disparos. Altura fija en la de la Estación Espacial; parte con un disparo que cae. Kit común y secuencias."
+  },
   "icono": "🛰️",
   "pregunta": "¿Por qué un satélite cae sin llegar nunca al suelo?"
  },
@@ -357,7 +393,11 @@ window.SIMULADORES = [
    }
   ],
   "carpeta": "originales/gif-mareas/",
-  "mejorado": null,
+  "mejorado": {
+   "ruta": "mejorados/mareas-de-chile/",
+   "fecha": "14-12-2026",
+   "nota": "Unido a «Las mareas de Chile» mejorada, como el interruptor «¿Y si la Tierra no girara?»."
+  },
   "icono": "🌍",
   "pregunta": "¿Cómo se deforma el océano con la Luna? (GIF)"
  },
@@ -372,7 +412,7 @@ window.SIMULADORES = [
   "creado": "26-08",
   "uso": "Dudoso · no consta en la Clase 6",
   "grupo": "—",
-  "nota": null,
+  "nota": "Hay un simulador nuevo hecho a partir de esta ficha: «El cielo que perdimos».",
   "ajeno": null,
   "formato": null,
   "versiones": [
@@ -1496,5 +1536,53 @@ window.SIMULADORES = [
   "mejorado": null,
   "icono": "🗃️",
   "pregunta": "Modelar fichas en cajas con una función (GeoGebra)"
+ },
+ {
+  "slug": "el-cielo-que-perdimos",
+  "cod": "N1+",
+  "titulo": "El cielo que perdimos",
+  "area": "Física",
+  "curso": "II° medio",
+  "unidad": "El Universo",
+  "tema": "Contaminación lumínica, satélites y basura orbital",
+  "creado": "14-12-2026 (nuevo)",
+  "uso": "Sin uso en aula todavía",
+  "grupo": "—",
+  "nota": "Nuevo. Nace de la ficha «Desconexión con el cielo» (N1): Orión visto desde Chile según la luz de la ciudad, satélites por época, foto de 30 s y un modelo de juguete del síndrome de Kessler. Las cantidades de satélites son ilustrativas.",
+  "ajeno": null,
+  "formato": null,
+  "versiones": [],
+  "carpeta": null,
+  "mejorado": {
+   "ruta": "mejorados/el-cielo-que-perdimos/",
+   "fecha": "14-12-2026",
+   "nota": "Simulador nuevo, sin versión antigua."
+  },
+  "icono": "🌌",
+  "pregunta": "¿Por qué ya no vemos el cielo, y qué hace la basura orbital?"
+ },
+ {
+  "slug": "urano-y-el-planeta-oculto",
+  "cod": "C3+",
+  "titulo": "Urano y el planeta oculto",
+  "area": "Física",
+  "curso": "II° medio",
+  "unidad": "El Universo",
+  "tema": "Perturbaciones de Urano y descubrimiento de Neptuno (1846)",
+  "creado": "14-12-2026 (nuevo)",
+  "uso": "Sin uso en aula todavía",
+  "grupo": "G5 Escala angular y Urano",
+  "nota": "Nuevo. Nace de las diapositivas de la Clase 3 (C3): integra Urano con el Sol y Neptuno y compara con Kepler; desvío exagerado ×150 en el modo escolar y real en el científico.",
+  "ajeno": null,
+  "formato": null,
+  "versiones": [],
+  "carpeta": null,
+  "mejorado": {
+   "ruta": "mejorados/urano-y-el-planeta-oculto/",
+   "fecha": "14-12-2026",
+   "nota": "Simulador nuevo, sin versión antigua."
+  },
+  "icono": "🪐",
+  "pregunta": "¿Cómo se descubrió un planeta sin verlo?"
  }
 ];

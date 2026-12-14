@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Urano y el planeta oculto</title>
+<style>
+:root{--bg:#070a14;--panel:#111729;--line:#25304d;--text:#e8ecf6;--muted:#9aa6c2;--acc:#ffd27a;--u:#7fe0e6;--n:#6f8cff;--red:#ff7a7a}
+html[data-theme="light"]{--bg:#eef1f7;--panel:#fff;--line:#cfd6e6;--text:#141a2b;--muted:#55607a;--acc:#9a5b00;--red:#c62828}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 18px 6px}
+header h1{font-size:24px;margin:0}
+header h1 small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;padding:8px 18px 18px}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#02030a;height:calc(100vh - 100px);min-height:320px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:14px;top:10px;color:#e8ecf6;text-shadow:0 1px 4px #000;pointer-events:none}
+.hud .big{font-size:44px;font-weight:800;line-height:1}
+.hud2{position:absolute;right:14px;bottom:64px;text-align:right;color:#e8ecf6;text-shadow:0 1px 4px #000;pointer-events:none;font-size:14px;max-width:46%}
+.quick{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px}
+.quick button{font:inherit;font-size:14px;font-weight:700;padding:6px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(10,14,30,.75);color:#e8ecf6;cursor:pointer}
+.quick button[aria-pressed="true"]{background:#ffd27a;color:#111;border-color:#ffd27a}
+aside{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card h2{font-size:16px;margin:0 0 6px}
+.card p{margin:6px 0;font-size:14px;color:var(--muted)}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0}
+input[type=range]{width:100%}
+.speed{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;font-size:14px;align-items:center}
+.bar{height:10px;border-radius:5px}
+.toy{font-size:12px;color:var(--muted)}
+html.kit-proy .card p,html.kit-proy .chk{font-size:16px}
+html.kit-proy .quick button{font-size:17px;padding:8px 14px}
+html.kit-proy .hud .big{font-size:60px}
+html.kit-clean main{grid-template-columns:1fr}
+html.kit-clean aside{display:none}
+@media (max-width:900px){main{grid-template-columns:1fr}.stage{height:64vh}}
+@media (max-height:460px) and (orientation:landscape){header h1 small,.hud2{display:none}header h1{font-size:18px}.stage{height:calc(100vh - 64px)}main{grid-template-columns:minmax(0,1fr) 280px}}
+</style>
+<style>
+/* ===== KIT común de simuladores (El Universo) ===== */
+#kitbar{position:fixed;z-index:900;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;
+  padding:5px;border-radius:12px;background:rgba(6,12,22,.82);border:1px solid rgba(180,200,230,.22);
+  font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e8eef6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .3s}
+#kitbar.kit-inline{position:static;transform:none;display:inline-flex;flex-wrap:wrap;margin-top:8px;padding:3px;background:rgba(255,255,255,.05)}
+html.kit-proy #kitbar.kit-inline{opacity:1}
+#kitnote{position:fixed;z-index:890;left:50%;top:64px;transform:translateX(-50%);max-width:min(720px,80vw);display:none;text-align:center;
+  background:rgba(40,28,0,.88);color:#ffe9a8;border:1px solid #ffd66b;border-radius:10px;padding:8px 14px;font:600 14px/1.35 system-ui,sans-serif}
+#kitnote.on{display:block}
+html.kit-proy #kitnote{font-size:19px}
+html.kit-light #kitnote{background:#fff6d6;color:#3a2a00;border-color:#b58900}
+#kitbar.kit-right{left:auto;right:10px;transform:none}
+#kitbar.kit-left{left:10px;transform:none}
+#kitbar.kit-bottom{top:auto;bottom:10px}
+html.kit-proy #kitbar{opacity:.38}
+html.kit-proy #kitbar:hover,html.kit-proy #kitbar:focus-within{opacity:1}
+#kitbar button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;color:inherit;white-space:nowrap}
+#kitbar button:hover{background:rgba(255,255,255,.10)}
+#kitbar button:focus-visible{outline:2px solid #ffd66b}
+#kitbar .kseg{display:flex;background:rgba(255,255,255,.07);border-radius:9px;padding:2px}
+#kitbar .kseg button{padding:7px 9px}
+#kitbar .kseg button[aria-pressed="true"]{background:#ffd66b;color:#141414}
+html.kit-light #kitbar{background:rgba(255,255,255,.94);color:#111;border-color:rgba(0,0,0,.25)}
+html.kit-light #kitbar button:hover{background:rgba(0,0,0,.07)}
+html.kit-light #kitbar .kseg{background:rgba(0,0,0,.06)}
+html.kit-light #kitbar .kseg button[aria-pressed="true"]{background:#111;color:#fff}
+
+#kitseq{position:fixed;z-index:950;top:0;right:0;bottom:0;width:min(440px,100vw);background:rgba(8,14,26,.97);color:#e8eef6;
+  border-left:1px solid rgba(180,200,230,.25);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s;
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#kitseq.on{transform:none}
+html.kit-light #kitseq{background:#fff;color:#111;border-color:#bbb}
+#kitseq header{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}
+#kitseq header h2{margin:0;font-size:17px;flex:1}
+#kitseq .ktabs{display:flex;flex-wrap:wrap;gap:4px;padding:0 14px 8px}
+#kitseq .ktabs button,#kitseq .kbtn{all:unset;cursor:pointer;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.08);font-weight:600;font-size:13px}
+html.kit-light #kitseq .ktabs button,html.kit-light #kitseq .kbtn{background:rgba(0,0,0,.07)}
+#kitseq .ktabs button[aria-pressed="true"]{background:#ffd66b;color:#141414}
+#kitseq .kintro{padding:0 14px 8px;font-size:13.5px;opacity:.85}
+#kitseq ol{margin:0;padding:0 14px 20px 14px;list-style:none;overflow:auto;flex:1;counter-reset:k}
+#kitseq li{counter-increment:k;border:1px solid rgba(180,200,230,.18);border-radius:10px;padding:10px 12px 10px 40px;margin:0 0 8px;position:relative;cursor:pointer}
+html.kit-light #kitseq li{border-color:#ccc}
+#kitseq li::before{content:counter(k);position:absolute;left:10px;top:10px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-weight:700;font-size:12px}
+html.kit-light #kitseq li::before{background:rgba(0,0,0,.08)}
+#kitseq li.on{border-color:#ffd66b;box-shadow:0 0 0 1px #ffd66b inset}
+#kitseq li b{display:block;margin-bottom:2px}
+#kitseq li .kacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#kitseq .kbtn.kprep{background:#ffd66b;color:#141414}
+#kitseq .kfoot{padding:8px 14px 12px;font-size:12px;opacity:.7;border-top:1px solid rgba(180,200,230,.18)}
+
+#kitask{position:fixed;inset:0;z-index:980;background:#000;color:#fff;display:none;place-items:center;text-align:center;padding:6vh 7vw;
+  font:700 clamp(26px,4.6vw,64px)/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#kitask.on{display:grid}
+#kitask small{display:block;margin-top:4vh;font:500 clamp(13px,1.5vw,20px)/1.3 system-ui,sans-serif;opacity:.55}
+
+#kithelp{position:fixed;inset:0;z-index:990;background:rgba(0,0,0,.6);display:none;place-items:center}
+#kithelp.on{display:grid}
+#kithelp .kbox{background:#0b1424;color:#e8eef6;border-radius:14px;padding:18px 20px;max-width:min(620px,92vw);max-height:86vh;overflow:auto;font:14px/1.45 system-ui,sans-serif}
+html.kit-light #kithelp .kbox{background:#fff;color:#111}
+#kithelp table{border-collapse:collapse;width:100%}
+#kithelp td{padding:4px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top}
+#kithelp td:first-child{white-space:nowrap;font-weight:700}
+#kithelp h3{margin:12px 0 4px;font-size:14px}
+#kithint{position:fixed;z-index:960;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:8px 14px;border-radius:10px;
+  font:600 13px/1.3 system-ui,sans-serif;transition:opacity .6s;pointer-events:none}
+#kithint.off{opacity:0}
+@media (max-width:640px){
+  #kitbar{top:auto;bottom:8px;font-size:12px;padding:3px;gap:3px}
+  #kitbar button{padding:7px 7px}
+  #kitbar .klong{display:none}
+  #kitseq{top:auto;height:72vh;width:100vw;border-left:0;border-top:1px solid rgba(180,200,230,.25);transform:translateY(105%)}
+  #kitseq.on{transform:none}
+}
+@media (max-height:460px) and (orientation:landscape){
+  #kitbar .klong{display:none}
+  #kitbar{top:6px;padding:3px}
+  #kitbar button{padding:6px 7px}
+}
+
+</style>
+</head>
+<body>
+<header><h1>Urano y el planeta oculto<small>Cómo un desvío de minutos de arco reveló a Neptuno (1846)</small></h1></header>
+<main>
+  <div class="stage">
+    <canvas id="cv" aria-label="Vista desde arriba del Sistema Solar exterior: el Sol, Urano y Neptuno"></canvas>
+    <div class="hud"><div class="big" id="yr">1781</div><span id="dev"></span></div>
+    <div class="hud2" id="note"></div>
+    <div class="quick">
+      <button id="qPlay">Pausar</button><button id="qStep">Avanzar 5 años</button><button id="qNep">Mostrar el planeta oculto</button><button id="qNoN">¿Y sin Neptuno?</button>
+    </div>
+  </div>
+  <aside>
+    <div class="card">
+      <h2>Lo que se medía: el desvío de Urano</h2>
+      <canvas id="gr" style="width:100%;height:170px;display:block"></canvas>
+      <p>Diferencia entre dónde estaba Urano y dónde lo ponía la ley de Kepler, en segundos de arco (″). Arriba: adelantado. Abajo: atrasado.</p>
+    </div>
+    <div class="card">
+      <h2>¿Quién va más rápido?</h2>
+      <div class="speed">
+        <span style="color:var(--u)">Urano</span><div class="bar" id="bU" style="background:var(--u)"></div><span>vuelta en 84 años</span>
+        <span style="color:var(--n)">Neptuno</span><div class="bar" id="bN" style="background:var(--n)"></div><span>vuelta en 165 años</span>
+      </div>
+      <p>Largo de la barra: rapidez angular. El de adentro va más rápido: Urano alcanza y adelanta a Neptuno cerca de 1822.</p>
+      <label class="chk"><input type="checkbox" id="cPred" checked> Mostrar dónde lo pone Kepler (fantasma)</label>
+      <label class="chk"><input type="checkbox" id="cForce" checked> Mostrar el tirón de Neptuno</label>
+      <label class="chk"><input type="checkbox" id="cTrail" checked> Huella de los planetas</label>
+      <p class="toy" id="exTxt"></p>
+    </div>
+  </aside>
+</main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), nf=(x,d=0)=>x.toLocaleString('es-CL',{maximumFractionDigits:d,minimumFractionDigits:d});
+const GM=4*Math.PI*Math.PI, mN=5.15e-5, aU=19.19, aN=30.07, PU=Math.pow(aU,1.5), PN=Math.pow(aN,1.5);
+const Y0=1781, Y1=1850, TC=1822;
+const lamU=y=>2*Math.PI*(y-TC)/PU+0.6, lamN=y=>2*Math.PI*(y-TC)/PN+0.6;
+// integración: Urano con el Sol y Neptuno; diferencia de longitud con la órbita de Kepler
+const DT=0.005, TAB=[];
+(function(){let t=Y0,l=lamU(t),x=aU*Math.cos(l),y=aU*Math.sin(l),v=2*Math.PI*aU/PU,vx=-v*Math.sin(l),vy=v*Math.cos(l);
+  const acc=(x,y,t)=>{const xn=aN*Math.cos(lamN(t)),yn=aN*Math.sin(lamN(t)),r3=Math.pow(x*x+y*y,1.5),dx=xn-x,dy=yn-y,d3=Math.pow(dx*dx+dy*dy,1.5),n3=aN*aN*aN;
+    return [-GM*x/r3+GM*mN*(dx/d3-xn/n3),-GM*y/r3+GM*mN*(dy/d3-yn/n3)];};
+  let k=0;
+  while(t<=Y1+0.01){ if(k%10===0){let d=Math.atan2(y,x)-lamU(t);d=(d+Math.PI)%(2*Math.PI);if(d<0)d+=2*Math.PI;d-=Math.PI;TAB.push(d);}
+    let [ax,ay]=acc(x,y,t);vx+=ax*DT/2;vy+=ay*DT/2;x+=vx*DT;y+=vy*DT;t+=DT;[ax,ay]=acc(x,y,t);vx+=ax*DT/2;vy+=ay*DT/2;k++;}
+})();
+const dLam=y=>{const i=(y-Y0)/(DT*10),i0=Math.max(0,Math.min(TAB.length-2,Math.floor(i))),f=i-i0;return TAB[i0]*(1-f)+TAB[i0+1]*f;};
+const ARC=206264.8;
+const st={y:Y0,run:true,rate:3,nep:false,noN:false,pred:true,force:true,trail:true,exag:150};
+const cv=$('#cv'),g=cv.getContext('2d'),gr=$('#gr'),gg=gr.getContext('2d');let DPR=1;
+function fit(c){const r=c.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);c.width=Math.max(1,r.width*DPR);c.height=Math.max(1,r.height*DPR);return [r.width,r.height];}
+let rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(777);const STARS=[];for(let i=0;i<500;i++)STARS.push([rnd(),rnd(),rnd()]);
+function dev(y){return st.noN?0:dLam(y);}
+function draw(){
+  const w=cv.width/DPR,h=cv.height/DPR;g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#02030a';g.fillRect(0,0,w,h);
+  for(const [x,y,s] of STARS){g.globalAlpha=.2+.5*s;g.fillStyle='#fff';g.fillRect(x*w,y*h,1.2,1.2);}g.globalAlpha=1;
+  const cx=w/2,cy=h/2+10,S=Math.min(w,h)*0.44/aN, y=st.y;
+  // órbitas
+  g.lineWidth=1.2;g.strokeStyle='rgba(127,224,230,.35)';g.beginPath();g.arc(cx,cy,aU*S,0,6.283);g.stroke();
+  if(st.nep){g.strokeStyle='rgba(111,140,255,.35)';g.beginPath();g.arc(cx,cy,aN*S,0,6.283);g.stroke();}
+  // Sol
+  const sg=g.createRadialGradient(cx,cy,0,cx,cy,16);sg.addColorStop(0,'#fff6d0');sg.addColorStop(.4,'#ffc84a');sg.addColorStop(1,'rgba(255,170,40,0)');g.fillStyle=sg;g.beginPath();g.arc(cx,cy,16,0,6.283);g.fill();
+  const E=st.exag;
+  const pos=(a,r)=>[cx+Math.cos(a)*r*S,cy-Math.sin(a)*r*S];
+  // huellas
+  if(st.trail){for(let k=1;k<=40;k++){const yy=y-k*0.5;if(yy<Y0)break;const a=1-k/40;
+      const [ux,uy]=pos(lamU(yy)+dev(yy)*E,aU);g.globalAlpha=.5*a;g.fillStyle='#7fe0e6';g.fillRect(ux-1,uy-1,2,2);
+      if(st.nep){const [nx,ny]=pos(lamN(yy),aN);g.fillStyle='#6f8cff';g.fillRect(nx-1,ny-1,2,2);}}g.globalAlpha=1;}
+  const [kx,ky]=pos(lamU(y),aU), [ux,uy]=pos(lamU(y)+dev(y)*E,aU), [nx,ny]=pos(lamN(y),aN);
+  if(st.pred){g.strokeStyle='rgba(255,255,255,.7)';g.setLineDash([3,3]);g.beginPath();g.arc(kx,ky,9,0,6.283);g.stroke();g.setLineDash([]);
+    g.fillStyle='rgba(255,255,255,.7)';g.font='12px system-ui';g.fillText('Kepler',kx+12,ky+16);}
+  if(st.nep&&!st.noN){g.fillStyle='#6f8cff';g.beginPath();g.arc(nx,ny,8,0,6.283);g.fill();g.fillStyle='#c9d4ff';g.font='bold 14px system-ui';g.fillText('Neptuno',nx+12,ny-10);}
+  else if(!st.noN){g.fillStyle='rgba(255,255,255,.55)';g.font='bold 22px system-ui';g.fillText('?',w-40,h-60);}
+  if(st.force&&!st.noN){ // tirón de Neptuno sobre Urano
+    const dx=nx-ux,dy=ny-uy,d=Math.hypot(dx,dy),L=Math.min(80,9000/d);
+    const tx=-Math.sin(lamU(y)),ty=-Math.cos(lamU(y)); // dirección de avance en pantalla
+    const along=(dx/d)*tx+(dy/d)*ty;
+    g.strokeStyle=along>0?'#9cff9c':'#ff8a8a';g.lineWidth=3;g.beginPath();g.moveTo(ux,uy);g.lineTo(ux+dx/d*L,uy+dy/d*L);g.stroke();
+    g.fillStyle=g.strokeStyle;g.font='bold 13px system-ui';g.fillText(along>0?'tira hacia adelante':'tira hacia atrás',ux+dx/d*L+6,uy+dy/d*L+4);g.lineWidth=1.2;}
+  g.fillStyle='#7fe0e6';g.beginPath();g.arc(ux,uy,7,0,6.283);g.fill();g.fillStyle='#d8fbff';g.font='bold 14px system-ui';g.fillText('Urano',ux+12,uy-10);
+  $('#yr').textContent=Math.floor(y);
+  const dv=dev(y)*ARC;$('#dev').innerHTML=st.noN?'Sin Neptuno: Urano cumple exactamente con Kepler':`Urano va <b>${Math.abs(dv)<1?'justo donde dice Kepler':(dv>0?'adelantado ':'atrasado ')+nf(Math.abs(dv))+'″'}</b>`;
+  $('#note').textContent=E>1?`Desvío dibujado ×${E} para que se vea. El real es, como mucho, de unos minutos de arco.`:'A escala real: el desvío es invisible en este dibujo; solo se nota con un telescopio y mediciones de años.';
+}
+function drawGraph(){
+  const [w,h]=fit(gr);gg.setTransform(DPR,0,0,DPR,0,0);gg.clearRect(0,0,w,h);
+  const cs=getComputedStyle(document.documentElement),mx=200;
+  const X=y=>34+(y-Y0)/(Y1-Y0)*(w-40),Yp=v=>h/2-(v/mx)*(h/2-14);
+  gg.strokeStyle=cs.getPropertyValue('--line');gg.beginPath();gg.moveTo(34,h/2);gg.lineTo(w-4,h/2);gg.moveTo(34,6);gg.lineTo(34,h-6);gg.stroke();
+  gg.fillStyle=cs.getPropertyValue('--muted');gg.font='11px system-ui';gg.fillText('+200″',0,16);gg.fillText('−200″',0,h-8);gg.fillText('1781',36,h-4);gg.fillText('1850',w-30,h-4);gg.fillText('1822',X(1822)-12,h-4);
+  gg.setLineDash([2,3]);gg.beginPath();gg.moveTo(X(1822),8);gg.lineTo(X(1822),h-14);gg.stroke();gg.setLineDash([]);
+  gg.strokeStyle='#7fe0e6';gg.lineWidth=2;gg.beginPath();
+  for(let y=Y0;y<=st.y;y+=0.25){const v=dev(y)*ARC;y===Y0?gg.moveTo(X(y),Yp(v)):gg.lineTo(X(y),Yp(v));}gg.stroke();gg.lineWidth=1;
+  gg.fillStyle='#ffd27a';gg.beginPath();gg.arc(X(st.y),Yp(dev(st.y)*ARC),4,0,6.283);gg.fill();
+  if(st.y>=1846){gg.fillStyle=cs.getPropertyValue('--acc');gg.font='bold 11px system-ui';gg.fillText('1846: Galle ve a Neptuno',X(1846)-120,20);}
+}
+function bars(){$('#bU').style.width='100%';$('#bN').style.width=(84/165*100)+'%';}
+function sync(){$('#qPlay').textContent=st.run?'Pausar':'Seguir';$('#qNep').textContent=st.nep?'Ocultar a Neptuno':'Mostrar el planeta oculto';$('#qNep').setAttribute('aria-pressed',st.nep);$('#qNoN').setAttribute('aria-pressed',st.noN);
+  $('#exTxt').textContent='Modelo simplificado: órbitas circulares y la masa real de Neptuno. La curva muestra la forma del desvío; los valores históricos dependían de las tablas de Bouvard (1821).';}
+$('#qPlay').onclick=()=>{st.run=!st.run;sync();};
+$('#qStep').onclick=()=>{st.run=false;st.y=Math.min(Y1,st.y+5);sync();};
+$('#qNep').onclick=()=>{st.nep=!st.nep;sync();};
+$('#qNoN').onclick=()=>{st.noN=!st.noN;sync();};
+$('#cPred').onchange=e=>st.pred=e.target.checked;$('#cForce').onchange=e=>st.force=e.target.checked;$('#cTrail').onchange=e=>st.trail=e.target.checked;
+addEventListener('resize',()=>{fit(cv);drawGraph();});
+let last=performance.now(),gA=0,hold=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(st.run){ if(st.y>=Y1){hold+=dt;if(hold>2.5){hold=0;st.y=Y0;}} else st.y=Math.min(Y1,st.y+st.rate*dt);}
+  draw();gA+=dt;if(gA>.1){gA=0;drawGraph();}requestAnimationFrame(loop);}
+fit(cv);bars();sync();requestAnimationFrame(loop);
+window.URANO={st,sync,go(y){st.y=y;st.run=false;sync();},play(){st.run=true;sync();},nep(v){st.nep=v;sync();},noN(v){st.noN=v;sync();},exag(e){st.exag=e;}};
+})();
+</script>
+<script>
+/* ===== KIT común de simuladores (El Universo) =====
+   Perfiles proyectar/explorar, modo claro (L), paneles (P), secuencias (S),
+   pantalla negra para que el curso se comprometa (V, B o .), ayuda (?), pantalla completa (F). */
+(function(){
+'use strict';
+const H=document.documentElement;
+const st={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+const KIT=window.KIT={cfg:null,proy:true,light:false,clean:true,asking:false,seq:0,step:-1};
+const el=(t,a,h)=>{const e=document.createElement(t);if(a)for(const k in a)e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e;};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const BASEKEYS=[['I','Proyectar (todo el curso) o explorar (cada estudiante)'],['L','Modo claro, solo para salas muy iluminadas'],
+  ['P','Mostrar u ocultar los paneles'],['S','Abrir o cerrar las secuencias'],['[ ]','Paso anterior o siguiente de la secuencia'],
+  ['V, B o .','Pantalla negra con la pregunta: el curso se compromete antes de ver'],['F','Pantalla completa'],['?','Esta ayuda'],['Esc','Cerrar lo que esté abierto']];
+KIT.init=function(cfg){
+  KIT.cfg=cfg;const id=cfg.id||'sim';
+  KIT.proy=(st.get(id+'-perfil')||cfg.profile||'proy')==='proy';
+  KIT.light=st.get(id+'-tema')==='claro';
+  KIT.clean=!(!KIT.proy&&cfg.panelsOpenInd);
+  /* barra */
+  const bar=el('div',{id:'kitbar',role:'toolbar','aria-label':'Herramientas del simulador'});
+  if(cfg.barPos)cfg.barPos.split(' ').forEach(c=>bar.classList.add('kit-'+c));
+  bar.innerHTML='<div class="kseg" role="group" aria-label="Perfil"><button data-k="proy" title="Proyectar (I)">Proyectar</button><button data-k="ind" title="Explorar (I)">Explorar</button></div>'+
+    (cfg.model?'<div class="kseg" role="group" aria-label="Modelo"><button data-m="0" title="Modelo (M)">'+esc(cfg.model.labels[0])+'</button><button data-m="1" title="Modelo (M)">'+esc(cfg.model.labels[1])+'</button></div>':'')+
+    '<button data-k="panels" title="Paneles (P)">▤<span class="klong"> Paneles</span></button>'+
+    (cfg.seqs&&cfg.seqs.length?'<button data-k="seq" title="Secuencias (S)">☰<span class="klong"> Secuencias</span></button>':'')+
+    '<button data-k="light" title="Modo claro (L)">☼<span class="klong"> Claro</span></button><button data-k="help" title="Ayuda (?)">?</button>';
+  if(cfg.mount){const m=typeof cfg.mount==='string'?document.querySelector(cfg.mount):cfg.mount;bar.classList.add('kit-inline');m.appendChild(bar);}else document.body.appendChild(bar);
+  const note=el('div',{id:'kitnote','aria-live':'polite'});document.body.appendChild(note);
+  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+    if(k==='proy'||k==='ind')KIT.setProfile(k==='proy');else if(k==='panels')KIT.setPanels(KIT.clean);
+    else if(k==='seq')KIT.toggleSeq();else if(k==='light')KIT.setLight(!KIT.light);else if(k==='help')KIT.toggleHelp();
+    else if(b.dataset.m!=null){cfg.model.set(+b.dataset.m);KIT.syncModel();}});
+  /* secuencias */
+  if(cfg.seqs&&cfg.seqs.length){
+    const d=el('aside',{id:'kitseq','aria-label':'Secuencias de clase'});
+    d.innerHTML='<header><h2>Secuencias de clase</h2><button class="kbtn" data-x="1" aria-label="Cerrar">✕</button></header><div class="ktabs"></div><div class="kintro"></div><ol></ol>'+
+      '<div class="kfoot">«Preparar» deja la pantalla lista para ese paso. «Pantalla negra» muestra solo la pregunta. Teclas: [ y ] para cambiar de paso.</div>';
+    document.body.appendChild(d);
+    d.querySelector('[data-x]').onclick=()=>KIT.toggleSeq(false);
+    const tabs=d.querySelector('.ktabs');
+    cfg.seqs.forEach((s,i)=>{const b=el('button',{},esc(s.name));b.onclick=()=>{KIT.seq=i;KIT.step=-1;KIT.renderSeq();};tabs.appendChild(b);});
+    d.querySelector('ol').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;
+      const b=e.target.closest('button');if(b&&b.dataset.a==='prep'){KIT.goStep(i,true);}else if(b&&b.dataset.a==='ask'){KIT.goStep(i,false);KIT.setAsking(true);}else{KIT.step=i;KIT.renderSeq();}});
+    KIT.renderSeq();
+  }
+  /* pantalla negra, ayuda, aviso */
+  document.body.appendChild(el('div',{id:'kitask','aria-live':'polite'}));
+  const hp=el('div',{id:'kithelp',role:'dialog','aria-label':'Teclas'});
+  const rows=a=>a.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('');
+  hp.innerHTML='<div class="kbox"><h2 style="margin:0 0 6px;font-size:18px">'+esc(cfg.title||'Teclas')+'</h2>'+(cfg.about?'<p style="margin:0 0 8px">'+cfg.about+'</p>':'')+
+    (cfg.keys&&cfg.keys.length?'<h3>Este simulador</h3><table>'+rows(cfg.keys)+'</table>':'')+'<h3>Todos los simuladores</h3><table>'+rows(BASEKEYS)+'</table>'+
+    '<p style="margin:10px 0 0;opacity:.7;font-size:12.5px">Funciona sin internet. Un control remoto de presentaciones sirve: su botón de pantalla negra (B o .) activa la pregunta.</p>'+
+    '<p style="margin:10px 0 0"><button class="kbtn" style="all:unset;cursor:pointer;padding:8px 12px;border-radius:8px;background:#ffd66b;color:#141414;font-weight:700">Cerrar</button></p></div>';
+  hp.addEventListener('click',e=>{if(e.target===hp||e.target.closest('button'))KIT.toggleHelp(false);});
+  document.body.appendChild(hp);
+  const hint=el('div',{id:'kithint'},'? teclas · S secuencias · P paneles · L modo claro');document.body.appendChild(hint);
+  const hideHint=()=>hint.classList.add('off');setTimeout(hideHint,12000);addEventListener('keydown',hideHint,{once:true});addEventListener('pointerdown',hideHint,{once:true});
+  /* teclas */
+  document.addEventListener('keydown',e=>{
+    if(e.target.closest&&e.target.closest('input[type=text],input[type=number],textarea,select,[contenteditable]'))return;
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    const k=e.key,low=k.length===1?k.toLowerCase():k;
+    if(KIT.asking&&!(low==='v'||low==='b'||k==='.'||k==='Escape'))return;
+    let done=true;
+    if(low==='v'||low==='b'||k==='.')KIT.setAsking(!KIT.asking);
+    else if(low==='l')KIT.setLight(!KIT.light);
+    else if(low==='p')KIT.setPanels(KIT.clean);
+    else if(low==='i')KIT.setProfile(!KIT.proy);
+    else if(low==='s'&&cfg.seqs)KIT.toggleSeq();
+    else if(k===']'&&cfg.seqs)KIT.goStep(Math.min(KIT.step+1,cfg.seqs[KIT.seq].steps.length-1),true);
+    else if(k==='['&&cfg.seqs)KIT.goStep(Math.max(KIT.step-1,0),true);
+    else if(low==='m'&&cfg.model){cfg.model.set(1-cfg.model.get());KIT.syncModel();}
+    else if(low==='f')KIT.full();
+    else if(k==='?')KIT.toggleHelp();
+    else if(k==='Escape'){KIT.toggleHelp(false);KIT.toggleSeq(false);KIT.setAsking(false);}
+    else done=false;
+    if(done){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
+  KIT.setProfile(KIT.proy,true);KIT.setLight(KIT.light,true);KIT.setPanels(!KIT.clean,true);KIT.syncModel();
+};
+KIT.setProfile=function(p,init){KIT.proy=p;H.classList.toggle('kit-proy',p);H.classList.toggle('kit-ind',!p);
+  document.querySelectorAll('#kitbar [data-k=proy],#kitbar [data-k=ind]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k==='proy')===p));
+  st.set(KIT.cfg.id+'-perfil',p?'proy':'ind');
+  if(!init&&KIT.cfg.panelsOpenInd)KIT.setPanels(!p);
+  KIT.cfg.onProfile&&KIT.cfg.onProfile(p,init);fire();};
+KIT.setLight=function(l,init){KIT.light=l;H.classList.toggle('kit-light',l);st.set(KIT.cfg.id+'-tema',l?'claro':'oscuro');
+  const b=document.querySelector('#kitbar [data-k=light]');if(b){b.setAttribute('aria-pressed',l);b.innerHTML=l?'☾<span class="klong"> Oscuro</span>':'☼<span class="klong"> Claro</span>';}
+  KIT.cfg.onTheme&&KIT.cfg.onTheme(l,init);fire();};
+KIT.setPanels=function(show,init){KIT.clean=!show;H.classList.toggle('kit-clean',!show);
+  const b=document.querySelector('#kitbar [data-k=panels]');if(b)b.setAttribute('aria-pressed',show);
+  KIT.cfg.onPanels&&KIT.cfg.onPanels(show,init);fire();};
+KIT.note=function(html){const n=document.getElementById('kitnote');if(!n)return;n.innerHTML=html||'';n.classList.toggle('on',!!html);};
+KIT.syncModel=function(){const m=KIT.cfg.model;if(!m)return;const v=m.get();document.querySelectorAll('#kitbar [data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===v));};
+KIT.toggleSeq=function(on){const d=document.getElementById('kitseq');if(!d)return;d.classList.toggle('on',on==null?!d.classList.contains('on'):on);};
+KIT.toggleHelp=function(on){const d=document.getElementById('kithelp');d.classList.toggle('on',on==null?!d.classList.contains('on'):on);};
+KIT.question=function(){const s=KIT.cfg.seqs&&KIT.cfg.seqs[KIT.seq];const p=s&&s.steps[KIT.step];return (p&&p.q)||KIT.cfg.ask||'¿Qué crees que va a pasar? Escríbelo antes de mirar.';};
+KIT.setAsking=function(on,q){KIT.asking=on;const a=document.getElementById('kitask');
+  a.innerHTML='<div>'+esc(q||KIT.question())+'<small>Escribe tu respuesta y por qué. V, B o . para volver.</small></div>';a.classList.toggle('on',on);
+  KIT.cfg.onAsk&&KIT.cfg.onAsk(on);};
+KIT.goStep=function(i,prep){KIT.step=i;const s=KIT.cfg.seqs[KIT.seq].steps[i];KIT.setAsking(false);if(prep&&s&&s.prep)s.prep();KIT.renderSeq();};
+KIT.renderSeq=function(){const d=document.getElementById('kitseq');if(!d)return;const s=KIT.cfg.seqs[KIT.seq];
+  d.querySelectorAll('.ktabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===KIT.seq));
+  d.querySelector('.kintro').innerHTML=s.intro||'';
+  d.querySelector('ol').innerHTML=s.steps.map((p,i)=>'<li data-i="'+i+'" class="'+(i===KIT.step?'on':'')+'"><b>'+p.t+'</b>'+p.d+
+    ((p.prep||p.q)?'<div class="kacts">'+(p.prep?'<button class="kbtn kprep" data-a="prep">Preparar</button>':'')+(p.q?'<button class="kbtn" data-a="ask">Pantalla negra</button>':'')+'</div>':'')+'</li>').join('');
+  const on=d.querySelector('li.on');if(on)on.scrollIntoView({block:'nearest'});};
+KIT.full=function(){if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen&&document.exitFullscreen();};
+function fire(){dispatchEvent(new Event('resize'));}
+})();
+
+</script>
+<script>
+(function(){
+const U=window.URANO;
+document.addEventListener('keydown',e=>{ if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const k=e.key.toLowerCase();
+  if(e.code==='Space'){e.preventDefault();U.st.run=!U.st.run;U.sync();}
+  else if(e.key==='ArrowRight'){U.go(Math.min(1850,U.st.y+5));} else if(e.key==='ArrowLeft'){U.go(Math.max(1781,U.st.y-5));}
+  else if(k==='n'){U.nep(!U.st.nep);} else if(k==='x'){U.noN(!U.st.noN);} else if(k==='r'){U.st.y=1781;U.play();} });
+KIT.init({id:'urano',title:'Urano y el planeta oculto',mount:'header',
+  about:'Urano no cumplía la ley de Kepler: primero se adelantaba y después se atrasaba. Le Verrier y Adams calcularon dónde tenía que estar un planeta oculto que lo tirara, y Galle encontró a Neptuno en 1846. Nuevo simulador hecho a partir de las diapositivas de la Clase 3.',
+  keys:[['Espacio','Pausar o seguir'],['→ / ←','Avanzar o retroceder 5 años'],['N','Mostrar u ocultar a Neptuno'],['X','¿Y sin Neptuno?'],['R','Volver a 1781']],
+  onTheme:l=>{document.documentElement.setAttribute('data-theme',l?'light':'dark');},
+  onPanels:()=>{setTimeout(()=>dispatchEvent(new Event('resize')),60);},
+  model:{labels:['Escolar','Científico'],get:()=>U.st.exag>1?0:1,set:i=>U.exag(i?1:150)},
+  ask:'Si Urano no está donde dice Kepler, ¿quién lo está empujando?',
+  seqs:[
+   {name:'Indagación',intro:'Una anomalía en los datos y una hipótesis que se puede poner a prueba.',steps:[
+    {t:'La anomalía',d:'Avanzar de a 5 años. Urano no está donde lo pone Kepler (el fantasma): primero se adelanta y después se atrasa.',q:'Si Urano no está donde dice Kepler, ¿quién lo está empujando?',prep:()=>{U.nep(false);U.noN(false);U.go(1781);}},
+    {t:'Hipótesis',d:'Cada grupo propone una explicación: ¿la ley está mal, las mediciones están mal, o hay algo que no vemos? Anotar qué prueba distinguiría cada una.'},
+    {t:'¿Quién va más rápido?',d:'Urano da la vuelta en 84 años; un planeta más lejano tardaría más. Si el planeta oculto va adelante, ¿hacia dónde tira a Urano? ¿Y cuando Urano lo pasa?',prep:()=>U.go(1810)},
+    {t:'Mostrar el planeta oculto',d:'Antes de 1822 Neptuno va adelante y tira a Urano hacia adelante. Después Urano lo adelanta y el tirón lo frena.',prep:()=>{U.nep(true);U.play();}},
+    {t:'¿Y sin Neptuno?',d:'Quitar a Neptuno: el desvío desaparece. Es la prueba de que el desvío lo explica ese planeta.',prep:()=>{U.noN(true);}},
+    {t:'Escribir',d:'Explicar con la palabra «gravedad» por qué Urano primero se adelantó y después se atrasó.',prep:()=>{U.noN(false);}}
+   ]},
+   {name:'Historia y NdC',intro:'Predecir lo que no se ve: un éxito y un fracaso con el mismo razonamiento.',steps:[
+    {t:'1781',d:'William Herschel descubre Urano con un telescopio. En 1821 Alexis Bouvard publica tablas de su órbita, que pronto dejan de cumplirse.',prep:()=>{U.nep(false);U.go(1781);}},
+    {t:'1846',d:'Urbain Le Verrier (y antes John Couch Adams) calculan dónde debe estar el planeta que tira a Urano. Johann Galle lo encuentra la misma noche que recibe la carta, a menos de un grado de lo predicho.',prep:()=>{U.nep(true);U.go(1846);}},
+    {t:'El mismo razonamiento falla',d:'Le Verrier también propuso un planeta oculto, Vulcano, para explicar la órbita de Mercurio. Nunca apareció: la explicación fue la relatividad general de Einstein (1915). ¿Cuándo conviene sumar un objeto oculto y cuándo cambiar la teoría?'},
+    {t:'Hoy',d:'Algunos astrónomos proponen un «Planeta Nueve» por las órbitas de objetos lejanos. El Observatorio Vera C. Rubin, en Chile, podría confirmarlo o descartarlo. ¿Qué prueba lo zanjaría?'}
+   ]},
+   {name:'Modelización',intro:'Qué muestra y qué exagera este modelo.',steps:[
+    {t:'Escala real',d:'Pasar a Científico: a escala real el desvío no se ve. Era de minutos de arco tras décadas de mediciones.',prep:()=>{U.exag(1);U.nep(true);U.play();}},
+    {t:'Exagerado',d:'Volver a Escolar: el desvío se dibuja 150 veces mayor. ¿Por qué un modelo exagera, y cómo debe avisarlo?',prep:()=>U.exag(150)},
+    {t:'Supuestos',d:'Órbitas circulares y solo tres cuerpos. ¿Qué faltaría para predecir la posición de Neptuno con precisión?'}
+   ]}
+  ]});
+})();
+
+</script>
+</body>
+</html>
