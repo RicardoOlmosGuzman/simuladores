@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Las tres formas del teorema de Tales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=STIX+Two+Text:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2F5F8; --grid:#DFE6EC; --ink:#17222D; --soft:#5B6B7A;
+  --cobalt:#1F45C2; --cobalt-soft:rgba(31,69,194,.14); --alarm:#B8322A;
+  --panel:#FFFFFF; --line:#C9D3DC;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111921; --grid:#1C2733; --ink:#E7EEF4; --soft:#9AAABA;
+    --cobalt:#7C9BFF; --cobalt-soft:rgba(124,155,255,.18); --alarm:#FF7468;
+    --panel:#17222D; --line:#2A3846; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111921; --grid:#1C2733; --ink:#E7EEF4; --soft:#9AAABA;
+  --cobalt:#7C9BFF; --cobalt-soft:rgba(124,155,255,.18); --alarm:#FF7468;
+  --panel:#17222D; --line:#2A3846; color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  display:flex;flex-direction:column;min-height:100%}
+.m{font-family:"STIX Two Text","Cambria Math","Times New Roman",serif;font-style:italic;font-weight:500}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;padding:1rem clamp(1rem,3vw,2.5rem) .5rem}
+h1{font-size:clamp(1.15rem,2.2vw,1.6rem);margin:0;font-weight:700;letter-spacing:-.01em}
+nav{display:flex;gap:.35rem;flex-wrap:wrap}
+nav button{font:inherit;font-size:1rem;padding:.5rem .9rem;border-radius:999px;border:1.5px solid var(--line);
+  background:transparent;color:var(--ink);cursor:pointer}
+nav button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(16rem,1fr);gap:1rem;
+  padding:.5rem clamp(1rem,3vw,2.5rem) 1rem;min-height:0}
+.stage{position:relative;border-radius:14px;overflow:hidden;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;border:1.5px solid var(--line)}
+svg{width:100%;height:100%;display:block}
+.side{display:flex;flex-direction:column;gap:.9rem;min-width:0}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem}
+.steplbl{color:var(--soft);font-size:.95rem;margin:0 0 .35rem}
+.say{font-size:clamp(1.15rem,1.7vw,1.45rem);line-height:1.4;margin:0}
+.eqs{display:flex;flex-direction:column;gap:.45rem;font-size:clamp(1.2rem,1.9vw,1.6rem)}
+.eqs .row{display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
+.eqs .res{font-variant-numeric:tabular-nums;font-weight:700}
+.eqs .hint{font-size:.95rem;color:var(--soft)}
+.bad{color:var(--alarm)}
+.ok{color:var(--cobalt)}
+.ctrl label{display:block;font-size:1rem;margin-bottom:.4rem;color:var(--soft)}
+input[type=range]{width:100%;accent-color:var(--cobalt)}
+footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  padding:.25rem clamp(1rem,3vw,2.5rem) 1rem}
+.dots{display:flex;gap:.4rem}
+.dots span{width:2.1rem;height:.4rem;border-radius:4px;background:var(--line)}
+.dots span.on{background:var(--cobalt)}
+.nav2{display:flex;gap:.5rem;align-items:center}
+.nav2 button{font:inherit;font-size:1.05rem;padding:.6rem 1.2rem;border-radius:10px;border:1.5px solid var(--ink);
+  background:var(--ink);color:var(--paper);cursor:pointer}
+.nav2 button.ghost{background:transparent;color:var(--ink)}
+.keys{color:var(--soft);font-size:.9rem}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+@media (max-width:820px){main{grid-template-columns:1fr}.stage{min-height:52vh}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Las tres formas del teorema de Tales</h1>
+  <nav id="tabs" aria-label="Formas del teorema">
+    <button data-s="0">Forma 1: dos paralelas</button>
+    <button data-s="1">Forma 2: reloj de arena</button>
+    <button data-s="2">Forma 3: tres paralelas</button>
+    <button data-s="3">¿Y sin paralelas?</button>
+  </nav>
+</header>
+<main>
+  <div class="stage"><svg id="fig" viewBox="0 0 900 520" role="img" aria-label="Figura del teorema de Tales"></svg></div>
+  <div class="side">
+    <div class="card"><p class="steplbl" id="steplbl"></p><p class="say" id="say"></p></div>
+    <div class="card eqs" id="eqs"></div>
+    <div class="card ctrl" id="ctrl" hidden><label for="sl" id="sllbl"></label><input id="sl" type="range"></div>
+  </div>
+</main>
+<footer>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <span class="keys">Flechas ← → para avanzar, teclas 1 a 4 para cambiar de forma</span>
+  <div class="nav2"><button class="ghost" id="prev">Anterior</button><button id="next">Siguiente</button></div>
+</footer>
+<script>
+(function(){
+const svg=document.getElementById('fig');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nf=x=>Number(x).toLocaleString('es-CL',{maximumFractionDigits:2});
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const add=(p,q)=>[p[0]+q[0],p[1]+q[1]], sub=(p,q)=>[p[0]-q[0],p[1]-q[1]], mul=(p,s)=>[p[0]*s,p[1]*s];
+const len=v=>Math.hypot(v[0],v[1]);
+
+// ---------- primitivas SVG ----------
+let out='';
+function line(p,q,o={}){out+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${o.c||css('--ink')}" stroke-width="${o.w||3}" stroke-linecap="round" ${o.dash?`stroke-dasharray="${o.dash}"`:''} opacity="${o.op??1}"/>`}
+function dot(p,o={}){out+=`<circle cx="${p[0]}" cy="${p[1]}" r="${o.r||6}" fill="${o.c||css('--ink')}" opacity="${o.op??1}"/>`}
+function txt(p,s,o={}){out+=`<text x="${p[0]}" y="${p[1]}" font-size="${o.fs||26}" fill="${o.c||css('--ink')}" text-anchor="${o.a||'middle'}" dominant-baseline="middle" font-family="${o.math?'STIX Two Text, Cambria Math, serif':'Atkinson Hyperlegible, system-ui, sans-serif'}" font-style="${o.math?'italic':'normal'}" font-weight="${o.bold?700:500}" opacity="${o.op??1}">${s}</text>`}
+function seg(p,q,name,val,side,o={}){ // etiqueta de segmento
+  const m=mul(add(p,q),.5), v=sub(q,p), n=mul([-v[1],v[0]],side*(o.off||26)/len(v));
+  const s=val==null?`<tspan font-style="italic">${name}</tspan>`:`<tspan font-style="italic">${name}</tspan><tspan font-style="normal"> = ${nf(val)}</tspan>`;
+  txt(add(m,n),s,{math:true,fs:o.fs||25,op:o.op,c:o.c});
+}
+
+// ---------- escenas ----------
+const S=[];
+// Forma 1: dos rectas que se cortan y dos paralelas
+S.push({
+  name:'Forma 1',
+  steps:[
+    'Dos rectas que se cortan en O, cortadas por dos rectas paralelas: AB ∥ A′B′.',
+    'Nombramos cada segmento con una letra: a y b en una recta, c y d en la otra, e y f en las paralelas.',
+    'De O sale una homotecia que lleva el segmento AB hasta A′B′. Su razón es k = (a + b) ÷ a.',
+    'Como hay homotecia, las razones son iguales. Mueve la segunda paralela: la igualdad se mantiene.'
+  ],
+  k:1.5,
+  slider:{step:3,min:1.2,max:2.2,stp:.05,lbl:'Mover la segunda paralela',get(){return this.k},set(v){this.k=v}},
+  draw(step,t){
+    const O=[90,470],u=60,A=[O[0]+4*u,O[1]],B=[O[0]+4*u*1,O[1]-3*u]; // 3-4-5
+    const k=this.k, Ap=add(O,mul(sub(A,O),k)), Bp=add(O,mul(sub(B,O),k));
+    const far=2.55;
+    line(O,add(O,mul(sub(A,O),far)),{w:3}); line(O,add(O,mul(sub(B,O),far)),{w:3});
+    const e=t, show=step>=1;
+    // homotecia
+    if(step>=2){
+      line(O,Ap,{c:css('--cobalt'),w:2.5,dash:'2 9'}); line(O,Bp,{c:css('--cobalt'),w:2.5,dash:'2 9'});
+      const kk= step===2 ? 1+(k-1)*ease(t) : k;
+      const Ag=add(O,mul(sub(A,O),kk)),Bg=add(O,mul(sub(B,O),kk));
+      out+=`<polygon points="${O} ${Ag} ${Bg}" fill="${css('--cobalt-soft')}"/>`;
+      if(step===2) line(Ag,Bg,{c:css('--cobalt'),w:5});
+      txt([110,60],`k = ${nf(k)}`,{math:true,fs:30,c:css('--cobalt'),a:'start',bold:true});
+    }
+    line(A,B,{w:5}); line(Ap,Bp,{w:5});
+    [O,A,B,Ap,Bp].forEach(p=>dot(p));
+    txt([O[0]-22,O[1]+22],'O',{bold:true}); txt([A[0],A[1]+30],'A',{bold:true}); txt([Ap[0]+4,Ap[1]+30],'A′',{bold:true});
+    txt([B[0]-22,B[1]-18],'B',{bold:true}); txt([Bp[0]-22,Bp[1]-20],'B′',{bold:true});
+    if(show){const op=step===1?ease(t):1;
+      seg(O,A,'a',4,1,{op}); seg(A,Ap,'b',4*(k-1),1,{op});
+      seg(O,B,'c',5,-1,{op}); seg(B,Bp,'d',5*(k-1),-1,{op});
+      seg(A,B,'e',3,-1,{op,off:40}); seg(Ap,Bp,'f',3*k,-1,{op,off:44});
+    }
+  },
+  eqs(step){const k=this.k,a=4,b=4*(k-1),c=5,d=5*(k-1),e=3,f=3*k;
+    if(step<1) return `<div class="row"><span>AB ∥ A′B′</span></div><div class="hint">Las paralelas son la condición del teorema.</div>`;
+    if(step===1) return `<div class="row"><span class="m">a = OA</span><span class="m">b = AA′</span></div><div class="row"><span class="m">c = OB</span><span class="m">d = BB′</span></div><div class="row"><span class="m">e = AB</span><span class="m">f = A′B′</span></div>`;
+    if(step===2) return `<div class="row"><span><span class="m">k</span> = (<span class="m">a</span> + <span class="m">b</span>) ÷ <span class="m">a</span></span><span class="res ok">${nf(a+b)} ÷ ${nf(a)} = ${nf(k)}</span></div><div class="hint">Homotecia directa: el centro O queda a un lado de las dos paralelas.</div>`;
+    return `<div class="hint">Teorema de Tales n.° 1</div>
+      <div class="row"><span><span class="m">a</span> ÷ <span class="m">b</span></span><span class="res">${nf(a)} ÷ ${nf(b)} = ${nf(a/b)}</span></div>
+      <div class="row"><span><span class="m">c</span> ÷ <span class="m">d</span></span><span class="res">${nf(c)} ÷ ${nf(d)} = ${nf(c/d)}</span></div>
+      <div class="hint">Teorema de Tales n.° 2</div>
+      <div class="row"><span><span class="m">f</span> ÷ <span class="m">e</span></span><span class="res ok">${nf(f)} ÷ ${nf(e)} = ${nf(f/e)}</span></div>
+      <div class="row"><span>(<span class="m">a</span> + <span class="m">b</span>) ÷ <span class="m">a</span></span><span class="res ok">${nf(a+b)} ÷ ${nf(a)} = ${nf((a+b)/a)}</span></div>`;
+  }
+});
+
+// Forma 2: reloj de arena
+S.push({
+  name:'Forma 2',
+  steps:[
+    'Reloj de arena: las dos paralelas quedan a lados distintos de O. AB ∥ A′B′.',
+    'Ahora todos los segmentos parten en O: a, c y e a un lado, b, d y f al otro.',
+    'La homotecia de centro O es inversa: el segmento AB pasa por O y aparece dado vuelta al otro lado.',
+    'Como hay homotecia, los tres cocientes son iguales. Mueve la paralela de abajo.'
+  ],
+  k:-1.5,
+  slider:{step:3,min:-2,max:-.6,stp:.05,lbl:'Mover la segunda paralela',get(){return this.k},set(v){this.k=v}},
+  draw(step,t){
+    const O=[450,265],u=50,A=[O[0]+4*u,O[1]],B=[O[0],O[1]-3*u];
+    const k=this.k,Ap=add(O,mul(sub(A,O),k)),Bp=add(O,mul(sub(B,O),k));
+    line([60,O[1]],[860,O[1]],{w:3}); line([O[0],20],[O[0],505],{w:3});
+    if(step>=2){
+      line(A,Ap,{c:css('--cobalt'),w:2.5,dash:'2 9'}); line(B,Bp,{c:css('--cobalt'),w:2.5,dash:'2 9'});
+      const kk= step===2 ? 1+(k-1)*ease(t) : k;
+      const Ag=add(O,mul(sub(A,O),kk)),Bg=add(O,mul(sub(B,O),kk));
+      if(step===2) line(Ag,Bg,{c:css('--cobalt'),w:5});
+      txt([60,40],`k = ${nf(k)}`,{math:true,fs:30,c:css('--cobalt'),a:'start',bold:true});
+    }
+    line(A,B,{w:5}); line(Ap,Bp,{w:5});
+    [O,A,B,Ap,Bp].forEach(p=>dot(p));
+    txt([O[0]+20,O[1]+24],'O',{bold:true}); txt([A[0]+10,A[1]+28],'A',{bold:true}); txt([B[0]-24,B[1]],'B',{bold:true});
+    txt([Ap[0]-6,Ap[1]-26],'A′',{bold:true}); txt([Bp[0]+26,Bp[1]],'B′',{bold:true});
+    if(step>=1){const op=step===1?ease(t):1;
+      seg(O,A,'a',4,1,{op}); seg(O,Ap,'b',4*Math.abs(k),-1,{op});
+      seg(O,B,'c',3,-1,{op,off:44}); seg(O,Bp,'d',3*Math.abs(k),1,{op,off:44});
+      seg(A,B,'e',5,-1,{op,off:40}); seg(Ap,Bp,'f',5*Math.abs(k),-1,{op,off:44});
+    }
+  },
+  eqs(step){const m=Math.abs(this.k),a=4,b=4*m,c=3,d=3*m,e=5,f=5*m;
+    if(step<1) return `<div class="row"><span>AB ∥ A′B′</span></div><div class="hint">El centro O queda entre las dos paralelas.</div>`;
+    if(step===1) return `<div class="row"><span class="m">a = OA</span><span class="m">b = OA′</span></div><div class="row"><span class="m">c = OB</span><span class="m">d = OB′</span></div><div class="row"><span class="m">e = AB</span><span class="m">f = A′B′</span></div>`;
+    if(step===2) return `<div class="row"><span><span class="m">k</span> = −<span class="m">b</span> ÷ <span class="m">a</span></span><span class="res ok">−${nf(b)} ÷ ${nf(a)} = ${nf(this.k)}</span></div><div class="hint">Homotecia inversa, como la cámara oscura de la clase 7.</div>`;
+    return `<div class="hint">Las tres razones son iguales</div>
+      <div class="row"><span><span class="m">a</span> ÷ <span class="m">b</span></span><span class="res">${nf(a)} ÷ ${nf(b)} = ${nf(a/b)}</span></div>
+      <div class="row"><span><span class="m">c</span> ÷ <span class="m">d</span></span><span class="res">${nf(c)} ÷ ${nf(d)} = ${nf(c/d)}</span></div>
+      <div class="row"><span><span class="m">e</span> ÷ <span class="m">f</span></span><span class="res">${nf(e)} ÷ ${nf(f)} = ${nf(e/f)}</span></div>`;
+  }
+});
+
+// Forma 3: tres paralelas y dos transversales
+S.push({
+  name:'Forma 3',
+  steps:[
+    'Tres rectas paralelas cortadas por dos transversales.',
+    '¿Dónde está la homotecia? Prolonguemos las transversales hasta que se corten.',
+    'Se cortan en O. Desde O, una homotecia lleva cada paralela a la siguiente.',
+    'Por eso a ÷ b = c ÷ d. Mueve la paralela del medio: la igualdad se mantiene.'
+  ],
+  mid:6.9,
+  slider:{step:3,min:5,max:10.4,stp:.1,lbl:'Mover la paralela del medio',get(){return this.mid},set(v){this.mid=v}},
+  draw(step,t){
+    const u=40,O=[250,40],al1=72*Math.PI/180,mm=1.5,al2=Math.asin(Math.sin(al1)/mm);
+    const u1=[-Math.cos(al1),Math.sin(al1)],u2=[Math.cos(al2),Math.sin(al2)];
+    const ds=[3.9,this.mid,11.9];
+    const P=ds.map(d=>add(O,mul(u1,d*u))),Q=ds.map(d=>add(O,mul(u2,d*mm*u)));
+    P.forEach(p=>line([30,p[1]],[880,p[1]],{w:3}));
+    const ext=36, e1=add(P[2],mul(u1,ext)), e2=add(Q[2],mul(u2,ext));
+    line(sub(P[0],mul(u1,ext)),e1,{w:3}); line(sub(Q[0],mul(u2,ext)),e2,{w:3});
+    if(step>=1){
+      const r= step===1? ease(t):1;
+      const s1=sub(P[0],mul(u1,ext)), s2=sub(Q[0],mul(u2,ext));
+      line(s1,add(s1,mul(sub(O,s1),r)),{c:css('--cobalt'),w:2.5,dash:'2 9'});
+      line(s2,add(s2,mul(sub(O,s2),r)),{c:css('--cobalt'),w:2.5,dash:'2 9'});
+      if(r>.97){dot(O,{c:css('--cobalt')}); txt([O[0]-24,O[1]],'O',{bold:true,c:css('--cobalt')});}
+    }
+    if(step===2){
+      const tt=ease(t), from= tt<.5? ds[0]+(ds[1]-ds[0])*tt*2 : ds[1]+(ds[2]-ds[1])*(tt-.5)*2;
+      const g1=add(O,mul(u1,from*u)),g2=add(O,mul(u2,from*mm*u));
+      out+=`<polygon points="${O} ${g1} ${g2}" fill="${css('--cobalt-soft')}"/>`;
+      line(g1,g2,{c:css('--cobalt'),w:5});
+    }
+    [...P,...Q].forEach(p=>dot(p));
+    ['A','B','C'].forEach((n,i)=>txt([P[i][0]-26,P[i][1]-18],n,{bold:true}));
+    ['D','E','F'].forEach((n,i)=>txt([Q[i][0]+24,Q[i][1]-18],n,{bold:true}));
+    const a=ds[1]-ds[0],b=ds[2]-ds[1];
+    const lab=(p,q,name,val,left)=>{const m=mul(add(p,q),.5);txt([m[0]+(left?-16:16),m[1]],`<tspan font-style="italic">${name}</tspan><tspan font-style="normal"> = ${nf(val)}</tspan>`,{math:true,fs:25,a:left?'end':'start'})};
+    lab(P[0],P[1],'a',a*3/3,true); lab(P[1],P[2],'b',b,true);
+    lab(Q[0],Q[1],'c',a*mm,false); lab(Q[1],Q[2],'d',b*mm,false);
+  },
+  eqs(step){const a=this.mid-3.9,b=11.9-this.mid,c=a*1.5,d=b*1.5;
+    if(step<1) return `<div class="row"><span>AD ∥ BE ∥ CF</span></div><div class="hint">a y b en una transversal, c y d en la otra.</div>`;
+    if(step===1) return `<div class="hint">Las transversales no son paralelas, así que en algún lugar se cortan.</div>`;
+    if(step===2) return `<div class="hint">El centro de la homotecia es O, el punto donde se cortan las transversales.</div>`;
+    return `<div class="row"><span><span class="m">a</span> ÷ <span class="m">b</span></span><span class="res">${nf(a)} ÷ ${nf(b)} = ${nf(a/b)}</span></div>
+      <div class="row"><span><span class="m">c</span> ÷ <span class="m">d</span></span><span class="res">${nf(c)} ÷ ${nf(d)} = ${nf(c/d)}</span></div>
+      <div class="hint">Es la misma proporción de la forma 1.</div>`;
+  }
+});
+
+// Sin paralelas
+S.push({
+  name:'Sin paralelas',
+  steps:[
+    'Volvemos a la forma 1, con AB ∥ A′B′. Las razones son iguales.',
+    'Giramos la segunda recta. Ya no es paralela a AB.',
+    'La homotecia llevaría AB a la línea punteada, no a la recta girada. Sin paralelas no hay homotecia, y Tales no se cumple.'
+  ],
+  th:18,
+  slider:{step:2,min:-25,max:25,stp:1,lbl:'Girar la segunda recta (grados)',get(){return this.th},set(v){this.th=v}},
+  draw(step,t){
+    const O=[90,470],u=60,A=[O[0]+4*u,O[1]],B=[O[0]+4*u,O[1]-3*u],k=1.5;
+    const Ap=add(O,mul(sub(A,O),k)), BpPar=add(O,mul(sub(B,O),k));
+    let th=this.th; if(step===1) th=18*ease(t); if(step===0) th=0;
+    this._th=th;
+    const r=th*Math.PI/180, dir=[Math.sin(r),-Math.cos(r)], u2=[.8,-.6];
+    // interseccion de A' + s*dir con O + w*u2
+    const det=dir[0]*(-u2[1])-dir[1]*(-u2[0]); const rhs=sub(O,Ap);
+    const s=(rhs[0]*(-u2[1])-rhs[1]*(-u2[0]))/det; const Bpp=add(Ap,mul(dir,s));
+    const far=2.55; line(O,add(O,mul(sub(A,O),far)),{w:3}); line(O,add(O,mul(u2,far*5*u)),{w:3});
+    if(step>=2||(step===1&&t>.6)){ line(Ap,BpPar,{c:css('--cobalt'),w:3,dash:'8 8'}); dot(BpPar,{c:css('--cobalt'),r:5}); }
+    line(A,B,{w:5}); line(sub(Ap,mul(dir,40)),add(Bpp,mul(dir,30)),{w:5,c:Math.abs(th)>.5?css('--alarm'):css('--ink')});
+    [O,A,B,Ap,Bpp].forEach(p=>dot(p));
+    txt([O[0]-22,O[1]+22],'O',{bold:true}); txt([A[0],A[1]+30],'A',{bold:true}); txt([Ap[0]+4,Ap[1]+30],'A′',{bold:true});
+    txt([B[0]-22,B[1]-18],'B',{bold:true}); txt([Bpp[0]-24,Bpp[1]-22],'B′',{bold:true});
+    const a=4,b=2,c=5,d=len(sub(Bpp,O))/u-5;
+    seg(O,A,'a',a,1); seg(A,Ap,'b',b,1); seg(O,B,'c',c,-1); seg(B,Bpp,'d',d,-1);
+  },
+  eqs(step){const th=this._th||0,a=4,b=2,c=5;
+    const O=[90,470],u=60,Ap=[90+6*u,470],r=th*Math.PI/180,dir=[Math.sin(r),-Math.cos(r)],u2=[.8,-.6];
+    const det=dir[0]*(-u2[1])-dir[1]*(-u2[0]),rhs=sub(O,Ap),s=(rhs[0]*(-u2[1])-rhs[1]*(-u2[0]))/det,Bpp=add(Ap,mul(dir,s));
+    const d=len(sub(Bpp,O))/u-5, eq=Math.abs(a/b-c/d)<.005;
+    return `<div class="row"><span><span class="m">a</span> ÷ <span class="m">b</span></span><span class="res">${nf(a)} ÷ ${nf(b)} = ${nf(a/b)}</span></div>
+      <div class="row"><span><span class="m">c</span> ÷ <span class="m">d</span></span><span class="res ${eq?'':'bad'}">${nf(c)} ÷ ${nf(d)} = ${nf(c/d)}</span></div>
+      <div class="hint">${eq?'Con paralelas, las razones son iguales.':'Sin paralelas, las razones son distintas.'}</div>`;
+  }
+});
+
+// ---------- control ----------
+let sc=0,st=0,t0=0,anim=0;
+const tabs=[...document.querySelectorAll('#tabs button')];
+const ctrl=document.getElementById('ctrl'),sl=document.getElementById('sl');
+function token(){const h=location.hash.replace('#','');const i=['forma1','forma2','forma3','sinparalelas'].indexOf(h);return i<0?0:i}
+function render(t){
+  const s=S[sc]; out=''; s.draw(st,t);
+  svg.innerHTML=out;
+  document.getElementById('say').textContent=s.steps[st];
+  document.getElementById('steplbl').textContent=`Paso ${st+1} de ${s.steps.length}`;
+  document.getElementById('eqs').innerHTML=s.eqs(st);
+}
+function go(nsc,nst){
+  sc=nsc;st=nst;const s=S[sc];
+  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===sc));
+  document.getElementById('dots').innerHTML=s.steps.map((_,i)=>`<span class="${i<=st?'on':''}"></span>`).join('');
+  const sv=s.slider; ctrl.hidden=!(sv&&st>=sv.step);
+  if(!ctrl.hidden){sl.min=sv.min;sl.max=sv.max;sl.step=sv.stp;sl.value=sv.get.call(s);document.getElementById('sllbl').textContent=sv.lbl}
+  cancelAnimationFrame(anim);
+  if(reduce){render(1);return}
+  t0=performance.now();
+  const tick=now=>{const t=Math.min(1,(now-t0)/1300);render(t);if(t<1)anim=requestAnimationFrame(tick)};
+  anim=requestAnimationFrame(tick);
+}
+sl.addEventListener('input',()=>{const s=S[sc];s.slider.set.call(s,parseFloat(sl.value));render(1)});
+tabs.forEach((b,i)=>b.addEventListener('click',()=>go(i,0)));
+function next(){const s=S[sc];if(st<s.steps.length-1)go(sc,st+1);else if(sc<S.length-1)go(sc+1,0)}
+function prev(){if(st>0)go(sc,st-1);else if(sc>0)go(sc-1,S[sc-1].steps.length-1)}
+document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+document.addEventListener('keydown',e=>{if(e.target===sl&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();next()} else if(e.key==='ArrowLeft'){e.preventDefault();prev()}
+  else if(/^[1-4]$/.test(e.key))go(+e.key-1,0)});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render(1));
+go(token(),0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3541 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ondas Sísmicas en 3 Capas — Estilo PhET</title>
+    <style>
+      :root {
+        --bg-pagina: #d9f9ec;
+        --bg-gradiente-top: #ecfdf5;
+        --bg-tarjeta: #ffffff;
+        --bg-controles: #f8fafc;
+        --bg-carpeta: #ffffff;
+        --bg-carpeta-abierta: #f1f5f9;
+        --borde-suave: #cbd5e1;
+        --borde-fuerte: #64748b;
+        --texto-principal: #0f172a;
+        --texto-secundario: #334155;
+        --insignia-bg: #e0f2fe;
+        --insignia-borde: #0369a1;
+        --insignia-texto: #0c4a6e;
+        --acento: #1d4ed8;
+        --acento-hover: #1e40af;
+        --pausa: #b45309;
+        --pausa-hover: #92400e;
+        --fs-bg: #0f172a;
+        --fs-panel: rgba(15, 23, 42, 0.95);
+        --fs-borde: rgba(148, 163, 184, 0.35);
+        --escala-texto: 1;
+        --zoom-pagina: 1;
+      }
+
+      body.modo-oscuro {
+        --bg-pagina: #070d19;
+        --bg-gradiente-top: #0f172a;
+        --bg-tarjeta: #111827;
+        --bg-controles: #1e293b;
+        --bg-carpeta: #0f172a;
+        --bg-carpeta-abierta: #172033;
+        --borde-suave: #334155;
+        --borde-fuerte: #64748b;
+        --texto-principal: #f8fafc;
+        --texto-secundario: #cbd5e1;
+        --insignia-bg: #0c4a6e;
+        --insignia-borde: #38bdf8;
+        --insignia-texto: #f0f9ff;
+        --fs-bg: #050811;
+      }
+
+      body.acc-contraste {
+        --borde-suave: #0f172a;
+        --borde-fuerte: #0f172a;
+        --texto-secundario: #0f172a;
+      }
+
+      body.modo-oscuro.acc-contraste {
+        --borde-suave: #f8fafc;
+        --borde-fuerte: #fde047;
+        --texto-secundario: #f8fafc;
+      }
+
+      body.acc-foco :focus-visible {
+        outline: 3px solid #f59e0b !important;
+        outline-offset: 2px !important;
+        box-shadow: 0 0 0 5px rgba(15, 23, 42, 0.45) !important;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        margin: 0;
+        padding: 20px 64px 32px 14px;
+        background: radial-gradient(circle at top, var(--bg-gradiente-top) 0%, var(--bg-pagina) 100%);
+        color: var(--texto-principal);
+        font-size: calc(15px * var(--escala-texto));
+        zoom: var(--zoom-pagina);
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+
+      /* Botón lateral flotante de accesibilidad y panel desplegable */
+      .acc-lateral {
+        position: fixed;
+        top: 50%;
+        right: 0;
+        transform: translateY(-50%);
+        z-index: 10000;
+        display: flex;
+        align-items: flex-start;
+      }
+
+      .btn-acc-lateral {
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        padding: 12px 8px;
+        border-radius: 10px 0 0 10px;
+        border: 1.5px solid var(--borde-fuerte);
+        border-right: none;
+        background: #0f172a;
+        color: #ffffff;
+        font-size: calc(12.5px * var(--escala-texto));
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        box-shadow: -4px 4px 16px rgba(2, 6, 23, 0.25);
+        cursor: pointer;
+      }
+
+      .btn-acc-lateral:hover {
+        background: #1e293b;
+      }
+
+      .panel-acc-lateral {
+        display: none;
+        width: 280px;
+        max-height: 82vh;
+        overflow-y: auto;
+        margin-right: 6px;
+        padding: 14px;
+        border-radius: 12px;
+        border: 1.5px solid var(--borde-fuerte);
+        background: var(--bg-tarjeta);
+        color: var(--texto-principal);
+        box-shadow: 0 14px 34px rgba(2, 6, 23, 0.32);
+      }
+
+      .panel-acc-lateral.abierto {
+        display: block;
+      }
+
+      .panel-acc-cabecera {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid var(--borde-suave);
+      }
+
+      .panel-acc-cabecera h2 {
+        margin: 0;
+        font-size: calc(14.5px * var(--escala-texto));
+        font-weight: 700;
+      }
+
+      .btn-cerrar-acc {
+        padding: 3px 8px;
+        font-size: 13px;
+        border-radius: 6px;
+      }
+
+      .acc-seccion {
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--borde-suave);
+      }
+
+      .acc-seccion:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      .acc-etiqueta-bloque {
+        display: block;
+        font-size: calc(12.5px * var(--escala-texto));
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+
+      .acc-fila-botones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .acc-fila-botones button {
+        padding: 5px 9px;
+        font-size: calc(12px * var(--escala-texto));
+      }
+
+      .acc-check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 7px;
+        font-size: calc(12.5px * var(--escala-texto));
+        cursor: pointer;
+      }
+
+      .acc-check:last-child {
+        margin-bottom: 0;
+      }
+
+      .resumen-accesible {
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: var(--bg-controles);
+        border: 1px solid var(--borde-suave);
+        font-size: calc(12px * var(--escala-texto));
+        color: var(--texto-secundario);
+        line-height: 1.4;
+      }
+
+      .contenedor-principal {
+        max-width: 1220px;
+        margin: 0 auto;
+        background: var(--bg-tarjeta);
+        border: 1px solid var(--borde-suave);
+        border-radius: 16px;
+        padding: 20px 22px 22px;
+        box-shadow: 0 14px 34px rgba(2, 6, 23, 0.14);
+      }
+
+      .encabezado {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--borde-suave);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(19px, 3vw, 24px);
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: var(--texto-principal);
+      }
+
+      .insignia-oa {
+        font-size: calc(12px * var(--escala-texto));
+        font-weight: 700;
+        color: var(--insignia-texto);
+        background-color: var(--insignia-bg);
+        border: 1px solid var(--insignia-borde);
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+
+      .barra-controles {
+        margin-bottom: 14px;
+        padding: 12px;
+        background-color: var(--bg-controles);
+        border: 1px solid var(--borde-suave);
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .fila-base {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        align-items: center;
+      }
+
+      .fila-carpetas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      details.carpeta {
+        background-color: var(--bg-carpeta);
+        border: 1px solid var(--borde-suave);
+        border-radius: 10px;
+        padding: 8px 12px;
+        box-shadow: 0 1px 3px rgba(2, 6, 23, 0.08);
+      }
+
+      details.carpeta[open] {
+        background-color: var(--bg-carpeta-abierta);
+        border-color: var(--borde-fuerte);
+      }
+
+      details.carpeta > summary {
+        list-style: none;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: calc(13.5px * var(--escala-texto));
+        color: var(--texto-principal);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        user-select: none;
+      }
+
+      details.carpeta > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      details.carpeta > summary::before {
+        content: "+";
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        background-color: var(--borde-suave);
+        color: var(--texto-principal);
+        font-weight: 700;
+        font-size: 14px;
+        line-height: 1;
+      }
+
+      details.carpeta[open] > summary::before {
+        content: "−";
+        background-color: var(--borde-fuerte);
+      }
+
+      .contenido-carpeta {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--borde-suave);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        align-items: center;
+      }
+
+      label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+        font-size: calc(13.5px * var(--escala-texto));
+        color: var(--texto-principal);
+      }
+
+      label.deshabilitado {
+        opacity: 0.55;
+      }
+
+      select,
+      button {
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--borde-fuerte);
+        font-size: calc(13.5px * var(--escala-texto));
+        background-color: var(--bg-carpeta);
+        color: var(--texto-principal);
+        transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.08s ease;
+      }
+
+      select:hover:not(:disabled),
+      button:hover:not(:disabled) {
+        border-color: var(--texto-principal);
+      }
+
+      select:disabled {
+        cursor: not-allowed;
+        opacity: 0.65;
+      }
+
+      select:focus,
+      button:focus,
+      input:focus {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      button {
+        cursor: pointer;
+        background: linear-gradient(180deg, #2563eb 0%, var(--acento) 100%);
+        color: #ffffff;
+        border-color: var(--acento);
+        font-weight: 600;
+        padding: 7px 13px;
+        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+        touch-action: manipulation;
+      }
+
+      button:hover {
+        background: linear-gradient(180deg, #1d4ed8 0%, var(--acento-hover) 100%);
+      }
+
+      button.btn-pausa {
+        background: linear-gradient(180deg, #d97706 0%, var(--pausa) 100%);
+        border-color: var(--pausa);
+        box-shadow: 0 2px 6px rgba(217, 119, 6, 0.25);
+      }
+
+      button.btn-pausa:hover {
+        background: linear-gradient(180deg, #b45309 0%, var(--pausa-hover) 100%);
+      }
+
+      button.btn-pausa.activa {
+        background: linear-gradient(180deg, #059669 0%, #047857 100%);
+        border-color: #047857;
+        box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+      }
+
+      button.btn-secundario {
+        background: var(--bg-carpeta);
+        color: var(--texto-principal);
+        border: 1px solid var(--borde-fuerte);
+        box-shadow: none;
+      }
+
+      button.btn-secundario:hover {
+        background: var(--bg-carpeta-abierta);
+      }
+
+      button.btn-lupa.activa {
+        background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+        color: #ffffff;
+        border-color: #0369a1;
+        box-shadow: 0 2px 6px rgba(2, 132, 199, 0.28);
+      }
+
+      button:active {
+        transform: translateY(1px);
+      }
+
+      .escenario-wrapper {
+        position: relative;
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .fila-simulacion {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+
+      canvas.lienzo-principal {
+        width: 100%;
+        max-width: 920px;
+        height: auto;
+        aspect-ratio: 920 / 480;
+        border: 1.5px solid var(--borde-suave);
+        border-radius: 10px;
+        display: block;
+        cursor: crosshair;
+        touch-action: manipulation;
+        box-shadow: 0 6px 18px rgba(2, 6, 23, 0.14);
+      }
+
+      canvas.lienzo-principal.modo-lupa {
+        cursor: none;
+        touch-action: none;
+      }
+
+      canvas.lienzo-principal.modo-inspeccion {
+        cursor: help;
+      }
+
+      .caja-sismografo {
+        width: 100%;
+        max-width: 920px;
+        background-color: var(--bg-controles);
+        border: 1px solid var(--borde-suave);
+        border-radius: 10px;
+        padding: 8px 12px 10px;
+      }
+
+      .caja-sismografo.oculto {
+        display: none;
+      }
+
+      .sismografo-cabecera {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+        font-size: calc(12.5px * var(--escala-texto));
+      }
+
+      .sismografo-titulo {
+        font-weight: 700;
+        color: var(--texto-principal);
+      }
+
+      .sismografo-nota {
+        color: var(--texto-secundario);
+        font-size: calc(12px * var(--escala-texto));
+      }
+
+      canvas.lienzo-sismografo {
+        width: 100%;
+        height: 96px;
+        display: block;
+        border-radius: 8px;
+        border: 1px solid var(--borde-suave);
+        background-color: #0b1324;
+      }
+
+      .panel-lateral {
+        width: 246px;
+        flex-shrink: 0;
+        background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+        color: #f8fafc;
+        border-radius: 12px;
+        padding: 15px 16px;
+        border: 1px solid #475569;
+        box-shadow: 0 8px 20px rgba(2, 6, 23, 0.22);
+      }
+
+      .panel-lateral h2 {
+        margin: 0 0 12px 0;
+        font-size: calc(15px * var(--escala-texto));
+        letter-spacing: 0.02em;
+        color: #f8fafc;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        padding-bottom: 8px;
+      }
+
+      .leyenda-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: calc(13px * var(--escala-texto));
+        margin-bottom: 9px;
+        color: #f1f5f9;
+      }
+
+      .muestra-linea {
+        width: 26px;
+        height: 0;
+        border-top-width: 3px;
+        flex-shrink: 0;
+      }
+
+      .muestra-p {
+        border-top-style: solid;
+        border-top-color: #56CCF2;
+      }
+
+      .muestra-s {
+        border-top-style: dashed;
+        border-top-color: #ff9f1c;
+      }
+
+      .muestra-r {
+        border-top-style: solid;
+        border-top-color: #f472b6;
+      }
+
+      .muestra-l {
+        border-top-style: dashed;
+        border-top-color: #c084fc;
+      }
+
+      .muestra-refractado {
+        border-top-style: solid;
+        border-top-color: #a7f3d0;
+      }
+
+      .muestra-reflejado {
+        border-top-style: dotted;
+        border-top-color: #ffffff;
+      }
+
+      .muestra-punto {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin: 0 8px;
+        flex-shrink: 0;
+      }
+
+      .muestra-hipo {
+        background-color: #FF595E;
+      }
+
+      .muestra-epi {
+        background-color: #fde047;
+      }
+
+      .pie-info {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--borde-suave);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .ayuda {
+        margin: 0;
+        font-size: calc(13px * var(--escala-texto));
+        color: var(--texto-secundario);
+      }
+
+      .estado-rapido {
+        font-size: calc(12.5px * var(--escala-texto));
+        font-weight: 700;
+        color: #1e3a8a;
+        background-color: #eff6ff;
+        border: 1px solid #3b82f6;
+        padding: 3px 10px;
+        border-radius: 999px;
+      }
+
+      body.modo-oscuro .estado-rapido {
+        color: #eff6ff;
+        background-color: #1e3a8a;
+        border-color: #93c5fd;
+      }
+
+      .estado-rapido.pausado {
+        color: #78350f;
+        background-color: #fef3c7;
+        border-color: #d97706;
+      }
+
+      body.modo-oscuro .estado-rapido.pausado {
+        color: #fef3c7;
+        background-color: #78350f;
+        border-color: #fbbf24;
+      }
+
+      .aviso {
+        margin: 6px 0 0;
+        min-height: 18px;
+        font-size: calc(13px * var(--escala-texto));
+        font-weight: 700;
+        color: #92400e;
+      }
+
+      body.modo-oscuro .aviso {
+        color: #fde047;
+      }
+
+      /* Barra plegable lateral exclusiva para modo pantalla completa */
+      .drawer-fullscreen {
+        display: none;
+      }
+
+      .fila-simulacion.en-pantalla-completa,
+      .fila-simulacion.fallback-fullscreen {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        width: 100vw;
+        height: 100vh;
+        margin: 0;
+        padding: 12px 54px 12px 12px;
+        gap: 12px;
+        background: var(--fs-bg);
+        align-items: stretch;
+        flex-wrap: nowrap;
+      }
+
+      .fila-simulacion.en-pantalla-completa .escenario-wrapper,
+      .fila-simulacion.fallback-fullscreen .escenario-wrapper {
+        flex: 1 1 auto;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        gap: 8px;
+      }
+
+      .fila-simulacion.en-pantalla-completa canvas.lienzo-principal,
+      .fila-simulacion.fallback-fullscreen canvas.lienzo-principal {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        aspect-ratio: 920 / 480;
+        object-fit: contain;
+      }
+
+      .fila-simulacion.en-pantalla-completa .caja-sismografo:not(.oculto),
+      .fila-simulacion.fallback-fullscreen .caja-sismografo:not(.oculto) {
+        max-width: 100%;
+        padding: 6px 10px 8px;
+      }
+
+      .fila-simulacion.en-pantalla-completa .caja-sismografo:not(.oculto) canvas.lienzo-sismografo,
+      .fila-simulacion.fallback-fullscreen .caja-sismografo:not(.oculto) canvas.lienzo-sismografo {
+        height: 76px;
+      }
+
+      .fila-simulacion.en-pantalla-completa .caja-sismografo:not(.oculto) ~ canvas.lienzo-principal,
+      .fila-simulacion.fallback-fullscreen .caja-sismografo:not(.oculto) ~ canvas.lienzo-principal {
+        max-height: calc(100% - 118px);
+      }
+
+      .fila-simulacion.en-pantalla-completa > .panel-lateral,
+      .fila-simulacion.fallback-fullscreen > .panel-lateral {
+        display: none;
+      }
+
+      .fila-simulacion.en-pantalla-completa .drawer-fullscreen,
+      .fila-simulacion.fallback-fullscreen .drawer-fullscreen {
+        display: flex;
+        flex-direction: column;
+        width: 296px;
+        max-width: 82vw;
+        height: 100%;
+        flex-shrink: 0;
+        background: var(--fs-panel);
+        color: #f8fafc;
+        border: 1px solid var(--fs-borde);
+        border-radius: 12px;
+        padding: 12px;
+        overflow-y: auto;
+        transition: width 0.2s ease, padding 0.2s ease;
+      }
+
+      .fila-simulacion.en-pantalla-completa .drawer-fullscreen.plegada,
+      .fila-simulacion.fallback-fullscreen .drawer-fullscreen.plegada {
+        width: 48px;
+        padding: 10px 6px;
+        align-items: center;
+      }
+
+      .drawer-cabecera {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      }
+
+      .drawer-fullscreen.plegada .drawer-cabecera {
+        flex-direction: column;
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .drawer-titulo {
+        font-size: 14px;
+        font-weight: 700;
+        color: #f8fafc;
+        white-space: nowrap;
+      }
+
+      .drawer-fullscreen.plegada .drawer-titulo,
+      .drawer-fullscreen.plegada .drawer-cuerpo {
+        display: none;
+      }
+
+      .btn-toggle-drawer {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        line-height: 1;
+        border-radius: 8px;
+        flex-shrink: 0;
+      }
+
+      .drawer-cuerpo {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .drawer-grupo {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .drawer-grupo:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .drawer-grupo label {
+        color: #f1f5f9;
+        font-size: 12.5px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+
+      .drawer-grupo select {
+        background-color: #1e293b;
+        color: #f8fafc;
+        border-color: #64748b;
+        font-size: 12.5px;
+        padding: 5px 8px;
+      }
+
+      .drawer-botones {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .drawer-leyenda-titulo {
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: #e2e8f0;
+        margin-bottom: 4px;
+      }
+
+      @media (max-width: 1060px) {
+        .fila-simulacion {
+          flex-wrap: wrap;
+        }
+
+        .panel-lateral {
+          width: 100%;
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+          gap: 6px 14px;
+          align-items: center;
+        }
+
+        .panel-lateral h2 {
+          grid-column: 1 / -1;
+          margin-bottom: 6px;
+        }
+
+        .leyenda-item {
+          margin-bottom: 4px;
+        }
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 10px 44px 24px 8px;
+        }
+
+        .panel-acc-lateral {
+          width: 245px;
+        }
+
+        .contenedor-principal {
+          padding: 14px 12px 16px;
+          border-radius: 12px;
+        }
+
+        .barra-controles {
+          padding: 10px;
+          gap: 10px;
+        }
+
+        .fila-base {
+          gap: 8px;
+        }
+
+        .fila-base label,
+        .contenido-carpeta label {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .fila-base label:has(input[type="checkbox"]),
+        .contenido-carpeta label:has(input[type="checkbox"]) {
+          justify-content: flex-start;
+        }
+
+        select {
+          max-width: 62%;
+        }
+
+        details.carpeta,
+        .fila-carpetas > details.carpeta {
+          width: 100%;
+        }
+
+        canvas.lienzo-sismografo {
+          height: 82px;
+        }
+
+        .pie-info {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body class="acc-foco">
+    <!-- Botón lateral flotante de accesibilidad desplegable -->
+    <aside class="acc-lateral" aria-label="Opciones de accesibilidad">
+      <div id="panelAccLateral" class="panel-acc-lateral" role="region" aria-label="Herramientas de accesibilidad">
+        <div class="panel-acc-cabecera">
+          <h2>Accesibilidad</h2>
+          <button id="btnCerrarAcc" class="btn-secundario btn-cerrar-acc" type="button" aria-label="Cerrar panel de accesibilidad">✕</button>
+        </div>
+
+        <div class="acc-seccion">
+          <span class="acc-etiqueta-bloque">Tamaño de letra (WCAG 1.4.4)</span>
+          <div class="acc-fila-botones">
+            <button id="btnLetraMenos" class="btn-secundario" type="button" title="Disminuir tamaño de texto">A−</button>
+            <button id="btnLetraReset" class="btn-secundario" type="button" title="Restablecer tamaño de texto">100%</button>
+            <button id="btnLetraMas" class="btn-secundario" type="button" title="Aumentar tamaño de texto">A+</button>
+          </div>
+        </div>
+
+        <div class="acc-seccion">
+          <span class="acc-etiqueta-bloque">Zoom de página</span>
+          <div class="acc-fila-botones">
+            <button id="btnZoom100" class="btn-secundario" type="button">100%</button>
+            <button id="btnZoom125" class="btn-secundario" type="button">125%</button>
+            <button id="btnZoom150" class="btn-secundario" type="button">150%</button>
+          </div>
+        </div>
+
+        <div class="acc-seccion">
+          <span class="acc-etiqueta-bloque">Percepción y navegación</span>
+          <label class="acc-check">
+            <input id="chkAccContraste" type="checkbox" />
+            Alto contraste en bordes y textos
+          </label>
+          <label class="acc-check">
+            <input id="chkAccMarcas" type="checkbox" />
+            Contornos reforzados en ondas
+          </label>
+          <label class="acc-check">
+            <input id="chkAccFoco" type="checkbox" checked />
+            Resaltar foco de teclado (Tab)
+          </label>
+          <label class="acc-check">
+            <input id="chkAccDescripcion" type="checkbox" checked />
+            Descripción textual del escenario
+          </label>
+        </div>
+
+        <div class="acc-seccion">
+          <span class="acc-etiqueta-bloque">Alternativa textual (lector de pantalla)</span>
+          <div id="resumenAccesible" class="resumen-accesible" role="status" aria-live="polite">
+            Simulador en espera. Hipocentro en capa 2, 3 capas configuradas y ondas superficiales R y L habilitadas.
+          </div>
+        </div>
+      </div>
+
+      <button
+        id="btnAccLateral"
+        class="btn-acc-lateral"
+        type="button"
+        aria-expanded="false"
+        aria-controls="panelAccLateral"
+      >
+        Accesibilidad
+      </button>
+    </aside>
+
+    <main class="contenedor-principal">
+      <header class="encabezado">
+        <h1>Propagación de ondas sísmicas en 3 capas</h1>
+        <span class="insignia-oa">OA 13 · Ondas sísmicas y estructura interna</span>
+      </header>
+
+      <div class="barra-controles">
+        <div class="fila-base">
+          <button id="btnReiniciar" type="button">Pulso</button>
+          <button id="btnPausa" class="btn-pausa" type="button">Pausa</button>
+          <button id="btnLupa" class="btn-secundario btn-lupa" type="button">Lupa</button>
+          <button id="btnModoOscuro" class="btn-secundario" type="button">Modo oscuro</button>
+          <button id="btnPantallaCompleta" class="btn-secundario" type="button">Pantalla completa</button>
+
+          <label>
+            Tipo de onda:
+            <select id="selectTipoOnda">
+              <option value="P">Solo Onda P (Compresional)</option>
+              <option value="S">Solo Onda S (Cizalla)</option>
+              <option value="PS">Ondas P y S a la vez</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="fila-carpetas">
+          <details class="carpeta">
+            <summary>Capas</summary>
+            <div class="contenido-carpeta">
+              <label>
+                Fase 1 (Superior):
+                <select id="selectFase1"></select>
+              </label>
+
+              <label>
+                Fase 2 (Intermedia):
+                <select id="selectFase2"></select>
+              </label>
+
+              <label>
+                Fase 3 (Inferior):
+                <select id="selectFase3"></select>
+              </label>
+            </div>
+          </details>
+
+          <details class="carpeta">
+            <summary>Vista</summary>
+            <div class="contenido-carpeta">
+              <label>
+                Propagación:
+                <select id="selectVisualizacion">
+                  <option value="frentes" selected>Solo frentes circulares</option>
+                  <option value="ambos">Frentes y rayos</option>
+                  <option value="rayos">Solo rayos</option>
+                </select>
+              </label>
+
+              <label>
+                Número de rayos:
+                <select id="selectNumRayos">
+                  <option value="3">3 rayos</option>
+                  <option value="5" selected>5 rayos</option>
+                  <option value="7">7 rayos</option>
+                </select>
+              </label>
+
+              <label>
+                <input id="chkSuperficiales" type="checkbox" checked />
+                Ondas superficiales (R y L)
+              </label>
+
+              <label>
+                <input id="chkCamaraLenta" type="checkbox" />
+                Cámara lenta (0.25×)
+              </label>
+            </div>
+          </details>
+
+          <details class="carpeta">
+            <summary>Opciones avanzadas</summary>
+            <div class="contenido-carpeta">
+              <label>
+                <input id="chkMostrarSismografo" type="checkbox" />
+                Mostrar gráfico de amplitud (sismograma)
+              </label>
+
+              <label>
+                Tren de frentes:
+                <select id="selectTrenFrentes">
+                  <option value="1" selected>1 frente principal</option>
+                  <option value="5">5 frentes concéntricos</option>
+                </select>
+              </label>
+
+              <label id="labelFiltroSuperficiales">
+                Superficiales activas:
+                <select id="selectFiltroSuperficiales">
+                  <option value="RL" selected>Ondas R y L</option>
+                  <option value="R">Solo ondas R</option>
+                  <option value="L">Solo ondas L</option>
+                </select>
+              </label>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div id="filaSimulacion" class="fila-simulacion">
+        <div class="escenario-wrapper">
+          <canvas
+            id="lienzo"
+            class="lienzo-principal"
+            width="920"
+            height="480"
+            role="img"
+            aria-label="Diagrama interactivo de propagación de ondas sísmicas en tres capas geológicas"
+          ></canvas>
+
+          <section id="cajaSismografo" class="caja-sismografo oculto" aria-label="Sismograma: amplitud en superficie">
+            <div class="sismografo-cabecera">
+              <span class="sismografo-titulo">Amplitud vs. tiempo (registro de una estación en superficie / epicentro)</span>
+              <span class="sismografo-nota">Orden de arribo: P → S → Love (L) → Rayleigh (R) (casi simultáneo si profundidad ≈ 0)</span>
+            </div>
+            <canvas id="sismografo" class="lienzo-sismografo" width="890" height="96"></canvas>
+          </section>
+        </div>
+
+        <aside id="drawerFullscreen" class="drawer-fullscreen" aria-label="Controles en pantalla completa">
+          <div class="drawer-cabecera">
+            <span class="drawer-titulo">Herramientas</span>
+            <button id="btnToggleDrawer" class="btn-toggle-drawer btn-secundario" type="button" title="Plegar o desplegar barra">−</button>
+          </div>
+
+          <div class="drawer-cuerpo">
+            <div class="drawer-grupo drawer-botones">
+              <button id="fsBtnPulso" type="button">Pulso</button>
+              <button id="fsBtnPausa" class="btn-pausa" type="button">Pausa</button>
+              <button id="fsBtnLupa" class="btn-secundario btn-lupa" type="button" style="grid-column: 1 / -1;">Lupa</button>
+              <button id="fsBtnSalir" class="btn-secundario" type="button" style="grid-column: 1 / -1;">Salir de pantalla completa</button>
+            </div>
+
+            <div class="drawer-grupo">
+              <label>
+                Tipo de onda:
+                <select id="fsSelectTipoOnda">
+                  <option value="P">Solo Onda P</option>
+                  <option value="S">Solo Onda S</option>
+                  <option value="PS">Ondas P y S</option>
+                </select>
+              </label>
+
+              <label>
+                Propagación:
+                <select id="fsSelectVisualizacion">
+                  <option value="frentes" selected>Solo frentes</option>
+                  <option value="ambos">Frentes y rayos</option>
+                  <option value="rayos">Solo rayos</option>
+                </select>
+              </label>
+
+              <label>
+                Rayos:
+                <select id="fsSelectNumRayos">
+                  <option value="3">3 rayos</option>
+                  <option value="5" selected>5 rayos</option>
+                  <option value="7">7 rayos</option>
+                </select>
+              </label>
+
+              <label>
+                Tren de frentes:
+                <select id="fsSelectTrenFrentes">
+                  <option value="1" selected>1 frente</option>
+                  <option value="5">5 frentes</option>
+                </select>
+              </label>
+
+              <label>
+                <input id="fsChkSuperficiales" type="checkbox" checked />
+                Superficiales (R/L)
+              </label>
+
+              <label id="fsLabelFiltroSuperficiales">
+                Tipo sup.:
+                <select id="fsSelectFiltroSuperficiales">
+                  <option value="RL" selected>R y L</option>
+                  <option value="R">Solo R</option>
+                  <option value="L">Solo L</option>
+                </select>
+              </label>
+
+              <label>
+                <input id="fsChkMostrarSismografo" type="checkbox" />
+                Gráfico de amplitud
+              </label>
+
+              <label>
+                <input id="fsChkCamaraLenta" type="checkbox" />
+                Cámara lenta (0.25×)
+              </label>
+            </div>
+
+            <div class="drawer-grupo">
+              <div class="drawer-leyenda-titulo">Leyenda</div>
+              <div class="leyenda-item">
+                <span class="muestra-linea muestra-p"></span>
+                <span>Onda P (compresional)</span>
+              </div>
+              <div class="leyenda-item">
+                <span class="muestra-linea muestra-s"></span>
+                <span>Onda S (cizalla)</span>
+              </div>
+              <div class="leyenda-item">
+                <span class="muestra-linea muestra-r"></span>
+                <span>Onda Rayleigh (R · elipses)</span>
+              </div>
+              <div class="leyenda-item">
+                <span class="muestra-linea muestra-l"></span>
+                <span>Onda Love (L · transversal)</span>
+              </div>
+              <div class="leyenda-item">
+                <span class="muestra-linea muestra-refractado"></span>
+                <span>Rayo refractado</span>
+              </div>
+              <div class="leyenda-item">
+                <span class="muestra-linea muestra-reflejado"></span>
+                <span>Rayo reflejado</span>
+              </div>
+              <div class="leyenda-item">
+                <span class="muestra-punto muestra-epi"></span>
+                <span>Epicentro (superficie)</span>
+              </div>
+              <div class="leyenda-item">
+                <span class="muestra-punto muestra-hipo"></span>
+                <span>Hipocentro</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <aside class="panel-lateral" aria-label="Leyenda">
+          <h2>Leyenda</h2>
+
+          <div id="itemP" class="leyenda-item">
+            <span class="muestra-linea muestra-p"></span>
+            <span>Onda P (compresional)</span>
+          </div>
+
+          <div id="itemS" class="leyenda-item">
+            <span class="muestra-linea muestra-s"></span>
+            <span>Onda S (cizalla)</span>
+          </div>
+
+          <div id="itemR" class="leyenda-item">
+            <span class="muestra-linea muestra-r"></span>
+            <span>Onda Rayleigh (R · elipses)</span>
+          </div>
+
+          <div id="itemL" class="leyenda-item">
+            <span class="muestra-linea muestra-l"></span>
+            <span>Onda Love (L · transversal)</span>
+          </div>
+
+          <div id="itemRefractado" class="leyenda-item">
+            <span class="muestra-linea muestra-refractado"></span>
+            <span>Rayo refractado</span>
+          </div>
+
+          <div id="itemReflejado" class="leyenda-item">
+            <span class="muestra-linea muestra-reflejado"></span>
+            <span>Rayo reflejado</span>
+          </div>
+
+          <div class="leyenda-item">
+            <span class="muestra-punto muestra-epi"></span>
+            <span>Epicentro (superficie)</span>
+          </div>
+
+          <div class="leyenda-item">
+            <span class="muestra-punto muestra-hipo"></span>
+            <span>Hipocentro</span>
+          </div>
+        </aside>
+      </div>
+
+      <div class="pie-info">
+        <p class="ayuda">
+          Toca o haz clic en una capa sólida para ubicar el hipocentro y lanzar un pulso. Con <strong>Pausa</strong> activa, pasa el cursor sobre los elementos para ver su nombre; con <strong>Lupa</strong> activa, acerca zonas del lienzo.
+        </p>
+        <span id="estadoRapido" class="estado-rapido">En espera · Haz clic en "Pulso" o en una capa</span>
+      </div>
+      <details class="carpeta" style="margin-top:10px">
+        <summary>¿De qué está hecha la astenosfera? (nota)</summary>
+        <div class="contenido-carpeta">
+          <p class="ayuda"><strong>Composición:</strong> la astenosfera es <em>peridotita</em>, la misma roca del manto que está sobre ella. No es granito, ni sedimento, ni un líquido.</p>
+          <p class="ayuda"><strong>¿Por qué es más lenta?</strong> No por su composición, sino por su estado: está muy caliente, cerca de su temperatura de fusión, y entre sus cristales hay una fracción mínima de roca fundida (del orden de 1 %). Sigue siendo sólida y dúctil: transmite ondas S.</p>
+          <p class="ayuda"><strong>Modelo simplificado:</strong> cada capa tiene una velocidad constante y las capas no están a escala. En la Tierra real la velocidad cambia de forma gradual con la profundidad.</p>
+          <details class="carpeta">
+            <summary>Para el docente</summary>
+            <div class="contenido-carpeta">
+              <p class="ayuda">En la LVZ, Vs baja del orden de 5–10 % y Vp mucho menos (pocos %), por eso se nota más en las ondas S.</p>
+              <p class="ayuda">La velocidad no depende solo de la densidad: v<sub>S</sub> = √(μ/ρ) y v<sub>P</sub> = √((K + 4/3·μ)/ρ). Con la profundidad, la presión aumenta los módulos elásticos más rápido que la densidad, así que en general las ondas aceleran (manto inferior). En el núcleo externo líquido μ = 0: no hay ondas S y Vp cae.</p>
+              <p class="ayuda">Valores aproximados tipo PREM, escalados a ~70 px/s por km/s. Vs/Vp de los materiales corticales es algo mayor que en rocas reales.</p>
+            </div>
+          </details>
+        </div>
+      </details>
+      <p id="mensajeAviso" class="aviso" role="alert"></p>
+    </main>
+
+    <script>
+      const canvas = document.getElementById("lienzo");
+      const ctx = canvas.getContext("2d");
+      const canvasSismografo = document.getElementById("sismografo");
+      const ctxSis = canvasSismografo.getContext("2d");
+      const cajaSismografo = document.getElementById("cajaSismografo");
+
+      const lienzoZoom = document.createElement("canvas");
+      lienzoZoom.width = canvas.width;
+      lienzoZoom.height = canvas.height;
+      const ctxZoom = lienzoZoom.getContext("2d");
+
+      const frontera1Y = 70;
+      const frontera2Y = 278;
+      const superficieY = 22;
+
+      const FASES = {
+        sedimentos: {
+          nombre: "Sedimentos/Suelo",
+          densidad: 1.8,
+          vp: 140,
+          vs: 85,
+          estado: "sólido",
+          esLiquido: false,
+          color: "#8C6239",
+          textura: "sedimentos"
+        },
+        arenisca: {
+          nombre: "Arenisca",
+          densidad: 2.2,
+          vp: 230,
+          vs: 150,
+          estado: "sólido",
+          esLiquido: false,
+          color: "#A47148",
+          textura: "estratos"
+        },
+        caliza: {
+          nombre: "Caliza",
+          densidad: 2.5,
+          vp: 310,
+          vs: 215,
+          estado: "sólido",
+          esLiquido: false,
+          color: "#52606D",
+          textura: "estratos"
+        },
+        basamento_rocoso: {
+          nombre: "Basamento rocoso",
+          densidad: 2.65,
+          vp: 360,
+          vs: 255,
+          estado: "sólido",
+          esLiquido: false,
+          color: "#6B5B45",
+          textura: "cristalina"
+        },
+        granito: {
+          nombre: "Granito compacto",
+          densidad: 2.8,
+          vp: 420,
+          vs: 300,
+          estado: "sólido",
+          esLiquido: false,
+          color: "#323F4B",
+          textura: "cristalina"
+        },
+        peridotita: {
+          nombre: "Peridotita (manto superior litosférico)",
+          densidad: 3.3,
+          vp: 567,
+          vs: 315,
+          estado: "sólido",
+          esLiquido: false,
+          color: "#4F6B3A",
+          textura: "peridotita"
+        },
+        astenosfera: {
+          nombre: "Astenosfera (peridotita con fundido parcial)",
+          densidad: 3.4,
+          vp: 556,
+          vs: 294,
+          estado: "sólido dúctil",
+          esLiquido: false,
+          esLVZ: true,
+          color: "#7C8F3A",
+          textura: "fundido"
+        },
+        manto_inferior: {
+          nombre: "Manto inferior (silicatos de alta presión)",
+          densidad: 5.0,
+          vp: 840,
+          vs: 455,
+          estado: "sólido",
+          esLiquido: false,
+          color: "#8E3B2E",
+          textura: "manto_denso"
+        },
+        nucleo_externo: {
+          nombre: "Núcleo externo (hierro líquido)",
+          densidad: 10.0,
+          vp: 560,
+          vs: 0,
+          estado: "líquido",
+          esLiquido: true,
+          color: "#F5A700",
+          textura: "fluido"
+        }
+      };
+      const ESPACIADO_FRENTES = 24;
+      const clavesFases = Object.keys(FASES).sort(
+        (a, b) => FASES[a].densidad - FASES[b].densidad
+      );
+
+      const PUNTOS_TEXTURA = Array.from({ length: 160 }, (_, i) => {
+        const s1 = Math.sin(i * 12.9898) * 43758.5453;
+        const s2 = Math.sin(i * 78.233) * 24634.6345;
+        const rx = s1 - Math.floor(s1);
+        const ry = s2 - Math.floor(s2);
+        const radio = 1 + (i % 3) * 0.7;
+        return { rx, ry, radio };
+      });
+
+      const CONJUNTOS_ANGULOS = {
+        3: [-0.35, 0, 0.35],
+        5: [-0.45, -0.22, 0, 0.22, 0.45],
+        7: [-0.55, -0.36, -0.18, 0, 0.18, 0.36, 0.55]
+      };
+
+      let fuenteX = 320;
+      let fuenteY = 165;
+
+      let tipoOnda = "P";
+      let numRayos = 5;
+      let modoVisualizacion = "frentes";
+      let fase1Clave = "basamento_rocoso";
+      let fase2Clave = "granito";
+      let fase3Clave = "nucleo_externo";
+      let mostrarSuperficiales = true;
+      let filtroSuperficiales = "RL";
+      let cantidadFrentes = 1;
+      let mostrarSismografo = false;
+      let camaraLenta = false;
+      let simulacionActiva = false;
+      let pausada = false;
+      let lupaActiva = false;
+      let modoOscuro = false;
+      let fallbackPantallaCompleta = false;
+
+      let escalaTexto = 1;
+      let zoomPagina = 1;
+      let accContraste = false;
+      let accMarcasReforzadas = false;
+      let accFoco = true;
+      let accDescripcion = true;
+
+      let radioP1 = 0;
+      let radioP2 = 0;
+      let radioP3 = 0;
+
+      let radioS1 = 0;
+      let radioS2 = 0;
+      let radioS3 = 0;
+
+      // Alcances superficiales independientes para Love (L) y Rayleigh (R)
+      let alcanceLove = 0;
+      let alcanceRayleigh = 0;
+      let tiempoPulso = 0;
+
+      // Instantes de arribo a la superficie (epicentro) calculados según profundidad y velocidades
+      let tLlegadaP = null;
+      let tLlegadaS = null;
+      let tGeneracionSup = null;
+
+      let muestrasSismografo = [];
+      let acumuladorMuestra = 0;
+
+      let cursorEnLienzo = false;
+      let mouseX = canvas.width * 0.5;
+      let mouseY = superficieY + 4;
+      let etiquetaInspeccion = null;
+
+      const btnAccLateral = document.getElementById("btnAccLateral");
+      const panelAccLateral = document.getElementById("panelAccLateral");
+      const btnCerrarAcc = document.getElementById("btnCerrarAcc");
+      const btnLetraMenos = document.getElementById("btnLetraMenos");
+      const btnLetraReset = document.getElementById("btnLetraReset");
+      const btnLetraMas = document.getElementById("btnLetraMas");
+      const btnZoom100 = document.getElementById("btnZoom100");
+      const btnZoom125 = document.getElementById("btnZoom125");
+      const btnZoom150 = document.getElementById("btnZoom150");
+      const chkAccContraste = document.getElementById("chkAccContraste");
+      const chkAccMarcas = document.getElementById("chkAccMarcas");
+      const chkAccFoco = document.getElementById("chkAccFoco");
+      const chkAccDescripcion = document.getElementById("chkAccDescripcion");
+      const resumenAccesible = document.getElementById("resumenAccesible");
+
+      const filaSimulacion = document.getElementById("filaSimulacion");
+      const btnReiniciar = document.getElementById("btnReiniciar");
+      const btnPausa = document.getElementById("btnPausa");
+      const btnLupa = document.getElementById("btnLupa");
+      const btnModoOscuro = document.getElementById("btnModoOscuro");
+      const btnPantallaCompleta = document.getElementById("btnPantallaCompleta");
+      const drawerFullscreen = document.getElementById("drawerFullscreen");
+      const btnToggleDrawer = document.getElementById("btnToggleDrawer");
+
+      const fsBtnPulso = document.getElementById("fsBtnPulso");
+      const fsBtnPausa = document.getElementById("fsBtnPausa");
+      const fsBtnLupa = document.getElementById("fsBtnLupa");
+      const fsBtnSalir = document.getElementById("fsBtnSalir");
+      const fsSelectTipoOnda = document.getElementById("fsSelectTipoOnda");
+      const fsSelectVisualizacion = document.getElementById("fsSelectVisualizacion");
+      const fsSelectNumRayos = document.getElementById("fsSelectNumRayos");
+      const fsSelectTrenFrentes = document.getElementById("fsSelectTrenFrentes");
+      const fsChkSuperficiales = document.getElementById("fsChkSuperficiales");
+      const fsLabelFiltroSuperficiales = document.getElementById("fsLabelFiltroSuperficiales");
+      const fsSelectFiltroSuperficiales = document.getElementById("fsSelectFiltroSuperficiales");
+      const fsChkMostrarSismografo = document.getElementById("fsChkMostrarSismografo");
+      const fsChkCamaraLenta = document.getElementById("fsChkCamaraLenta");
+
+      const selectTipoOnda = document.getElementById("selectTipoOnda");
+      const selectNumRayos = document.getElementById("selectNumRayos");
+      const selectVisualizacion = document.getElementById("selectVisualizacion");
+      const selectFase1 = document.getElementById("selectFase1");
+      const selectFase2 = document.getElementById("selectFase2");
+      const selectFase3 = document.getElementById("selectFase3");
+      const chkSuperficiales = document.getElementById("chkSuperficiales");
+      const chkMostrarSismografo = document.getElementById("chkMostrarSismografo");
+      const selectTrenFrentes = document.getElementById("selectTrenFrentes");
+      const labelFiltroSuperficiales = document.getElementById("labelFiltroSuperficiales");
+      const selectFiltroSuperficiales = document.getElementById("selectFiltroSuperficiales");
+      const chkCamaraLenta = document.getElementById("chkCamaraLenta");
+      const estadoRapido = document.getElementById("estadoRapido");
+      const mensajeAviso = document.getElementById("mensajeAviso");
+
+      const itemP = document.getElementById("itemP");
+      const itemS = document.getElementById("itemS");
+      const itemR = document.getElementById("itemR");
+      const itemL = document.getElementById("itemL");
+      const itemRefractado = document.getElementById("itemRefractado");
+      const itemReflejado = document.getElementById("itemReflejado");
+
+      function obtenerFasesEfectivas() {
+        const f1 = { ...FASES[fase1Clave] };
+        const f2 = { ...FASES[fase2Clave] };
+        const f3 = { ...FASES[fase3Clave] };
+
+        f2.etiquetaLVZ = f2.esLVZ ? "LVZ · baja vel." : null;
+        return { f1, f2, f3 };
+      }
+
+      // Tiempo vertical exacto desde el hipocentro hasta la superficie (0 si profundidad ≈ 0)
+      function calcularTiempoVerticalASuperficie(v1, v2, v3) {
+        if (v1 <= 0) return null;
+        const yOrigen = Math.max(superficieY, fuenteY);
+        if (yOrigen - superficieY <= 1.5) return 0;
+
+        if (yOrigen <= frontera1Y) {
+          return (yOrigen - superficieY) / v1;
+        }
+        if (yOrigen <= frontera2Y) {
+          if (v2 <= 0) return null;
+          return (yOrigen - frontera1Y) / v2 + (frontera1Y - superficieY) / v1;
+        }
+        if (v2 <= 0 || v3 <= 0) return null;
+        return (
+          (yOrigen - frontera2Y) / v3 +
+          (frontera2Y - frontera1Y) / v2 +
+          (frontera1Y - superficieY) / v1
+        );
+      }
+
+      function incluirP() {
+        return tipoOnda === "P" || tipoOnda === "PS";
+      }
+
+      function incluirS() {
+        const { f1 } = obtenerFasesEfectivas();
+        return (tipoOnda === "S" || tipoOnda === "PS") && f1.vs > 0;
+      }
+
+      function incluyeRayleigh() {
+        if (!mostrarSuperficiales) return false;
+        return filtroSuperficiales === "RL" || filtroSuperficiales === "R";
+      }
+
+      function incluyeLove() {
+        if (!mostrarSuperficiales) return false;
+        const { f1 } = obtenerFasesEfectivas();
+        if (f1.esLiquido || f1.vs <= 0) return false;
+        return filtroSuperficiales === "RL" || filtroSuperficiales === "L";
+      }
+
+      function obtenerVelocidadesSuperficiales() {
+        const { f1 } = obtenerFasesEfectivas();
+        // Las ondas superficiales son más lentas que las ondas internas; Love (L) es ligeramente más rápida que Rayleigh (R)
+        const base = f1.vs > 0 ? f1.vs * 0.78 : f1.vp * 0.52;
+        return {
+          vLove: base * 1.08,
+          vRayleigh: base * 0.92
+        };
+      }
+
+      function obtenerRadiosTren(radioLider) {
+        if (radioLider <= 0) return [];
+        if (cantidadFrentes <= 1) return [radioLider];
+
+        const espaciado = ESPACIADO_FRENTES;
+        const radios = [];
+        for (let k = 0; k < cantidadFrentes; k++) {
+          const rk = radioLider - k * espaciado;
+          if (rk > 2) {
+            radios.push(rk);
+          }
+        }
+        return radios;
+      }
+
+      function obtenerCoordenadasLienzo(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) {
+          return { x: 0, y: 0 };
+        }
+        const x = ((clientX - rect.left) / rect.width) * canvas.width;
+        const y = ((clientY - rect.top) / rect.height) * canvas.height;
+        return { x, y };
+      }
+
+      function estaEnPantallaCompleta() {
+        return Boolean(document.fullscreenElement) || fallbackPantallaCompleta;
+      }
+
+      function actualizarResumenAccesible() {
+        if (!accDescripcion) {
+          resumenAccesible.style.display = "none";
+          return;
+        }
+        resumenAccesible.style.display = "block";
+        const { f1, f2, f3 } = obtenerFasesEfectivas();
+        const estadoPulso = pausada
+          ? "pausado"
+          : simulacionActiva
+          ? "en propagación"
+          : "en espera";
+        const supTxt = mostrarSuperficiales
+          ? `superficiales (${filtroSuperficiales}) activas`
+          : "superficiales desactivadas";
+        resumenAccesible.textContent =
+          `Estado: ${estadoPulso}. Tipo de onda: ${tipoOnda}. Capas: ${f1.nombre}, ${f2.nombre} y ${f3.nombre}; ${supTxt}.`;
+      }
+
+      function aplicarEstilosAccesibilidad() {
+        document.documentElement.style.setProperty("--escala-texto", String(escalaTexto));
+        document.documentElement.style.setProperty("--zoom-pagina", String(zoomPagina));
+        document.body.classList.toggle("acc-contraste", accContraste);
+        document.body.classList.toggle("acc-foco", accFoco);
+        chkAccContraste.checked = accContraste;
+        chkAccMarcas.checked = accMarcasReforzadas;
+        chkAccFoco.checked = accFoco;
+        chkAccDescripcion.checked = accDescripcion;
+        actualizarResumenAccesible();
+      }
+
+      function alternarPanelAccesibilidad(forzarEstado = null) {
+        const abrir =
+          typeof forzarEstado === "boolean"
+            ? forzarEstado
+            : !panelAccLateral.classList.contains("abierto");
+        panelAccLateral.classList.toggle("abierto", abrir);
+        btnAccLateral.setAttribute("aria-expanded", String(abrir));
+      }
+
+      btnAccLateral.addEventListener("click", () => alternarPanelAccesibilidad());
+      btnCerrarAcc.addEventListener("click", () => {
+        alternarPanelAccesibilidad(false);
+        btnAccLateral.focus();
+      });
+
+      btnLetraMenos.addEventListener("click", () => {
+        escalaTexto = Math.max(0.9, Number((escalaTexto - 0.1).toFixed(2)));
+        aplicarEstilosAccesibilidad();
+      });
+      btnLetraReset.addEventListener("click", () => {
+        escalaTexto = 1;
+        aplicarEstilosAccesibilidad();
+      });
+      btnLetraMas.addEventListener("click", () => {
+        escalaTexto = Math.min(1.4, Number((escalaTexto + 0.1).toFixed(2)));
+        aplicarEstilosAccesibilidad();
+      });
+
+      btnZoom100.addEventListener("click", () => {
+        zoomPagina = 1;
+        aplicarEstilosAccesibilidad();
+      });
+      btnZoom125.addEventListener("click", () => {
+        zoomPagina = 1.25;
+        aplicarEstilosAccesibilidad();
+      });
+      btnZoom150.addEventListener("click", () => {
+        zoomPagina = 1.5;
+        aplicarEstilosAccesibilidad();
+      });
+
+      chkAccContraste.addEventListener("change", () => {
+        accContraste = chkAccContraste.checked;
+        aplicarEstilosAccesibilidad();
+      });
+      chkAccMarcas.addEventListener("change", () => {
+        accMarcasReforzadas = chkAccMarcas.checked;
+        aplicarEstilosAccesibilidad();
+      });
+      chkAccFoco.addEventListener("change", () => {
+        accFoco = chkAccFoco.checked;
+        aplicarEstilosAccesibilidad();
+      });
+      chkAccDescripcion.addEventListener("change", () => {
+        accDescripcion = chkAccDescripcion.checked;
+        aplicarEstilosAccesibilidad();
+      });
+
+      function actualizarEstadoControlesAvanzados() {
+        const habilitado = mostrarSuperficiales;
+        selectFiltroSuperficiales.disabled = !habilitado;
+        fsSelectFiltroSuperficiales.disabled = !habilitado;
+        labelFiltroSuperficiales.classList.toggle("deshabilitado", !habilitado);
+        fsLabelFiltroSuperficiales.classList.toggle("deshabilitado", !habilitado);
+
+        cajaSismografo.classList.toggle("oculto", !mostrarSismografo);
+        actualizarResumenAccesible();
+      }
+
+      function sincronizarControlesSecundarios() {
+        selectTipoOnda.value = tipoOnda;
+        fsSelectTipoOnda.value = tipoOnda;
+
+        selectVisualizacion.value = modoVisualizacion;
+        fsSelectVisualizacion.value = modoVisualizacion;
+
+        selectNumRayos.value = String(numRayos);
+        fsSelectNumRayos.value = String(numRayos);
+
+        selectTrenFrentes.value = String(cantidadFrentes);
+        fsSelectTrenFrentes.value = String(cantidadFrentes);
+
+        chkSuperficiales.checked = mostrarSuperficiales;
+        fsChkSuperficiales.checked = mostrarSuperficiales;
+
+        selectFiltroSuperficiales.value = filtroSuperficiales;
+        fsSelectFiltroSuperficiales.value = filtroSuperficiales;
+
+        chkMostrarSismografo.checked = mostrarSismografo;
+        fsChkMostrarSismografo.checked = mostrarSismografo;
+
+        chkCamaraLenta.checked = camaraLenta;
+        fsChkCamaraLenta.checked = camaraLenta;
+
+        btnLupa.classList.toggle("activa", lupaActiva);
+        fsBtnLupa.classList.toggle("activa", lupaActiva);
+        canvas.classList.toggle("modo-lupa", lupaActiva && !pausada);
+
+        actualizarEstadoControlesAvanzados();
+      }
+
+      function actualizarEstadoPantallaCompleta() {
+        const activo = estaEnPantallaCompleta();
+        filaSimulacion.classList.toggle("en-pantalla-completa", Boolean(document.fullscreenElement));
+        filaSimulacion.classList.toggle("fallback-fullscreen", fallbackPantallaCompleta);
+        btnPantallaCompleta.textContent = activo ? "Salir de pantalla completa" : "Pantalla completa";
+        if (activo) {
+          drawerFullscreen.classList.remove("plegada");
+          btnToggleDrawer.textContent = "−";
+        }
+      }
+
+      async function alternarPantallaCompleta() {
+        try {
+          if (document.fullscreenElement) {
+            await document.exitFullscreen();
+            fallbackPantallaCompleta = false;
+          } else if (fallbackPantallaCompleta) {
+            fallbackPantallaCompleta = false;
+          } else if (filaSimulacion.requestFullscreen) {
+            await filaSimulacion.requestFullscreen();
+          } else {
+            fallbackPantallaCompleta = true;
+          }
+        } catch (error) {
+          fallbackPantallaCompleta = !fallbackPantallaCompleta;
+        }
+        actualizarEstadoPantallaCompleta();
+      }
+
+      function obtenerAngulosIncidencia() {
+        return CONJUNTOS_ANGULOS[numRayos] || CONJUNTOS_ANGULOS[5];
+      }
+
+      function establecerAviso(texto) {
+        mensajeAviso.textContent = texto;
+      }
+
+      function actualizarBotonPausa() {
+        const texto = pausada ? "Reanudar" : "Pausa";
+        btnPausa.textContent = texto;
+        fsBtnPausa.textContent = texto;
+        btnPausa.classList.toggle("activa", pausada);
+        fsBtnPausa.classList.toggle("activa", pausada);
+        canvas.classList.toggle("modo-inspeccion", pausada);
+        canvas.classList.toggle("modo-lupa", lupaActiva && !pausada);
+      }
+
+      function actualizarIndicadorVelocidad() {
+        estadoRapido.classList.toggle("pausado", pausada);
+
+        if (pausada) {
+          estadoRapido.textContent = lupaActiva
+            ? "Pausado · Lupa activa e inspección en lienzo"
+            : "Pausado · Pasa el cursor sobre un elemento para ver su nombre";
+          actualizarResumenAccesible();
+          return;
+        }
+
+        if (!simulacionActiva) {
+          estadoRapido.textContent = camaraLenta
+            ? "En espera · 0.25× al iniciar"
+            : "En espera · Haz clic en \"Pulso\" o en una capa";
+          actualizarResumenAccesible();
+          return;
+        }
+        estadoRapido.textContent = camaraLenta
+          ? "Velocidad: 0.25× (Cámara lenta)"
+          : "Velocidad: 1.0×";
+        actualizarResumenAccesible();
+      }
+
+      function obtenerFaseEnY(y) {
+        const { f1, f2, f3 } = obtenerFasesEfectivas();
+        if (y < frontera1Y) return f1;
+        if (y < frontera2Y) return f2;
+        return f3;
+      }
+
+      function incluyeP() {
+        return tipoOnda === "P" || tipoOnda === "PS";
+      }
+
+      function incluyeS() {
+        return tipoOnda === "S" || tipoOnda === "PS";
+      }
+
+      function muestraFrentes() {
+        return modoVisualizacion === "ambos" || modoVisualizacion === "frentes";
+      }
+
+      function muestraRayos() {
+        return modoVisualizacion === "ambos" || modoVisualizacion === "rayos";
+      }
+
+      function formatearTextoFase(datos) {
+        return `${datos.nombre} (${datos.densidad} g/cm³)`;
+      }
+
+      function poblarSelectConFiltro(selectEl, claveActual, predicado, etiquetaInvalida) {
+        const validas = clavesFases.filter((c) => predicado(FASES[c]));
+        selectEl.innerHTML = "";
+
+        for (const clave of clavesFases) {
+          const datos = FASES[clave];
+          const opcion = document.createElement("option");
+          opcion.value = clave;
+          const esValida = predicado(datos);
+          opcion.disabled = !esValida;
+          opcion.textContent = esValida
+            ? formatearTextoFase(datos)
+            : `${formatearTextoFase(datos)} ${etiquetaInvalida}`;
+          selectEl.appendChild(opcion);
+        }
+
+        if (validas.length === 0) {
+          selectEl.disabled = true;
+          return null;
+        }
+
+        selectEl.disabled = false;
+        const elegida = validas.includes(claveActual) ? claveActual : validas[0];
+        selectEl.value = elegida;
+        return elegida;
+      }
+
+      function actualizarRestriccionesDensidad() {
+        const maxIndicesDebajo = clavesFases.length - 1;
+        const elegida1 = poblarSelectConFiltro(
+          selectFase1,
+          fase1Clave,
+          (datos) => {
+            const idx = clavesFases.findIndex((k) => FASES[k] === datos);
+            return idx <= maxIndicesDebajo - 2;
+          },
+          "[sin fases inferiores]"
+        );
+        if (elegida1) fase1Clave = elegida1;
+
+        const dens1 = FASES[fase1Clave].densidad;
+
+        const elegida2 = poblarSelectConFiltro(
+          selectFase2,
+          fase2Clave,
+          (datos) => {
+            if (!(datos.densidad > dens1)) return false;
+            return clavesFases.some((k) => FASES[k].densidad > datos.densidad);
+          },
+          "[densidad inválida]"
+        );
+        if (elegida2) fase2Clave = elegida2;
+
+        const dens2 = FASES[fase2Clave].densidad;
+
+        const elegida3 = poblarSelectConFiltro(
+          selectFase3,
+          fase3Clave,
+          (datos) => datos.densidad > dens2,
+          "[≤ Capa 2]"
+        );
+        if (elegida3) fase3Clave = elegida3;
+      }
+
+      function reiniciarOnda(activar = true) {
+        radioP1 = 0;
+        radioP2 = 0;
+        radioP3 = 0;
+        radioS1 = 0;
+        radioS2 = 0;
+        radioS3 = 0;
+        alcanceLove = 0;
+        alcanceRayleigh = 0;
+        tiempoPulso = 0;
+        tLlegadaP = null;
+        tLlegadaS = null;
+        tGeneracionSup = null;
+        muestrasSismografo = [];
+        acumuladorMuestra = 0;
+        simulacionActiva = activar;
+        if (activar) {
+          pausada = false;
+          etiquetaInspeccion = null;
+          actualizarBotonPausa();
+        }
+        actualizarIndicadorVelocidad();
+      }
+
+      function validarHipocentroTrasCambioFase() {
+        const faseActual = obtenerFaseEnY(fuenteY);
+        if (!faseActual.esLiquido) return;
+
+        if (!FASES[fase1Clave].esLiquido) {
+          fuenteY = Math.min(fuenteY, frontera1Y - 14);
+          fuenteY = Math.max(fuenteY, superficieY + 2);
+        } else if (!FASES[fase2Clave].esLiquido) {
+          fuenteY = frontera1Y + (frontera2Y - frontera1Y) * 0.5;
+        } else if (!FASES[fase3Clave].esLiquido) {
+          fuenteY = frontera2Y + (canvas.height - frontera2Y) * 0.5;
+        }
+      }
+
+      function distanciaPuntoASegmento(px, py, x1, y1, x2, y2) {
+        const vx = x2 - x1;
+        const vy = y2 - y1;
+        const lenSq = vx * vx + vy * vy;
+        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+        const t = Math.max(0, Math.min(1, ((px - x1) * vx + (py - y1) * vy) / lenSq));
+        const projX = x1 + t * vx;
+        const projY = y1 + t * vy;
+        return Math.hypot(px - projX, py - projY);
+      }
+
+      function detectarElementoEnPausa(x, y) {
+        if (!pausada) return null;
+
+        const { f1, f2, f3 } = obtenerFasesEfectivas();
+
+        if (Math.hypot(x - fuenteX, y - fuenteY) <= 10) {
+          return "Hipocentro";
+        }
+
+        if (Math.hypot(x - fuenteX, y - superficieY) <= 10) {
+          return "Epicentro (superficie)";
+        }
+
+        if (mostrarSuperficiales && (alcanceLove > 0 || alcanceRayleigh > 0)) {
+          const alcMax = Math.max(alcanceLove, alcanceRayleigh);
+          const xIzq = Math.max(0, fuenteX - alcMax);
+          const xDer = Math.min(canvas.width, fuenteX + alcMax);
+          if (x >= xIzq - 6 && x <= xDer + 6 && Math.abs(y - superficieY) <= 10) {
+            if (incluyeLove() && incluyeRayleigh()) {
+              return "Ondas superficiales L (más rápida) y R";
+            }
+            if (incluyeLove()) {
+              return "Onda Love (L · desplazamiento transversal)";
+            }
+            if (incluyeRayleigh()) {
+              return "Onda Rayleigh (R · trayectorias elípticas)";
+            }
+          }
+        }
+
+        if (muestraFrentes()) {
+          const radiosP = [radioP1, radioP2, radioP3];
+          const radiosS = [radioS1, radioS2, radioS3];
+          const distCentro = Math.hypot(x - fuenteX, y - fuenteY);
+
+          if (incluyeP()) {
+            for (const rLider of radiosP) {
+              for (const r of obtenerRadiosTren(rLider)) {
+                if (Math.abs(distCentro - r) <= 6) {
+                  return cantidadFrentes > 1
+                    ? "Tren de ondas P (compresional)"
+                    : "Onda P (compresional)";
+                }
+              }
+            }
+          }
+
+          if (incluyeS()) {
+            for (const rLider of radiosS) {
+              for (const r of obtenerRadiosTren(rLider)) {
+                if (Math.abs(distCentro - r) <= 6) {
+                  return cantidadFrentes > 1
+                    ? "Tren de ondas S (cizalla)"
+                    : "Onda S (cizalla)";
+                }
+              }
+            }
+          }
+        }
+
+        if (muestraRayos() && tiempoPulso > 0) {
+          const coincideEnTramo = (v1, v2, v3) => {
+            if (v1 <= 0) return null;
+            const angulos = obtenerAngulosIncidencia();
+
+            for (const theta1 of angulos) {
+              const cos1 = Math.cos(theta1);
+              const sin1 = Math.sin(theta1);
+              if (cos1 <= 0.05) continue;
+
+              if (fuenteY < frontera1Y) {
+                const alt1 = Math.max(1, frontera1Y - fuenteY);
+                const dist1Total = alt1 / cos1;
+                const dtCruzar = dist1Total / v1;
+                const xInt = fuenteX + alt1 * Math.tan(theta1);
+                const distInc = Math.min(dist1Total, v1 * tiempoPulso);
+                const frac = distInc / dist1Total;
+                if (
+                  distanciaPuntoASegmento(
+                    x,
+                    y,
+                    fuenteX,
+                    fuenteY,
+                    fuenteX + (xInt - fuenteX) * frac,
+                    fuenteY + (frontera1Y - fuenteY) * frac
+                  ) <= 6
+                ) {
+                  return "Rayo refractado";
+                }
+
+                if (tiempoPulso > dtCruzar) {
+                  const dtRest = tiempoPulso - dtCruzar;
+                  const distRef = v1 * dtRest;
+                  const xRef = xInt + sin1 * distRef;
+                  const yRef = frontera1Y - cos1 * distRef;
+                  if (distanciaPuntoASegmento(x, y, xInt, frontera1Y, xRef, yRef) <= 6) {
+                    return "Rayo reflejado";
+                  }
+
+                  if (v2 > 0 && !f2.esLiquido) {
+                    const sin2 = (v2 / v1) * sin1;
+                    if (Math.abs(sin2) <= 1) {
+                      const theta2 = Math.asin(sin2);
+                      const cos2 = Math.cos(theta2);
+                      const altMax = Math.max(0, frontera2Y - frontera1Y);
+                      const distMax = cos2 > 0.05 ? altMax / cos2 : 0;
+                      const distRefr = Math.min(v2 * dtRest, distMax);
+                      const xRefr = xInt + Math.sin(theta2) * distRefr;
+                      const yRefr = frontera1Y + cos2 * distRefr;
+                      if (
+                        distanciaPuntoASegmento(x, y, xInt, frontera1Y, xRefr, yRefr) <= 6
+                      ) {
+                        return "Rayo refractado";
+                      }
+                    }
+                  }
+                }
+              } else if (fuenteY < frontera2Y) {
+                for (const [yIntf, vOrig, vDest, dirV] of [
+                  [frontera2Y, v2, v3, 1],
+                  [frontera1Y, v2, v1, -1]
+                ]) {
+                  if (vOrig <= 0) continue;
+                  const alt = Math.max(1, Math.abs(yIntf - fuenteY));
+                  const distTot = alt / cos1;
+                  const dtCruzar = distTot / vOrig;
+                  const xInt = fuenteX + alt * Math.tan(theta1);
+                  const distInc = Math.min(distTot, vOrig * tiempoPulso);
+                  const frac = distInc / distTot;
+                  if (
+                    distanciaPuntoASegmento(
+                      x,
+                      y,
+                      fuenteX,
+                      fuenteY,
+                      fuenteX + (xInt - fuenteX) * frac,
+                      fuenteY + dirV * alt * frac
+                    ) <= 6
+                  ) {
+                    return "Rayo refractado";
+                  }
+
+                  if (tiempoPulso > dtCruzar) {
+                    const dtRest = tiempoPulso - dtCruzar;
+                    const distRef = vOrig * dtRest;
+                    const xRef = xInt + sin1 * distRef;
+                    const yRef = yIntf - dirV * cos1 * distRef;
+                    if (distanciaPuntoASegmento(x, y, xInt, yIntf, xRef, yRef) <= 6) {
+                      return "Rayo reflejado";
+                    }
+
+                    if (vDest > 0) {
+                      const sin2 = (vDest / vOrig) * sin1;
+                      if (Math.abs(sin2) <= 1) {
+                        const theta2 = Math.asin(sin2);
+                        const cos2 = Math.cos(theta2);
+                        const yLim = dirV > 0 ? canvas.height : superficieY;
+                        const distMax =
+                          cos2 > 0.05 ? Math.abs(yLim - yIntf) / cos2 : 0;
+                        const distRefr = Math.min(vDest * dtRest, distMax);
+                        const xRefr = xInt + Math.sin(theta2) * distRefr;
+                        const yRefr = yIntf + dirV * cos2 * distRefr;
+                        if (
+                          distanciaPuntoASegmento(x, y, xInt, yIntf, xRefr, yRefr) <= 6
+                        ) {
+                          return "Rayo refractado";
+                        }
+                      }
+                    }
+                  }
+                }
+              } else {
+                const alt3 = Math.max(1, fuenteY - frontera2Y);
+                const dist3Tot = alt3 / cos1;
+                const t3 = dist3Tot / v3;
+                const xInt2 = fuenteX + alt3 * Math.tan(theta1);
+                const distInc = Math.min(dist3Tot, v3 * tiempoPulso);
+                const frac = distInc / dist3Tot;
+                if (
+                  distanciaPuntoASegmento(
+                    x,
+                    y,
+                    fuenteX,
+                    fuenteY,
+                    fuenteX + (xInt2 - fuenteX) * frac,
+                    fuenteY - alt3 * frac
+                  ) <= 6
+                ) {
+                  return "Rayo refractado";
+                }
+
+                if (tiempoPulso > t3) {
+                  const dtRest3 = tiempoPulso - t3;
+                  const distRef3 = v3 * dtRest3;
+                  const xRef3 = xInt2 + sin1 * distRef3;
+                  const yRef3 = frontera2Y + cos1 * distRef3;
+                  if (distanciaPuntoASegmento(x, y, xInt2, frontera2Y, xRef3, yRef3) <= 6) {
+                    return "Rayo reflejado";
+                  }
+
+                  if (v2 > 0 && !f2.esLiquido) {
+                    const sin2 = (v2 / v3) * sin1;
+                    if (Math.abs(sin2) <= 1) {
+                      const theta2 = Math.asin(sin2);
+                      const cos2 = Math.cos(theta2);
+                      if (cos2 > 0.05) {
+                        const alt2 = Math.max(1, frontera2Y - frontera1Y);
+                        const dist2Tot = alt2 / cos2;
+                        const t2 = t3 + dist2Tot / v2;
+                        const xInt1 = xInt2 + alt2 * Math.tan(theta2);
+                        const dist2 = Math.min(dist2Tot, v2 * dtRest3);
+                        const x2End = xInt2 + Math.sin(theta2) * dist2;
+                        const y2End = frontera2Y - cos2 * dist2;
+                        if (
+                          distanciaPuntoASegmento(x, y, xInt2, frontera2Y, x2End, y2End) <=
+                          6
+                        ) {
+                          return "Rayo refractado";
+                        }
+
+                        if (v1 > 0 && tiempoPulso > t2) {
+                          const sin3 = (v1 / v2) * sin2;
+                          if (Math.abs(sin3) <= 1) {
+                            const theta3 = Math.asin(sin3);
+                            const cos3 = Math.cos(theta3);
+                            const altMax1 = Math.max(0, frontera1Y - superficieY);
+                            const distMax1 = cos3 > 0.05 ? altMax1 / cos3 : 0;
+                            const dist1 = Math.min(v1 * (tiempoPulso - t2), distMax1);
+                            const xSup = xInt1 + Math.sin(theta3) * dist1;
+                            const ySup = frontera1Y - cos3 * dist1;
+                            if (
+                              distanciaPuntoASegmento(
+                                x,
+                                y,
+                                xInt1,
+                                frontera1Y,
+                                xSup,
+                                ySup
+                              ) <= 6
+                            ) {
+                              return "Rayo refractado";
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            return null;
+          };
+
+          if (incluyeP()) {
+            const hitP = coincideEnTramo(f1.vp, f2.vp, f3.vp);
+            if (hitP) return `${hitP} (Onda P)`;
+          }
+          if (incluyeS()) {
+            const hitS = coincideEnTramo(f1.vs, f2.vs, f3.vs);
+            if (hitS) return `${hitS} (Onda S)`;
+          }
+        }
+
+        if (y >= superficieY && y < frontera1Y) {
+          return `Capa 1: ${f1.nombre} (${f1.densidad} g/cm³, ${f1.estado})`;
+        }
+        if (y >= frontera1Y && y < frontera2Y) {
+          const extra = f2.etiquetaLVZ ? ` · ${f2.etiquetaLVZ}` : "";
+          return `Capa 2: ${f2.nombre} (${f2.densidad} g/cm³, ${f2.estado})${extra}`;
+        }
+        if (y >= frontera2Y && y <= canvas.height) {
+          return `Capa 3: ${f3.nombre} (${f3.densidad} g/cm³, ${f3.estado})`;
+        }
+
+        return null;
+      }
+
+      function actualizarTooltip() {
+        if (!pausada || !cursorEnLienzo) {
+          etiquetaInspeccion = null;
+          return;
+        }
+        etiquetaInspeccion = detectarElementoEnPausa(mouseX, mouseY);
+      }
+
+      function actualizarPosicionPuntero(clientX, clientY) {
+        const coords = obtenerCoordenadasLienzo(clientX, clientY);
+        mouseX = coords.x;
+        mouseY = coords.y;
+        cursorEnLienzo = true;
+        actualizarTooltip();
+      }
+
+      canvas.addEventListener("mousemove", function (evento) {
+        actualizarPosicionPuntero(evento.clientX, evento.clientY);
+      });
+
+      canvas.addEventListener("touchmove", function (evento) {
+        if (evento.touches.length > 0 && lupaActiva) {
+          actualizarPosicionPuntero(evento.touches[0].clientX, evento.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      canvas.addEventListener("touchstart", function (evento) {
+        if (evento.touches.length > 0 && lupaActiva) {
+          actualizarPosicionPuntero(evento.touches[0].clientX, evento.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      canvas.addEventListener("mouseleave", function () {
+        cursorEnLienzo = false;
+        etiquetaInspeccion = null;
+      });
+
+      canvas.addEventListener("click", function (evento) {
+        actualizarPosicionPuntero(evento.clientX, evento.clientY);
+
+        if (pausada || lupaActiva) {
+          return;
+        }
+
+        const x = mouseX;
+        const y = Math.max(superficieY + 1, mouseY);
+
+        const faseDestino = obtenerFaseEnY(y);
+        if (faseDestino.esLiquido) {
+          establecerAviso(
+            "No se pueden colocar hipocentros en la fase líquida (fluido)."
+          );
+          return;
+        }
+
+        establecerAviso("");
+        fuenteX = x;
+        fuenteY = y;
+        reiniciarOnda(true);
+      });
+
+      actualizarRestriccionesDensidad();
+      actualizarBotonPausa();
+      actualizarIndicadorVelocidad();
+      sincronizarControlesSecundarios();
+      aplicarEstilosAccesibilidad();
+
+      btnReiniciar.addEventListener("click", function () {
+        establecerAviso("");
+        reiniciarOnda(true);
+      });
+
+      fsBtnPulso.addEventListener("click", function () {
+        establecerAviso("");
+        reiniciarOnda(true);
+      });
+
+      function alternarPausa() {
+        pausada = !pausada;
+        actualizarBotonPausa();
+        actualizarIndicadorVelocidad();
+        actualizarTooltip();
+      }
+
+      btnPausa.addEventListener("click", alternarPausa);
+      fsBtnPausa.addEventListener("click", alternarPausa);
+
+      function alternarLupa() {
+        lupaActiva = !lupaActiva;
+        if (lupaActiva && !cursorEnLienzo) {
+          mouseX = fuenteX;
+          mouseY = superficieY + 3;
+          cursorEnLienzo = true;
+        }
+        sincronizarControlesSecundarios();
+        actualizarIndicadorVelocidad();
+      }
+
+      btnLupa.addEventListener("click", alternarLupa);
+      fsBtnLupa.addEventListener("click", alternarLupa);
+
+      btnModoOscuro.addEventListener("click", function () {
+        modoOscuro = !modoOscuro;
+        document.body.classList.toggle("modo-oscuro", modoOscuro);
+        btnModoOscuro.textContent = modoOscuro ? "Modo claro" : "Modo oscuro";
+      });
+
+      btnPantallaCompleta.addEventListener("click", alternarPantallaCompleta);
+      fsBtnSalir.addEventListener("click", alternarPantallaCompleta);
+      document.addEventListener("fullscreenchange", actualizarEstadoPantallaCompleta);
+
+      btnToggleDrawer.addEventListener("click", function () {
+        const estaPlegada = drawerFullscreen.classList.toggle("plegada");
+        btnToggleDrawer.textContent = estaPlegada ? "+" : "−";
+      });
+
+      function cambiarTipoOnda(nuevoValor) {
+        tipoOnda = nuevoValor;
+        sincronizarControlesSecundarios();
+        establecerAviso("");
+        reiniciarOnda(false);
+      }
+
+      selectTipoOnda.addEventListener("change", function () {
+        cambiarTipoOnda(selectTipoOnda.value);
+      });
+
+      fsSelectTipoOnda.addEventListener("change", function () {
+        cambiarTipoOnda(fsSelectTipoOnda.value);
+      });
+
+      function cambiarNumRayos(nuevoValor) {
+        numRayos = Number(nuevoValor);
+        sincronizarControlesSecundarios();
+        actualizarTooltip();
+      }
+
+      selectNumRayos.addEventListener("change", function () {
+        cambiarNumRayos(selectNumRayos.value);
+      });
+
+      fsSelectNumRayos.addEventListener("change", function () {
+        cambiarNumRayos(fsSelectNumRayos.value);
+      });
+
+      function cambiarVisualizacion(nuevoValor) {
+        modoVisualizacion = nuevoValor;
+        sincronizarControlesSecundarios();
+        actualizarTooltip();
+      }
+
+      selectVisualizacion.addEventListener("change", function () {
+        cambiarVisualizacion(selectVisualizacion.value);
+      });
+
+      fsSelectVisualizacion.addEventListener("change", function () {
+        cambiarVisualizacion(fsSelectVisualizacion.value);
+      });
+
+      selectFase1.addEventListener("change", function () {
+        fase1Clave = selectFase1.value;
+        establecerAviso("");
+        actualizarRestriccionesDensidad();
+        validarHipocentroTrasCambioFase();
+        reiniciarOnda(false);
+      });
+
+      selectFase2.addEventListener("change", function () {
+        fase2Clave = selectFase2.value;
+        establecerAviso("");
+        actualizarRestriccionesDensidad();
+        validarHipocentroTrasCambioFase();
+        reiniciarOnda(false);
+      });
+
+      selectFase3.addEventListener("change", function () {
+        fase3Clave = selectFase3.value;
+        establecerAviso("");
+        validarHipocentroTrasCambioFase();
+        reiniciarOnda(false);
+      });
+
+      function cambiarSuperficiales(nuevoEstado) {
+        mostrarSuperficiales = Boolean(nuevoEstado);
+        sincronizarControlesSecundarios();
+        actualizarTooltip();
+      }
+
+      chkSuperficiales.addEventListener("change", function () {
+        cambiarSuperficiales(chkSuperficiales.checked);
+      });
+
+      fsChkSuperficiales.addEventListener("change", function () {
+        cambiarSuperficiales(fsChkSuperficiales.checked);
+      });
+
+      function cambiarFiltroSuperficiales(nuevoFiltro) {
+        filtroSuperficiales = nuevoFiltro;
+        sincronizarControlesSecundarios();
+        actualizarTooltip();
+      }
+
+      selectFiltroSuperficiales.addEventListener("change", function () {
+        cambiarFiltroSuperficiales(selectFiltroSuperficiales.value);
+      });
+
+      fsSelectFiltroSuperficiales.addEventListener("change", function () {
+        cambiarFiltroSuperficiales(fsSelectFiltroSuperficiales.value);
+      });
+
+      function cambiarTrenFrentes(nuevoValor) {
+        cantidadFrentes = Number(nuevoValor) === 5 ? 5 : 1;
+        sincronizarControlesSecundarios();
+        actualizarTooltip();
+      }
+
+      selectTrenFrentes.addEventListener("change", function () {
+        cambiarTrenFrentes(selectTrenFrentes.value);
+      });
+
+      fsSelectTrenFrentes.addEventListener("change", function () {
+        cambiarTrenFrentes(fsSelectTrenFrentes.value);
+      });
+
+      function cambiarMostrarSismografo(nuevoEstado) {
+        mostrarSismografo = Boolean(nuevoEstado);
+        sincronizarControlesSecundarios();
+      }
+
+      chkMostrarSismografo.addEventListener("change", function () {
+        cambiarMostrarSismografo(chkMostrarSismografo.checked);
+      });
+
+      fsChkMostrarSismografo.addEventListener("change", function () {
+        cambiarMostrarSismografo(fsChkMostrarSismografo.checked);
+      });
+
+      function cambiarCamaraLenta(nuevoEstado) {
+        camaraLenta = Boolean(nuevoEstado);
+        sincronizarControlesSecundarios();
+        actualizarIndicadorVelocidad();
+      }
+
+      chkCamaraLenta.addEventListener("change", function () {
+        cambiarCamaraLenta(chkCamaraLenta.checked);
+      });
+
+      fsChkCamaraLenta.addEventListener("change", function () {
+        cambiarCamaraLenta(fsChkCamaraLenta.checked);
+      });
+
+      function avanzarRadiosTresCapas(r1, r2, r3, v1, v2, v3, dt) {
+        let nr1 = r1;
+        let nr2 = r2;
+        let nr3 = r3;
+
+        if (fuenteY < frontera1Y) {
+          nr1 = r1 + v1 * dt;
+          const d12 = Math.max(0, frontera1Y - fuenteY);
+          if (nr1 >= d12 && v2 > 0) {
+            if (nr2 === 0) nr2 = nr1;
+            nr2 += v2 * dt;
+          }
+          const d23 = Math.max(0, frontera2Y - fuenteY);
+          if (nr2 >= d23 && v3 > 0) {
+            if (nr3 === 0) nr3 = nr2;
+            nr3 += v3 * dt;
+          }
+        } else if (fuenteY < frontera2Y) {
+          nr2 = r2 + v2 * dt;
+          const dAbajo = Math.max(0, frontera2Y - fuenteY);
+          const dArriba = Math.max(0, fuenteY - frontera1Y);
+
+          if (nr2 >= dAbajo && v3 > 0) {
+            if (nr3 === 0) nr3 = nr2;
+            nr3 += v3 * dt;
+          }
+          if (nr2 >= dArriba && v1 > 0) {
+            if (nr1 === 0) nr1 = nr2;
+            nr1 += v1 * dt;
+          }
+        } else {
+          nr3 = r3 + v3 * dt;
+          const d2 = Math.max(0, fuenteY - frontera2Y);
+          const d1 = Math.max(0, fuenteY - frontera1Y);
+
+          if (nr3 >= d2 && v2 > 0) {
+            if (nr2 === 0) nr2 = nr3;
+            nr2 += v2 * dt;
+          }
+          if (nr2 >= d1 && v1 > 0) {
+            if (nr1 === 0) nr1 = nr2;
+            nr1 += v1 * dt;
+          }
+        }
+
+        return { r1: nr1, r2: nr2, r3: nr3 };
+      }
+
+      function haLlegadoASuperficie(r1, r2, r3, v1, v2) {
+        const yOrigen = Math.max(superficieY, fuenteY);
+        if (yOrigen - superficieY <= 1.5) return true;
+
+        if (fuenteY < frontera1Y) {
+          return r1 >= Math.max(0, fuenteY - superficieY);
+        }
+        if (fuenteY < frontera2Y) {
+          const dFrontera1 = Math.max(0, fuenteY - frontera1Y);
+          const dRestanteSuperficie = Math.max(0, frontera1Y - superficieY);
+          return (
+            v1 > 0 &&
+            r2 >= dFrontera1 &&
+            r1 >= dFrontera1 + dRestanteSuperficie
+          );
+        }
+        const dFrontera2 = Math.max(0, fuenteY - frontera2Y);
+        const dFrontera1 = Math.max(0, frontera2Y - frontera1Y);
+        const dRestanteSuperficie = Math.max(0, frontera1Y - superficieY);
+        return (
+          v2 > 0 &&
+          v1 > 0 &&
+          r3 >= dFrontera2 &&
+          r2 >= dFrontera2 + dFrontera1 &&
+          r1 >= dFrontera2 + dFrontera1 + dRestanteSuperficie
+        );
+      }
+
+      function registrarMuestraSismografo(dtSim) {
+        if (!mostrarSismografo) return;
+        acumuladorMuestra += dtSim;
+        const intervalo = 0.025;
+        if (acumuladorMuestra < intervalo) return;
+        acumuladorMuestra = acumuladorMuestra % intervalo;
+
+        const { f1, f2, f3 } = obtenerFasesEfectivas();
+        if (tLlegadaP === null && incluyeP()) {
+          tLlegadaP = calcularTiempoVerticalASuperficie(f1.vp, f2.vp, f3.vp);
+        }
+        if (tLlegadaS === null && incluirS()) {
+          tLlegadaS = calcularTiempoVerticalASuperficie(f1.vs, f2.vs, f3.vs);
+        }
+
+        const dtP =
+          tLlegadaP !== null && tiempoPulso >= tLlegadaP
+            ? tiempoPulso - tLlegadaP
+            : -1;
+        const dtS =
+          tLlegadaS !== null && tiempoPulso >= tLlegadaS
+            ? tiempoPulso - tLlegadaS
+            : -1;
+
+        // Las ondas superficiales se generan cuando las ondas internas alcanzan la superficie y
+        // viajan a velocidades menores: Love (L) ligeramente más rápida que Rayleigh (R).
+        const { vLove, vRayleigh } = obtenerVelocidadesSuperficiales();
+        const tGenBase =
+          tGeneracionSup !== null
+            ? tGeneracionSup
+            : Math.max(0, (fuenteY - superficieY) / Math.max(1, f1.vp));
+        const tLlegadaL =
+          tGenBase + Math.max(0, (fuenteY - superficieY) * 0.08) / Math.max(1, vLove);
+        const tLlegadaR =
+          tLlegadaL +
+          0.14 * Math.min(1, Math.max(0.08, (fuenteY - superficieY) / 140)) +
+          Math.max(0, (fuenteY - superficieY) * 0.1) / Math.max(1, vRayleigh);
+
+        const dtL =
+          mostrarSuperficiales && incluyeLove() && tiempoPulso >= tLlegadaL
+            ? tiempoPulso - tLlegadaL
+            : -1;
+        const dtR =
+          mostrarSuperficiales && incluyeRayleigh() && tiempoPulso >= tLlegadaR
+            ? tiempoPulso - tLlegadaR
+            : -1;
+
+        // Con 5 frentes concéntricos llega un tren de pulsos: cada frente posterior
+        // llega con un retraso = separación entre frentes / velocidad de esa onda.
+        const nFrentes = cantidadFrentes > 1 ? cantidadFrentes : 1;
+        const sumaTren = (dt, v, fn) => {
+          if (dt < 0) return 0;
+          const retardo = nFrentes > 1 ? ESPACIADO_FRENTES / Math.max(1, v) : 0;
+          let suma = 0;
+          let norma = 0;
+          for (let k = 0; k < nFrentes; k++) {
+            const peso = 1 - 0.12 * k;
+            norma += peso;
+            const d = dt - k * retardo;
+            if (d >= 0) suma += peso * fn(d);
+          }
+          return nFrentes > 1 ? (suma / norma) * 1.9 : suma;
+        };
+        const ampP = sumaTren(dtP, f1.vp, (d) => Math.exp(-d * 2.3) * Math.sin(d * 34) * 0.42);
+        const ampS = sumaTren(dtS, f1.vs, (d) => Math.exp(-d * 1.7) * Math.sin(d * 24) * 0.88);
+        const ampL = sumaTren(dtL, vLove, (d) => Math.exp(-d * 1.4) * Math.sin(d * 19) * 0.78);
+        const ampR = sumaTren(dtR, vRayleigh, (d) => Math.exp(-d * 1.2) * Math.cos(d * 15) * 0.92);
+
+        muestrasSismografo.push({
+          t: tiempoPulso,
+          ampP,
+          ampS,
+          ampL,
+          ampR
+        });
+
+        if (muestrasSismografo.length > 260) {
+          muestrasSismografo.shift();
+        }
+      }
+
+      function actualizarFisica(dt) {
+        if (!simulacionActiva || pausada) return;
+
+        const factorVelocidad = camaraLenta ? 0.25 : 1;
+        const dtSim = dt * factorVelocidad;
+
+        tiempoPulso += dtSim;
+        const { f1, f2, f3 } = obtenerFasesEfectivas();
+
+        if (incluyeP()) {
+          const resP = avanzarRadiosTresCapas(
+            radioP1,
+            radioP2,
+            radioP3,
+            f1.vp,
+            f2.vp,
+            f3.vp,
+            dtSim
+          );
+          radioP1 = resP.r1;
+          radioP2 = resP.r2;
+          radioP3 = resP.r3;
+        }
+
+        if (incluyeS()) {
+          const resS = avanzarRadiosTresCapas(
+            radioS1,
+            radioS2,
+            radioS3,
+            f1.vs,
+            f2.vs,
+            f3.vs,
+            dtSim
+          );
+          radioS1 = resS.r1;
+          radioS2 = resS.r2;
+          radioS3 = resS.r3;
+        }
+
+        if (mostrarSuperficiales) {
+          const llegoP =
+            incluyeP() &&
+            haLlegadoASuperficie(radioP1, radioP2, radioP3, f1.vp, f2.vp);
+          const llegoS =
+            incluirS() &&
+            haLlegadoASuperficie(radioS1, radioS2, radioS3, f1.vs, f2.vs);
+
+          if (llegoP || llegoS) {
+            if (tGeneracionSup === null) {
+              tGeneracionSup = tiempoPulso;
+            }
+            const { vLove, vRayleigh } = obtenerVelocidadesSuperficiales();
+            if (incluyeLove()) {
+              alcanceLove += vLove * dtSim;
+            }
+            if (incluyeRayleigh()) {
+              const dtDesdeR = Math.max(0, tiempoPulso - (tGeneracionSup + 0.14));
+              alcanceRayleigh = vRayleigh * dtDesdeR;
+            }
+          }
+        }
+
+        registrarMuestraSismografo(dtSim);
+      }
+
+      function actualizarLeyenda() {
+        const verFrentes = muestraFrentes();
+        const verRayos = muestraRayos();
+
+        itemP.style.display = incluyeP() && verFrentes ? "flex" : "none";
+        itemS.style.display = incluyeS() && verFrentes ? "flex" : "none";
+        itemR.style.display = incluyeRayleigh() ? "flex" : "none";
+        itemL.style.display = incluyeLove() ? "flex" : "none";
+        itemRefractado.style.display = verRayos ? "flex" : "none";
+        itemReflejado.style.display = verRayos ? "flex" : "none";
+      }
+
+      function trazarRayoConReflexionYRefraccion(
+        xInicio,
+        yInicio,
+        theta1,
+        yInterfaz,
+        vOrigen,
+        vDestino,
+        tInicioTramo,
+        colorIncidente,
+        esS,
+        yLimiteRefractado = null
+      ) {
+        if (vOrigen <= 0 || tiempoPulso <= tInicioTramo) return null;
+
+        const dtDisponible = tiempoPulso - tInicioTramo;
+        const altura = Math.abs(yInterfaz - yInicio);
+        if (altura < 1) return null;
+
+        const dirV = yInterfaz >= yInicio ? 1 : -1;
+        const sin1 = Math.sin(theta1);
+        const cos1 = Math.cos(theta1);
+        if (cos1 <= 0.05) return null;
+
+        const distIncTotal = altura / cos1;
+        const dtCruzar = distIncTotal / vOrigen;
+        const dx = altura * Math.tan(theta1);
+        const xInt = xInicio + dx;
+
+        const distInc = Math.min(distIncTotal, vOrigen * dtDisponible);
+        const frac = distInc / distIncTotal;
+        ctx.save();
+        ctx.strokeStyle = colorIncidente;
+        ctx.lineWidth = accMarcasReforzadas ? 2.4 : 1.6;
+        ctx.setLineDash(esS ? [5, 4] : []);
+        ctx.beginPath();
+        ctx.moveTo(xInicio, yInicio);
+        ctx.lineTo(xInicio + dx * frac, yInicio + dirV * altura * frac);
+        ctx.stroke();
+        ctx.restore();
+
+        if (dtDisponible <= dtCruzar) return null;
+
+        const dtRestante = dtDisponible - dtCruzar;
+
+        const distRef = vOrigen * dtRestante;
+        const xRef = xInt + Math.sin(theta1) * distRef;
+        const yRef = yInterfaz - dirV * Math.cos(theta1) * distRef;
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.lineWidth = accMarcasReforzadas ? 2.2 : 1.6;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.moveTo(xInt, yInterfaz);
+        ctx.lineTo(xRef, yRef);
+        ctx.stroke();
+        ctx.restore();
+
+        if (vDestino > 0) {
+          const sin2 = (vDestino / vOrigen) * sin1;
+          if (Math.abs(sin2) <= 1) {
+            const theta2 = Math.asin(sin2);
+            const cos2 = Math.cos(theta2);
+            let distRefr = vDestino * dtRestante;
+
+            if (yLimiteRefractado !== null && cos2 > 0.05) {
+              const altMax = Math.abs(yLimiteRefractado - yInterfaz);
+              const distMax = altMax / cos2;
+              distRefr = Math.min(distRefr, distMax);
+            }
+
+            const xRefr = xInt + Math.sin(theta2) * distRefr;
+            const yRefr = yInterfaz + dirV * cos2 * distRefr;
+
+            ctx.save();
+            ctx.strokeStyle = "#a7f3d0";
+            ctx.lineWidth = accMarcasReforzadas ? 2.4 : 1.7;
+            ctx.setLineDash(esS ? [6, 3] : []);
+            ctx.beginPath();
+            ctx.moveTo(xInt, yInterfaz);
+            ctx.lineTo(xRefr, yRefr);
+            ctx.stroke();
+            ctx.restore();
+
+            return {
+              x: xRefr,
+              y: yRefr,
+              theta: theta2,
+              tLlegadaInterfaz: tInicioTramo + dtCruzar
+            };
+          }
+        }
+
+        return null;
+      }
+
+      function dibujarRayosTresCapas(v1, v2, v3, colorBase, esS) {
+        if (v1 <= 0 || tiempoPulso <= 0) return;
+        const { f2 } = obtenerFasesEfectivas();
+        const angulos = obtenerAngulosIncidencia();
+
+        for (const theta1 of angulos) {
+          if (fuenteY < frontera1Y) {
+            const alt1 = Math.max(1, frontera1Y - fuenteY);
+            const dist1 = alt1 / Math.cos(theta1);
+            const t1 = dist1 / v1;
+            const refr1 = trazarRayoConReflexionYRefraccion(
+              fuenteX,
+              fuenteY,
+              theta1,
+              frontera1Y,
+              v1,
+              v2,
+              0,
+              colorBase,
+              esS,
+              frontera2Y
+            );
+            if (refr1 && v2 > 0 && !f2.esLiquido) {
+              const sin2 = (v2 / v1) * Math.sin(theta1);
+              if (Math.abs(sin2) <= 1) {
+                const theta2 = Math.asin(sin2);
+                const xInt1 = fuenteX + alt1 * Math.tan(theta1);
+                trazarRayoConReflexionYRefraccion(
+                  xInt1,
+                  frontera1Y,
+                  theta2,
+                  frontera2Y,
+                  v2,
+                  v3,
+                  t1,
+                  "#a7f3d0",
+                  esS,
+                  canvas.height
+                );
+              }
+            }
+          } else if (fuenteY < frontera2Y) {
+            trazarRayoConReflexionYRefraccion(
+              fuenteX,
+              fuenteY,
+              theta1,
+              frontera2Y,
+              v2,
+              v3,
+              0,
+              colorBase,
+              esS,
+              canvas.height
+            );
+            trazarRayoConReflexionYRefraccion(
+              fuenteX,
+              fuenteY,
+              theta1,
+              frontera1Y,
+              v2,
+              v1,
+              0,
+              colorBase,
+              esS,
+              superficieY
+            );
+          } else {
+            const alt3 = Math.max(1, fuenteY - frontera2Y);
+            const cos1 = Math.cos(theta1);
+            if (cos1 <= 0.05) continue;
+            const dist3 = alt3 / cos1;
+            const t3 = dist3 / v3;
+            const xInt2 = fuenteX + alt3 * Math.tan(theta1);
+
+            trazarRayoConReflexionYRefraccion(
+              fuenteX,
+              fuenteY,
+              theta1,
+              frontera2Y,
+              v3,
+              v2,
+              0,
+              colorBase,
+              esS,
+              frontera1Y
+            );
+
+            if (v2 > 0 && !f2.esLiquido && tiempoPulso > t3) {
+              const sin2 = (v2 / v3) * Math.sin(theta1);
+              if (Math.abs(sin2) <= 1) {
+                const theta2 = Math.asin(sin2);
+                const alt2 = Math.max(1, frontera2Y - frontera1Y);
+                const cos2 = Math.cos(theta2);
+                if (cos2 > 0.05) {
+                  const dist2 = alt2 / cos2;
+                  const t2 = t3 + dist2 / v2;
+                  const xInt1 = xInt2 + alt2 * Math.tan(theta2);
+
+                  if (v1 > 0 && tiempoPulso > t2) {
+                    const sin3 = (v1 / v2) * sin2;
+                    if (Math.abs(sin3) <= 1) {
+                      const theta3 = Math.asin(sin3);
+                      const cos3 = Math.cos(theta3);
+                      const altMax1 = Math.max(0, frontera1Y - superficieY);
+                      const distMax1 = cos3 > 0.05 ? altMax1 / cos3 : 0;
+                      const dist1 = Math.min(v1 * (tiempoPulso - t2), distMax1);
+                      const xSup = xInt1 + Math.sin(theta3) * dist1;
+                      const ySup = frontera1Y - cos3 * dist1;
+
+                      ctx.save();
+                      ctx.strokeStyle = "#a7f3d0";
+                      ctx.lineWidth = accMarcasReforzadas ? 2.4 : 1.7;
+                      ctx.setLineDash(esS ? [6, 3] : []);
+                      ctx.beginPath();
+                      ctx.moveTo(xInt1, frontera1Y);
+                      ctx.lineTo(xSup, ySup);
+                      ctx.stroke();
+                      ctx.restore();
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      function dibujarDetallesMovimiento(radio, color, esS) {
+        if (radio <= 12) return;
+        const pasos = 16;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = accMarcasReforzadas ? 2.1 : 1.5;
+
+        for (let i = 0; i < pasos; i++) {
+          const ang = (i * Math.PI * 2) / pasos;
+          const x = fuenteX + Math.cos(ang) * radio;
+          const y = fuenteY + Math.sin(ang) * radio;
+
+          ctx.beginPath();
+          if (!esS) {
+            const r1 = radio - 6;
+            const r2 = radio + 6;
+            ctx.moveTo(
+              fuenteX + Math.cos(ang) * r1,
+              fuenteY + Math.sin(ang) * r1
+            );
+            ctx.lineTo(
+              fuenteX + Math.cos(ang) * r2,
+              fuenteY + Math.sin(ang) * r2
+            );
+          } else {
+            const tx = -Math.sin(ang) * 6;
+            const ty = Math.cos(ang) * 6;
+            ctx.moveTo(x - tx, y - ty);
+            ctx.lineTo(x + tx, y + ty);
+          }
+          ctx.stroke();
+        }
+      }
+
+      const OPACIDADES_TREN = [1, 0.56, 0.34, 0.19, 0.09];
+      const GROSORES_TREN = [4.2, 2.5, 2.0, 1.5, 1.1];
+
+      function dibujarFrenteEnFranja(rLider, yMin, yMax, color, esS) {
+        const radios = obtenerRadiosTren(rLider);
+        if (radios.length === 0) return;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, yMin, canvas.width, yMax - yMin);
+        ctx.clip();
+
+        radios.forEach((r, idx) => {
+          const esLider = idx === 0;
+          ctx.globalAlpha = OPACIDADES_TREN[idx] ?? 0.09;
+
+          if (esLider && accMarcasReforzadas) {
+            ctx.save();
+            ctx.globalAlpha = 0.85;
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = (GROSORES_TREN[0] ?? 4.2) + 2.4;
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.arc(fuenteX, fuenteY, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          if (esS) ctx.setLineDash([9, 6]);
+          else ctx.setLineDash([]);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = (GROSORES_TREN[idx] ?? 1.1) + (accMarcasReforzadas ? 0.5 : 0);
+          ctx.beginPath();
+          ctx.arc(fuenteX, fuenteY, r, 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (esLider) {
+            ctx.setLineDash([]);
+            dibujarDetallesMovimiento(r, color, esS);
+          }
+        });
+
+        ctx.restore();
+      }
+
+      function dibujarFrentesTresCapas(r1, r2, r3, c1, c2, c3, esS) {
+        dibujarFrenteEnFranja(r1, superficieY, frontera1Y, c1, esS);
+        dibujarFrenteEnFranja(r2, frontera1Y, frontera2Y, c2, esS);
+        dibujarFrenteEnFranja(r3, frontera2Y, canvas.height, c3, esS);
+      }
+
+      function dibujarOndasSuperficiales() {
+        if (!mostrarSuperficiales) return;
+
+        const verR = incluyeRayleigh() && alcanceRayleigh > 0;
+        const verL = incluyeLove() && alcanceLove > 0;
+        if (!verR && !verL) return;
+
+        ctx.save();
+
+        if (verL) {
+          const xIzqL = Math.max(0, fuenteX - alcanceLove);
+          const xDerL = Math.min(canvas.width, fuenteX + alcanceLove);
+
+          ctx.strokeStyle = "#c084fc";
+          ctx.lineWidth = accMarcasReforzadas ? 3.4 : 2.6;
+          ctx.setLineDash([7, 4]);
+          ctx.beginPath();
+          ctx.moveTo(xIzqL, superficieY + 3.5);
+          ctx.lineTo(xDerL, superficieY + 3.5);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.lineWidth = accMarcasReforzadas ? 1.9 : 1.4;
+          for (let x = xIzqL + 20; x < xDerL - 6; x += 28) {
+            const osc = Math.sin(tiempoPulso * 10 - x * 0.07) * 6;
+            ctx.beginPath();
+            ctx.moveTo(x - 5, superficieY + 3 + osc * 0.45);
+            ctx.lineTo(x + 5, superficieY + 3 - osc * 0.45);
+            ctx.stroke();
+          }
+        }
+
+        if (verR) {
+          const xIzqR = Math.max(0, fuenteX - alcanceRayleigh);
+          const xDerR = Math.min(canvas.width, fuenteX + alcanceRayleigh);
+
+          ctx.strokeStyle = "#f472b6";
+          ctx.lineWidth = accMarcasReforzadas ? 3.5 : 2.8;
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(xIzqR, superficieY + 1);
+          ctx.lineTo(xDerR, superficieY + 1);
+          ctx.stroke();
+
+          ctx.lineWidth = accMarcasReforzadas ? 1.7 : 1.25;
+          for (let x = xIzqR + 14; x < xDerR - 6; x += 28) {
+            const fase = tiempoPulso * 9 - x * 0.06;
+            const cx = x + Math.cos(fase) * 3;
+            const cy = superficieY + 2 + Math.sin(fase) * 4;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, 5.5, 3.5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function dibujarEpicentroYLineas() {
+        ctx.save();
+        ctx.strokeStyle = accMarcasReforzadas ? "rgba(253, 224, 71, 0.85)" : "rgba(253, 224, 71, 0.55)";
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = accMarcasReforzadas ? 1.8 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(fuenteX, superficieY);
+        ctx.lineTo(fuenteX, fuenteY);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = "#fde047";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = accMarcasReforzadas ? 2 : 1.5;
+        ctx.beginPath();
+        ctx.arc(fuenteX, superficieY, accMarcasReforzadas ? 6 : 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function dibujarTexturaFase(fase, yMin, yMax) {
+        const alto = yMax - yMin;
+        if (alto <= 2) return;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, yMin, canvas.width, alto);
+        ctx.clip();
+
+        if (fase.textura === "sedimentos") {
+          for (const p of PUNTOS_TEXTURA) {
+            const x = p.rx * canvas.width;
+            const y = yMin + p.ry * alto;
+            ctx.fillStyle = "rgba(255, 248, 231, 0.14)";
+            ctx.beginPath();
+            ctx.arc(x, y, p.radio, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (fase.textura === "estratos") {
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+          ctx.lineWidth = 1.2;
+          for (let y = yMin + 14; y < yMax; y += 22) {
+            ctx.beginPath();
+            for (let x = 0; x <= canvas.width; x += 40) {
+              const ondaY = y + Math.sin(x * 0.025 + y) * 2.2;
+              if (x === 0) ctx.moveTo(x, ondaY);
+              else ctx.lineTo(x, ondaY);
+            }
+            ctx.stroke();
+          }
+        } else if (fase.textura === "cristalina") {
+          for (let i = 0; i < PUNTOS_TEXTURA.length; i++) {
+            const p = PUNTOS_TEXTURA[i];
+            const x = p.rx * canvas.width;
+            const y = yMin + p.ry * alto;
+            ctx.fillStyle =
+              i % 2 === 0
+                ? "rgba(255, 255, 255, 0.09)"
+                : "rgba(15, 23, 42, 0.16)";
+            ctx.fillRect(x, y, p.radio * 1.4, p.radio * 1.4);
+          }
+        } else if (fase.textura === "peridotita") {
+          for (let i = 0; i < PUNTOS_TEXTURA.length; i++) {
+            const p = PUNTOS_TEXTURA[i];
+            const x = p.rx * canvas.width;
+            const y = yMin + p.ry * alto;
+            ctx.fillStyle = i % 2 === 0 ? "rgba(200, 225, 120, 0.30)" : "rgba(15, 23, 42, 0.24)";
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(i * 0.9);
+            ctx.fillRect(-p.radio * 1.2, -p.radio * 0.8, p.radio * 2.4, p.radio * 1.6);
+            ctx.restore();
+          }
+        } else if (fase.textura === "fundido") {
+          for (let i = 0; i < PUNTOS_TEXTURA.length; i++) {
+            const p = PUNTOS_TEXTURA[i];
+            const x = p.rx * canvas.width;
+            const y = yMin + p.ry * alto;
+            ctx.fillStyle = i % 2 === 0 ? "rgba(235, 240, 160, 0.22)" : "rgba(15, 23, 42, 0.22)";
+            ctx.fillRect(x, y, p.radio * 1.6, p.radio * 1.6);
+          }
+          // Pequeñas gotas de fundido parcial entre los cristales (fracción mínima)
+          ctx.fillStyle = "rgba(255, 170, 60, 0.75)";
+          for (let i = 0; i < PUNTOS_TEXTURA.length; i += 5) {
+            const p = PUNTOS_TEXTURA[(i * 7) % PUNTOS_TEXTURA.length];
+            ctx.beginPath();
+            ctx.ellipse(p.rx * canvas.width, yMin + p.ry * alto, 3.2, 1.4, i, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (fase.textura === "manto_denso") {
+          ctx.strokeStyle = "rgba(0, 0, 0, 0.16)";
+          ctx.lineWidth = 1;
+          for (let x = -alto; x < canvas.width; x += 9) {
+            ctx.beginPath();
+            ctx.moveTo(x, yMin);
+            ctx.lineTo(x + alto, yMax);
+            ctx.stroke();
+          }
+          for (let i = 0; i < PUNTOS_TEXTURA.length; i++) {
+            const p = PUNTOS_TEXTURA[i];
+            ctx.fillStyle = i % 2 === 0 ? "rgba(255, 220, 200, 0.16)" : "rgba(0, 0, 0, 0.22)";
+            ctx.fillRect(((p.rx * 977) % 1) * canvas.width, yMin + ((p.ry * 613) % 1) * alto, p.radio, p.radio);
+          }
+        } else if (fase.textura === "fluido") {
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+          ctx.lineWidth = 1.4;
+          for (let y = yMin + 18; y < yMax; y += 26) {
+            ctx.beginPath();
+            for (let x = 0; x <= canvas.width; x += 32) {
+              const ondaY = y + Math.sin(x * 0.03 + y * 0.1) * 3.5;
+              if (x === 0) ctx.moveTo(x, ondaY);
+              else ctx.lineTo(x, ondaY);
+            }
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function dibujarEntornoSuperficial(esBasamento) {
+        const gradCielo = ctx.createLinearGradient(0, 0, 0, superficieY);
+        if (modoOscuro) {
+          gradCielo.addColorStop(0, "#0f172a");
+          gradCielo.addColorStop(1, "#1e293b");
+        } else {
+          gradCielo.addColorStop(0, "#bae6fd");
+          gradCielo.addColorStop(1, "#e0f2fe");
+        }
+        ctx.fillStyle = gradCielo;
+        ctx.fillRect(0, 0, canvas.width, superficieY);
+
+        ctx.save();
+        for (let x = 32; x < canvas.width - 20; x += 88) {
+          if (Math.abs(x - fuenteX) < 14) continue;
+
+          ctx.strokeStyle = modoOscuro ? "#4ade80" : "#15803d";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x, superficieY);
+          ctx.lineTo(x, superficieY - 7);
+          ctx.stroke();
+
+          ctx.fillStyle = "#22c55e";
+          ctx.beginPath();
+          ctx.ellipse(x - 3.5, superficieY - 5, 3.5, 1.8, -0.5, 0, Math.PI * 2);
+          ctx.ellipse(x + 3.5, superficieY - 5, 3.5, 1.8, 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = modoOscuro ? "#86efac" : "#365314";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, superficieY);
+        ctx.lineTo(canvas.width, superficieY);
+        ctx.stroke();
+
+        if (esBasamento) {
+          ctx.fillStyle = modoOscuro ? "#22c55e" : "#4d7c0f";
+          ctx.fillRect(0, superficieY, canvas.width, 4);
+        }
+      }
+
+      function dibujarEtiquetaCapa(texto, x, y) {
+        ctx.save();
+        ctx.font = accMarcasReforzadas
+          ? "700 13.5px system-ui, -apple-system, sans-serif"
+          : "600 12.5px system-ui, -apple-system, sans-serif";
+        const paddingX = 9;
+        const boxHeight = accMarcasReforzadas ? 24 : 22;
+        const anchoTexto = ctx.measureText(texto).width;
+        const boxWidth = anchoTexto + paddingX * 2;
+        const boxY = y - (accMarcasReforzadas ? 16 : 15);
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+        ctx.fillRect(x, boxY, boxWidth, boxHeight);
+
+        ctx.strokeStyle = accMarcasReforzadas ? "#fde047" : "rgba(255, 255, 255, 0.45)";
+        ctx.lineWidth = accMarcasReforzadas ? 1.4 : 1;
+        ctx.strokeRect(x, boxY, boxWidth, boxHeight);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(texto, x + paddingX, y);
+        ctx.restore();
+      }
+
+      function dibujarTooltipInspeccion() {
+        if (!pausada || !cursorEnLienzo || !etiquetaInspeccion) return;
+
+        ctx.save();
+        ctx.font = "600 12.5px system-ui, -apple-system, sans-serif";
+        const padX = 10;
+        const alto = 24;
+        const ancho = ctx.measureText(etiquetaInspeccion).width + padX * 2;
+
+        let xBox = mouseX + 14;
+        let yBox = mouseY - 28;
+
+        if (xBox + ancho > canvas.width - 8) {
+          xBox = mouseX - ancho - 12;
+        }
+        if (xBox < 8) xBox = 8;
+        if (yBox < 6) yBox = mouseY + 16;
+        if (yBox + alto > canvas.height - 6) yBox = canvas.height - alto - 6;
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.96)";
+        ctx.fillRect(xBox, yBox, ancho, alto);
+
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(xBox, yBox, ancho, alto);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(etiquetaInspeccion, xBox + padX, yBox + 16);
+        ctx.restore();
+      }
+
+      function dibujarLupaEnLienzo() {
+        if (!lupaActiva || !cursorEnLienzo) return;
+
+        ctxZoom.clearRect(0, 0, lienzoZoom.width, lienzoZoom.height);
+        ctxZoom.drawImage(canvas, 0, 0);
+
+        const radioLupa = 84;
+        const aumento = 2.1;
+        const radioOrigen = radioLupa / aumento;
+
+        const sx = mouseX - radioOrigen;
+        const sy = mouseY - radioOrigen;
+        const sSize = radioOrigen * 2;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(mouseX, mouseY, radioLupa, 0, Math.PI * 2);
+        ctx.clip();
+
+        ctx.fillStyle = modoOscuro ? "#0f172a" : "#e0f2fe";
+        ctx.fillRect(mouseX - radioLupa, mouseY - radioLupa, radioLupa * 2, radioLupa * 2);
+
+        ctx.drawImage(
+          lienzoZoom,
+          sx,
+          sy,
+          sSize,
+          sSize,
+          mouseX - radioLupa,
+          mouseY - radioLupa,
+          radioLupa * 2,
+          radioLupa * 2
+        );
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(mouseX - 8, mouseY);
+        ctx.lineTo(mouseX + 8, mouseY);
+        ctx.moveTo(mouseX, mouseY - 8);
+        ctx.lineTo(mouseX, mouseY + 8);
+        ctx.stroke();
+
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(mouseX, mouseY, radioLupa, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.font = "700 11px system-ui, -apple-system, sans-serif";
+        const tag = `${aumento.toFixed(1)}×`;
+        const tagW = ctx.measureText(tag).width + 10;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+        ctx.fillRect(mouseX - tagW / 2, mouseY + radioLupa - 21, tagW, 16);
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillText(tag, mouseX - tagW / 2 + 5, mouseY + radioLupa - 9);
+        ctx.restore();
+      }
+
+      function dibujarEscenario() {
+        const { f1, f2, f3 } = obtenerFasesEfectivas();
+
+        ctx.fillStyle = f1.color;
+        ctx.fillRect(0, superficieY, canvas.width, frontera1Y - superficieY);
+        dibujarTexturaFase(f1, superficieY, frontera1Y);
+
+        ctx.fillStyle = f2.color;
+        ctx.fillRect(0, frontera1Y, canvas.width, frontera2Y - frontera1Y);
+        dibujarTexturaFase(f2, frontera1Y, frontera2Y);
+
+        ctx.fillStyle = f3.color;
+        ctx.fillRect(0, frontera2Y, canvas.width, canvas.height - frontera2Y);
+        dibujarTexturaFase(f3, frontera2Y, canvas.height);
+
+        dibujarEntornoSuperficial(fase1Clave === "basamento_rocoso");
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = accMarcasReforzadas ? 2.2 : 1.5;
+        for (const yFrontera of [frontera1Y, frontera2Y]) {
+          ctx.beginPath();
+          ctx.moveTo(0, yFrontera);
+          ctx.lineTo(canvas.width, yFrontera);
+          ctx.stroke();
+        }
+      }
+
+      function dibujarEtiquetasCapas() {
+        const { f1, f2, f3 } = obtenerFasesEfectivas();
+        const lvzTag = f2.etiquetaLVZ ? ` · ${f2.etiquetaLVZ}` : "";
+
+        dibujarEtiquetaCapa(
+          `Capa 1: ${f1.nombre} · ${f1.densidad} g/cm³ · ${f1.estado}`,
+          12,
+          frontera1Y - 8
+        );
+        dibujarEtiquetaCapa(
+          `Capa 2: ${f2.nombre} · ${f2.densidad} g/cm³ · ${f2.estado}${lvzTag}`,
+          12,
+          frontera1Y + 24
+        );
+        dibujarEtiquetaCapa(
+          `Capa 3: ${f3.nombre} · ${f3.densidad} g/cm³ · ${f3.estado}`,
+          12,
+          frontera2Y + 24
+        );
+      }
+
+      function dibujarOndas() {
+        const { f1, f2, f3 } = obtenerFasesEfectivas();
+
+        dibujarEpicentroYLineas();
+
+        if (muestraRayos()) {
+          if (incluyeP()) {
+            dibujarRayosTresCapas(f1.vp, f2.vp, f3.vp, "#56CCF2", false);
+          }
+          if (incluyeS()) {
+            dibujarRayosTresCapas(f1.vs, f2.vs, f3.vs, "#ff9f1c", true);
+          }
+        }
+
+        if (muestraFrentes()) {
+          if (incluyeP()) {
+            dibujarFrentesTresCapas(
+              radioP1,
+              radioP2,
+              radioP3,
+              "#56CCF2",
+              "#FFD166",
+              "#93c5fd",
+              false
+            );
+          }
+          if (incluyeS()) {
+            dibujarFrentesTresCapas(
+              radioS1,
+              radioS2,
+              radioS3,
+              "#ff9f1c",
+              "#ffbf69",
+              "#fdba74",
+              true
+            );
+          }
+        }
+
+        dibujarOndasSuperficiales();
+
+        ctx.fillStyle = "#FF595E";
+        ctx.strokeStyle = accMarcasReforzadas ? "#ffffff" : "transparent";
+        ctx.lineWidth = accMarcasReforzadas ? 1.5 : 0;
+        ctx.beginPath();
+        ctx.arc(fuenteX, fuenteY, accMarcasReforzadas ? 6.5 : 5, 0, Math.PI * 2);
+        ctx.fill();
+        if (accMarcasReforzadas) ctx.stroke();
+      }
+
+      function dibujarSismografo() {
+        if (!mostrarSismografo) return;
+
+        const w = canvasSismografo.width;
+        const h = canvasSismografo.height;
+        const midY = h / 2;
+        const ampMax = h * 0.42;
+
+        ctxSis.clearRect(0, 0, w, h);
+        ctxSis.fillStyle = "#0b1324";
+        ctxSis.fillRect(0, 0, w, h);
+
+        ctxSis.strokeStyle = "rgba(148, 163, 184, 0.28)";
+        ctxSis.lineWidth = 1;
+        ctxSis.beginPath();
+        ctxSis.moveTo(0, midY);
+        ctxSis.lineTo(w, midY);
+        ctxSis.stroke();
+
+        if (muestrasSismografo.length < 2) {
+          ctxSis.fillStyle = "#94a3b8";
+          ctxSis.font = "500 12px system-ui, -apple-system, sans-serif";
+          ctxSis.fillText(
+            "Esperando arribo de ondas a la superficie...",
+            14,
+            midY - 8
+          );
+          return;
+        }
+
+        const trazarSerie = (selectorAmp, color, dash = []) => {
+          ctxSis.save();
+          ctxSis.strokeStyle = color;
+          ctxSis.lineWidth = accMarcasReforzadas ? 2.4 : 1.7;
+          ctxSis.setLineDash(dash);
+          ctxSis.beginPath();
+          const maxIdx = muestrasSismografo.length - 1;
+          for (let i = 0; i <= maxIdx; i++) {
+            const x = (i / Math.max(1, maxIdx)) * (w - 16) + 8;
+            const y = midY - Math.max(-1.1, Math.min(1.1, selectorAmp(muestrasSismografo[i]))) * ampMax;
+            if (i === 0) ctxSis.moveTo(x, y);
+            else ctxSis.lineTo(x, y);
+          }
+          ctxSis.stroke();
+          ctxSis.restore();
+        };
+
+        if (incluyeP()) {
+          trazarSerie((m) => m.ampP, "#56CCF2");
+        }
+        if (incluyeS()) {
+          trazarSerie((m) => m.ampS, "#ff9f1c", [5, 3]);
+        }
+        if (incluyeLove()) {
+          trazarSerie((m) => m.ampL, "#c084fc", [6, 3]);
+        }
+        if (incluyeRayleigh()) {
+          trazarSerie((m) => m.ampR, "#f472b6");
+        }
+      }
+
+      let ultimoTiempo = null;
+
+      function animar(tiempoActual) {
+        if (ultimoTiempo === null) {
+          ultimoTiempo = tiempoActual;
+        }
+
+        const dt = Math.max(0, (tiempoActual - ultimoTiempo) / 1000);
+        ultimoTiempo = tiempoActual;
+
+        actualizarFisica(dt);
+        dibujarEscenario();
+        dibujarOndas();
+        dibujarEtiquetasCapas();
+        dibujarLupaEnLienzo();
+        dibujarTooltipInspeccion();
+        dibujarSismografo();
+        actualizarLeyenda();
+
+        requestAnimationFrame(animar);
+      }
+
+      requestAnimationFrame(animar);
+    </script>
+  </body>
+</html>

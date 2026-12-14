@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Logaritmos en el mundo real</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBFCFE; --grid:#E6ECF4; --card:#FFFFFF; --ink:#172239; --muted:#4B5870;
+  --line:#C7D1DE; --red:#C0282D; --ok:#1B7A4B; --okbg:#E3F3E9; --mark:#FFE36B;
+  --ph:#7A3E9D; --sis:#A4521B; --son:#1C69AE; --strip:#FFFFFF; --strip2:#F3F6FA;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10151F; --grid:#1B2330; --card:#161D2A; --ink:#E8EDF5; --muted:#A9B4C6;
+    --line:#2E3A4D; --red:#FF6B6B; --ok:#5BD08F; --okbg:#173326; --mark:#5E4E10;
+    --ph:#C39BE0; --sis:#E59A62; --son:#7DB6EC; --strip:#1C2433; --strip2:#222B3B;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10151F; --grid:#1B2330; --card:#161D2A; --ink:#E8EDF5; --muted:#A9B4C6;
+  --line:#2E3A4D; --red:#FF6B6B; --ok:#5BD08F; --okbg:#173326; --mark:#5E4E10;
+  --ph:#C39BE0; --sis:#E59A62; --son:#7DB6EC; --strip:#1C2433; --strip2:#222B3B;
+}
+:root{ box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+*,*::before,*::after{ box-sizing:inherit; }
+html{ scroll-padding-top:env(safe-area-inset-top,0px); height:100%; font-size:clamp(17px,1.5vw,28px); }
+body{
+  margin:0; height:100%; color:var(--ink); background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:1.25rem 1.25rem;
+  font-family:"Atkinson Hyperlegible",Verdana,"Segoe UI",sans-serif; line-height:1.45;
+}
+.deck{ height:100%; display:flex; flex-direction:column; }
+.stage{ flex:1; position:relative; overflow:hidden; }
+.slide{ position:absolute; inset:0; overflow-y:auto; padding:1.2rem clamp(1rem,4vw,3.2rem) 1.4rem; display:none; }
+.slide.active{ display:block; }
+.inner{ max-width:1500px; margin:0 auto; }
+
+h1,h2,h3,.num{ font-family:"Barlow Condensed","Arial Narrow",sans-serif; font-weight:700; line-height:1.05; letter-spacing:.01em; }
+h1{ font-size:clamp(2.6rem,6vw,5.2rem); margin:.2em 0 .15em; }
+h2{ font-size:clamp(2rem,3.6vw,3.3rem); margin:.1em 0 .35em; }
+h3{ font-size:1.5rem; margin:0 0 .35em; }
+p{ margin:.35em 0; }
+.muted{ color:var(--muted); }
+b,strong{ font-weight:700; }
+
+.top{ display:flex; align-items:center; gap:.8rem; flex-wrap:wrap; margin-bottom:.4rem; }
+.phase{ font-weight:700; padding:.15em .7em; border-radius:999px; border:2px solid currentColor; font-size:.85rem; }
+.mins{ font-family:"Barlow Condensed",sans-serif; font-size:1.2rem; color:var(--muted); }
+.c-ini{ color:var(--red); } .c-ph{ color:var(--ph); } .c-sis{ color:var(--sis); } .c-son{ color:var(--son); } .c-ok{ color:var(--ok); }
+
+.grid2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,30rem),1fr)); gap:1.1rem; align-items:start; }
+.card{ background:var(--card); border:2px solid var(--line); border-radius:14px; padding:1rem 1.2rem; }
+.card.ph{ border-left:10px solid var(--ph); } .card.sis{ border-left:10px solid var(--sis); } .card.son{ border-left:10px solid var(--son); }
+.card.chall{ border-style:dashed; }
+.tag{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:1.25rem; }
+.src{ font-size:.72rem; color:var(--muted); margin-top:.5rem; }
+ol.sub{ margin:.4rem 0 0; padding-left:1.6rem; } ol.sub li{ margin:.3rem 0; }
+ol.sub li::marker{ font-weight:700; }
+
+.formula{ font-size:1.35rem; background:var(--strip2); border-radius:10px; padding:.35rem .8rem; display:inline-block; margin:.2rem 0 .4rem; white-space:nowrap; }
+.frac{ display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; font-size:.9em; margin:0 .15em; }
+.frac>span:first-child{ border-bottom:2px solid currentColor; padding:0 .2em; }
+
+.choices{ list-style:none; padding:0; margin:.35rem 0 0; display:grid; gap:.2rem; }
+.choices li{ display:flex; gap:.6rem; align-items:baseline; padding:.15rem .5rem; margin:0; line-height:1.3; border-radius:8px; border:2px solid transparent; }
+.choices li>b{ font-family:"Barlow Condensed",sans-serif; font-size:1.3rem; min-width:1.3em;  line-height:1; }
+ol.sub ol.choices li{ margin:0; }
+.choices li.correct{ background:var(--mark); border-color:var(--ok); color:#172239; }
+.choices li.correct::after{ content:"✔"; margin-left:auto; color:var(--ok); font-weight:700; }
+
+.steps{ margin:.3rem 0; padding-left:1.5rem; } .steps li{ margin:.25rem 0; }
+.ans{ display:inline-block; background:var(--mark); color:#172239; font-weight:700; padding:0 .35em; border-radius:6px; }
+.idea{ background:var(--okbg); border-left:8px solid var(--ok); padding:.5rem .9rem; border-radius:8px; margin-top:.6rem; }
+
+/* timer */
+.timerbox{ display:flex; align-items:center; gap:1rem; flex-wrap:wrap; background:var(--card); border:3px solid var(--ink); border-radius:16px; padding:.2rem 1rem; margin:.2rem 0 .7rem; }
+.timerbox .lbl{ font-size:1.15rem; font-weight:700; }
+.t-display{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:clamp(2.4rem,4.6vw,4rem); line-height:1; min-width:3.3ch; font-variant-numeric:tabular-nums; }
+.timerbox.done .t-display{ color:var(--red); }
+.btn{ font:inherit; font-weight:700; font-size:.9rem; cursor:pointer; border:2px solid var(--ink); background:var(--card); color:var(--ink); border-radius:10px; padding:.35em .9em; }
+.btn:hover{ background:var(--strip2); }
+.btn.primary{ background:var(--ink); color:var(--paper); }
+.btn:focus-visible,.navbtn:focus-visible{ outline:4px solid var(--son); outline-offset:3px; }
+
+/* nav */
+.nav{ display:flex; align-items:center; gap:1rem; padding:.5rem clamp(.8rem,3vw,2rem); background:var(--card); border-top:2px solid var(--line); }
+.navbtn{ font:inherit; font-weight:700; font-size:1rem; cursor:pointer; border:2px solid var(--ink); background:var(--card); color:var(--ink); border-radius:12px; padding:.4em 1.1em; }
+.navbtn:disabled{ opacity:.35; cursor:default; }
+.progress{ flex:1; display:flex; flex-direction:column; gap:.25rem; }
+.bar{ height:8px; background:var(--grid); border-radius:99px; overflow:hidden; }
+.bar>div{ height:100%; background:var(--red); width:0; transition:width .3s; }
+.count{ font-family:"Barlow Condensed",sans-serif; font-size:1.05rem; color:var(--muted); text-align:center; }
+
+/* slide rule */
+.rule-wrap{ background:var(--card); border:2px solid var(--line); border-radius:14px; padding:.6rem; }
+.rule-wrap svg{ width:100%; height:auto; max-height:44vh; display:block; touch-action:none; user-select:none; }
+#upper{ cursor:grab; } #upper.drag{ cursor:grabbing; }
+#cursorG{ cursor:ew-resize; }
+.readout{ font-size:1.1rem; margin:.4rem .4rem 0; }
+.readout b{ font-family:"Barlow Condensed",sans-serif; font-size:1.45rem; }
+
+table.build{ border-collapse:collapse; font-size:1.05rem; }
+table.build th,table.build td{ border:2px solid var(--line); padding:.2rem .7rem; text-align:center; }
+table.build th{ background:var(--strip2); }
+table.build.wide{ width:100%; font-size:.9rem; }
+table.build.wide th,table.build.wide td{ padding:.35rem .25rem; white-space:nowrap; }
+table.build.wide th{ text-align:left; padding-left:.5rem; }
+table.build td.n{ font-family:"Barlow Condensed",sans-serif; font-size:1.4rem; font-weight:700; }
+
+.bigq{ font-size:1.6rem; line-height:1.3; max-width:34ch; }
+.hidden{ display:none; }
+.logline,.draw{ width:100%; height:auto; display:block; }
+
+@media (prefers-reduced-motion: reduce){ .bar>div{ transition:none; } }
+@media (max-width:700px){ .formula{ white-space:normal; } }
+</style>
+</head>
+<body>
+<div class="deck">
+<main class="stage" id="stage">
+
+<!-- 1 PORTADA + ENGANCHE -->
+<section class="slide" data-title="Portada">
+ <div class="inner">
+  <div class="top"><span class="phase c-ini">Inicio: regla de cálculo</span><span class="mins">2 min</span></div>
+  <p class="muted" style="font-size:1.1rem;margin-top:1rem">Taller SIMCE 2° Medio B, clase 3</p>
+  <h1>Logaritmos en el mundo real</h1>
+  <p style="font-size:1.3rem" class="muted">Acidez, terremotos y sonido</p>
+  <div class="grid2" style="margin-top:1.4rem">
+   <div class="card">
+    <p class="bigq">Año 1960. No existen calculadoras de bolsillo. Un ingeniero multiplica sin hacer ninguna multiplicación: solo desliza una regla sobre otra y lee el resultado.</p>
+    <p class="bigq" style="margin-top:.8rem"><b>¿Cómo puede una suma de distancias dar una multiplicación?</b></p>
+   </div>
+   <div class="card">
+    <h3>Hoy vas a construir su herramienta</h3>
+    <p>Con una hoja, una tijera, una regla y una calculadora vas a fabricar una <b>regla de cálculo</b>: la máquina que usaron ingenieros durante 300 años, incluso para llegar a la Luna.</p>
+    <p class="muted">Después la usaremos para entender por qué el pH, los terremotos y los decibeles se miden con logaritmos.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 PASO 1 -->
+<section class="slide" data-title="Paso 1: las winchas">
+ <div class="inner">
+  <div class="top"><span class="phase c-ini">Construcción, paso 1</span><span class="mins">12 min para los pasos 1 a 3</span></div>
+  <h2>Paso 1: corta dos winchas de papel</h2>
+  <div class="card"><svg class="draw" viewBox="0 0 1000 330" aria-label="Hoja con dos líneas de corte y las dos winchas resultantes">
+<style>.lb{font-family:"Atkinson Hyperlegible",sans-serif;font-size:18px;fill:var(--ink)} .lbm{font-family:"Atkinson Hyperlegible",sans-serif;font-size:15px;fill:var(--muted)}</style>
+<rect x="20" y="10" width="400" height="310" fill="var(--strip)" stroke="var(--ink)" stroke-width="2"/>
+<rect x="20" y="10" width="400" height="57" fill="#FFE36B" opacity=".35"/>
+<rect x="20" y="67" width="400" height="57" fill="#9FC7EE" opacity=".35"/>
+<line x1="20" x2="420" y1="67" y2="67" stroke="#C0282D" stroke-width="3" stroke-dasharray="10 7"/>
+<line x1="20" x2="420" y1="124" y2="124" stroke="#C0282D" stroke-width="3" stroke-dasharray="10 7"/>
+<text x="4" y="74" font-size="26" fill="#C0282D">✂</text><text x="4" y="131" font-size="26" fill="#C0282D">✂</text>
+<text x="220" y="44" text-anchor="middle" class="lb">wincha A</text><text x="220" y="101" text-anchor="middle" class="lb">wincha B</text>
+<text x="220" y="230" text-anchor="middle" class="lbm">hoja carta, a lo largo (27,9 cm)</text>
+<path d="M428 69 V122 M423 69 H433 M423 122 H433" stroke="var(--muted)" stroke-width="2" fill="none"/><text x="436" y="100" class="lbm">4 cm</text>
+<path d="M450 180 H500" stroke="var(--ink)" stroke-width="3" marker-end="url(#ar1)"/>
+<defs><marker id="ar1" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0 0 L18 9 L0 18z" fill="var(--ink)"/></marker></defs>
+<rect x="520" y="110" width="460" height="64" rx="3" fill="#FFF6C9" stroke="var(--ink)" stroke-width="2"/>
+<rect x="520" y="200" width="460" height="64" rx="3" fill="#E4F0FB" stroke="var(--ink)" stroke-width="2"/>
+<line x1="520" x2="980" y1="160" y2="160" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="520" x2="980" y1="214" y2="214" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="553" x2="553" y1="160" y2="140" stroke="var(--ink)" stroke-width="3"/><text x="553" y="134" text-anchor="middle" class="lb" font-weight="700">1</text>
+<line x1="553" x2="553" y1="214" y2="234" stroke="var(--ink)" stroke-width="3"/><text x="553" y="254" text-anchor="middle" class="lb" font-weight="700">1</text>
+<text x="600" y="134" class="lbm">línea cerca del borde de abajo</text>
+<text x="600" y="254" class="lbm">línea cerca del borde de arriba</text>
+<text x="520" y="96" class="lbm">el 1 va a 2 cm del extremo izquierdo</text><text x="960" y="134" text-anchor="end" class="lb" font-weight="700">A</text><text x="960" y="254" text-anchor="end" class="lb" font-weight="700">B</text>
+</svg></div>
+  <ol class="steps" style="margin-top:.8rem">
+   <li>Toma una hoja tamaño carta y corta, a lo largo, <b>dos tiras de 4 cm de ancho</b>. Esas son tus winchas.</li>
+   <li>En la <b>wincha A</b> traza una línea recta cerca del borde de abajo. En la <b>wincha B</b>, cerca del borde de arriba.</li>
+   <li>En ambas, marca el <b>1</b> sobre la línea, a 2 cm del extremo izquierdo. Desde ahí se mide todo.</li>
+  </ol>
+ </div>
+</section>
+
+<!-- 3 PASO 2 -->
+<section class="slide" data-title="Paso 2: la calculadora">
+ <div class="inner">
+  <div class="top"><span class="phase c-ini">Construcción, paso 2</span></div>
+  <h2>Paso 2: calcula los logaritmos del 1 al 15</h2>
+  <div style="display:flex;gap:1.2rem;align-items:flex-start;flex-wrap:wrap">
+   <svg viewBox="0 0 200 250" style="width:9rem;height:auto;flex:none" aria-label="Calculadora mostrando log de 2">
+<rect x="10" y="5" width="180" height="240" rx="18" fill="#2C3A55"/>
+<rect x="25" y="20" width="150" height="62" rx="6" fill="#DDE8C8"/>
+<text x="165" y="42" text-anchor="end" font-family="Atkinson Hyperlegible,sans-serif" font-size="16" fill="#2C3A55">log(2)</text>
+<text x="165" y="72" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="30" fill="#172239">0.30103</text>
+<g fill="#4B5A78"><rect x="25" y="95" width="30" height="26" rx="5"/><rect x="63" y="95" width="30" height="26" rx="5"/><rect x="101" y="95" width="30" height="26" rx="5"/><rect x="139" y="95" width="30" height="26" rx="5"/><rect x="25" y="131" width="30" height="26" rx="5"/><rect x="63" y="131" width="30" height="26" rx="5"/><rect x="101" y="131" width="30" height="26" rx="5"/><rect x="139" y="131" width="30" height="26" rx="5"/><rect x="25" y="167" width="30" height="26" rx="5"/><rect x="63" y="167" width="30" height="26" rx="5"/><rect x="101" y="167" width="30" height="26" rx="5"/><rect x="139" y="167" width="30" height="26" rx="5"/><rect x="25" y="203" width="30" height="26" rx="5"/><rect x="63" y="203" width="30" height="26" rx="5"/><rect x="101" y="203" width="30" height="26" rx="5"/><rect x="139" y="203" width="30" height="26" rx="5"/></g>
+<rect x="25" y="95" width="30" height="26" rx="5" fill="#C0282D"/><text x="40" y="113" text-anchor="middle" font-size="12" fill="#fff" font-family="sans-serif">log</text>
+</svg>
+   <div style="flex:1;min-width:16rem">
+    <ol class="steps">
+     <li>Con la calculadora, calcula <b>log 1, log 2, log 3</b>, y así hasta <b>log 15</b>. Anota tres decimales.</li>
+     <li>Multiplica cada logaritmo por <b>20</b>: así lo conviertes en centímetros y la regla queda de buen tamaño.</li>
+     <li>Revisa tus valores con la tabla.</li>
+    </ol>
+    <p class="idea">Cada número se dibujará a una distancia igual a su logaritmo. El número que escribes es solo su nombre.</p>
+   </div>
+  </div>
+  <div class="card" style="overflow-x:auto;margin-top:.8rem;padding:.6rem"><table class="build wide"><tr><th>n</th><td class="n">1</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td><td class="n">6</td><td class="n">7</td><td class="n">8</td><td class="n">9</td><td class="n">10</td><td class="n">11</td><td class="n">12</td><td class="n">13</td><td class="n">14</td><td class="n">15</td></tr><tr><th>log n</th><td>0,000</td><td>0,301</td><td>0,477</td><td>0,602</td><td>0,699</td><td>0,778</td><td>0,845</td><td>0,903</td><td>0,954</td><td>1,000</td><td>1,041</td><td>1,079</td><td>1,114</td><td>1,146</td><td>1,176</td></tr><tr><th>× 20 = cm</th><td><b>0,0</b></td><td><b>6,0</b></td><td><b>9,5</b></td><td><b>12,0</b></td><td><b>14,0</b></td><td><b>15,6</b></td><td><b>16,9</b></td><td><b>18,1</b></td><td><b>19,1</b></td><td><b>20,0</b></td><td><b>20,8</b></td><td><b>21,6</b></td><td><b>22,3</b></td><td><b>22,9</b></td><td><b>23,5</b></td></tr></table></div>
+ </div>
+</section>
+
+<!-- 4 PASO 3 -->
+<section class="slide" data-title="Paso 3: marca las winchas">
+ <div class="inner">
+  <div class="top"><span class="phase c-ini">Construcción, paso 3</span></div>
+  <h2>Paso 3: marca cada número en su distancia</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+   <div class="card"><svg class="draw" viewBox="0 0 620 255" aria-label="Cómo medir con la regla desde el 1">
+<style>.zn{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:30px;fill:var(--ink)} .zr{font-family:"Atkinson Hyperlegible",sans-serif;font-size:15px;fill:var(--muted)} .za{font-family:"Atkinson Hyperlegible",sans-serif;font-size:17px;font-weight:700;fill:#C0282D}</style>
+<rect x="20" y="20" width="590" height="80" rx="4" fill="var(--strip)" stroke="var(--ink)" stroke-width="2"/>
+<line x1="20" x2="610" y1="100" y2="100" stroke="var(--ink)" stroke-width="2"/>
+<line x1="90" x2="90" y1="100" y2="74" stroke="var(--ink)" stroke-width="3"/><text x="90" y="66" text-anchor="middle" class="zn">1</text>
+<line x1="330.8" x2="330.8" y1="100" y2="74" stroke="var(--ink)" stroke-width="3"/><text x="330.8" y="66" text-anchor="middle" class="zn">2</text>
+<line x1="471.7" x2="471.7" y1="100" y2="74" stroke="var(--ink)" stroke-width="3" stroke-dasharray="4 3"/><text x="471.7" y="66" text-anchor="middle" class="zn" opacity=".45">3</text>
+<rect x="60" y="104" width="520" height="46" rx="4" fill="#F6E7A8" stroke="#8A7A3A" stroke-width="2"/>
+<line x1="90" x2="90" y1="104" y2="122" stroke="#5A4E1E" stroke-width="2"/><text x="90" y="140" text-anchor="middle" class="zr" fill="#5A4E1E">0</text><line x1="130" x2="130" y1="104" y2="122" stroke="#5A4E1E" stroke-width="2"/><text x="130" y="140" text-anchor="middle" class="zr" fill="#5A4E1E">1</text><line x1="170" x2="170" y1="104" y2="122" stroke="#5A4E1E" stroke-width="2"/><text x="170" y="140" text-anchor="middle" class="zr" fill="#5A4E1E">2</text><line x1="210" x2="210" y1="104" y2="122" stroke="#5A4E1E" stroke-width="2"/><text x="210" y="140" text-anchor="middle" class="zr" fill="#5A4E1E">3</text><line x1="250" x2="250" y1="104" y2="122" stroke="#5A4E1E" stroke-width="2"/><text x="250" y="140" text-anchor="middle" class="zr" fill="#5A4E1E">4</text><line x1="290" x2="290" y1="104" y2="122" stroke="#5A4E1E" stroke-width="2"/><text x="290" y="140" text-anchor="middle" class="zr" fill="#5A4E1E">5</text><line x1="330" x2="330" y1="104" y2="122" stroke="#5A4E1E" stroke-width="2"/><text x="330" y="140" text-anchor="middle" class="zr" fill="#5A4E1E">6</text><line x1="370" x2="370" y1="104" y2="122" stroke="#5A4E1E" stroke-width="2"/><text x="370" y="140" text-anchor="middle" class="zr" fill="#5A4E1E">7</text><line x1="410" x2="410" y1="104" y2="122" stroke="#5A4E1E" stroke-width="2"/><text x="410" y="140" text-anchor="middle" class="zr" fill="#5A4E1E">8</text><line x1="450" x2="450" y1="104" y2="122" stroke="#5A4E1E" stroke-width="2"/><text x="450" y="140" text-anchor="middle" class="zr" fill="#5A4E1E">9</text><line x1="490" x2="490" y1="104" y2="122" stroke="#5A4E1E" stroke-width="2"/><text x="490" y="140" text-anchor="middle" class="zr" fill="#5A4E1E">10</text><line x1="530" x2="530" y1="104" y2="122" stroke="#5A4E1E" stroke-width="2"/><text x="530" y="140" text-anchor="middle" class="zr" fill="#5A4E1E">11</text>
+<line x1="110.0" x2="110.0" y1="104" y2="113" stroke="#5A4E1E" stroke-width="1.5"/><line x1="150.0" x2="150.0" y1="104" y2="113" stroke="#5A4E1E" stroke-width="1.5"/><line x1="190.0" x2="190.0" y1="104" y2="113" stroke="#5A4E1E" stroke-width="1.5"/><line x1="230.0" x2="230.0" y1="104" y2="113" stroke="#5A4E1E" stroke-width="1.5"/><line x1="270.0" x2="270.0" y1="104" y2="113" stroke="#5A4E1E" stroke-width="1.5"/><line x1="310.0" x2="310.0" y1="104" y2="113" stroke="#5A4E1E" stroke-width="1.5"/><line x1="350.0" x2="350.0" y1="104" y2="113" stroke="#5A4E1E" stroke-width="1.5"/><line x1="390.0" x2="390.0" y1="104" y2="113" stroke="#5A4E1E" stroke-width="1.5"/><line x1="430.0" x2="430.0" y1="104" y2="113" stroke="#5A4E1E" stroke-width="1.5"/><line x1="470.0" x2="470.0" y1="104" y2="113" stroke="#5A4E1E" stroke-width="1.5"/><line x1="510.0" x2="510.0" y1="104" y2="113" stroke="#5A4E1E" stroke-width="1.5"/>
+<path d="M90 175 H330.8" stroke="#C0282D" stroke-width="3" marker-end="url(#ar)" fill="none"/>
+<text x="210" y="198" text-anchor="middle" class="za">6,0 cm → escribe 2</text>
+<path d="M90 218 H471.7" stroke="#C0282D" stroke-width="3" marker-end="url(#ar)" fill="none"/>
+<text x="280" y="244" text-anchor="middle" class="za">9,5 cm → escribe 3</text>
+<defs><marker id="ar" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0 0 L14 7 L0 14z" fill="#C0282D"/></marker></defs>
+
+</svg></div>
+   <div class="card">
+    <ol class="steps">
+     <li>Pon el 0 de tu regla justo en la marca del <b>1</b>.</li>
+     <li>Mide la distancia de la tabla. Por ejemplo, el 2 va a 6,0 cm.</li>
+     <li>Haz una rayita y escribe el número: <b>2</b>. No escribas el logaritmo, escribe el número.</li>
+     <li>Repite con 3, 4, … hasta el 15. Mide siempre desde el 1, no desde la marca anterior.</li>
+     <li>Haz exactamente lo mismo en la otra wincha.</li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 ASÍ QUEDAN -->
+<section class="slide" data-title="Así deben quedar">
+ <div class="inner">
+  <div class="top"><span class="phase c-ini">Construcción, resultado</span></div>
+  <h2>Así deben quedar tus dos winchas</h2>
+  <div class="card"><svg class="draw" viewBox="0 0 1000 290" aria-label="Las dos winchas terminadas con marcas del 1 al 15">
+<style>.sn{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:26px;fill:var(--ink)} .sr{font-family:"Atkinson Hyperlegible",sans-serif;font-size:14px;fill:var(--muted)}</style>
+<rect x="30" y="30" width="940" height="80" rx="4" fill="var(--strip)" stroke="var(--ink)" stroke-width="2"/>
+<rect x="30" y="114" width="940" height="80" rx="4" fill="var(--strip)" stroke="var(--ink)" stroke-width="2"/>
+<text x="40" y="22" class="sr">Wincha A (arriba): números hacia el borde de abajo</text>
+<text x="40" y="212" class="sr">Wincha B (abajo): números hacia el borde de arriba</text>
+<line x1="102.0" x2="102.0" y1="110" y2="86" stroke="var(--ink)" stroke-width="3"/><text x="102.0" y="78" text-anchor="middle" class="sn">1</text><line x1="318.7" x2="318.7" y1="110" y2="86" stroke="var(--ink)" stroke-width="3"/><text x="318.7" y="78" text-anchor="middle" class="sn">2</text><line x1="445.5" x2="445.5" y1="110" y2="86" stroke="var(--ink)" stroke-width="3"/><text x="445.5" y="78" text-anchor="middle" class="sn">3</text><line x1="535.5" x2="535.5" y1="110" y2="86" stroke="var(--ink)" stroke-width="3"/><text x="535.5" y="78" text-anchor="middle" class="sn">4</text><line x1="605.3" x2="605.3" y1="110" y2="86" stroke="var(--ink)" stroke-width="3"/><text x="605.3" y="78" text-anchor="middle" class="sn">5</text><line x1="662.3" x2="662.3" y1="110" y2="86" stroke="var(--ink)" stroke-width="3"/><text x="662.3" y="78" text-anchor="middle" class="sn">6</text><line x1="710.5" x2="710.5" y1="110" y2="86" stroke="var(--ink)" stroke-width="3"/><text x="710.5" y="78" text-anchor="middle" class="sn">7</text><line x1="752.2" x2="752.2" y1="110" y2="86" stroke="var(--ink)" stroke-width="3"/><text x="752.2" y="78" text-anchor="middle" class="sn">8</text><line x1="789.1" x2="789.1" y1="110" y2="86" stroke="var(--ink)" stroke-width="3"/><text x="789.1" y="78" text-anchor="middle" class="sn">9</text><line x1="822.0" x2="822.0" y1="110" y2="86" stroke="var(--ink)" stroke-width="3"/><text x="822.0" y="78" text-anchor="middle" class="sn" style="font-size:19px">10</text><line x1="851.8" x2="851.8" y1="110" y2="86" stroke="var(--ink)" stroke-width="3"/><text x="851.8" y="62" text-anchor="middle" class="sn" style="font-size:19px">11</text><line x1="879.0" x2="879.0" y1="110" y2="86" stroke="var(--ink)" stroke-width="3"/><text x="879.0" y="78" text-anchor="middle" class="sn" style="font-size:19px">12</text><line x1="904.0" x2="904.0" y1="110" y2="86" stroke="var(--ink)" stroke-width="3"/><text x="904.0" y="62" text-anchor="middle" class="sn" style="font-size:19px">13</text><line x1="927.2" x2="927.2" y1="110" y2="86" stroke="var(--ink)" stroke-width="3"/><text x="927.2" y="78" text-anchor="middle" class="sn" style="font-size:19px">14</text><line x1="948.8" x2="948.8" y1="110" y2="86" stroke="var(--ink)" stroke-width="3"/><text x="948.8" y="62" text-anchor="middle" class="sn" style="font-size:19px">15</text><line x1="102.0" x2="102.0" y1="114" y2="138" stroke="var(--ink)" stroke-width="3"/><text x="102.0" y="164" text-anchor="middle" class="sn">1</text><line x1="318.7" x2="318.7" y1="114" y2="138" stroke="var(--ink)" stroke-width="3"/><text x="318.7" y="164" text-anchor="middle" class="sn">2</text><line x1="445.5" x2="445.5" y1="114" y2="138" stroke="var(--ink)" stroke-width="3"/><text x="445.5" y="164" text-anchor="middle" class="sn">3</text><line x1="535.5" x2="535.5" y1="114" y2="138" stroke="var(--ink)" stroke-width="3"/><text x="535.5" y="164" text-anchor="middle" class="sn">4</text><line x1="605.3" x2="605.3" y1="114" y2="138" stroke="var(--ink)" stroke-width="3"/><text x="605.3" y="164" text-anchor="middle" class="sn">5</text><line x1="662.3" x2="662.3" y1="114" y2="138" stroke="var(--ink)" stroke-width="3"/><text x="662.3" y="164" text-anchor="middle" class="sn">6</text><line x1="710.5" x2="710.5" y1="114" y2="138" stroke="var(--ink)" stroke-width="3"/><text x="710.5" y="164" text-anchor="middle" class="sn">7</text><line x1="752.2" x2="752.2" y1="114" y2="138" stroke="var(--ink)" stroke-width="3"/><text x="752.2" y="164" text-anchor="middle" class="sn">8</text><line x1="789.1" x2="789.1" y1="114" y2="138" stroke="var(--ink)" stroke-width="3"/><text x="789.1" y="164" text-anchor="middle" class="sn">9</text><line x1="822.0" x2="822.0" y1="114" y2="138" stroke="var(--ink)" stroke-width="3"/><text x="822.0" y="164" text-anchor="middle" class="sn" style="font-size:19px">10</text><line x1="851.8" x2="851.8" y1="114" y2="138" stroke="var(--ink)" stroke-width="3"/><text x="851.8" y="180" text-anchor="middle" class="sn" style="font-size:19px">11</text><line x1="879.0" x2="879.0" y1="114" y2="138" stroke="var(--ink)" stroke-width="3"/><text x="879.0" y="164" text-anchor="middle" class="sn" style="font-size:19px">12</text><line x1="904.0" x2="904.0" y1="114" y2="138" stroke="var(--ink)" stroke-width="3"/><text x="904.0" y="180" text-anchor="middle" class="sn" style="font-size:19px">13</text><line x1="927.2" x2="927.2" y1="114" y2="138" stroke="var(--ink)" stroke-width="3"/><text x="927.2" y="164" text-anchor="middle" class="sn" style="font-size:19px">14</text><line x1="948.8" x2="948.8" y1="114" y2="138" stroke="var(--ink)" stroke-width="3"/><text x="948.8" y="180" text-anchor="middle" class="sn" style="font-size:19px">15</text>
+<line x1="102" x2="966" y1="222" y2="222" stroke="var(--muted)" stroke-width="2"/><line x1="102" x2="102" y1="222" y2="244" stroke="var(--muted)" stroke-width="2"/><text x="102" y="262" text-anchor="middle" class="sr">0</text><line x1="138" x2="138" y1="222" y2="236" stroke="var(--muted)" stroke-width="2"/><line x1="174" x2="174" y1="222" y2="244" stroke="var(--muted)" stroke-width="2"/><text x="174" y="262" text-anchor="middle" class="sr">2</text><line x1="210" x2="210" y1="222" y2="236" stroke="var(--muted)" stroke-width="2"/><line x1="246" x2="246" y1="222" y2="244" stroke="var(--muted)" stroke-width="2"/><text x="246" y="262" text-anchor="middle" class="sr">4</text><line x1="282" x2="282" y1="222" y2="236" stroke="var(--muted)" stroke-width="2"/><line x1="318" x2="318" y1="222" y2="244" stroke="var(--muted)" stroke-width="2"/><text x="318" y="262" text-anchor="middle" class="sr">6</text><line x1="354" x2="354" y1="222" y2="236" stroke="var(--muted)" stroke-width="2"/><line x1="390" x2="390" y1="222" y2="244" stroke="var(--muted)" stroke-width="2"/><text x="390" y="262" text-anchor="middle" class="sr">8</text><line x1="426" x2="426" y1="222" y2="236" stroke="var(--muted)" stroke-width="2"/><line x1="462" x2="462" y1="222" y2="244" stroke="var(--muted)" stroke-width="2"/><text x="462" y="262" text-anchor="middle" class="sr">10</text><line x1="498" x2="498" y1="222" y2="236" stroke="var(--muted)" stroke-width="2"/><line x1="534" x2="534" y1="222" y2="244" stroke="var(--muted)" stroke-width="2"/><text x="534" y="262" text-anchor="middle" class="sr">12</text><line x1="570" x2="570" y1="222" y2="236" stroke="var(--muted)" stroke-width="2"/><line x1="606" x2="606" y1="222" y2="244" stroke="var(--muted)" stroke-width="2"/><text x="606" y="262" text-anchor="middle" class="sr">14</text><line x1="642" x2="642" y1="222" y2="236" stroke="var(--muted)" stroke-width="2"/><line x1="678" x2="678" y1="222" y2="244" stroke="var(--muted)" stroke-width="2"/><text x="678" y="262" text-anchor="middle" class="sr">16</text><line x1="714" x2="714" y1="222" y2="236" stroke="var(--muted)" stroke-width="2"/><line x1="750" x2="750" y1="222" y2="244" stroke="var(--muted)" stroke-width="2"/><text x="750" y="262" text-anchor="middle" class="sr">18</text><line x1="786" x2="786" y1="222" y2="236" stroke="var(--muted)" stroke-width="2"/><line x1="822" x2="822" y1="222" y2="244" stroke="var(--muted)" stroke-width="2"/><text x="822" y="262" text-anchor="middle" class="sr">20</text><line x1="858" x2="858" y1="222" y2="236" stroke="var(--muted)" stroke-width="2"/><line x1="894" x2="894" y1="222" y2="244" stroke="var(--muted)" stroke-width="2"/><text x="894" y="262" text-anchor="middle" class="sr">22</text><line x1="930" x2="930" y1="222" y2="236" stroke="var(--muted)" stroke-width="2"/><line x1="966" x2="966" y1="222" y2="244" stroke="var(--muted)" stroke-width="2"/><text x="966" y="262" text-anchor="middle" class="sr">24</text>
+<text x="974" y="240" class="sr">cm</text>
+</svg></div>
+  <div class="grid2" style="margin-top:.8rem">
+   <div class="card"><h3>Revisa</h3><p>Las marcas se van <b>juntando</b> hacia la derecha: del 1 al 2 hay 6 cm, pero del 14 al 15 hay menos de 1 cm.</p></div>
+   <div class="card"><h3>Pon una sobre otra</h3><p>La wincha A va arriba y la B abajo, con las escalas tocándose. La de abajo queda fija y la de arriba se desliza.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 DEMO -->
+<section class="slide" data-title="Así se usa">
+ <div class="inner">
+  <div class="top"><span class="phase c-ini">Inicio: regla de cálculo</span><span class="mins">3 min</span></div>
+  <h2>Así se multiplica: 2 × 3</h2>
+  <div class="rule-wrap">
+   <svg id="rule" viewBox="0 0 1000 235" aria-label="Regla de cálculo interactiva: arrastra la wincha de arriba y la línea roja">
+    <g id="lowerG"></g>
+    <g id="upper"></g>
+    <g id="cursorG"></g>
+   </svg>
+   <div class="readout" id="readout"></div>
+   <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin:.5rem .4rem .2rem">
+    <button class="btn primary" id="demoBtn">Mostrar 2 × 3</button>
+    <button class="btn" id="resetRule">Reiniciar</button>
+    <span class="muted" style="font-size:.85rem;align-self:center">Arrastra la wincha de arriba. Arrastra la línea roja para leer.</span>
+   </div>
+  </div>
+  <div class="grid2" style="margin-top:.9rem">
+   <div class="card"><h3>Para multiplicar 2 × 3</h3>
+    <ol class="steps"><li>Lleva el <b>1</b> de la wincha de arriba hasta el <b>2</b> de la wincha de abajo.</li><li>Busca el <b>3</b> en la wincha de arriba.</li><li>Justo debajo del 3 está el resultado: <b>6</b>.</li></ol></div>
+   <div class="card"><h3>Para dividir a ÷ b</h3>
+    <ol class="steps"><li>Pon <b>b</b> (arriba) sobre <b>a</b> (abajo).</li><li>Mira dónde quedó el <b>1</b> de arriba.</li><li>Debajo de ese 1 lees <b>a ÷ b</b>.</li></ol></div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 TU TURNO -->
+<section class="slide" data-title="Tu turno con la regla">
+ <div class="inner">
+  <div class="top"><span class="phase c-ini">Inicio: regla de cálculo</span><span class="mins">5 min</span></div>
+  <h2>Tu turno: calcula solo con tus winchas</h2>
+  <div class="timerbox" data-seconds="300"><span class="lbl">Tiempo para esta diapositiva: 5 minutos</span><span class="t-display">5:00</span><button class="btn primary t-start">Iniciar</button><button class="btn t-reset">Reiniciar</button></div>
+  <div class="grid2">
+   <div class="card">
+    <ol class="steps" style="font-size:1.35rem">
+     <li>2 × 4</li><li>3 × 4</li><li>2 × 7</li><li>3 × 5</li><li>12 ÷ 3</li>
+     <li>4 × 4 <span class="muted" style="font-size:1rem">(¿qué pasa?)</span></li>
+    </ol>
+   </div>
+   <div class="card">
+    <h3>Mientras calculas</h3>
+    <p>Comprueba cada resultado a mano. ¿La regla acierta siempre?</p>
+    <p class="muted">Guarda la pregunta del ingeniero: ¿por qué juntar dos distancias da una multiplicación?</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 POR QUÉ FUNCIONA -->
+<section class="slide" data-title="¿Por qué funciona?">
+ <div class="inner">
+  <div class="top"><span class="phase c-ini">Inicio: regla de cálculo</span><span class="mins">7 min</span></div>
+  <h2>¿Por qué funciona? Volvamos a 2 × 3</h2>
+  <div class="grid2">
+   <div class="card">
+    <ol class="steps">
+     <li>¿A qué distancia del 1 está el 2? ¿Qué valor de la tabla representa esa distancia?</li>
+     <li>¿A qué distancia del 1 está el 3? ¿Qué representa?</li>
+     <li>Al multiplicar, pusiste una distancia a continuación de la otra. ¿Qué dos logaritmos estás sumando?</li>
+     <li>Calcula esa suma y búscala en la tabla. ¿A qué número corresponde?</li>
+     <li>Completa: log 2 + log 3 = log ___ . Sumar logaritmos es lo mismo que calcular el logaritmo de una ___ .</li>
+     <li>¿Por qué la wincha parte en 1 y no en 0?</li>
+     <li>¿Por qué 4 × 4 se sale de la wincha?</li>
+    </ol>
+    <button class="btn primary" data-toggle="concl5" style="margin-top:.4rem">Mostrar conclusiones</button>
+   </div>
+   <div class="card hidden" id="concl5">
+    <h3 class="c-ok">Conclusiones</h3>
+    <ol class="steps">
+     <li>6,0 cm = 20 · log 2. La marca 2 representa <b>log 2 = 0,301</b>.</li>
+     <li>9,5 cm = 20 · log 3. La marca 3 representa <b>log 3 = 0,477</b>.</li>
+     <li>Estás sumando <b>log 2 + log 3</b>.</li>
+     <li>0,301 + 0,477 = 0,778 = <b>log 6</b>. Por eso bajo el 3 aparece el 6.</li>
+     <li><span class="ans">log 2 + log 3 = log(2 · 3) = log 6</span>. Sumar logaritmos es calcular el logaritmo de una multiplicación: log(a · b) = log a + log b.</li>
+     <li>log 1 = 0: el 1 está a distancia cero. El 0 no tiene logaritmo.</li>
+     <li>log 4 + log 4 = 1,204, y la wincha llega solo hasta log 15 = 1,176.</li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 IDEA CLAVE -->
+<section class="slide" data-title="La idea que usaremos hoy">
+ <div class="inner">
+  <div class="top"><span class="phase c-ini">Inicio: regla de cálculo</span><span class="mins">2 min</span></div>
+  <h2>La idea que usaremos toda la clase</h2>
+  <p style="font-size:1.6rem">Multiplicar por 10 es <b>sumar 1</b> en el logaritmo: &nbsp;<span class="formula">log(10 · x) = 1 + log x</span></p>
+  <div class="card" style="margin:.6rem 0 1rem">
+   <svg class="logline" viewBox="0 0 1000 120" aria-label="Recta logarítmica: cada paso igual multiplica por 10">
+    <line x1="40" y1="60" x2="960" y2="60" stroke="currentColor" stroke-width="4"/>
+    <g font-family="Barlow Condensed, sans-serif" font-weight="700" text-anchor="middle" fill="currentColor">
+     <g font-size="30">
+      <text x="80" y="40">0,001</text><text x="220" y="40">0,01</text><text x="360" y="40">0,1</text><text x="500" y="40">1</text><text x="640" y="40">10</text><text x="780" y="40">100</text><text x="920" y="40">1000</text>
+     </g>
+     <g font-size="26" fill="#C0282D">
+      <text x="80" y="102">−3</text><text x="220" y="102">−2</text><text x="360" y="102">−1</text><text x="500" y="102">0</text><text x="640" y="102">1</text><text x="780" y="102">2</text><text x="920" y="102">3</text>
+     </g>
+    </g>
+    <g stroke="currentColor" stroke-width="4"><line x1="80" y1="50" x2="80" y2="70"/><line x1="220" y1="50" x2="220" y2="70"/><line x1="360" y1="50" x2="360" y2="70"/><line x1="500" y1="50" x2="500" y2="70"/><line x1="640" y1="50" x2="640" y2="70"/><line x1="780" y1="50" x2="780" y2="70"/><line x1="920" y1="50" x2="920" y2="70"/></g>
+   </svg>
+   <p class="muted" style="text-align:center;font-size:.9rem">Arriba el número; en rojo, su logaritmo. Pasos iguales en la recta significan multiplicar por 10.</p>
+  </div>
+  <div class="grid2">
+   <div class="card ph"><span class="tag c-ph">Acidez</span><br><span class="formula">pH = −log[H⁺]</span></div>
+   <div class="card sis"><span class="tag c-sis">Sismos</span><br><span class="formula">M = log(A · 10³)</span></div>
+   <div class="card son"><span class="tag c-son">Sonido</span><br><span class="formula">NIS = 10 · log(I) + 120</span></div>
+  </div>
+  <p style="font-size:1.25rem;margin-top:.8rem"><b>Para pensar:</b> ¿por qué los científicos prefieren medir con escalas así?</p>
+ </div>
+</section>
+
+<!-- 7 RONDA 1 PRÁCTICA -->
+<section class="slide" data-title="Ronda 1: acidez">
+ <div class="inner">
+  <div class="top"><span class="phase c-ph">Ronda 1: acidez</span><span class="mins">11 min en grupos</span></div>
+  <div class="timerbox" data-seconds="660"><span class="lbl">Tiempo para esta diapositiva: 11 minutos</span><span class="t-display">11:00</span><button class="btn primary t-start">Iniciar</button><button class="btn t-reset">Reiniciar</button></div>
+  <p class="muted" style="margin-top:-.4rem">El pH mide la acidez: <span class="formula" style="font-size:1.1rem">pH = −log[H⁺]</span>, donde [H⁺] son los moles de iones hidrógeno por litro. Anoten su razonamiento, no solo el número.</p>
+  <div class="grid2">
+   <div class="card ph">
+    <span class="tag c-ph">Problema 1: tomate y mar</span>
+    <p>El tomate tiene pH 4 y el agua de mar tiene pH 8.</p>
+    <ol class="sub" type="a">
+     <li>Calcula [H⁺] para cada uno.</li>
+     <li>¿Cuál afirmación es correcta?
+      <ol class="choices">
+       <li><b>A</b> El tomate es el doble de ácido que el agua de mar.</li>
+       <li><b>B</b> El agua de mar tiene 10 000 veces más H⁺ que el tomate.</li>
+       <li><b>C</b> El tomate tiene 10 000 veces más H⁺ que el agua de mar.</li>
+       <li><b>D</b> El tomate tiene 4 moles más de H⁺ por litro.</li>
+      </ol></li>
+    </ol>
+   </div>
+   <div class="card ph">
+    <span class="tag c-ph">Problema 2: el lago</span>
+    <p>Un lago tenía pH 7. Por la lluvia ácida, hoy tiene pH 5.</p>
+    <ol class="sub" type="a">
+     <li>¿Cuántas veces aumentó la concentración de H⁺?</li>
+     <li>Algunos peces mueren cuando [H⁺] es 1000 veces la del agua neutra (pH 7). ¿A qué pH pasa eso?</li>
+     <li>Exploren: si [H⁺] se duplica, ¿el pH sube o baja? ¿Cuánto? (log 2 ≈ 0,3)</li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 RONDA 1 REVISIÓN -->
+<section class="slide" data-title="Revisión ronda 1">
+ <div class="inner">
+  <div class="top"><span class="phase c-ok">Revisión ronda 1</span><span class="mins">7 min</span></div>
+  <div class="grid2">
+   <div class="card ph">
+    <span class="tag c-ph">Problema 1: tomate y mar</span>
+    <ol class="steps">
+     <li>Tomate: 4 = −log[H⁺] → log[H⁺] = −4 → [H⁺] = <span class="ans">10⁻⁴</span></li>
+     <li>Mar: log[H⁺] = −8 → [H⁺] = <span class="ans">10⁻⁸</span></li>
+     <li>Comparamos dividiendo: <span class="frac"><span>10⁻⁴</span><span>10⁻⁸</span></span> = 10⁴ = 10 000</li>
+    </ol>
+    <ol class="choices">
+     <li><b>A</b> El tomate es el doble de ácido que el agua de mar.</li>
+     <li><b>B</b> El agua de mar tiene 10 000 veces más H⁺ que el tomate.</li>
+     <li class="correct"><b>C</b> El tomate tiene 10 000 veces más H⁺ que el agua de mar.</li>
+     <li><b>D</b> El tomate tiene 4 moles más de H⁺ por litro.</li>
+    </ol>
+    <p class="muted" style="font-size:.85rem">A es la trampa: 8 es el doble de 4, pero la escala no es proporcional. B invierte la comparación: menor pH significa más H⁺.</p>
+   </div>
+   <div class="card ph">
+    <span class="tag c-ph">Problema 2: el lago</span>
+    <ol class="steps" type="a">
+     <li><span class="frac"><span>10⁻⁵</span><span>10⁻⁷</span></span> = 10² → aumentó <span class="ans">100 veces</span></li>
+     <li>1000 · 10⁻⁷ = 10³ · 10⁻⁷ = 10⁻⁴ → <span class="ans">pH 4</span></li>
+     <li>−log(2 · [H⁺]) = −log 2 − log[H⁺] = pH − log 2 → el pH <span class="ans">baja ≈ 0,3</span></li>
+    </ol>
+    <p class="idea">Bajar 1 unidad de pH = multiplicar la acidez por 10.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 RONDA 2 PRÁCTICA -->
+<section class="slide" data-title="Ronda 2: sismos">
+ <div class="inner">
+  <div class="top"><span class="phase c-sis">Ronda 2: sismos</span><span class="mins">11 min en grupos</span></div>
+  <div class="timerbox" data-seconds="660"><span class="lbl">Tiempo para esta diapositiva: 11 minutos</span><span class="t-display">11:00</span><button class="btn primary t-start">Iniciar</button><button class="btn t-reset">Reiniciar</button></div>
+  <div class="grid2">
+   <div class="card sis">
+    <span class="tag c-sis">Problema 3: el sismógrafo</span>
+    <p>La magnitud de un sismo según la amplitud A (en mm) de la onda registrada en un sismógrafo es:</p>
+    <span class="formula">M = log(A · 10³)</span>
+    <ol class="sub" type="a">
+     <li>Si M = 6, ¿cuál fue la amplitud?</li>
+     <li>¿Y si M = 7? ¿Cuántas veces más grande es la onda?</li>
+     <li>Usa una propiedad para escribir M = log A + ___. ¿Qué significa sumar 1 a la magnitud?</li>
+    </ol>
+   </div>
+   <div class="card sis">
+    <span class="tag c-sis">Problema 4: Valdivia, 1960</span>
+    <p>La magnitud según la energía liberada E (en ergios) es:</p>
+    <span class="formula">M = <span class="frac"><span>log(E) − 11,8</span><span>1,5</span></span></span>
+    <p>El terremoto de Valdivia liberó aproximadamente 10²⁶ ergios.</p>
+    <ol class="sub" type="a">
+     <li>Calcula su magnitud. ¿Te suena ese número?</li>
+     <li>Despeja log E en función de M.</li>
+     <li>Un sismo de magnitud 8, comparado con uno de magnitud 6, libera:
+      <ol class="choices">
+       <li><b>A</b> el doble de energía.</li>
+       <li><b>B</b> 20 veces más energía.</li>
+       <li><b>C</b> 100 veces más energía.</li>
+       <li><b>D</b> 1000 veces más energía.</li>
+      </ol></li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 RONDA 2 REVISIÓN -->
+<section class="slide" data-title="Revisión ronda 2">
+ <div class="inner">
+  <div class="top"><span class="phase c-ok">Revisión ronda 2</span><span class="mins">7 min</span></div>
+  <div class="grid2">
+   <div class="card sis">
+    <span class="tag c-sis">Problema 3: el sismógrafo</span>
+    <ol class="steps" type="a">
+     <li>6 = log(A · 10³) → A · 10³ = 10⁶ → A = 10³ = <span class="ans">1000 mm</span></li>
+     <li>A · 10³ = 10⁷ → A = 10 000 mm → la onda es <span class="ans">10 veces</span> más grande</li>
+     <li>M = log A + log 10³ = <span class="ans">log A + 3</span>. Sumar 1 a M es multiplicar A por 10.</li>
+    </ol>
+   </div>
+   <div class="card sis">
+    <span class="tag c-sis">Problema 4: Valdivia, 1960</span>
+    <ol class="steps" type="a">
+     <li>M = <span class="frac"><span>26 − 11,8</span><span>1,5</span></span> = <span class="frac"><span>14,2</span><span>1,5</span></span> ≈ <span class="ans">9,5</span>: el sismo más grande registrado en la historia.</li>
+     <li>1,5 · M = log E − 11,8 → <span class="ans">log E = 1,5 · M + 11,8</span></li>
+     <li>log E₈ − log E₆ = 1,5 · 8 − 1,5 · 6 = 3 → <span class="frac"><span>E₈</span><span>E₆</span></span> = 10³</li>
+    </ol>
+    <ol class="choices">
+     <li><b>A</b> el doble de energía.</li>
+     <li><b>B</b> 20 veces más energía.</li>
+     <li><b>C</b> 100 veces más energía.</li>
+     <li class="correct"><b>D</b> 1000 veces más energía.</li>
+    </ol>
+   </div>
+  </div>
+  <p class="idea">+1 en magnitud: la onda crece ×10 y la energía crece ×10<sup>1,5</sup> ≈ 32.</p>
+ </div>
+</section>
+
+<!-- 11 RONDA 3 PRÁCTICA -->
+<section class="slide" data-title="Ronda 3: sonido">
+ <div class="inner">
+  <div class="top"><span class="phase c-son">Ronda 3: sonido</span><span class="mins">11 min en grupos</span></div>
+  <div class="timerbox" data-seconds="660"><span class="lbl">Tiempo para esta diapositiva: 11 minutos</span><span class="t-display">11:00</span><button class="btn primary t-start">Iniciar</button><button class="btn t-reset">Reiniciar</button></div>
+  <div class="grid2">
+   <div class="card son">
+    <span class="tag c-son">Problema 5: el concierto</span>
+    <p>El nivel de intensidad sonora, en decibeles, según la intensidad I (en W/m²) es:</p>
+    <span class="formula">NIS = 10 · log(I) + 120</span>
+    <ol class="sub" type="a">
+     <li>En un concierto, I = 10⁻² W/m². ¿Cuántos decibeles son?</li>
+     <li>El umbral del dolor es 120 dB. ¿Qué intensidad es?</li>
+     <li>¿Cuántas veces más intenso es el umbral del dolor que el concierto?</li>
+    </ol>
+   </div>
+   <div class="card son">
+    <span class="tag c-son">Problema 6: los parlantes</span>
+    <p>Otra forma de escribirlo:</p>
+    <span class="formula">β = 10 · log<span class="frac"><span>I</span><span>10⁻¹²</span></span></span>
+    <ol class="sub" type="a">
+     <li>Si I = 10² W/m², ¿cuántos dB son?</li>
+     <li>Un parlante suena a 80 dB. Pones otro idéntico al lado y la intensidad se duplica. Juntos suenan:
+      <ol class="choices">
+       <li><b>A</b> 160 dB</li><li><b>B</b> 100 dB</li><li><b>C</b> aprox. 83 dB</li><li><b>D</b> 80 dB</li>
+      </ol></li>
+     <li>¿Cuántos parlantes iguales necesitas para llegar a 90 dB?</li>
+    </ol>
+   </div>
+  </div>
+  <div class="card chall" style="margin-top:1rem">
+   <span class="tag">Desafío para quienes terminen</span>
+   <p>El brillo aparente de una estrella es <span class="formula" style="font-size:1.1rem">m = −5 · log₁₀₀(I)</span>, con I su intensidad de brillo. ¿Qué relación hay entre la magnitud aparente y la intensidad? Y aparte: ¿las fórmulas de los problemas 5 y 6 son distintas?</p>
+  </div>
+ </div>
+</section>
+
+<!-- 12 RONDA 3 REVISIÓN -->
+<section class="slide" data-title="Revisión ronda 3">
+ <div class="inner">
+  <div class="top"><span class="phase c-ok">Revisión ronda 3</span><span class="mins">7 min</span></div>
+  <div class="grid2">
+   <div class="card son">
+    <span class="tag c-son">Problema 5: el concierto</span>
+    <ol class="steps" type="a">
+     <li>log(10⁻²) = −2 → 10 · (−2) + 120 = <span class="ans">100 dB</span></li>
+     <li>120 = 10 · log I + 120 → log I = 0 → I = <span class="ans">1 W/m²</span></li>
+     <li><span class="frac"><span>1</span><span>10⁻²</span></span> = <span class="ans">100 veces</span>. ¡Solo 20 dB más!</li>
+    </ol>
+   </div>
+   <div class="card son">
+    <span class="tag c-son">Problema 6: los parlantes</span>
+    <ol class="steps" type="a">
+     <li>10 · log<span class="frac"><span>10²</span><span>10⁻¹²</span></span> = 10 · log 10¹⁴ = <span class="ans">140 dB</span></li>
+     <li>10 · log<span class="frac"><span>2I</span><span>10⁻¹²</span></span> = 10 · log 2 + 80 ≈ 3 + 80</li>
+    </ol>
+    <ol class="choices">
+     <li><b>A</b> 160 dB</li><li><b>B</b> 100 dB</li><li class="correct"><b>C</b> aprox. 83 dB</li><li><b>D</b> 80 dB</li>
+    </ol>
+    <ol class="steps" type="a" start="3"><li>+10 dB = ×10 intensidad → <span class="ans">10 parlantes</span></li></ol>
+   </div>
+  </div>
+  <div class="card chall" style="margin-top:1rem">
+   <span class="tag">Desafío</span>
+   <p>log₁₀₀ I = <span class="frac"><span>log I</span><span>2</span></span>, entonces m = −2,5 · log I. <span class="ans">A mayor intensidad, menor magnitud</span>: es una relación decreciente (por eso las estrellas más brillantes tienen magnitudes negativas). Y sí, 5 y 6 son la misma fórmula: 10 · log(I/10⁻¹²) = 10 · log I + 120.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 14 CIERRE -->
+<section class="slide" data-title="Cierre">
+ <div class="inner">
+  <div class="top"><span class="phase c-ini">Cierre</span><span class="mins">5 min</span></div>
+  <h2>Lo que nos llevamos</h2>
+  <div class="grid2">
+   <div class="card"><h3>La regla</h3><p>La posición de un número es su logaritmo. Deslizar la tira suma logaritmos, y sumar logaritmos es multiplicar.</p></div>
+   <div class="card"><h3>Las escalas</h3><p>En pH, sismos y decibeles, subir un paso fijo no suma: <b>multiplica</b>. Un punto de pH es ×10; 10 dB es ×10.</p></div>
+   <div class="card"><h3>El porqué</h3><p>Los logaritmos comprimen números gigantes y diminutos, como de 10⁻¹² a 10² W/m², en escalas manejables, como de 0 a 140 dB.</p></div>
+  </div>
+  <div class="card" style="margin-top:1rem;border-color:var(--ink)">
+   <h3>Ticket de salida</h3>
+   <p style="font-size:1.35rem">Tu vecino dice: “un sismo de magnitud 7 es apenas un poquito más fuerte que uno de 6”. Respóndele con matemática en dos líneas.</p>
+  </div>
+ </div>
+</section>
+
+</main>
+<nav class="nav" aria-label="Navegación de diapositivas">
+ <button class="navbtn" id="prev" aria-label="Diapositiva anterior">Anterior</button>
+ <div class="progress"><div class="bar"><div id="barFill"></div></div><div class="count" id="count"></div></div>
+ <button class="navbtn" id="next" aria-label="Diapositiva siguiente">Siguiente</button>
+</nav>
+</div>
+
+<script>
+(function(){
+  /* ---------- navegación ---------- */
+  const slides=[...document.querySelectorAll('.slide')];
+  let cur=0;
+  const prev=document.getElementById('prev'), next=document.getElementById('next');
+  function show(i){
+    cur=Math.max(0,Math.min(slides.length-1,i));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+    slides[cur].scrollTop=0;
+    document.getElementById('count').textContent=(cur+1)+' / '+slides.length+'   '+slides[cur].dataset.title;
+    document.getElementById('barFill').style.width=((cur+1)/slides.length*100)+'%';
+    prev.disabled=cur===0; next.disabled=cur===slides.length-1;
+    try{ history.replaceState(null,'','#'+(cur+1)); }catch(e){}
+  }
+  prev.onclick=()=>show(cur-1); next.onclick=()=>show(cur+1);
+  document.addEventListener('keydown',e=>{
+    if(e.target.closest && e.target.closest('input,textarea')) return;
+    if(['ArrowRight','PageDown'].includes(e.key)){ e.preventDefault(); show(cur+1); }
+    if(['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); show(cur-1); }
+  });
+  const h=parseInt((location.hash||'').slice(1),10);
+  show(isNaN(h)?0:h-1);
+
+  /* ---------- toggles ---------- */
+  document.querySelectorAll('[data-toggle]').forEach(b=>{
+    b.onclick=()=>{ const t=document.getElementById(b.dataset.toggle); const hid=t.classList.toggle('hidden');
+      b.textContent=hid?'Mostrar conclusiones':'Ocultar conclusiones'; };
+  });
+
+  /* ---------- temporizadores ---------- */
+  const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  const timers=[];
+  document.querySelectorAll('.timerbox').forEach(box=>{
+    const total=+box.dataset.seconds, disp=box.querySelector('.t-display'),
+      st=box.querySelector('.t-start'), rs=box.querySelector('.t-reset');
+    let left=total, end=null, iv=null;
+    function render(){ disp.textContent=fmt(Math.ceil(left)); box.classList.toggle('done',left<=0); }
+    function tick(){ left=Math.max(0,(end-Date.now())/1000); render(); if(left<=0){ stop(); st.textContent='Iniciar'; } }
+    function stop(){ clearInterval(iv); iv=null; end=null; }
+    st.onclick=()=>{
+      if(iv){ left=Math.max(0,(end-Date.now())/1000); stop(); st.textContent='Continuar'; return; }
+      if(left<=0) left=total;
+      end=Date.now()+left*1000; iv=setInterval(tick,200); st.textContent='Pausar'; render();
+    };
+    function reset(){ stop(); left=total; st.textContent='Iniciar'; render(); }
+    rs.onclick=reset; render();
+    timers.push({box,reset});
+  });
+
+  /* ---------- regla de cálculo ---------- */
+  const NS='http://www.w3.org/2000/svg', svg=document.getElementById('rule');
+  const X0=50, L=740, UY=110, LY=114, NMAX=15, LMAX=Math.log10(15);
+  let offset=0, cx=X0+L*Math.log10(6);
+  const el=(t,a,p)=>{ const n=document.createElementNS(NS,t); for(const k in a) n.setAttribute(k,a[k]); if(p) p.appendChild(n); return n; };
+  function vals(){ const v=[]; for(let i=1;i<=NMAX;i++) v.push(i); return v; }
+  function drawScale(g,top){
+    el('rect',{x:X0-35,y:top?30:LY,width:L*LMAX+70,height:UY-30,rx:6,fill:'var(--strip)',stroke:'var(--ink)','stroke-width':2},g);
+    vals().forEach(v=>{
+      const x=X0+L*Math.log10(v), major=Math.abs(v-Math.round(v))<1e-9, mid=(v===1.5||v===2.5);
+      const h=major?30:(mid?22:13);
+      el('line',{x1:x,x2:x,y1:top?UY:LY,y2:top?UY-h:LY+h,stroke:'var(--ink)','stroke-width':major?3:2},g);
+      if(major||mid){
+        const big=v>=10, st=(big&&v>10&&v%2===1)?18:0;
+        const t=el('text',{x:x,y:top?UY-h-8-st:LY+h+26+st,'text-anchor':'middle','font-family':'Barlow Condensed, sans-serif','font-weight':700,'font-size':big?20:28,fill:'var(--ink)'},g);
+        t.textContent=String(v).replace('.',',');
+      }
+    });
+    const lab=el('text',{x:X0-45,y:top?22:LY+(UY-30)+20,'font-size':16,fill:'var(--muted)','font-family':'Atkinson Hyperlegible, sans-serif'},g);
+    lab.textContent=top?'Wincha de arriba':'Wincha de abajo';
+  }
+  const upper=document.getElementById('upper'), lower=document.getElementById('lowerG'), cursorG=document.getElementById('cursorG');
+  drawScale(lower,false); drawScale(upper,true);
+  const cLine=el('line',{y1:18,y2:228,stroke:'#C0282D','stroke-width':3},cursorG);
+  const cHandle=el('rect',{y:4,width:34,height:22,rx:5,fill:'#C0282D'},cursorG);
+  el('rect',{y:0,height:235,width:40,fill:'transparent'},cursorG).setAttribute('class','hit');
+  const fmt2=n=>n.toFixed(2).replace('.',',');
+  function renderRule(){
+    upper.setAttribute('transform','translate('+offset+',0)');
+    cLine.setAttribute('x1',cx); cLine.setAttribute('x2',cx); cHandle.setAttribute('x',cx-17);
+    cursorG.querySelector('.hit').setAttribute('x',cx-20);
+    const one=Math.pow(10,offset/L), low=Math.pow(10,(cx-X0)/L), up=Math.pow(10,(cx-X0-offset)/L);
+    const inLow=cx>=X0-1&&cx<=X0+L*LMAX+1, inUp=(cx-offset)>=X0-1&&(cx-offset)<=X0+L*LMAX+1;
+    let s='El 1 de arriba está sobre el <b>'+fmt2(one)+'</b> de abajo.';
+    if(inLow&&inUp) s+=' Línea roja: arriba <b>'+fmt2(up)+'</b>, abajo <b>'+fmt2(low)+'</b>. Es decir, '+fmt2(one)+' × '+fmt2(up)+' ≈ '+fmt2(low)+'.';
+    else s+=' Mueve la línea roja a una zona donde se vean las dos escalas.';
+    document.getElementById('readout').innerHTML=s;
+  }
+  function svgX(e){ const p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()).x; }
+  let drag=null, sx=0, so=0;
+  upper.addEventListener('pointerdown',e=>{ drag='u'; sx=svgX(e); so=offset; upper.classList.add('drag'); svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+  cursorG.addEventListener('pointerdown',e=>{ drag='c'; svg.setPointerCapture(e.pointerId); e.stopPropagation(); e.preventDefault(); });
+  svg.addEventListener('pointermove',e=>{
+    if(!drag) return; const x=svgX(e);
+    if(drag==='u') offset=Math.max(-L,Math.min(L,so+x-sx)); else cx=Math.max(20,Math.min(980,x));
+    renderRule();
+  });
+  const end=()=>{ drag=null; upper.classList.remove('drag'); };
+  svg.addEventListener('pointerup',end); svg.addEventListener('pointercancel',end);
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function animateTo(o,c){
+    if(reduce){ offset=o; cx=c; renderRule(); return; }
+    const o0=offset,c0=cx,t0=performance.now(),D=1100;
+    (function step(t){ const k=Math.min(1,(t-t0)/D), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      offset=o0+(o-o0)*e; cx=c0+(c-c0)*e; renderRule(); if(k<1) requestAnimationFrame(step); })(t0);
+  }
+  document.getElementById('demoBtn').onclick=()=>animateTo(L*Math.log10(2),X0+L*Math.log10(6));
+  document.getElementById('resetRule').onclick=()=>animateTo(0,X0+L*Math.log10(6));
+  renderRule();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Guía interactiva para comprender las evidencias históricas que comparan los modelos de Ptolomeo, Copérnico y Brahe.">
+<title>¿Qué modelo del cielo explica las pruebas? | Guía interactiva</title>
+<style>
+:root{
+  --bg:#07111f;--bg2:#0b192b;--panel:#102239;--panel2:#132941;--line:#29445e;
+  --text:#edf5ff;--muted:#b1c2d5;--cyan:#67e8f9;--gold:#ffd166;--coral:#ff8a7a;
+  --green:#73e2a7;--violet:#c4b5fd;--red:#ff9c9c;--ink:#07111f;--shadow:0 18px 48px #0003;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;background:radial-gradient(ellipse at 18% 0%,#173453 0%,transparent 33%),radial-gradient(ellipse at 95% 15%,#182747 0%,transparent 30%),var(--bg);color:var(--text);font:16px/1.62 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--cyan);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:white}
+button,input,select{font:inherit}
+button{cursor:pointer;border:1px solid #41617e;background:#1b3856;color:var(--text);padding:.58rem .85rem;border-radius:11px;transition:transform .15s,background .15s,border-color .15s}
+button:hover{background:#254969;border-color:var(--cyan);transform:translateY(-1px)}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+.wrapper{max-width:1220px;width:calc(100% - 34px);margin:auto}
+.hero{padding:3.4rem 0 2rem;position:relative;overflow:hidden}
+.stars{position:absolute;inset:0;pointer-events:none;opacity:.36;background-image:radial-gradient(2px 2px at 10% 24%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 35% 16%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 70% 29%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 90% 14%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 60% 60%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 17% 70%,#fff 50%,transparent 51%)}
+.eyebrow{letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);font-weight:800;font-size:.78rem}
+h1{font-size:clamp(2.25rem,5vw,4.35rem);line-height:1.06;letter-spacing:-.04em;max-width:880px;margin:.7rem 0 1rem}
+.lead{font-size:1.13rem;max-width:850px;color:#d5e4f4}
+.hero-tags{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.4rem}
+.chip{display:inline-flex;gap:.4rem;align-items:center;border:1px solid var(--line);background:#0c1b2d;padding:.32rem .65rem;border-radius:999px;color:#c5d9eb;font-size:.83rem}
+.main-nav{position:sticky;top:0;z-index:40;background:#081321eF;backdrop-filter:blur(16px);border-block:1px solid #263d53}
+.main-nav .wrapper{display:flex;gap:.35rem;overflow-x:auto;padding:.55rem 0;scrollbar-width:thin}
+.main-nav a{white-space:nowrap;text-decoration:none;color:#d9e7f5;padding:.45rem .65rem;border-radius:8px;font-size:.9rem}
+.main-nav a:hover{background:#18314b;color:white}
+section{padding:2.35rem 0 1rem}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.1rem}
+.section-head h2{font-size:clamp(1.65rem,3vw,2.45rem);letter-spacing:-.025em;margin:0;line-height:1.15}
+.section-head p{max-width:650px;color:var(--muted);margin:.65rem 0 0}
+.kicker{color:var(--gold);text-transform:uppercase;font-size:.76rem;font-weight:800;letter-spacing:.13em}
+.grid{display:grid;gap:1rem}
+.models{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card,.model-card,.evidence,.tool-card,.faq-card,.context-card{background:linear-gradient(155deg,#122941f5,#0d1d30f5);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.model-card{padding:1rem;min-width:0;overflow:hidden}
+.model-card h3{font-size:1.18rem;margin:.45rem 0 .3rem}
+.model-card p{color:var(--muted);margin:.4rem 0}
+.model-card svg{width:100%;height:auto;display:block;background:#081523;border-radius:12px;border:1px solid #203b54}
+.model-label{display:inline-flex;padding:.24rem .55rem;font-size:.73rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;border-radius:7px}
+.pto{color:#ffd6cf;background:#612d36}.cop{color:#bcf7ff;background:#124c62}.bra{color:#e5dcff;background:#403468}
+.note{padding:.85rem 1rem;border-left:3px solid var(--gold);background:#332a1640;border-radius:0 12px 12px 0;color:#eee2c3;margin:1rem 0}
+.key-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:1rem}
+.key{padding:.85rem 1rem;border-radius:13px;background:#0e2033;border:1px solid #29445e}
+.key strong{display:block;color:var(--cyan);margin-bottom:.2rem}
+.key span{color:var(--muted);font-size:.91rem}
+.evidence-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.evidence{padding:1.15rem;min-width:0;scroll-margin-top:88px}
+.ev-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem;margin-bottom:.65rem}
+.ev-id{width:2.55rem;height:2.55rem;border-radius:10px;display:grid;place-items:center;flex:0 0 2.55rem;background:#173a53;color:var(--cyan);font-size:1.1rem;font-weight:900}
+.ev-title{flex:1}
+.ev-title h3{font-size:1.25rem;margin:0;line-height:1.25}
+.ev-title p{margin:.25rem 0 0;color:var(--muted);font-size:.86rem}
+.source-claim{color:#e5edf7;border-left:2px solid #4c728e;padding:.6rem .8rem;margin:.7rem 0;background:#091a2b;border-radius:0 9px 9px 0}
+.evidence p{margin:.7rem 0}
+.evidence ul{padding-left:1.2rem;margin:.45rem 0;color:#d8e5f2}
+.evidence li{margin:.3rem 0}
+.small{font-size:.89rem;color:var(--muted)}
+.mini-title{margin:.95rem 0 .4rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:#91aeca}
+.verdicts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.6rem 0}
+.verdict{background:#0a1a2a;border:1px solid #294158;border-radius:9px;padding:.5rem .55rem;min-width:0;font-size:.8rem}
+.verdict b{display:block;margin-bottom:.18rem;font-size:.75rem;letter-spacing:.02em}
+.verdict .status{font-size:.91rem;font-weight:850}
+.yes{color:var(--green)}.no{color:var(--red)}.conditional{color:var(--gold)}.neutral{color:var(--violet)}
+.details{border-top:1px solid #294158;margin-top:.8rem;padding-top:.15rem}
+details{border-bottom:1px solid #233b52;padding:.55rem 0}
+summary{cursor:pointer;font-weight:750;color:#dceafa}
+details p{color:#bdcede;font-size:.94rem;margin:.55rem 0 .2rem!important}
+figure{margin:.75rem 0}
+figcaption{color:#9db4ca;font-size:.8rem;margin-top:.3rem}
+svg{max-width:100%}
+.sim{border:1px solid #294c68;border-radius:13px;background:#081725;padding:.75rem;margin:.8rem 0}
+.sim svg{display:block;width:100%;height:auto;max-height:330px}
+.sim-controls{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin-top:.65rem}
+.sim-controls .range-wrap{flex:1 1 180px;min-width:150px}
+.range-label{display:flex;justify-content:space-between;align-items:center;color:#c2d5e7;font-size:.82rem;gap:.6rem}
+.output{color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:.75rem;color:#b8cadd;font-size:.81rem;margin:.5rem 0}
+.legend span{display:inline-flex;align-items:center;gap:.35rem}
+.dot{display:inline-block;width:.58rem;height:.58rem;border-radius:50%}
+.dot-earth{background:#6ad6f7}.dot-venus{background:#ffd166}.dot-sun{background:#ffb74d}.dot-mars{background:#ff8a7a}.dot-star{background:#e9eeff}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;margin:.9rem 0}
+table{width:100%;border-collapse:collapse;min-width:580px;background:#0b1b2b;font-size:.9rem}
+th,td{padding:.7rem .75rem;text-align:left;border-bottom:1px solid #243d54;vertical-align:top}
+th{background:#152b42;color:#e8f3ff;font-size:.81rem;text-transform:uppercase;letter-spacing:.05em}
+tr:last-child td{border-bottom:0}td{color:#d1dfed}td:first-child{font-weight:750;color:#f3f7fc}
+.context-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.context-card{padding:1.1rem}
+.context-card h3{margin:.3rem 0 .5rem;font-size:1.2rem}
+.timeline{display:grid;grid-template-columns:75px 1fr;gap:.45rem .75rem;margin:.7rem 0}
+.timeline time{font-weight:850;color:var(--gold)}.timeline div{color:#d4e2f0;border-left:1px solid #49637d;padding-left:.7rem}
+.faq-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.faq-card{padding:1rem}
+.faq-card h3{margin:.15rem 0 .55rem;font-size:1.06rem}
+.faq-card p{color:#c2d3e4;margin:.35rem 0}
+.callout{padding:1.1rem 1.2rem;border:1px solid #375977;background:linear-gradient(110deg,#102a40,#122039);border-radius:14px;margin:1rem 0}
+.callout h3{margin:0 0 .35rem;color:var(--cyan)}
+footer{padding:2.5rem 0 3rem;color:#92a8be;font-size:.87rem}
+footer .footer-panel{border-top:1px solid #263c51;padding-top:1.2rem;display:grid;grid-template-columns:1.4fr 1fr;gap:1.5rem}
+:target{scroll-margin-top:90px}
+@media(max-width:920px){.models{grid-template-columns:1fr}.model-card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1rem;align-items:center}.model-card svg{grid-row:span 4}.key-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.evidence-grid,.context-grid,.faq-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.wrapper{width:calc(100% - 20px)}.hero{padding-top:2.3rem}.section-head{display:block}.model-card{display:block}.model-card svg{margin:.55rem 0}.verdicts{grid-template-columns:1fr}.verdict{display:flex;align-items:center;gap:.7rem;justify-content:space-between}.verdict b{margin:0}.key-grid{grid-template-columns:1fr 1fr}.timeline{grid-template-columns:62px 1fr}footer .footer-panel{grid-template-columns:1fr}.evidence{padding:.85rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="stars"></div>
+  <div class="wrapper" style="position:relative">
+    <div class="eyebrow">Física · Segundo medio · Guía docente interactiva</div>
+    <h1>¿Qué modelo del cielo explica las pruebas?</h1>
+    <p class="lead">Una guía visual para entender qué observaron los astrónomos, qué predice cada modelo y por qué una evidencia puede favorecer una explicación sin resolver todavía toda la discusión.</p>
+    <div class="hero-tags"><span class="chip">Basada en los Sobres de pruebas · Clase 2</span><span class="chip">Modelos de Ptolomeo, Copérnico y Brahe</span><span class="chip">Simulaciones manipulables</span></div>
+    <div class="note"><strong>Idea central:</strong> una observación no siempre decide por sí sola cuál modelo es correcto. La explicación depende de qué modelo se está poniendo a prueba, de la precisión de los instrumentos y de qué otras hipótesis permite el modelo.</div>
+  </div>
+</header>
+<nav class="main-nav" aria-label="Navegación de la guía"><div class="wrapper">
+  <a href="#modelos">Los 3 modelos</a><a href="#evidencias">Pruebas A–H</a><a href="#paralaje">Paralaje animado</a><a href="#venus">Fases de Venus</a><a href="#matriz">Matriz comparativa</a><a href="#contexto">Contexto histórico</a><a href="#preguntas">Preguntas frecuentes</a>
+</div></nav>
+<main class="wrapper">
+<section id="modelos">
+  <div class="section-head"><div><div class="kicker">Antes de abrir los sobres</div><h2>Los tres modelos en una imagen</h2><p>Los dibujos son esquemáticos: no están a escala y simplifican órbitas y movimientos para destacar qué cuerpo ocupa el centro y qué gira alrededor de qué.</p></div></div>
+  <div class="grid models">
+    <article class="model-card">
+      <svg viewBox="0 0 320 230" role="img" aria-label="Esquema simplificado del modelo geocéntrico de Ptolomeo">
+        <rect width="320" height="230" rx="12" fill="#081523"/><g stroke="#27465f" stroke-width="1" fill="none"><circle cx="160" cy="115" r="29"/><circle cx="160" cy="115" r="51"/><circle cx="160" cy="115" r="76"/><circle cx="160" cy="115" r="101"/></g>
+        <circle cx="160" cy="115" r="16" fill="#65c9f0"/><text x="160" y="119" font-size="9" fill="#07111f" font-weight="800" text-anchor="middle">TIERRA</text>
+        <circle cx="160" cy="64" r="7" fill="#c4b5fd"/><text x="174" y="61" font-size="10" fill="#d9d0ff">Luna</text>
+        <circle cx="237" cy="115" r="7" fill="#ffb74d"/><text x="247" y="119" font-size="10" fill="#ffdb9f">Sol</text>
+        <circle cx="160" cy="39" r="6" fill="#ff8a7a"/><text x="171" y="34" font-size="10" fill="#ffb5ac">Marte*</text>
+        <circle cx="61" cy="115" r="5" fill="#73e2a7"/><text x="24" y="106" font-size="10" fill="#9af0bf">Venus*</text>
+        <path d="M 160 115 m 38 -8 a 21 21 0 1 1 -15 27 a 21 21 0 1 1 15 -27" fill="none" stroke="#ff8a7a" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="202" cy="129" r="4" fill="#ff8a7a"/>
+        <text x="15" y="18" font-size="10" fill="#8ba6bd">Tierra fija en el centro</text><text x="15" y="211" font-size="9" fill="#8ba6bd">*Los planetas usan deferentes y epiciclos.</text>
+      </svg>
+      <span class="model-label pto">Geocéntrico clásico</span><h3>Ptolomeo</h3>
+      <p>La Tierra permanece inmóvil en el centro. El Sol, la Luna y los planetas se mueven alrededor de ella; los epiciclos permiten reproducir movimientos como el retroceso aparente de Marte.</p>
+    </article>
+    <article class="model-card">
+      <svg viewBox="0 0 320 230" role="img" aria-label="Esquema simplificado del modelo heliocéntrico de Copérnico">
+        <rect width="320" height="230" rx="12" fill="#081523"/><g stroke="#27465f" stroke-width="1" fill="none"><circle cx="160" cy="115" r="36"/><circle cx="160" cy="115" r="63"/><circle cx="160" cy="115" r="89"/><circle cx="160" cy="115" r="113"/></g>
+        <circle cx="160" cy="115" r="17" fill="#ffb74d"/><circle cx="165" cy="110" r="6" fill="#ffe9a3"/><text x="179" y="119" font-size="10" fill="#ffdc92">Sol</text>
+        <circle cx="223" cy="115" r="8" fill="#65c9f0"/><text x="234" y="109" font-size="10" fill="#a6ebff">Tierra</text>
+        <circle cx="160" cy="26" r="6" fill="#ff8a7a"/><text x="171" y="27" font-size="10" fill="#ffb5ac">Marte</text>
+        <circle cx="97" cy="115" r="6" fill="#73e2a7"/><text x="52" y="106" font-size="10" fill="#9af0bf">Venus</text>
+        <circle cx="223" cy="115" r="3" fill="#c4b5fd"/><path d="M223 115 m -12 -2 a 12 12 0 1 0 24 0 a 12 12 0 1 0 -24 0" fill="none" stroke="#c4b5fd" stroke-dasharray="2 3"/>
+        <text x="15" y="18" font-size="10" fill="#8ba6bd">El Sol ocupa el centro del sistema</text><text x="15" y="211" font-size="9" fill="#8ba6bd">La Luna gira alrededor de la Tierra.</text>
+      </svg>
+      <span class="model-label cop">Heliocéntrico</span><h3>Copérnico</h3>
+      <p>La Tierra es un planeta que gira alrededor del Sol y rota sobre su eje. La Luna gira alrededor de la Tierra. En la propuesta original, Copérnico aún usaba movimientos circulares.</p>
+    </article>
+    <article class="model-card">
+      <svg viewBox="0 0 320 230" role="img" aria-label="Esquema simplificado del sistema geoheliocéntrico de Tycho Brahe">
+        <rect width="320" height="230" rx="12" fill="#081523"/><circle cx="160" cy="115" r="17" fill="none" stroke="#27465f"/><circle cx="160" cy="115" r="16" fill="#65c9f0"/><text x="160" y="119" font-size="9" fill="#07111f" font-weight="800" text-anchor="middle">Tierra</text>
+        <circle cx="160" cy="115" r="65" fill="none" stroke="#34516a"/><circle cx="225" cy="115" r="7" fill="#ffb74d"/><text x="235" y="119" font-size="10" fill="#ffdc92">Sol</text>
+        <circle cx="225" cy="115" r="29" fill="none" stroke="#49617a" stroke-dasharray="4 3"/><circle cx="225" cy="86" r="5" fill="#73e2a7"/><text x="234" y="83" font-size="10" fill="#9af0bf">Venus</text>
+        <circle cx="225" cy="115" r="47" fill="none" stroke="#49617a" stroke-dasharray="4 3"/><circle cx="225" cy="162" r="6" fill="#ff8a7a"/><text x="235" y="174" font-size="10" fill="#ffb5ac">Marte</text>
+        <path d="M 160 115 m 0 -65 a 65 65 0 1 1 -1 0" fill="none" stroke="#34516a"/>
+        <text x="15" y="18" font-size="10" fill="#8ba6bd">Modelo geoheliocéntrico</text><text x="15" y="211" font-size="9" fill="#8ba6bd">Sol y Luna orbitan la Tierra; planetas orbitan al Sol.</text>
+      </svg>
+      <span class="model-label bra">Geoheliocéntrico</span><h3>Tycho Brahe</h3>
+      <p>La Tierra permanece inmóvil; el Sol y la Luna giran alrededor de ella, mientras Mercurio, Venus, Marte, Júpiter y Saturno giran alrededor del Sol. Es un modelo híbrido.</p>
+    </article>
+  </div>
+  <div class="grid key-grid">
+    <div class="key"><strong>Geocéntrico</strong><span>La Tierra está en el centro del sistema planetario.</span></div>
+    <div class="key"><strong>Heliocéntrico</strong><span>El Sol ocupa el centro del sistema planetario.</span></div>
+    <div class="key"><strong>Epiciclo</strong><span>Círculo pequeño cuyo centro se mueve sobre otro círculo; Ptolomeo lo usaba para ajustar posiciones.</span></div>
+    <div class="key"><strong>Modelo no es realidad</strong><span>Es una representación que debe compararse con observaciones y predicciones.</span></div>
+  </div>
+</section>
+
+<section id="evidencias">
+  <div class="section-head"><div><div class="kicker">Sobres de pruebas · páginas 1–4</div><h2>Qué dice cada evidencia</h2><p>En cada prueba se separan tres cosas: lo observado, la explicación y el alcance real de la conclusión. Abre las preguntas para anticipar las dudas del curso.</p></div></div>
+  <div class="grid evidence-grid">
+    <article class="evidence" id="prueba-a">
+      <div class="ev-head"><div class="ev-id">A</div><div class="ev-title"><h3>Todo parece girar cada día</h3><p>Sobre 1 · alrededor del año 150</p></div></div>
+      <div class="source-claim">El Sol, la Luna y las estrellas salen por el este y se ponen por el oeste. Además, al saltar no caemos varios metros más allá ni sentimos un viento constante.</div>
+      <figure><svg viewBox="0 0 500 180" role="img" aria-label="El cielo parece moverse de este a oeste sobre un observador"><rect width="500" height="180" rx="12" fill="#081523"/><path d="M25 130 Q250 108 475 130" fill="none" stroke="#52748d" stroke-width="2"/><path d="M40 124 H455" stroke="#27465f" stroke-dasharray="4 5"/><circle cx="250" cy="127" r="9" fill="#65c9f0"/><path d="M250 136 v17 M250 143 l-9 8 M250 143 l9 8" stroke="#65c9f0" stroke-width="3" stroke-linecap="round"/><circle cx="82" cy="63" r="16" fill="#ffca6a"/><path d="M102 64 Q250 -8 398 64" fill="none" stroke="#ffca6a" stroke-width="2" stroke-dasharray="6 5"/><path d="M386 54 l14 10 -17 4" fill="none" stroke="#ffca6a" stroke-width="2"/><text x="36" y="157" fill="#a8bed3" font-size="12">ESTE · sale</text><text x="204" y="172" fill="#dcecff" font-size="12">Observador</text><text x="391" y="157" fill="#a8bed3" font-size="12">OESTE · se pone</text><text x="106" y="43" fill="#ffe2a8" font-size="12">movimiento aparente</text></svg><figcaption>El recorrido aparente del cielo es una observación real; por sí solo no demuestra qué cuerpo está girando.</figcaption></figure>
+      <p><strong>Explicación:</strong> Ptolomeo y Brahe la explican con la Tierra quieta y el cielo moviéndose alrededor. Copérnico la explica con la rotación diaria de la Tierra: si compartimos su movimiento, no notamos un viento permanente solo por esa rotación.</p>
+      <div class="mini-title">Cómo se relaciona con cada modelo</div><div class="verdicts">
+        <div class="verdict"><b>Ptolomeo</b><span class="status yes">✓ Explica directamente</span></div><div class="verdict"><b>Copérnico</b><span class="status conditional">△ Explica con rotación terrestre</span></div><div class="verdict"><b>Brahe</b><span class="status yes">✓ Explica directamente</span></div>
+      </div>
+      <div class="details"><details><summary>¿Por qué no sentimos que la Tierra se mueve?</summary><p>Porque nosotros, el suelo y la atmósfera compartimos gran parte de ese movimiento. Sentimos especialmente cambios de velocidad o de dirección, no la velocidad constante por sí sola. En la época, esta respuesta física todavía no estaba desarrollada por completo.</p></details><details><summary>¿Esta prueba demuestra que la Tierra está quieta?</summary><p>No. Muestra cómo se ve el cielo y plantea un problema para la física antigua, pero no basta para elegir entre modelos. Copérnico necesita explicar por qué el movimiento terrestre no se percibe como imaginaban los aristotélicos.</p></details></div>
+    </article>
+
+    <article class="evidence" id="prueba-b">
+      <div class="ev-head"><div class="ev-id">B</div><div class="ev-title"><h3>Marte parece retroceder y brilla más</h3><p>Sobre 1 · alrededor del año 150</p></div></div>
+      <div class="source-claim">Cada poco más de dos años, Marte parece detenerse entre las estrellas, retroceder durante varias semanas y luego avanzar de nuevo. En ese periodo se ve especialmente brillante.</div>
+      <div class="sim" id="mars-sim"><svg id="marsSvg" viewBox="0 0 600 300" role="img" aria-label="Animación de la Tierra adelantando a Marte y del cambio de dirección aparente de Marte"><rect width="600" height="300" rx="10" fill="#081523"/><circle cx="170" cy="140" r="32" fill="#ffb74d" opacity=".18"/><circle cx="170" cy="140" r="10" fill="#ffb74d"/><text x="181" y="144" fill="#ffdc92" font-size="12">Sol</text><circle cx="170" cy="140" r="62" fill="none" stroke="#31506b" stroke-width="1.5"/><circle cx="170" cy="140" r="112" fill="none" stroke="#31506b" stroke-width="1.5"/><g id="marsTrail"></g><line id="marsSight" x1="0" y1="0" x2="0" y2="0" stroke="#a1d9ff" stroke-dasharray="4 5" opacity=".85"/><circle id="marsEarth" cx="232" cy="140" r="8" fill="#65c9f0"/><circle id="marsPlanet" cx="282" cy="140" r="7" fill="#ff8a7a"/><text x="230" y="165" fill="#a6ebff" font-size="11">Tierra</text><text x="285" y="125" fill="#ffb5ac" font-size="11">Marte</text><path d="M350 35 V265" stroke="#27465f"/><text x="370" y="45" fill="#d8e8f6" font-size="13" font-weight="700">Vista aparente desde la Tierra</text><g id="marsStars" fill="#94abc0"><circle cx="380" cy="100" r="2"/><circle cx="410" cy="80" r="2"/><circle cx="445" cy="115" r="2"/><circle cx="477" cy="72" r="2"/><circle cx="512" cy="108" r="2"/><circle cx="550" cy="82" r="2"/><circle cx="390" cy="180" r="2"/><circle cx="430" cy="204" r="2"/><circle cx="480" cy="176" r="2"/><circle cx="525" cy="207" r="2"/></g><circle id="marsSkyDot" cx="470" cy="145" r="7" fill="#ff8a7a"/><text id="marsMotionLabel" x="370" y="247" fill="#ffd166" font-size="12">Dirección aparente: …</text><text x="24" y="278" fill="#90a8be" font-size="11">Esquema cualitativo · las distancias no están a escala</text></svg>
+        <div class="sim-controls"><button id="marsPlay" type="button">▶ Animar</button><button id="marsReset" type="button">↺ Reiniciar</button><div class="range-wrap"><div class="range-label"><label for="marsRange">Avanzar el tiempo</label><output class="output" id="marsOut">0%</output></div><input id="marsRange" type="range" min="0" max="1000" value="0"></div></div>
+      </div>
+      <p><strong>Explicación:</strong> en Copérnico, la Tierra, más rápida, adelanta a Marte; desde nuestra perspectiva cambia la dirección aparente de Marte. En Brahe, el movimiento relativo entre la Tierra, el Sol y Marte también reproduce ese retroceso. Ptolomeo lo ajustaba mediante epiciclos. Marte parece más brillante cuando está más cerca de la Tierra, especialmente cerca de la oposición.</p>
+      <div class="mini-title">Comparación</div><div class="verdicts"><div class="verdict"><b>Ptolomeo</b><span class="status yes">✓ Explica con epiciclos</span></div><div class="verdict"><b>Copérnico</b><span class="status yes">✓ Explica por movimiento relativo</span></div><div class="verdict"><b>Brahe</b><span class="status yes">✓ Explica por movimiento relativo</span></div></div>
+      <div class="details"><details><summary>¿Marte realmente invierte su órbita y va marcha atrás?</summary><p>No. La órbita de Marte no se invierte: el retroceso es aparente, visto contra las estrellas de fondo, porque cambia la línea de visión mientras la Tierra y Marte se mueven.</p></details><details><summary>¿Por qué aumenta el brillo justo cuando retrocede?</summary><p>En el esquema heliocéntrico, el periodo de retrogradación coincide aproximadamente con el paso de la Tierra por la zona entre el Sol y Marte. La distancia disminuye y Marte se ve más grande y brillante. No es que la retrogradación cause el brillo: ambas cosas ocurren por la geometría de las posiciones.</p></details><details><summary>Entonces, ¿la prueba B decide qué modelo es correcto?</summary><p>No. Según el sobre, los tres modelos explican esta prueba. Es un buen ejemplo de que varios modelos pueden reproducir la misma observación; se necesitan otras pruebas para distinguirlos.</p></details></div>
+    </article>
+
+    <article class="evidence" id="prueba-c">
+      <div class="ev-head"><div class="ev-id">C</div><div class="ev-title"><h3>El cielo también cambia</h3><p>Sobre 2 · 1572 y 1577</p></div></div>
+      <div class="source-claim">En 1572 apareció una estrella nueva en Casiopea y en 1577 se observó un cometa. Las mediciones de Brahe indicaban que estaban más allá de la Luna. El cometa parecía atravesar las supuestas esferas cristalinas.</div>
+      <figure><svg viewBox="0 0 500 190" role="img" aria-label="Un cometa atraviesa varias esferas celestes concéntricas"><rect width="500" height="190" rx="12" fill="#081523"/><g fill="none" stroke="#49647b"><circle cx="125" cy="103" r="26"/><circle cx="125" cy="103" r="52"/><circle cx="125" cy="103" r="78"/></g><circle cx="125" cy="103" r="11" fill="#65c9f0"/><text x="101" y="139" fill="#a6ebff" font-size="10">Tierra</text><path d="M35 44 Q140 20 245 87" stroke="#ffb74d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M226 76 L248 88 L225 92" stroke="#ffb74d" stroke-width="3" fill="none"/><circle cx="245" cy="87" r="5" fill="#fff2b7"/><g stroke="#ff8a7a" stroke-width="1.5" stroke-dasharray="3 4"><path d="M162 55 L204 38"/><path d="M188 145 L223 164"/></g><text x="275" y="48" fill="#ffe1a5" font-size="13" font-weight="700">Cometa de 1577</text><text x="275" y="67" fill="#b8ccdf" font-size="11">Cruza regiones donde se</text><text x="275" y="82" fill="#b8ccdf" font-size="11">suponían esferas sólidas.</text><text x="275" y="122" fill="#ffb5ac" font-size="13" font-weight="700">Nova de 1572</text><text x="275" y="141" fill="#b8ccdf" font-size="11">Aparece donde antes no</text><text x="275" y="156" fill="#b8ccdf" font-size="11">se veía una estrella así.</text></svg><figcaption>Lo que se debilitó fue la idea de un cielo inmutable y de esferas rígidas, no la posición central de la Tierra por sí sola.</figcaption></figure>
+      <p><strong>Qué demuestra:</strong> fenómenos celestes ocurren más allá de la Luna y el cielo no es necesariamente perfecto, inmutable ni formado por caparazones sólidos. El cometa no podría atravesar esferas cristalinas rígidas tal como se imaginaban.</p>
+      <div class="callout"><h3>Alcance de la evidencia</h3>La prueba C es potente contra las esferas sólidas y la idea de un cielo que nunca cambia, pero no decide por sí sola si la Tierra o el Sol ocupa el centro. Los modelos podían conservarse modificando esas ideas físicas.</div>
+      <div class="details"><details><summary>¿La “estrella nueva” era una estrella que nació en 1572?</summary><p>“Estrella nueva” describe cómo se presentó a los observadores de la época. Hoy se identifica el evento de 1572 como una supernova; no significa que una estrella se haya formado súbitamente ese año.</p></details><details><summary>¿Por qué fue tan importante el cometa?</summary><p>Porque las mediciones situaban al cometa más allá de la Luna y su trayectoria atravesaba los lugares donde deberían estar las esferas. Si eran objetos sólidos, la trayectoria sería imposible.</p></details></div>
+    </article>
+
+    <article class="evidence" id="prueba-d">
+      <div class="ev-head"><div class="ev-id">D</div><div class="ev-title"><h3>Las estrellas no parecen correrse</h3><p>Sobre 2 · antes de 1600</p></div></div>
+      <div class="source-claim">Si la Tierra se mueve alrededor del Sol, una estrella cercana debería cambiar ligeramente de posición en enero y julio respecto de las estrellas lejanas. Brahe no midió ese corrimiento con instrumentos capaces de medir cerca de un minuto de arco.</div>
+      <p><strong>Paralaje</strong> es el cambio aparente de posición de un objeto cercano cuando lo observamos desde dos posiciones distintas. Puedes manipular la posición de la Tierra y ver cómo, en el esquema, la estrella cercana parece desplazarse contra el fondo lejano.</p>
+      <div class="sim" id="parallax">
+        <svg id="parallaxSvg" viewBox="0 0 600 280" role="img" aria-label="Simulador de paralaje estelar con la Tierra en diferentes posiciones de su órbita"><rect width="600" height="280" rx="10" fill="#081523"/><g fill="#d8e7ff" opacity=".85"><circle cx="410" cy="32" r="2"/><circle cx="468" cy="53" r="1.6"/><circle cx="542" cy="37" r="2"/><circle cx="381" cy="77" r="1.5"/><circle cx="500" cy="92" r="1.8"/><circle cx="570" cy="112" r="1.5"/><circle cx="436" cy="126" r="1.4"/><circle cx="536" cy="151" r="2"/></g><g stroke="#2c4b65" fill="none"><circle cx="145" cy="120" r="72"/><line x1="145" y1="120" x2="333" y2="80" stroke-dasharray="4 4"/><line x1="145" y1="120" x2="333" y2="160" stroke-dasharray="4 4"/></g><circle cx="145" cy="120" r="13" fill="#ffb74d"/><text x="129" y="151" fill="#ffdc92" font-size="11">Sol</text><circle id="parEarth" cx="217" cy="120" r="7" fill="#65c9f0"/><text id="parEarthLabel" x="225" y="118" fill="#a6ebff" font-size="11">Tierra</text><circle cx="333" cy="120" r="5" fill="#ffd166"/><text x="343" y="124" fill="#ffe2a5" font-size="11">Estrella cercana</text><text x="22" y="218" fill="#b8ccdf" font-size="11">Órbita terrestre (vista desde arriba)</text><path d="M375 179 H575" stroke="#34536d"/><text x="375" y="173" fill="#9eb6cc" font-size="10">Campo de estrellas lejanas</text><g fill="#8ba7c1"><circle cx="395" cy="209" r="3"/><circle cx="432" cy="197" r="2.5"/><circle cx="475" cy="218" r="3"/><circle cx="525" cy="200" r="2.5"/><circle cx="564" cy="222" r="2.8"/></g><circle id="parNearStar" cx="480" cy="209" r="5.5" fill="#ffd166" stroke="#fff1b9" stroke-width="1.5"/><path id="parArrow" d="M465 240 H495" stroke="#ffd166" stroke-width="2"/><text id="parSkyText" x="375" y="258" fill="#ffe2a5" font-size="11">Posición aparente: …</text></svg>
+        <div class="sim-controls"><button id="parPlay" type="button">▶ Recorrer el año</button><button id="parJan" type="button">Enero</button><button id="parJul" type="button">Julio</button><div class="range-wrap"><div class="range-label"><label for="parRange">Mes</label><output class="output" id="parOut">Enero</output></div><input id="parRange" type="range" min="0" max="12" step="0.1" value="0"></div></div>
+        <div class="legend"><span><i class="dot dot-earth"></i>Tierra</span><span><i class="dot dot-sun"></i>Sol y estrella cercana</span><span><i class="dot dot-star"></i>Estrellas lejanas</span></div>
+      </div>
+      <div class="mini-title">Cómo se interpretaba hacia 1600</div><div class="verdicts"><div class="verdict"><b>Ptolomeo</b><span class="status yes">✓ Tierra quieta: no espera paralaje anual</span></div><div class="verdict"><b>Copérnico</b><span class="status conditional">△ Compatible si las estrellas están lejísimos</span></div><div class="verdict"><b>Brahe</b><span class="status yes">✓ Tierra quieta: no espera paralaje anual</span></div></div>
+      <p><strong>Conclusión:</strong> que Brahe no detectara paralaje no significaba que la paralaje no existiera. Podía ser demasiado pequeña para sus instrumentos si las estrellas estaban a distancias enormes. La ausencia de medición hacía menos convincente a Copérnico para algunos astrónomos, pero no lo refutaba definitivamente.</p>
+      <div class="details"><details><summary>¿Por qué la estrella cercana se mueve y las lejanas casi no?</summary><p>El cambio de posición del observador es el mismo, pero el ángulo aparente disminuye con la distancia. La estrella cercana cambia un poco de dirección con respecto al fondo; las estrellas muy lejanas parecen casi fijas.</p></details><details><summary>¿Brahe tenía instrumentos malos?</summary><p>No para su época: eran observaciones muy precisas antes del telescopio. El problema es que la paralaje estelar es extremadamente pequeña; para detectarla se necesitaba una precisión angular mucho mejor que cerca de un minuto de arco.</p></details></div>
+    </article>
+
+    <article class="evidence" id="prueba-e">
+      <div class="ev-head"><div class="ev-id">E</div><div class="ev-title"><h3>Venus tiene fases</h3><p>Sobre 3 · observaciones de Galileo, 1610</p></div></div>
+      <div class="source-claim">A través del telescopio, Venus se ve casi llena y pequeña en algunos meses, y como una medialuna grande en otros. La secuencia de fases es incompatible con el Venus del modelo de Ptolomeo tal como se presenta en el sobre.</div>
+      <div class="sim" id="venus">
+        <svg id="venusSvg" viewBox="0 0 600 300" role="img" aria-label="Simulador orbital de Venus, la Tierra y el Sol junto a la fase visible de Venus"><rect width="600" height="300" rx="10" fill="#081523"/><circle cx="190" cy="140" r="15" fill="#ffb74d"/><circle cx="190" cy="140" r="28" fill="#ffb74d" opacity=".13"/><text x="190" y="174" fill="#ffdc92" text-anchor="middle" font-size="12">Sol</text><circle cx="190" cy="140" r="112" fill="none" stroke="#31506b" stroke-width="1.4"/><circle cx="190" cy="140" r="67" fill="none" stroke="#31506b" stroke-width="1.4"/><circle cx="190" cy="140" r="112" fill="none" stroke="#65c9f0" stroke-dasharray="3 6" opacity=".4"/><circle id="venusEarth" cx="302" cy="140" r="8" fill="#65c9f0"/><text x="313" y="145" fill="#a6ebff" font-size="12">Tierra</text><circle id="venusPlanet" cx="123" cy="140" r="6" fill="#ffd166" stroke="#fff1b9" stroke-width="1"/><text id="venusPlanetLabel" x="111" y="128" fill="#ffe2a5" font-size="11">Venus</text><path id="venusSunRay" d="M190 140 L123 140" stroke="#ffcd70" stroke-dasharray="3 4" opacity=".7"/><path id="venusSight" d="M302 140 L123 140" stroke="#65c9f0" stroke-dasharray="3 4" opacity=".7"/><path d="M385 30 V270" stroke="#27465f"/><text x="410" y="42" fill="#dbe8f5" font-weight="700" font-size="13">Lo que vería el telescopio</text><circle cx="485" cy="125" r="43" fill="#0c1a2b" stroke="#6d8499" stroke-width="1.5"/><path id="venusPhase" d="" fill="#ffe9a5" stroke="#fff2c4" stroke-width="1"/><text id="venusPhaseName" x="485" y="190" fill="#ffe2a5" font-size="14" text-anchor="middle" font-weight="700">Fase</text><text id="venusSizeText" x="485" y="210" fill="#afc4d7" font-size="11" text-anchor="middle">Tamaño aparente</text><text x="20" y="280" fill="#90a8be" font-size="11">Los radios de las órbitas y el tamaño aparente están exagerados.</text></svg>
+        <div class="sim-controls"><button id="venusPlay" type="button">▶ Animar la órbita</button><button id="venusReset" type="button">↺ Reiniciar</button><div class="range-wrap"><div class="range-label"><label for="venusRange">Posición orbital</label><output class="output" id="venusOut">0%</output></div><input id="venusRange" type="range" min="0" max="1000" value="0"></div></div>
+      </div>
+      <p><strong>Qué significa:</strong> la fase depende de qué parte de la mitad iluminada por el Sol vemos desde la Tierra. Cuando Venus está al otro lado del Sol se ve casi llena y más pequeña; cuando pasa entre la Tierra y el Sol se ve como una fina fase creciente o casi nueva y aparenta ser mayor. Las fases observadas implican que Venus pasa por detrás del Sol desde nuestro punto de vista y, por tanto, orbita el Sol en los modelos de Copérnico y Brahe.</p>
+      <div class="mini-title">Qué modelo explica las fases</div><div class="verdicts"><div class="verdict"><b>Ptolomeo</b><span class="status no">✕ No explica la secuencia completa</span></div><div class="verdict"><b>Copérnico</b><span class="status yes">✓ Explica</span></div><div class="verdict"><b>Brahe</b><span class="status yes">✓ Explica</span></div></div>
+      <div class="callout"><h3>Precisión importante</h3>Las fases completas de Venus descartan el arreglo ptolemaico de Venus que se usa en esta actividad, pero <strong>no demuestran por sí solas que la Tierra se mueva</strong>: el modelo de Brahe también coloca a Venus orbitando el Sol.</div>
+      <div class="details"><details><summary>¿Qué es “casi llena” y por qué Venus se ve pequeño?</summary><p>“Casi llena” quiere decir que vemos casi todo el hemisferio iluminado. En esa posición Venus está al otro lado del Sol y queda más lejos de la Tierra, por lo que su tamaño angular es menor.</p></details><details><summary>¿Por qué una medialuna puede verse grande?</summary><p>Cuando Venus está más cerca de la Tierra, su disco aparente aumenta de tamaño; pero como está entre la Tierra y el Sol, vemos sobre todo el lado nocturno y solo una parte iluminada.</p></details><details><summary>¿Ptolomeo podía explicar alguna fase?</summary><p>Sí: en el arreglo ptolemaico simplificado se podían observar fases delgadas o medias. Lo que no podía explicar era toda la secuencia, en especial que Venus se viera casi llena.</p></details></div>
+    </article>
+
+    <article class="evidence" id="prueba-f">
+      <div class="ev-head"><div class="ev-id">F</div><div class="ev-title"><h3>Júpiter tiene lunas propias</h3><p>Sobre 3 · enero de 1610</p></div></div>
+      <div class="source-claim">Galileo observó cuatro puntos de luz junto a Júpiter. Noche tras noche cambiaban de posición, pero permanecían junto al planeta: interpretó que eran lunas que giraban alrededor de Júpiter.</div>
+      <div class="sim"><svg id="jupiterSvg" viewBox="0 0 500 205" role="img" aria-label="Cuatro lunas orbitan Júpiter"><rect width="500" height="205" rx="10" fill="#081523"/><g stroke="#36546d" fill="none"><ellipse cx="250" cy="104" rx="55" ry="20"/><ellipse cx="250" cy="104" rx="83" ry="29"/><ellipse cx="250" cy="104" rx="115" ry="39"/><ellipse cx="250" cy="104" rx="145" ry="49"/></g><circle cx="250" cy="104" r="24" fill="#d7ad7d"/><path d="M228 94 Q250 84 273 94 M227 103 Q250 113 273 103 M234 116 Q250 108 267 116" stroke="#926744" stroke-width="4" fill="none"/><circle id="jm1" cx="305" cy="104" r="4" fill="#a6ebff"/><circle id="jm2" cx="333" cy="104" r="4.5" fill="#ffd166"/><circle id="jm3" cx="364" cy="104" r="4" fill="#c4b5fd"/><circle id="jm4" cx="395" cy="104" r="5" fill="#73e2a7"/><text x="250" y="151" fill="#e5d0b5" text-anchor="middle" font-size="12">Júpiter</text><text x="18" y="24" fill="#a9bfd3" font-size="11">Pulsa “Ver otra noche”: las posiciones cambian, pero las lunas siguen cerca de Júpiter.</text></svg><div class="sim-controls"><button id="jupiterStep" type="button">Ver otra noche</button><button id="jupiterPlay" type="button">▶ Animar</button><output class="output" id="jupiterOut">Noche 1</output></div></div>
+      <p><strong>Qué demuestra:</strong> al menos algunos cuerpos celestes orbitan un planeta que no es la Tierra. Es un golpe a la idea de que absolutamente todo tiene que girar directamente alrededor de la Tierra.</p>
+      <div class="verdicts"><div class="verdict"><b>Ptolomeo</b><span class="status no">✕ No lo incorpora en el modelo del sobre</span></div><div class="verdict"><b>Copérnico</b><span class="status yes">✓ Explica</span></div><div class="verdict"><b>Brahe</b><span class="status yes">✓ Explica</span></div></div>
+      <div class="details"><details><summary>¿Las lunas de Júpiter prueban que la Tierra gira alrededor del Sol?</summary><p>No. Prueban que no todos los cuerpos giran directamente alrededor de la Tierra. Copérnico y Brahe pueden aceptar lunas alrededor de Júpiter; para decidir si la Tierra se mueve hacen falta otras evidencias, como la paralaje anual.</p></details><details><summary>¿Por qué los puntos no podían ser estrellas de fondo?</summary><p>Porque noche tras noche cambiaban de posición de una forma consistente con objetos que acompañaban a Júpiter. Las estrellas lejanas de fondo no conservarían esa relación con el planeta.</p></details></div>
+    </article>
+
+    <article class="evidence" id="prueba-g">
+      <div class="ev-head"><div class="ev-id">G</div><div class="ev-title"><h3>La elipse de Kepler mejora las predicciones</h3><p>Sobre 4 · 1609</p></div></div>
+      <div class="source-claim">Kepler utilizó unos veinte años de observaciones de Marte hechas por Brahe. Los círculos, incluso con epiciclos, no ajustaban las mediciones con suficiente precisión: quedaba una diferencia de 8 minutos de arco. Una órbita elíptica con el Sol en uno de sus focos ajustaba los datos.</div>
+      <figure><svg viewBox="0 0 520 220" role="img" aria-label="Comparación conceptual de una órbita circular y una órbita elíptica con el Sol en uno de sus focos"><rect width="520" height="220" rx="12" fill="#081523"/><text x="120" y="22" fill="#b7ccdf" text-anchor="middle" font-size="12" font-weight="700">Círculo</text><circle cx="120" cy="115" r="69" fill="none" stroke="#6b849a" stroke-width="2"/><circle cx="120" cy="115" r="6" fill="#ffb74d"/><text x="131" y="109" fill="#ffdc92" font-size="10">Sol</text><circle cx="189" cy="115" r="4" fill="#ff8a7a"/><text x="190" y="130" fill="#ffb5ac" font-size="9">Planeta</text><path d="M250 35 V187" stroke="#29435b"/><text x="382" y="22" fill="#b7ccdf" text-anchor="middle" font-size="12" font-weight="700">Elipse</text><ellipse cx="381" cy="115" rx="105" ry="58" fill="none" stroke="#67e8f9" stroke-width="2"/><circle cx="309" cy="115" r="6" fill="#ffb74d"/><text x="298" y="103" fill="#ffdc92" font-size="10">Sol</text><circle cx="486" cy="115" r="4" fill="#ff8a7a"/><text x="443" y="145" fill="#ffb5ac" font-size="9">Planeta</text><circle cx="453" cy="115" r="3" fill="#a3bbd0"/><text x="441" y="101" fill="#a3bbd0" font-size="9">foco vacío</text><text x="260" y="210" fill="#91aac0" text-anchor="middle" font-size="10">Forma alargada exagerada para que se note la diferencia.</text></svg><figcaption>En una elipse el Sol está en uno de los focos, no en el centro geométrico. La excentricidad real de las órbitas planetarias suele ser pequeña.</figcaption></figure>
+      <p><strong>Qué significa:</strong> no basta con que un modelo produzca una imagen convincente; debe predecir posiciones con la precisión que permiten las mediciones. La innovación de Kepler fue cambiar la forma de la órbita: de círculos perfectos a elipses. En el conjunto de esta actividad, los modelos circulares originales de Ptolomeo, Copérnico y Brahe no consiguen igualar esa precisión.</p>
+      <div class="callout"><h3>Matiz para el aula</h3>La prueba G ya no compara únicamente los tres modelos iniciales: introduce el desarrollo posterior de Kepler. Por eso conviene decir “modelo heliocéntrico con órbitas elípticas”, no “Copérnico tal como lo propuso originalmente”.</div>
+      <div class="details"><details><summary>¿Qué son los 8 minutos de arco?</summary><p>Un minuto de arco es 1/60 de grado. Ocho minutos son un error angular pequeño, pero mayor que el margen que Brahe habría considerado aceptable con sus mediciones. La diferencia fue una pista decisiva, no un detalle que se podía ignorar.</p></details><details><summary>¿Una elipse significa que el planeta va siempre a la misma velocidad?</summary><p>No. En la órbita elíptica de Kepler el planeta se mueve más rápido cuando está cerca del Sol y más lento cuando está lejos. El sobre enfatiza la forma; esta variación de velocidad es una ampliación útil.</p></details></div>
+    </article>
+
+    <article class="evidence" id="prueba-h">
+      <div class="ev-head"><div class="ev-id">H</div><div class="ev-title"><h3>Por fin se mide la paralaje estelar</h3><p>Sobre 4 · 1838</p></div></div>
+      <div class="source-claim">Friedrich Bessel midió la paralaje de 61 Cygni: aproximadamente 0,3 segundos de arco según el sobre. Es unas 200 veces más pequeño que un minuto de arco, límite aproximado de medición de Brahe.</div>
+      <div class="sim"><svg viewBox="0 0 520 190" role="img" aria-label="Comparación de un minuto de arco con 0,3 segundos de arco"><rect width="520" height="190" rx="12" fill="#081523"/><text x="26" y="28" fill="#c4d7e9" font-size="12" font-weight="700">Resolución angular comparada</text><text x="26" y="64" fill="#b9cce0" font-size="12">Brahe</text><rect x="122" y="48" width="320" height="22" rx="6" fill="#2b4a65"/><rect x="122" y="48" width="320" height="22" rx="6" fill="#ff8a7a"/><text x="454" y="64" fill="#ffb5ac" font-size="12" font-weight="800">60″</text><text x="26" y="107" fill="#b9cce0" font-size="12">Bessel</text><rect x="122" y="91" width="320" height="22" rx="6" fill="#2b4a65"/><rect x="122" y="91" width="1.6" height="22" rx="1" fill="#67e8f9"/><path d="M124 90 L164 78" stroke="#67e8f9"/><text x="171" y="81" fill="#a6ebff" font-size="12" font-weight="800">0,3″ (en esta escala, casi invisible)</text><text x="26" y="153" fill="#91aac0" font-size="11">1 minuto de arco = 60 segundos de arco</text><text x="26" y="170" fill="#91aac0" font-size="11">60 ÷ 0,3 = 200</text></svg></div>
+      <p><strong>Qué cambia:</strong> la paralaje anual esperada al cambiar la Tierra de posición pudo medirse. La falta de paralaje detectada por Brahe deja de ser un argumento contra el movimiento terrestre: el ángulo era demasiado pequeño para sus instrumentos.</p>
+      <div class="verdicts"><div class="verdict"><b>Ptolomeo</b><span class="status no">✕ No explica una paralaje anual por movimiento terrestre</span></div><div class="verdict"><b>Copérnico</b><span class="status yes">✓ Explica</span></div><div class="verdict"><b>Brahe</b><span class="status no">✕ Contradice la Tierra inmóvil de su modelo</span></div></div>
+      <div class="callout"><h3>Conecta con la prueba D</h3>En 1600, “no pudimos medirla” no equivale a “no existe”. En 1838, una técnica mucho más precisa hizo visible el efecto. La misma clase de evidencia que antes era inconclusa se volvió discriminante al mejorar la medición.</div>
+      <div class="details"><details><summary>¿Qué significa “0,3 segundos de arco”?</summary><p>Es un ángulo muy pequeño: 1 grado tiene 60 minutos de arco y cada minuto tiene 60 segundos de arco. Por tanto, 0,3 segundos equivalen a 0,005 minutos de arco.</p></details><details><summary>¿Por qué la medición apoya que la Tierra se mueve?</summary><p>La posición aparente de una estrella cercana cambia de forma anual conforme cambia el punto de observación de la Tierra. Ese patrón se explica de manera natural porque la Tierra cambia de posición en su órbita alrededor del Sol.</p></details></div>
+    </article>
+  </div>
+</section>
+
+<section id="matriz">
+  <div class="section-head"><div><div class="kicker">Vista de conjunto</div><h2>Matriz comparativa: ¿quién explica qué?</h2><p>Esta tabla resume los criterios de los sobres. “Condicional” distingue una prueba que no se detectó porque el instrumento era insuficiente o porque requiere una hipótesis adicional.</p></div></div>
+  <div class="table-wrap"><table aria-label="Matriz de pruebas y modelos"><thead><tr><th>Prueba</th><th>Ptolomeo</th><th>Copérnico</th><th>Brahe</th><th>Qué permite concluir</th></tr></thead><tbody>
+    <tr><td>A. Movimiento diario del cielo</td><td><span class="yes">E · directamente</span></td><td><span class="conditional">E · por rotación terrestre</span></td><td><span class="yes">E · directamente</span></td><td>No decide el centro por sí sola; Copérnico necesita una nueva física del movimiento.</td></tr>
+    <tr><td>B. Retrogradación de Marte</td><td><span class="yes">E · epiciclos</span></td><td><span class="yes">E · movimiento relativo</span></td><td><span class="yes">E · movimiento relativo</span></td><td>Los tres modelos del sobre reproducen la observación.</td></tr>
+    <tr><td>C. Nova y cometa más allá de la Luna</td><td><span class="neutral">No decide</span></td><td><span class="neutral">No decide</span></td><td><span class="neutral">No decide</span></td><td>Debilita la idea de cielos inmutables y esferas cristalinas rígidas.</td></tr>
+    <tr><td>D. No se detecta paralaje (1600)</td><td><span class="yes">E · Tierra quieta</span></td><td><span class="conditional">Condicional · estrellas muy lejanas</span></td><td><span class="yes">E · Tierra quieta</span></td><td>La no detección no es una refutación definitiva si el ángulo queda bajo el límite instrumental.</td></tr>
+    <tr><td>E. Fases de Venus</td><td><span class="no">N</span></td><td><span class="yes">E</span></td><td><span class="yes">E</span></td><td>Venus orbita el Sol; no distingue por sí sola Copérnico de Brahe.</td></tr>
+    <tr><td>F. Lunas de Júpiter</td><td><span class="no">N · en el modelo del sobre</span></td><td><span class="yes">E</span></td><td><span class="yes">E</span></td><td>No todo gira directamente alrededor de la Tierra; no prueba por sí sola que la Tierra se mueva.</td></tr>
+    <tr><td>G. Elipse de Kepler (1609)</td><td><span class="no">N · círculos no ajustan con precisión suficiente</span></td><td><span class="no">N · Copérnico usaba círculos</span></td><td><span class="no">N · órbitas planetarias circulares alrededor del Sol</span></td><td>El modelo de Kepler con elipses encaja mejor con los datos precisos de Marte.</td></tr>
+    <tr><td>H. Paralaje medida (1838)</td><td><span class="no">N</span></td><td><span class="yes">E</span></td><td><span class="no">N · Tierra inmóvil</span></td><td>Apoya que la Tierra cambia de posición respecto de las estrellas.</td></tr>
+  </tbody></table></div>
+  <p class="small"><strong>Cómo leer la tabla:</strong> E = explica; N = no explica la prueba en la versión del modelo que se está evaluando. En C, la evidencia se refiere sobre todo a las esferas sólidas; por eso no es correcto usarla como prueba directa del heliocentrismo. En G se compara con el desarrollo de Kepler, que va más allá del Copérnico original.</p>
+  <div class="callout"><h3>La respuesta más razonable cambia con la evidencia disponible</h3><p><strong>En 1610:</strong> Copérnico y Brahe podían explicar las fases de Venus y las lunas de Júpiter. Brahe seguía teniendo argumentos a su favor, como la falta de paralaje detectable y la física aceptada en esa época.</p><p><strong>En 1838:</strong> la órbita elíptica de Kepler y la paralaje estelar medida favorecen el modelo heliocéntrico con órbitas elípticas.</p></div>
+</section>
+
+<section id="contexto">
+  <div class="section-head"><div><div class="kicker">Sobre 5 · 1543–1633</div><h2>Lo que también estaba en juego</h2><p>Estos textos de contexto no son observaciones astronómicas del mismo tipo que las pruebas A–H. Ayudan a entender por qué aceptar un modelo nuevo podía ser difícil.</p></div></div>
+  <div class="grid context-grid">
+    <article class="context-card"><span class="model-label pto">Contexto A</span><h3>La física de la época</h3><p>La física aristotélica enseñaba que la Tierra era pesada, estaba quieta en el centro y que, si se movía, una piedra lanzada hacia arriba debería caer detrás o se sentiría un viento constante. Estas ideas volvían intuitivamente difícil aceptar una Tierra móvil.</p><div class="timeline"><time>Siglo XVII</time><div>Galileo y, posteriormente, Newton contribuyeron a construir una física capaz de explicar el movimiento terrestre sin esas consecuencias intuitivas.</div></div><div class="details"><details><summary>¿Por qué una piedra lanzada hacia arriba no queda atrás?</summary><p>La piedra ya comparte el movimiento horizontal de la Tierra, de la persona que la lanza y de la atmósfera. Mientras sube y baja, conserva ese movimiento aproximadamente; por eso cae cerca del punto de partida. Este argumento necesita una noción de inercia que la física aristotélica no formulaba como la física moderna.</p></details><details><summary>¿La Tierra se mueve y aun así todo “parece quieto” en la sala?</summary><p>Sí. La experiencia dentro de un sistema que se mueve de manera aproximadamente uniforme no revela fácilmente esa velocidad compartida. Los efectos del movimiento de la Tierra se identifican a través de observaciones y mediciones apropiadas, no solo mirando una piedra caer dentro de la sala.</p></details></div></article>
+    <article class="context-card"><span class="model-label bra">Contexto B</span><h3>Religión, autoridad y poder</h3><p>La guía relata que el libro de Copérnico de 1543 apareció con un prólogo de Andreas Osiander que lo presentaba como método de cálculo; en 1616 el libro fue prohibido hasta ser corregido y en 1633 Galileo fue juzgado por la Inquisición, obligado a retractarse y condenado a arresto domiciliario.</p><div class="timeline"><time>1543</time><div>Se publica la obra de Copérnico.</div><time>1616</time><div>La Iglesia católica prohíbe el libro hasta su corrección.</div><time>1632</time><div>Galileo publica un diálogo que defiende el heliocentrismo.</div><time>1633</time><div>Juicio a Galileo y condena a arresto domiciliario.</div></div><div class="details"><details><summary>¿Fue simplemente “ciencia contra religión”?</summary><p>Es una simplificación excesiva. Influyeron interpretaciones bíblicas, autoridades institucionales, la filosofía natural aceptada, relaciones de poder y el estado de las pruebas disponibles. La lección útil es que la aceptación de una idea científica también ocurre dentro de un contexto social e histórico, no que toda religión se oponga a la ciencia.</p></details><details><summary>¿La Iglesia tenía una razón basada en evidencia astronómica?</summary><p>En la época también se invocaban objeciones naturales, como la falta de paralaje y el problema de explicar por qué no se notaba el movimiento terrestre. La astronomía y la física posteriores modificaron esos argumentos, pero el conflicto tuvo además dimensiones teológicas e institucionales.</p></details></div></article>
+  </div>
+</section>
+
+<section id="preguntas">
+  <div class="section-head"><div><div class="kicker">Preparación para la clase</div><h2>Preguntas difíciles que podrían hacer los estudiantes</h2><p>Respuestas cortas para la conversación en aula, con la distinción importante entre lo que una observación muestra y lo que no demuestra.</p></div></div>
+  <div class="grid faq-grid">
+    <article class="faq-card"><h3>1. Si Venus tiene fases, ¿por qué no queda demostrado Copérnico?</h3><p>Porque el modelo de Brahe también hace que Venus orbite el Sol, aunque la Tierra permanezca quieta. Las fases descartan el arreglo ptolemaico que se estudia, no todo modelo con la Tierra en el centro.</p></article>
+    <article class="faq-card"><h3>2. ¿Las lunas de Júpiter prueban que la Tierra se mueve?</h3><p>No. Prueban que existen cuerpos que orbitan Júpiter. Eso rompe la idea de que absolutamente todo gira directamente alrededor de la Tierra, pero un modelo como el de Brahe también puede incorporarlas.</p></article>
+    <article class="faq-card"><h3>3. ¿No medir paralaje significa que no existe?</h3><p>No necesariamente. Una medida puede quedar por debajo de la precisión del instrumento. Brahe no detectó el ángulo; Bessel logró medirlo casi dos siglos y medio después.</p></article>
+    <article class="faq-card"><h3>4. ¿Marte se detiene en el espacio?</h3><p>No. Es una inversión aparente de la dirección sobre el fondo estelar, causada por el movimiento relativo entre la Tierra y Marte. La órbita física de Marte no se invierte.</p></article>
+    <article class="faq-card"><h3>5. ¿Qué evidencia fue “la definitiva”?</h3><p>No hubo una sola prueba que resolviera todas las preguntas en un instante. Venus y Júpiter debilitaron el modelo ptolemaico; mejores datos y elipses mejoraron predicciones; la paralaje medida apoyó que la Tierra cambia de posición alrededor del Sol.</p></article>
+    <article class="faq-card"><h3>6. ¿Ptolomeo estaba totalmente equivocado?</h3><p>No en el sentido de que sus cálculos fueran inútiles: su sistema podía reproducir muchas posiciones aparentes con epiciclos. El problema es que una buena descripción de observaciones no siempre da la estructura física correcta del sistema.</p></article>
+    <article class="faq-card"><h3>7. ¿Por qué “más preciso” importa tanto?</h3><p>Porque una teoría debe poder contrastarse con mediciones. Si los datos son más precisos que las predicciones, pequeñas diferencias —como esos 8 minutos de arco— pueden revelar que una suposición del modelo debe cambiar.</p></article>
+    <article class="faq-card"><h3>8. ¿Qué modelo defendemos al terminar?</h3><p>La guía propone una respuesta histórica: en 1610, Copérnico y Brahe aún eran opciones razonables con la evidencia de esa ronda; para 1838, la combinación de Kepler y Bessel hace más razonable el modelo heliocéntrico con órbitas elípticas.</p></article>
+  </div>
+</section>
+
+<section id="guion">
+  <div class="section-head"><div><div class="kicker">Guion express</div><h2>Una forma ordenada de responder cualquier prueba</h2></div></div>
+  <div class="callout"><h3>Usa esta secuencia de cuatro pasos</h3><p><strong>1. Observación:</strong> ¿qué se midió o vio exactamente? No empieces diciendo qué significa.</p><p><strong>2. Predicción:</strong> ¿qué tendría que verse si el modelo fuera correcto?</p><p><strong>3. Comparación:</strong> ¿la observación coincide, contradice el modelo o depende de un instrumento/hipótesis?</p><p><strong>4. Alcance:</strong> ¿esta evidencia decide entre los modelos o solo descarta una parte de uno? Cierra diciendo qué prueba adicional haría falta.</p></div>
+</section>
+</main>
+<footer><div class="wrapper"><div class="footer-panel"><div><strong>Base documental</strong><p>Creada a partir de <em>C2_3_Sobres_de_pruebas.pdf</em> y <em>C2_4_Guia_Clase_2_RESUELTO.pdf</em>. Se conserva la secuencia de sobres y la conclusión pedagógica de la guía, añadiendo explicaciones visuales y matices para preguntas del aula.</p><p>Los diagramas y animaciones son esquemáticos; no representan escalas reales ni efemérides astronómicas.</p></div><div><strong>Ampliación docente para profundizar</strong><ul><li><a href="https://science.nasa.gov/resource/galileos-phases-of-venus-and-other-planets/" target="_blank" rel="noopener">NASA Science · Fases de Venus de Galileo</a></li><li><a href="https://astro.unl.edu/naap/distance/parallax.html" target="_blank" rel="noopener">University of Nebraska–Lincoln · Paralaje estelar</a></li><li><a href="https://www2.hao.ucar.edu/education/scientists/tycho-brahe-1546-1601" target="_blank" rel="noopener">UCAR · Tycho Brahe y sus observaciones</a></li></ul></div></div><p style="margin-top:1rem">Archivo HTML autónomo: los esquemas y simulaciones funcionan sin instalar programas ni cargar librerías externas.</p></div></footer>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function setText(id,text){const el=$(id);if(el)el.textContent=text;}
+
+// ---------- Marte: la Tierra adelanta a Marte y cambia la dirección aparente ----------
+const marsRange=$('marsRange'), marsPlay=$('marsPlay'), marsReset=$('marsReset');
+const marsEarth=$('marsEarth'), marsPlanet=$('marsPlanet'), marsSight=$('marsSight'), marsSkyDot=$('marsSkyDot'), marsMotionLabel=$('marsMotionLabel'), marsTrail=$('marsTrail');
+const M={t:0,playing:false,last:0,raf:null};
+const earthR=62,marsR=112,baseX=170,baseY=140,omega=.532,T=2*Math.PI/(1-omega);
+function pos(r,a){return {x:baseX+r*Math.cos(a),y:baseY+r*Math.sin(a)}}
+function rawLon(t){const e=pos(earthR,t),m=pos(marsR,omega*t+.65);return Math.atan2(m.y-e.y,m.x-e.x)}
+const marsSamples=[];let lastLon=null,unwrap=0;const N=700;
+for(let i=0;i<=N;i++){const t=T*i/N, lon=rawLon(t);if(i===0)unwrap=lon;else{let d=lon-lastLon;while(d>Math.PI)d-=2*Math.PI;while(d< -Math.PI)d+=2*Math.PI;unwrap+=d;}lastLon=lon;marsSamples.push({t,lon:unwrap});}
+const lons=marsSamples.map(d=>d.lon), minLon=Math.min(...lons), maxLon=Math.max(...lons);
+function renderMarsTrace(){
+  const pts=marsSamples.map((d,i)=>{const x=370+(i/N)*205;const y=90+(maxLon-d.lon)/(maxLon-minLon||1)*100;return `${i?'L':'M'}${x.toFixed(2)},${y.toFixed(2)}`}).join(' ');
+  if(marsTrail)marsTrail.innerHTML=`<path d="${pts}" fill="none" stroke="#49647e" stroke-width="2"/><path d="${pts}" fill="none" stroke="#ff8a7a" stroke-width="1.2" opacity=".9"/>`;
+}
+function currentMarsSlope(t){const dt=.025;let a=rawLon(t),b=rawLon(t+dt),d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d< -Math.PI)d+=2*Math.PI;return d/dt;}
+function updateMars(){
+  const u=(Number(marsRange.value)||0)/1000;M.t=u*T;const e=pos(earthR,M.t),m=pos(marsR,omega*M.t+.65);
+  marsEarth.setAttribute('cx',e.x);marsEarth.setAttribute('cy',e.y);marsPlanet.setAttribute('cx',m.x);marsPlanet.setAttribute('cy',m.y);
+  marsSight.setAttribute('x1',e.x);marsSight.setAttribute('y1',e.y);marsSight.setAttribute('x2',m.x);marsSight.setAttribute('y2',m.y);
+  const sample=marsSamples[Math.round(u*N)]||marsSamples[0];const graphY=90+(maxLon-sample.lon)/(maxLon-minLon||1)*100;
+  const px=370+u*205; marsSkyDot.setAttribute('cx',px);marsSkyDot.setAttribute('cy',graphY);
+  const slope=currentMarsSlope(M.t);setText('marsMotionLabel',slope<-.025?'Dirección aparente: RETROCEDE':(slope>.025?'Dirección aparente: AVANZA':'Dirección aparente: casi se detiene'));
+  setText('marsOut',Math.round(u*100)+'%');
+}
+function stopMars(){M.playing=false;if(M.raf)cancelAnimationFrame(M.raf);M.raf=null;marsPlay.textContent='▶ Animar';}
+function marsFrame(ts){if(!M.playing)return;if(!M.last)M.last=ts;const delta=ts-M.last;M.last=ts;let val=Number(marsRange.value)+delta*.025;if(val>1000)val=0;marsRange.value=val;updateMars();M.raf=requestAnimationFrame(marsFrame)}
+renderMarsTrace();updateMars();marsRange.addEventListener('input',()=>{stopMars();M.last=0;updateMars()});marsPlay.addEventListener('click',()=>{if(M.playing){stopMars();return;}M.playing=true;M.last=0;marsPlay.textContent='Ⅱ Pausar';M.raf=requestAnimationFrame(marsFrame)});marsReset.addEventListener('click',()=>{stopMars();marsRange.value=0;M.last=0;updateMars()});
+
+// ---------- Paralaje: movimiento anual y desplazamiento aparente amplificado ----------
+const parRange=$('parRange'), parEarth=$('parEarth'), parEarthLabel=$('parEarthLabel'), parNearStar=$('parNearStar'), parArrow=$('parArrow');
+const P={playing:false,raf:null,last:0};
+function monthName(m){const names=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];return names[Math.round(m)%12];}
+function updateParallax(){
+  const m=Number(parRange.value)||0, a=(m/12)*Math.PI*2-Math.PI/2;
+  const x=145+72*Math.cos(a), y=120+72*Math.sin(a);parEarth.setAttribute('cx',x);parEarth.setAttribute('cy',y);parEarthLabel.setAttribute('x',x+8);parEarthLabel.setAttribute('y',y-5);
+  // Para que se entienda a simple vista, el desplazamiento aparente está amplificado.
+  const shift=34*Math.cos(a+Math.PI/2), sx=480+shift;parNearStar.setAttribute('cx',sx);parArrow.setAttribute('d',`M${480-shift/2} 240 H${480+shift/2}`);
+  setText('parOut',monthName(m));setText('parSkyText',`Posición aparente: ${shift< -3?'a la izquierda':(shift>3?'a la derecha':'cerca del centro')}`);
+}
+function stopPar(){P.playing=false;if(P.raf)cancelAnimationFrame(P.raf);P.raf=null;$('parPlay').textContent='▶ Recorrer el año';}
+function parFrame(ts){if(!P.playing)return;if(!P.last)P.last=ts;const d=ts-P.last;P.last=ts;let v=(Number(parRange.value)||0)+d*.004;if(v>12)v=0;parRange.value=v;updateParallax();P.raf=requestAnimationFrame(parFrame)}
+parRange.addEventListener('input',()=>{stopPar();P.last=0;updateParallax()});$('parPlay').addEventListener('click',()=>{if(P.playing){stopPar();return;}P.playing=true;P.last=0;$('parPlay').textContent='Ⅱ Pausar';P.raf=requestAnimationFrame(parFrame)});$('parJan').addEventListener('click',()=>{stopPar();parRange.value=0;updateParallax()});$('parJul').addEventListener('click',()=>{stopPar();parRange.value=6;updateParallax()});updateParallax();
+
+// ---------- Venus: geometría orbital y fracción iluminada vista desde la Tierra ----------
+const venusRange=$('venusRange'), venusPlay=$('venusPlay'), venusReset=$('venusReset');const V={playing:false,raf:null,last:0};
+function venusShapePath(cx,cy,r,f){
+  f=clamp(f,0,1);const q=Math.abs(2*f-1),side=f>=.5?-1:1;
+  // La cara iluminada queda hacia la derecha; la curva interna forma el terminador.
+  const c1x=cx+side*q*r*1.33,c2x=cx+side*q*r*1.33;
+  return `M ${cx} ${cy-r} A ${r} ${r} 0 0 1 ${cx} ${cy+r} C ${c2x} ${cy+r*.55} ${c1x} ${cy-r*.55} ${cx} ${cy-r} Z`;
+}
+function updateVenus(){
+  const u=(Number(venusRange.value)||0)/1000,t=Math.PI+u*Math.PI*2;
+  const sun={x:190,y:140},e={x:302,y:140},r=67;
+  const v={x:sun.x+r*Math.cos(t),y:sun.y+r*Math.sin(t)};
+  $('venusPlanet').setAttribute('cx',v.x);$('venusPlanet').setAttribute('cy',v.y);$('venusPlanetLabel').setAttribute('x',v.x-14);$('venusPlanetLabel').setAttribute('y',v.y-12);
+  $('venusSunRay').setAttribute('d',`M${sun.x} ${sun.y} L${v.x} ${v.y}`);$('venusSight').setAttribute('d',`M${e.x} ${e.y} L${v.x} ${v.y}`);
+  const vs={x:sun.x-v.x,y:sun.y-v.y},ve={x:e.x-v.x,y:e.y-v.y};const dot=vs.x*ve.x+vs.y*ve.y;const norm=Math.hypot(vs.x,vs.y)*Math.hypot(ve.x,ve.y);const f=clamp((1+dot/(norm||1))/2,0,1);
+  $('venusPhase').setAttribute('d',venusShapePath(485,125,43,f));
+  let name='';if(f<.08)name='Casi nueva';else if(f<.43)name='Creciente fina';else if(f<.57)name='Media fase';else if(f<.93)name='Gibosa';else name='Casi llena';
+  const ang=t%(2*Math.PI);setText('venusPhaseName',name);setText('venusSizeText',(ang<0.62||ang>5.66)?'Más cerca · disco mayor':'Más lejos · disco menor');setText('venusOut',Math.round(u*100)+'%');
+  $('venusPhase').setAttribute('fill','#ffe9a5');
+}
+function stopVenus(){V.playing=false;if(V.raf)cancelAnimationFrame(V.raf);V.raf=null;venusPlay.textContent='▶ Animar la órbita'}
+function venusFrame(ts){if(!V.playing)return;if(!V.last)V.last=ts;let d=ts-V.last;V.last=ts;let val=(Number(venusRange.value)||0)+d*.018;if(val>1000)val=0;venusRange.value=val;updateVenus();V.raf=requestAnimationFrame(venusFrame)}
+venusRange.addEventListener('input',()=>{stopVenus();V.last=0;updateVenus()});venusPlay.addEventListener('click',()=>{if(V.playing){stopVenus();return;}V.playing=true;V.last=0;venusPlay.textContent='Ⅱ Pausar';V.raf=requestAnimationFrame(venusFrame)});venusReset.addEventListener('click',()=>{stopVenus();venusRange.value=0;V.last=0;updateVenus()});updateVenus();
+
+// ---------- Lunas de Júpiter: cambia las posiciones en noches sucesivas ----------
+let jNight=1,jPlaying=false,jRaf=null,jLast=0;const moonIds=['jm1','jm2','jm3','jm4'];const moonRad=[55,83,115,145],moonSpeed=[1.9,1.4,1.0,.72],moonPhase=[.2,2.3,4.1,5.25];
+function updateJupiter(){moonIds.forEach((id,i)=>{const angle=moonPhase[i]+(jNight-1)*moonSpeed[i]*.48;$(id).setAttribute('cx',250+moonRad[i]*Math.cos(angle));$(id).setAttribute('cy',104+moonRad[i]*.34*Math.sin(angle));});setText('jupiterOut',`Noche ${jNight}`)}
+function stopJupiter(){jPlaying=false;if(jRaf)cancelAnimationFrame(jRaf);jRaf=null;$('jupiterPlay').textContent='▶ Animar'}
+function jFrame(ts){if(!jPlaying)return;if(!jLast)jLast=ts;if(ts-jLast>700){jNight++;if(jNight>14)jNight=1;jLast=ts;updateJupiter()}jRaf=requestAnimationFrame(jFrame)}
+$('jupiterStep').addEventListener('click',()=>{stopJupiter();jNight++;if(jNight>14)jNight=1;updateJupiter()});$('jupiterPlay').addEventListener('click',()=>{if(jPlaying){stopJupiter();return;}jPlaying=true;jLast=0;$('jupiterPlay').textContent='Ⅱ Pausar';jRaf=requestAnimationFrame(jFrame)});updateJupiter();
+
+// Si la persona prefiere movimiento reducido, dejamos los simuladores pausados y controlados manualmente.
+if(reducedMotion){/* La animación solo empieza si el usuario la solicita expresamente. */}
+})();
+</script>
+</body>
+</html>

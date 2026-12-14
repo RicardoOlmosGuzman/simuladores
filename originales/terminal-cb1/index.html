@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Terminal CB1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F5; --ink:#141A2A; --muted:#566079; --line:#C9D0DD; --chip:#FFFFFF;
+  --chip-on:#141A2A; --chip-on-ink:#FFFFFF; --focus:#3B5BDB;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#131828; --ink:#E8ECF4; --muted:#9AA3BC; --line:#2A3247; --chip:#1B2135;
+    --chip-on:#FFD87A; --chip-on-ink:#131828; --focus:#FFD87A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#131828; --ink:#E8ECF4; --muted:#9AA3BC; --line:#2A3247; --chip:#1B2135;
+  --chip-on:#FFD87A; --chip-on-ink:#131828; --focus:#FFD87A; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;}
+main{max-width:1120px;margin:0 auto;padding:24px 20px 44px;}
+h1{font-size:clamp(26px,3.6vw,36px);font-weight:600;letter-spacing:-0.015em;margin:0 0 6px;line-height:1.1;}
+.lede{color:var(--muted);margin:0 0 18px;max-width:64ch;line-height:1.5;font-size:16px;}
+
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#0E1220;border-radius:14px;overflow:hidden;}
+@media (max-width:700px) and (orientation:portrait){ .stage{aspect-ratio:9/15;max-height:74vh;} }
+canvas{display:block;width:100%;height:100%;}
+
+.hud{position:absolute;top:12px;color:#AEB7CE;font-size:clamp(11px,1.45vw,14px);line-height:1.45;pointer-events:none;}
+.hud-l{left:16px;}
+.hud-r{right:16px;text-align:right;transition:opacity .5s;}
+#sceneName{font-weight:600;color:#E8ECF4;}
+#dayLbl.ola{color:#E0479E;} #dayLbl.semana{color:#9BE564;}
+.hud-r b{color:#E8ECF4;font-weight:600;font-variant-numeric:tabular-nums;}
+.card{position:absolute;inset:0;display:grid;place-items:center;padding:0 6%;text-align:center;font-size:clamp(28px,5.6vw,66px);font-weight:600;letter-spacing:-0.02em;color:#F2F4FA;opacity:0;transition:opacity .7s;pointer-events:none;text-shadow:0 2px 28px #0E1220,0 0 8px #0E1220;}
+.caption{position:absolute;left:50%;bottom:4.5%;transform:translateX(-50%);width:min(90%,46ch);text-align:center;color:#EEF1F8;font-size:clamp(13px,1.95vw,20px);line-height:1.35;background:rgba(14,18,32,.78);padding:.45em .9em;border-radius:8px;opacity:0;transition:opacity .45s;pointer-events:none;}
+.show{opacity:1;}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px;}
+button:hover{border-color:var(--muted);}
+button:focus-visible,.progress:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+#play{background:var(--chip-on);color:var(--chip-on-ink);border-color:transparent;font-weight:600;min-width:120px;}
+.scenes{display:flex;flex-wrap:wrap;gap:6px;}
+.scenes button[aria-current="true"]{border-color:var(--ink);font-weight:600;}
+.spacer{flex:1 1 auto;}
+
+.progress{position:relative;height:30px;margin-top:10px;cursor:pointer;touch-action:none;}
+.track{position:absolute;left:0;right:0;top:13px;height:4px;background:var(--line);border-radius:2px;}
+.fill{position:absolute;left:0;top:13px;height:4px;background:var(--ink);border-radius:2px;width:0;}
+.tick{position:absolute;top:8px;width:2px;height:14px;background:var(--muted);opacity:.55;border-radius:1px;}
+
+.legend{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 22px;color:var(--muted);font-size:14px;line-height:1.4;}
+.legend li{display:flex;align-items:baseline;gap:10px;}
+.sw{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c);transform:translateY(1px);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent);}
+.note{color:var(--muted);font-size:13.5px;line-height:1.5;max-width:70ch;margin:16px 0 0;}
+</style>
+</head>
+<body>
+<main>
+  <h1>Terminal CB1</h1>
+  <p class="lede">Cómo el consumo crónico de cannabis reduce los receptores CB1, contado como un aeropuerto que cierra sus controles para no colapsar.</p>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <div class="hud hud-l"><div id="sceneName"></div><div id="dayLbl"></div></div>
+    <div class="hud hud-r" id="counters"><div><b id="cin">0</b> entran por minuto</div><div><b id="cout">0</b> embarcan por minuto</div></div>
+    <div class="card" id="card"></div>
+    <div class="caption" id="caption" aria-live="polite"></div>
+  </div>
+
+  <div class="controls">
+    <button id="play" type="button">Reproducir</button>
+    <button id="restart" type="button">Reiniciar</button>
+    <div class="scenes" id="scenes" role="group" aria-label="Escenas"></div>
+    <span class="spacer"></span>
+    <button id="sound" type="button" aria-pressed="false">Sonido apagado</button>
+  </div>
+  <div class="progress" id="progress" role="slider" tabindex="0" aria-label="Línea de tiempo" aria-valuemin="0" aria-valuemax="175" aria-valuenow="0">
+    <div class="track"></div><div class="fill" id="fill"></div>
+  </div>
+
+  <ul class="legend">
+    <li><span class="sw" style="--c:#FFB547"></span>Ámbar: señales propias (endocannabinoides)</li>
+    <li><span class="sw" style="--c:#E0479E"></span>Magenta: la ola del consumo (THC)</li>
+    <li><span class="sw" style="--c:#9BE564"></span>Verde: filtro operativo (receptor CB1)</li>
+    <li><span class="sw" style="--c:#FFD87A"></span>Dorado: puerta de embarque; su brillo es el bienestar</li>
+  </ul>
+  <p class="note">Cada punto sigue las mismas reglas en todas las escenas: solo se espera en la sala, y lo que cruza un filtro llega a la puerta sin detenerse. El THC que espera demasiado se disipa, como ocurre cuando se degrada. La reducción de filtros está exagerada con fines didácticos: en humanos la baja medida es cercana a un 20&nbsp;%.</p>
+</main>
+
+<script>
+(() => {
+'use strict';
+// ---------- Mundo ----------
+const L = 1600, W = 900;
+const COL = { night:'#0E1220', floor:'#151B2B', grid:'#1D2537', wall:'#2E3852', amber:'#FFB547', mag:'#E0479E', lime:'#9BE564', closed:'#3A4255', label:'#8C97B3' };
+const GOLD = [255,216,122], CORAL = [255,90,78];
+const FV = [190,294,398,502,606,710];
+const FU0 = 868, FU1 = 898, FUC = 883, MOUTH = 852;
+const MERGE = [1100,450];
+const GU = 1420, GV = 450, GR = 54, GATE_IN = GU - GR;
+const G_CAP = 2.6, NORMAL = 1.6, AMBER_RATE = 1.6, BURST_RATE = 25;
+const SVC = { a:2.5, m:0.8 };
+const MAG_LIFE = 20, BRIDGE_SPEED = 340;
+const END = 175, FF = 148;
+
+const SCENES = [
+  { t:0,   name:'Apertura' },
+  { t:15,  name:'Rutina' },
+  { t:45,  name:'La ola' },
+  { t:75,  name:'Clausura' },
+  { t:100, name:'Silencio' },
+  { t:112, name:'Cuello de botella' },
+  { t:147, name:'Reapertura' }
+];
+const BURSTS = [[46,5,'Día 1'],[57,5,'Día 14'],[67,5,'Día 60'],[79,4,'Día 61'],[87,4,'Día 62']];
+const CLOSE = [[77,0],[80,5],[83,1],[86,4],[89,3]];
+const OPEN = [[149,3],[151.5,1],[154,4],[156.5,0],[159,5]];
+const CAPS = [
+  [1,7,'En tu cerebro hay un aeropuerto que funciona todo el día.'],
+  [10.5,14.8,'Bajo el piso: una membrana neuronal con sus receptores CB1.'],
+  [16,24,'Las señales propias llegan de a poco y pasan los controles.'],
+  [25,34,'Lo que cruza un filtro va directo a la puerta: ahí no se puede esperar.'],
+  [35,44,'Nada se acumula. La puerta brilla estable.'],
+  [46,55.5,'El consumo trae una ola que el aeropuerto no fue diseñado para recibir.'],
+  [57,66,'Los seis filtros dejan pasar más de lo que la puerta resiste.'],
+  [67,74,'Y la ola vuelve todos los días.'],
+  [81,88,'Para no colapsar, el cerebro cierra controles.'],
+  [89,98,'Funciona: con un solo filtro, la puerta se salva.'],
+  [101,111,'La ola se va. Quedan cinco huecos en el piso.'],
+  [113,123,'Las señales de siempre vuelven, al mismo ritmo de antes.'],
+  [130,138,'Pero ya no hay por dónde pasar. La fila crece en la sala.'],
+  [139,146.5,'Entra lo mismo que antes. A la puerta casi no llega nada.'],
+  [149,159,'Con tiempo sin consumo, los controles vuelven a abrir.'],
+  [160,174.5,'La fila se disuelve y la puerta recupera su brillo.']
+];
+const CARDS = [[2,7,'Terminal CB1'],[76,80.5,'Regulación a la baja'],[124.5,129.5,'Abstinencia']];
+const CAMK = [
+  [0,300,450,2.4],[10,800,450,1],[76,800,450,1],[78.5,860,450,1.55],[91,860,450,1.55],[95,800,450,1],
+  [124,800,450,1],[127,640,450,1.3],[140,640,450,1.3],[144,800,450,1]
+];
+
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+// Grietas alrededor de la puerta (fijas)
+const cracks = [];
+(() => {
+  const r = mulberry32(99);
+  for (let k = 0; k < 14; k++) {
+    const ang = -2.1 + r() * 4.2;
+    let u = GU + Math.cos(ang) * (GR + 14), v = GV + Math.sin(ang) * (GR + 14), a = ang;
+    const pts = [[u, v]];
+    for (let s = 0; s < 6; s++) { a += (r() - 0.5) * 0.9; const len = 10 + r() * 16; u += Math.cos(a) * len; v += Math.sin(a) * len; pts.push([u, v]); }
+    cracks.push(pts);
+  }
+})();
+
+// ---------- Estado y simulación ----------
+// En la sala, cada punto es un grano que no puede superponerse a otro.
+// Se mueve solo si tiene espacio libre; si está bloqueado, se queda quieto.
+const RAD = 12;                       // distancia mínima entre centros
+const VMAX = 190;                     // velocidad de caminata
+const HU0 = 78, HU1 = 856, HV0 = 108, HV1 = 792;
+const CELL = 12, GX = Math.ceil((HU1 - HU0) / CELL) + 2, GY = Math.ceil((HV1 - HV0) / CELL) + 2;
+const head = new Int32Array(GX * GY);
+let nextIdx = new Int32Array(4096);
+
+let S, rng, silent = false;
+
+function reset(){
+  rng = mulberry32(7);
+  S = { t:0, parts:[], F:FV.map((v,i)=>({ i, v, state:'open', anim:0, load:0, busy:null, flash:0 })),
+        rr:0, accA:0, accM:0, door:0, id:0, inE:0, outE:0, gE:0, stress:0, pulse:0,
+        closed:new Set(), opened:new Set(), lastTick:-1 };
+}
+
+function setF(p, f){ if (p.f) p.f.load--; p.f = f; if (f) f.load++; }
+
+// Llegadas nuevas: se reparten entre los filtros abiertos (el menos cargado).
+function assignBalanced(p){
+  let best = null, bl = Infinity;
+  for (let k = 0; k < 6; k++) {
+    const f = S.F[(S.rr + k) % 6];
+    if (f.state !== 'open') continue;
+    if (f.load < bl) { bl = f.load; best = f; }
+  }
+  S.rr = (best.i + 1) % 6;
+  setF(p, best);
+}
+// Los que ya esperan: van al filtro abierto más cercano (el menor desplazamiento posible).
+function assignNearest(p){
+  let best = null, bd = Infinity;
+  for (const f of S.F) {
+    if (f.state !== 'open') continue;
+    const d = Math.abs(p.v - f.v) + Math.abs(p.u - MOUTH) * 0.2;
+    if (d < bd) { bd = d; best = f; }
+  }
+  setF(p, best);
+}
+
+function spawn(type){
+  const doors = [250,450,650];
+  const dv = type === 'a' ? doors[S.door++ % 3] : doors[Math.floor(rng() * 3)];
+  const v = dv + (rng() - 0.5) * 60;
+  const p = { id:S.id++, type, u:HU0 + 2 + rng() * 6, v, pu:0, pv:0, vx:120, vy:0, state:'hall', age:0, f:null, alpha:0, rest:false };
+  p.pu = p.u; p.pv = p.v;
+  S.parts.push(p);
+  assignBalanced(p);
+  S.inE += 1/6;
+}
+
+function closeFilter(i){
+  const f = S.F[i];
+  f.state = 'closing';
+  for (const p of S.parts) if (p.state === 'hall' && p.f === f) assignNearest(p);
+  sfx.thump();
+}
+function openFilter(i){ S.F[i].state = 'opening'; sfx.open(); }
+// Al reabrir: la multitud se reparte hacia los filtros cercanos, como agua que encuentra salidas nuevas.
+// Los que están junto al muro conservan su filtro más cercano; los de atrás se desbordan hacia los demás.
+function rebalance(){
+  const open = S.F.filter(f => f.state === 'open');
+  const waiting = S.parts.filter(p => p.state === 'hall');
+  waiting.forEach(p => setF(p, null));
+  const cap = Math.ceil(waiting.length / open.length) + 1;
+  waiting.sort((a, b) => Math.abs(a.u - MOUTH) - Math.abs(b.u - MOUTH));
+  for (const p of waiting) {
+    const cands = open.slice().sort((f, g) => Math.abs(p.v - f.v) - Math.abs(p.v - g.v));
+    setF(p, cands.find(f => f.load < cap) || cands[0]);
+  }
+}
+
+function clampHall(p){
+  if (p.u < HU0) p.u = HU0; else if (p.u > HU1) p.u = HU1;
+  if (p.v < HV0) p.v = HV0; else if (p.v > HV1) p.v = HV1;
+}
+
+function hallStep(H, dt){
+  const n = H.length;
+  if (!n) return;
+  if (nextIdx.length < n) nextIdx = new Int32Array(n * 2);
+  // 1. Cada punto propone un pequeño avance hacia la boca de su filtro.
+  for (const p of H) {
+    const dx = MOUTH - p.u, dy = p.f.v - p.v, d = Math.hypot(dx, dy);
+    let tx = 0, ty = 0;
+    if (d > 1.5) { const vmax = Math.min(VMAX, 20 + d * 1.4); tx = dx / d * vmax; ty = dy / d * vmax; }
+    const k = Math.min(1, dt * 3);
+    p.vx += (tx - p.vx) * k; p.vy += (ty - p.vy) * k;
+    p.ox = p.u; p.oy = p.v;
+    p.u += p.vx * dt; p.v += p.vy * dt;
+    p.pd = Math.hypot(p.vx, p.vy) * dt;
+    p.w = p.rest ? 0 : 1;             // los que reposan no se dejan empujar: el que llega se acomoda
+    clampHall(p);
+  }
+  // 2. Nadie se superpone: se separan los pares que quedaron demasiado cerca.
+  const R2 = RAD * RAD;
+  for (let it = 0; it < 3; it++) {
+    head.fill(-1);
+    for (let i = 0; i < n; i++) {
+      const p = H[i];
+      p.ci = Math.floor((p.u - HU0) / CELL); p.cj = Math.floor((p.v - HV0) / CELL);
+      const c = p.cj * GX + p.ci;
+      nextIdx[i] = head[c]; head[c] = i;
+    }
+    for (let i = 0; i < n; i++) {
+      const p = H[i];
+      for (let gy = p.cj - 1; gy <= p.cj + 1; gy++) {
+        if (gy < 0 || gy >= GY) continue;
+        for (let gx = p.ci - 1; gx <= p.ci + 1; gx++) {
+          if (gx < 0 || gx >= GX) continue;
+          for (let j = head[gy * GX + gx]; j !== -1; j = nextIdx[j]) {
+            if (j <= i) continue;
+            const q = H[j];
+            const dx = q.u - p.u, dy = q.v - p.v, d2 = dx * dx + dy * dy;
+            if (d2 >= R2) continue;
+            let d = Math.sqrt(d2), nx, ny;
+            if (d < 1e-4) { const a = (p.id * 2.39996) % 6.2832; nx = Math.cos(a); ny = Math.sin(a); d = 0; }
+            else { nx = dx / d; ny = dy / d; }
+            const ov = Math.min(RAD - d, 3), ws = p.w + q.w, a = ws ? ov * p.w / ws : ov / 2, b = ws ? ov * q.w / ws : ov / 2;
+            p.u -= nx * a; p.v -= ny * a; q.u += nx * b; q.v += ny * b;
+          }
+        }
+      }
+    }
+    for (const p of H) clampHall(p);
+  }
+  // 3. Si el punto apenas logró moverse, no se mueve: se queda quieto en su lugar.
+  for (const p of H) {
+    const mx = p.u - p.ox, my = p.v - p.oy, m = Math.hypot(mx, my);
+    const along = p.pd > 0 ? (mx * p.vx + my * p.vy) * dt / (p.pd * p.pd) : 0; // fracción del avance deseado que sí ocurrió
+    if (along < 0.7 || m < 0.02) { p.u = p.ox; p.v = p.oy; p.vx = 0; p.vy = 0; p.rest = true; continue; }
+    // Un empujón nunca se convierte en impulso: la velocidad no supera la de caminar.
+    let ux = mx, uy = my;
+    const lim = VMAX * dt;
+    if (m > lim) { ux = mx / m * lim; uy = my / m * lim; p.u = p.ox + ux; p.v = p.oy + uy; }
+    p.vx = ux / dt; p.vy = uy / dt; p.rest = Math.min(m, lim) / dt < 15;
+  }
+}
+
+function update(dt){
+  S.t += dt;
+  const t = S.t, sd = dt * (t >= FF ? 4 : 1);
+
+  for (const [tc,i] of CLOSE) if (t >= tc && !S.closed.has(i)) { S.closed.add(i); closeFilter(i); }
+  for (const [to,i] of OPEN) if (t >= to && !S.opened.has(i)) { S.opened.add(i); openFilter(i); }
+
+  if ((t >= 2 && t < 100) || (t >= 112 && t < END)) {
+    S.accA += sd * AMBER_RATE;
+    while (S.accA >= 1) { S.accA -= 1; spawn('a'); }
+  }
+  for (const b of BURSTS) if (t >= b[0] && t < b[0] + b[1]) {
+    S.accM += sd * BURST_RATE;
+    while (S.accM >= 1) { S.accM -= 1; spawn('m'); }
+  }
+
+  for (const f of S.F) {
+    f.flash = Math.max(0, f.flash - sd * 3);
+    if (f.state === 'closing') { f.anim = Math.min(1, f.anim + sd / 1.6); if (f.anim >= 1 && !f.busy) f.state = 'closed'; }
+    else if (f.state === 'opening') { f.anim = Math.max(0, f.anim - sd / 1.6); if (f.anim <= 0) { f.state = 'open'; rebalance(); } }
+  }
+
+  const H = [];
+  for (const p of S.parts) {
+    p.pu = p.u; p.pv = p.v; p.age += sd;
+    if (p.state !== 'hall') continue;
+    if (p.type === 'm' && p.age > MAG_LIFE) { setF(p, null); p.state = 'fade'; continue; }
+    p.alpha = Math.min(1, p.alpha + sd * 4);
+    H.push(p);
+  }
+
+  // Cada filtro libre toma al punto que está en su boca.
+  for (const f of S.F) {
+    if (f.state !== 'open' || f.busy) continue;
+    let best = null, bd = 15 * 15;
+    for (const p of H) {
+      if (p.state !== 'hall') continue;
+      const dx = MOUTH - p.u, dy = f.v - p.v, d2 = dx * dx + dy * dy;
+      if (d2 < bd) { bd = d2; best = p; }
+    }
+    if (best) { setF(best, null); best.f = f; f.busy = best; best.state = 'scan'; best.st = 0; best.dur = SVC[best.type]; }
+  }
+
+  const H2 = H.filter(p => p.state === 'hall');
+  const steps = Math.max(1, Math.ceil(sd / (1/60)));
+  for (let s = 0; s < steps; s++) hallStep(H2, sd / steps);
+
+  const alive = [];
+  for (const p of S.parts) {
+    if (p.state === 'scan') {
+      const f = p.f, e = Math.min(1, sd * 8);
+      p.u += (FUC - p.u) * e; p.v += (f.v - p.v) * e; p.st += sd;
+      if (p.st >= p.dur) {
+        f.busy = null; f.flash = 1; p.state = 'bridge'; p.s = 0;
+        p.su = FU1 + 2; p.sv = f.v;
+        p.len1 = Math.hypot(MERGE[0] - p.su, MERGE[1] - p.sv);
+        p.len = p.len1 + (GATE_IN - MERGE[0]);
+        sfx.pass(p.type, f.i);
+      }
+    } else if (p.state === 'bridge') {
+      p.s += BRIDGE_SPEED * sd;
+      if (p.s >= p.len) { p.state = 'board'; p.bt = 0; p.u = GATE_IN; p.v = GV; S.outE += 1/6; S.gE += 1/3; S.pulse = 1; }
+      else if (p.s < p.len1) { const k = p.s / p.len1; p.u = p.su + (MERGE[0] - p.su) * k; p.v = p.sv + (MERGE[1] - p.sv) * k; }
+      else { p.u = MERGE[0] + (p.s - p.len1); p.v = GV; }
+    } else if (p.state === 'board') {
+      p.bt += sd; p.u = GATE_IN + (GU - GATE_IN) * Math.min(1, p.bt / 0.3); p.alpha = Math.max(0, 1 - p.bt / 0.3);
+      if (p.bt >= 0.3) continue;
+    } else if (p.state === 'fade') {
+      p.alpha -= sd * 1.2;
+      if (p.alpha <= 0) continue;
+    }
+    alive.push(p);
+  }
+  S.parts = alive;
+
+  const d6 = Math.exp(-sd / 6), d3 = Math.exp(-sd / 3);
+  S.inE *= d6; S.outE *= d6; S.gE *= d3;
+  const ratio = S.gE / G_CAP;
+  if (ratio > 1) S.stress = Math.min(1, S.stress + (ratio - 1) * 0.05 * sd);
+  else S.stress = Math.max(0, S.stress - 0.025 * sd);
+  S.pulse = Math.max(0, S.pulse - sd * 2.5);
+
+  if (t >= 113 && t < 147) { const k = Math.floor(t); if (k !== S.lastTick) { S.lastTick = k; sfx.tick(); } }
+}
+
+function seek(target){
+  reset(); silent = true;
+  const step = 1/20;
+  while (S.t < target - 1e-6) update(Math.min(step, target - S.t));
+  silent = false;
+}
+
+// ---------- Sonido ----------
+const SND = { ctx:null, on:false, master:null, chord:null, dist:null, noise:null, lastM:0 };
+function initSound(){
+  const A = window.AudioContext || window.webkitAudioContext;
+  if (!A) return false;
+  const c = new A(); SND.ctx = c;
+  const m = c.createGain(); m.gain.value = 0.7; m.connect(c.destination); SND.master = m;
+  const hum = c.createOscillator(); hum.frequency.value = 55; const hg = c.createGain(); hg.gain.value = 0.025; hum.connect(hg); hg.connect(m); hum.start();
+  const cg = c.createGain(); cg.gain.value = 0; cg.connect(m); SND.chord = cg;
+  const ws = c.createWaveShaper(); const curve = new Float32Array(1024);
+  for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; curve[i] = Math.tanh(x * 6); }
+  ws.curve = curve;
+  const dg = c.createGain(); dg.gain.value = 0; ws.connect(dg); dg.connect(m); SND.dist = dg;
+  [261.63,329.63,392,523.25].forEach(f => {
+    const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+    const g = c.createGain(); g.gain.value = 0.25; o.connect(g); g.connect(cg); g.connect(ws); o.start();
+  });
+  const nb = c.createBuffer(1, Math.floor(c.sampleRate * 0.5), c.sampleRate);
+  const ch = nb.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  SND.noise = nb;
+  return true;
+}
+const audible = () => SND.on && SND.ctx && !silent && playing;
+function env(g, now, peak, dur){ g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(peak, now + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, now + dur); }
+const sfx = {
+  pass(type, i){
+    if (!audible()) return;
+    const c = SND.ctx, now = c.currentTime;
+    if (type === 'a') {
+      const f = [523.25,587.33,659.25,783.99,880,1046.5].at(i);
+      const g = c.createGain(); g.connect(SND.master); env(g, now, 0.14, 0.45);
+      const o1 = c.createOscillator(); o1.frequency.value = f; o1.connect(g);
+      const g2 = c.createGain(); g2.gain.value = 0.15; g2.connect(g);
+      const o2 = c.createOscillator(); o2.frequency.value = f * 4; o2.connect(g2);
+      o1.start(now); o2.start(now); o1.stop(now + 0.5); o2.stop(now + 0.5);
+    } else {
+      if (now - SND.lastM < 0.04) return; SND.lastM = now;
+      const src = c.createBufferSource(); src.buffer = SND.noise;
+      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 3;
+      const g = c.createGain(); env(g, now, 0.07, 0.07);
+      src.connect(bp); bp.connect(g); g.connect(SND.master); src.start(now); src.stop(now + 0.1);
+    }
+  },
+  thump(){
+    if (!audible()) return;
+    const c = SND.ctx, now = c.currentTime;
+    const o = c.createOscillator(); o.frequency.setValueAtTime(80, now); o.frequency.exponentialRampToValueAtTime(36, now + 0.5);
+    const g = c.createGain(); env(g, now, 0.55, 0.8); o.connect(g); g.connect(SND.master); o.start(now); o.stop(now + 0.85);
+    const src = c.createBufferSource(); src.buffer = SND.noise;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500;
+    const g2 = c.createGain(); env(g2, now, 0.25, 0.35); src.connect(lp); lp.connect(g2); g2.connect(SND.master); src.start(now); src.stop(now + 0.4);
+  },
+  open(){
+    if (!audible()) return;
+    const c = SND.ctx, now = c.currentTime;
+    const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(392, now); o.frequency.exponentialRampToValueAtTime(784, now + 0.25);
+    const g = c.createGain(); env(g, now, 0.1, 0.7); o.connect(g); g.connect(SND.master); o.start(now); o.stop(now + 0.75);
+  },
+  tick(){
+    if (!audible()) return;
+    const c = SND.ctx, now = c.currentTime;
+    const o = c.createOscillator(); o.type = 'square'; o.frequency.value = 1800;
+    const g = c.createGain(); env(g, now, 0.025, 0.035); o.connect(g); g.connect(SND.master); o.start(now); o.stop(now + 0.05);
+  }
+};
+
+// ---------- Dibujo ----------
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const rgba = (c, a) => `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const mixc = (a, b, k) => [a[0] + (b[0]-a[0])*k, a[1] + (b[1]-a[1])*k, a[2] + (b[2]-a[2])*k];
+
+function cam(t){
+  const K = CAMK;
+  if (t <= K[0][0]) return K[0];
+  for (let i = 0; i < K.length - 1; i++) {
+    const a = K[i], b = K[i+1];
+    if (t <= b[0]) { let x = (t - a[0]) / (b[0] - a[0]); x = x*x*(3 - 2*x); return [t, a[1]+(b[1]-a[1])*x, a[2]+(b[2]-a[2])*x, a[3]+(b[3]-a[3])*x]; }
+  }
+  return K[K.length - 1];
+}
+
+function gridRect(u0, v0, u1, v1, step){
+  ctx.fillStyle = COL.floor; ctx.fillRect(u0, v0, u1 - u0, v1 - v0);
+  ctx.strokeStyle = COL.grid; ctx.lineWidth = 1; ctx.beginPath();
+  for (let u = u0 + step; u < u1; u += step) { ctx.moveTo(u, v0); ctx.lineTo(u, v1); }
+  for (let v = v0 + step; v < v1; v += step) { ctx.moveTo(u0, v); ctx.lineTo(u1, v); }
+  ctx.stroke();
+}
+
+function render(){
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cw = Math.max(1, Math.round(cv.clientWidth * dpr)), ch = Math.max(1, Math.round(cv.clientHeight * dpr));
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+  const portrait = ch > cw * 1.05;
+  const LW = portrait ? W : L, LH = portrait ? L : W;
+  const s = Math.min(cw / LW, ch / LH) * 0.96;
+  const c = cam(S.t), z = portrait ? 1 + (c[3] - 1) * 0.45 : c[3], k = s * z;
+  const cu = portrait ? 800 + (c[1] - 800) * 0.45 : c[1], cv2 = portrait ? 450 + (c[2] - 450) * 0.45 : c[2];
+  const Xc = portrait ? cv2 : cu, Yc = portrait ? L - cu : cv2;
+  const t = S.t;
+
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = COL.night; ctx.fillRect(0, 0, cw, ch);
+  ctx.setTransform(k, 0, 0, k, cw/2 - k*Xc, ch/2 - k*Yc);
+  if (portrait) ctx.transform(0, -1, 1, 0, 0, L);
+
+  // Piso de la sala y plataforma de la puerta
+  gridRect(70, 100, 868, 800, 40);
+  gridRect(1320, 300, 1590, 600, 40);
+
+  // Muros de la sala con tres entradas
+  ctx.strokeStyle = COL.wall; ctx.lineWidth = 4; ctx.lineCap = 'square';
+  ctx.beginPath();
+  ctx.moveTo(868,100); ctx.lineTo(70,100); ctx.lineTo(70,205);
+  ctx.moveTo(70,295); ctx.lineTo(70,405);
+  ctx.moveTo(70,495); ctx.lineTo(70,605);
+  ctx.moveTo(70,695); ctx.lineTo(70,800); ctx.lineTo(868,800);
+  ctx.stroke();
+  ctx.strokeStyle = COL.label; ctx.globalAlpha = 0.45; ctx.lineWidth = 2;
+  for (const v of [250,450,650]) { ctx.beginPath(); ctx.moveTo(34, v-8); ctx.lineTo(44, v); ctx.lineTo(34, v+8); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+
+  // Columna de filtros (muro con seis aberturas)
+  ctx.fillStyle = COL.wall;
+  let prev = 100;
+  for (const v of FV) { ctx.fillRect(FU0, prev, 30, (v - 22) - prev); prev = v + 22; }
+  ctx.fillRect(FU0, prev, 30, 800 - prev);
+
+  // Pasarelas sobre el vacío
+  ctx.lineCap = 'round';
+  for (const f of S.F) {
+    const shut = f.anim > 0.6;
+    ctx.strokeStyle = shut ? '#1A2031' : '#2B354D'; ctx.lineWidth = 3;
+    ctx.setLineDash(shut ? [6,8] : []);
+    ctx.beginPath(); ctx.moveTo(FU1, f.v); ctx.lineTo(MERGE[0], MERGE[1]); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.strokeStyle = '#2B354D'; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(MERGE[0], MERGE[1]); ctx.lineTo(GATE_IN, GV); ctx.stroke();
+
+  // Filtros
+  for (const f of S.F) {
+    const a = f.anim, y0 = f.v - 22;
+    if (a < 1) {
+      ctx.globalAlpha = (1 - a) * (0.10 + 0.35 * f.flash);
+      ctx.fillStyle = COL.lime; ctx.fillRect(FU0 - 6, y0 - 4, 42, 52);
+      ctx.globalAlpha = 1 - a;
+      ctx.fillRect(FU0, y0, 30, 4); ctx.fillRect(FU0, y0 + 40, 30, 4);
+      if (f.busy) { const pr = Math.min(1, f.busy.st / f.busy.dur); ctx.fillRect(FU0 + 2, y0 + 4 + 35 * pr, 26, 2); }
+      ctx.globalAlpha = 1;
+    }
+    if (a > 0) {
+      const sh = Math.min(1, a / 0.6);
+      ctx.fillStyle = COL.closed; ctx.fillRect(FU0, y0, 30, 44 * sh);
+      if (a > 0.6) {
+        const hk = (a - 0.6) / 0.4;
+        ctx.fillStyle = `rgba(5,7,14,${hk})`; ctx.fillRect(FU0 + 3, y0 + 3, 24, 38);
+        ctx.setLineDash([4,4]); ctx.strokeStyle = COL.closed; ctx.lineWidth = 2; ctx.strokeRect(FU0 + 1, y0 + 1, 28, 42); ctx.setLineDash([]);
+      }
+    }
+  }
+
+  // Puerta de embarque
+  const h = S.gE / NORMAL, ratio = S.gE / G_CAP;
+  const over = Math.max(0, Math.min(1, (ratio - 1) / 1.2));
+  const hv = Math.pow(Math.min(h, 1.6), 1.3);
+  const col = mixc(GOLD, CORAL, over);
+  const R = GR + 30 + 100 * Math.min(hv, 1.5);
+  const grd = ctx.createRadialGradient(GU, GV, GR * 0.6, GU, GV, R);
+  grd.addColorStop(0, rgba(col, 0.55 * Math.min(hv, 1.2)));
+  grd.addColorStop(1, rgba(col, 0));
+  ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(GU, GV, R, 0, Math.PI * 2); ctx.fill();
+
+  if (S.stress > 0.01) {
+    const n = Math.ceil(S.stress * cracks.length);
+    ctx.strokeStyle = rgba(CORAL, 0.3 + 0.6 * S.stress); ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    for (let i = 0; i < n; i++) { const pts = cracks.at(i); ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let j = 1; j < pts.length; j++) ctx.lineTo(pts.at(j)[0], pts.at(j)[1]); ctx.stroke(); }
+  }
+  ctx.fillStyle = '#0B0F1C'; ctx.beginPath(); ctx.arc(GU, GV, GR - 2, 0, Math.PI * 2); ctx.fill();
+  const inner = ctx.createRadialGradient(GU, GV, 0, GU, GV, GR);
+  inner.addColorStop(0, rgba(col, 0.5 * Math.min(1, hv))); inner.addColorStop(1, rgba(col, 0));
+  ctx.fillStyle = inner; ctx.beginPath(); ctx.arc(GU, GV, GR - 2, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = rgba(col, 0.3 + 0.7 * Math.min(1, hv)); ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(GU, GV, GR, 0, Math.PI * 2); ctx.stroke();
+  if (S.pulse > 0) {
+    ctx.strokeStyle = rgba(col, 0.6 * S.pulse); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(GU, GV, GR + 4 + 22 * (1 - S.pulse), 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // Pasajeros
+  ctx.globalCompositeOperation = 'lighter';
+  for (const p of S.parts) {
+    const c2 = p.type === 'a' ? COL.amber : COL.mag, a = Math.max(0, p.alpha);
+    ctx.fillStyle = c2;
+    ctx.globalAlpha = 0.16 * a; ctx.beginPath(); ctx.arc(p.u, p.v, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(p.u, p.v, p.state === 'scan' ? 4.4 : 3.6, 0, Math.PI * 2); ctx.fill();
+    const du = p.u - p.pu, dv = p.v - p.pv;
+    if (du*du + dv*dv > 1) {
+      ctx.globalAlpha = 0.35 * a; ctx.strokeStyle = c2; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(p.u - du * 2.2, p.v - dv * 2.2); ctx.lineTo(p.u, p.v); ctx.stroke();
+    }
+  }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+
+  // Escáner: revela la membrana bajo el piso
+  if (t > 10.5 && t < 14.5) {
+    const us = -150 + 1900 * (t - 10.5) / 4;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(us - 110, 80, 220, 740); ctx.clip();
+    ctx.fillStyle = 'rgba(8,11,22,0.9)'; ctx.fillRect(us - 110, 80, 220, 740);
+    ctx.strokeStyle = '#3F4B70'; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (let v = 104; v < 800; v += 10) { ctx.moveTo(FU0, v); ctx.lineTo(FU0 + 11, v); ctx.moveTo(FU1, v); ctx.lineTo(FU1 - 11, v); }
+    ctx.stroke();
+    ctx.fillStyle = '#7383B3';
+    for (let v = 104; v < 800; v += 10) { ctx.beginPath(); ctx.arc(FU0 - 2, v, 3.6, 0, Math.PI*2); ctx.arc(FU1 + 2, v, 3.6, 0, Math.PI*2); ctx.fill(); }
+    ctx.strokeStyle = COL.lime; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    for (const fv of FV) {
+      ctx.beginPath();
+      for (let j = 0; j <= 7; j++) { const u = j % 2 ? FU1 + 14 : FU0 - 14, v = fv - 26 + j * 7.5; if (j) ctx.lineTo(u, v); else ctx.moveTo(u, v); }
+      ctx.stroke();
+      ctx.fillStyle = COL.amber; ctx.beginPath(); ctx.arc(FU0 - 26, fv - 6, 4, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,216,122,0.75)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(us - 110, 80); ctx.lineTo(us - 110, 820); ctx.moveTo(us + 110, 80); ctx.lineTo(us + 110, 820); ctx.stroke();
+  }
+
+  // Rótulos (en pantalla, nunca rotados)
+  const M = ctx.getTransform();
+  const fs = Math.max(11 * dpr, Math.min(17 * dpr, 22 * k));
+  const label = (u, v, text, t0, align, pu, pv, palign) => {
+    if (portrait) { u = pu; v = pv; align = palign; }
+    const al = Math.max(0, Math.min(1, (t - t0) / 1.5)) * 0.85;
+    if (al <= 0) return;
+    const pt = M.transformPoint(new DOMPoint(u, v));
+    ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+    ctx.globalAlpha = al; ctx.fillStyle = COL.label;
+    ctx.font = `500 ${fs}px 'IBM Plex Sans', system-ui, sans-serif`;
+    ctx.textAlign = align; ctx.textBaseline = 'middle';
+    ctx.fillText(text, pt.x, pt.y);
+    ctx.restore();
+  };
+  label(92, 124, 'Sala de espera', 17, 'left', 450, 115, 'left');
+  label(860, 78, 'Filtros CB1', 21, 'left', 930, 800, 'right');
+  label(1210, 412, 'Pasarela: sin espera', 25, 'center', 1220, 470, 'left');
+  label(GU, 630, 'Puerta de embarque', 29, 'center', 1500, 450, 'center');
+}
+
+// ---------- Interfaz ----------
+const $ = id => document.getElementById(id);
+const el = { scene:$('sceneName'), day:$('dayLbl'), counters:$('counters'), cin:$('cin'), cout:$('cout'), card:$('card'), cap:$('caption'), fill:$('fill'), prog:$('progress'), play:$('play'), sound:$('sound') };
+let playing = false;
+const last = {};
+const setText = (key, node, val) => { if (last[key] !== val) { last[key] = val; node.textContent = val; } };
+
+const sceneBtns = SCENES.map((sc, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = sc.name;
+  b.addEventListener('click', () => { seek(sc.t + 0.01); setPlaying(true); });
+  $('scenes').appendChild(b); return b;
+});
+SCENES.forEach(sc => { if (sc.t > 0) { const tk = document.createElement('div'); tk.className = 'tick'; tk.style.left = `${sc.t / END * 100}%`; el.prog.appendChild(tk); } });
+
+function sceneIndex(t){ let i = 0; SCENES.forEach((sc, k) => { if (t >= sc.t) i = k; }); return i; }
+
+function hud(){
+  const t = S.t, si = sceneIndex(t);
+  setText('scene', el.scene, `${si + 1}. ${SCENES[si].name}`);
+  let dl = '', cls = '';
+  if (t >= FF) { dl = `Semana ${Math.min(4, 1 + Math.floor((t - FF) / 6))} sin consumo`; cls = 'semana'; }
+  else if (t < 100) { for (const b of BURSTS) if (t >= b[0]) { dl = b[2]; cls = 'ola'; } }
+  setText('day', el.day, dl);
+  if (last.dcls !== cls) { last.dcls = cls; el.day.className = cls; }
+  const showC = t > 15;
+  if (last.showC !== showC) { last.showC = showC; el.counters.style.opacity = showC ? 1 : 0; }
+  setText('cin', el.cin, String(Math.round(S.inE * 60)));
+  setText('cout', el.cout, String(Math.round(S.outE * 60)));
+  const cap = CAPS.find(c => t >= c[0] && t < c[1]);
+  if (cap) setText('cap', el.cap, cap[2]);
+  if (last.capOn !== !!cap) { last.capOn = !!cap; el.cap.classList.toggle('show', !!cap); }
+  const card = CARDS.find(c => t >= c[0] && t < c[1]);
+  if (card) setText('card', el.card, card[2]);
+  if (last.cardOn !== !!card) { last.cardOn = !!card; el.card.classList.toggle('show', !!card); }
+  el.fill.style.width = `${Math.min(100, t / END * 100)}%`;
+  const sec = Math.round(t);
+  if (last.sec !== sec) { last.sec = sec; el.prog.setAttribute('aria-valuenow', String(sec)); el.prog.setAttribute('aria-valuetext', `${sec} segundos, ${SCENES[si].name}`); }
+  if (last.si !== si) { last.si = si; sceneBtns.forEach((b, k) => b.setAttribute('aria-current', k === si ? 'true' : 'false')); }
+  const pl = playing ? 'Pausar' : (t >= END ? 'Ver de nuevo' : 'Reproducir');
+  setText('play', el.play, pl);
+}
+
+function setPlaying(v){
+  playing = v;
+  if (SND.ctx) { if (playing && SND.on) SND.ctx.resume(); else SND.ctx.suspend(); }
+}
+
+el.play.addEventListener('click', () => {
+  if (S.t >= END) { seek(0); setPlaying(true); return; }
+  setPlaying(!playing);
+});
+$('restart').addEventListener('click', () => { seek(0); setPlaying(true); });
+el.sound.addEventListener('click', () => {
+  if (!SND.ctx && !initSound()) { el.sound.textContent = 'Sonido no disponible'; return; }
+  SND.on = !SND.on;
+  el.sound.textContent = SND.on ? 'Sonido activado' : 'Sonido apagado';
+  el.sound.setAttribute('aria-pressed', SND.on ? 'true' : 'false');
+  if (SND.on && playing) SND.ctx.resume(); else SND.ctx.suspend();
+});
+const seekFromEvent = e => {
+  const r = el.prog.getBoundingClientRect();
+  const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  seek(x * END);
+};
+el.prog.addEventListener('pointerdown', e => { seekFromEvent(e); });
+el.prog.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') { seek(Math.min(END, S.t + 5)); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { seek(Math.max(0, S.t - 5)); e.preventDefault(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && (e.target === document.body || e.target === cv)) { e.preventDefault(); el.play.click(); }
+});
+
+let lastT = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (playing) {
+    update(dt);
+    if (S.t >= END) setPlaying(false);
+  }
+  if (SND.ctx && SND.on) {
+    const h = S.gE / NORMAL, hv = Math.pow(Math.min(h, 1.6), 1.3);
+    const over = Math.max(0, Math.min(1, (S.gE / G_CAP - 1) / 1.2));
+    const ct = SND.ctx.currentTime;
+    SND.chord.gain.setTargetAtTime(0.06 * Math.min(hv, 1.3), ct, 0.3);
+    SND.dist.gain.setTargetAtTime(0.05 * over, ct, 0.2);
+  }
+  render(); hud();
+  requestAnimationFrame(frame);
+}
+
+const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduce) seek(30); else reset();
+setPlaying(!reduce);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

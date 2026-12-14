@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demostración: Área del Triángulo</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1e1e2f;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #animation-container {
+            width: 800px;
+            height: 450px;
+            background-color: #2a2a40;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        #subtitles {
+            margin-top: 30px;
+            height: 80px;
+            width: 800px;
+            text-align: center;
+            font-size: 1.3rem;
+            line-height: 1.5;
+            color: #e0e0e0;
+            transition: opacity 0.5s;
+        }
+
+        /* Clases de animación */
+        .anim-el {
+            opacity: 0;
+            transition: opacity 1s ease-in-out, transform 1.5s ease-in-out;
+        }
+
+        .visible {
+            opacity: 1 !important;
+        }
+
+        .semi-transparent {
+            opacity: 0.45 !important;
+        }
+
+        .rotated {
+            transform: rotate(-35deg);
+            transform-origin: 400px 275px; /* Centro del triángulo obtusángulo */
+        }
+        
+        .flat {
+            transform: rotate(0deg);
+            transform-origin: 400px 275px;
+        }
+
+        text {
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 18px;
+            fill: white;
+        }
+
+        .formula {
+            font-size: 22px;
+            fill: #ffd700;
+        }
+
+        #replay-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+        
+        #replay-btn.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="animation-container">
+        <svg viewBox="0 0 800 450">
+            <!-- TEXTOS FLOTANTES (Fórmulas) -->
+            <text x="400" y="50" id="main-formula" class="anim-el formula" text-anchor="middle"></text>
+
+            <!-- ================= PARTE 1: TRIÁNGULO RECTÁNGULO ================= -->
+            <g id="scene-1">
+                <polygon id="s1-tri" points="250,350 550,350 250,150" fill="#3b82f6" class="anim-el" />
+                <text x="380" y="380" id="s1-t-base" class="anim-el">Base</text>
+                <text x="180" y="260" id="s1-t-alt" class="anim-el">Altura</text>
+
+                <!-- Rectángulo dividido en dos para el corte -->
+                <polygon id="s1-rect-top" points="250,150 550,150 550,350" fill="#ef4444" class="anim-el" />
+                <polygon id="s1-rect-bot" points="250,150 550,350 250,350" fill="#ef4444" class="anim-el" />
+                
+                <line id="s1-diag" x1="250" y1="150" x2="550" y2="350" stroke="white" stroke-width="3" stroke-dasharray="8,8" class="anim-el" />
+            </g>
+
+            <!-- ================= PARTE 2: TRIÁNGULO ACUTÁNGULO ================= -->
+            <g id="scene-2">
+                <polygon id="s2-tri" points="200,350 600,350 350,100" fill="#10b981" class="anim-el" />
+                
+                <line id="s2-h-line" x1="350" y1="100" x2="350" y2="350" stroke="white" stroke-width="3" stroke-dasharray="6,6" class="anim-el" />
+                <text x="360" y="230" id="s2-t-h" class="anim-el">Altura (h)</text>
+                <text x="250" y="380" id="s2-t-b1" class="anim-el">Base 1</text>
+                <text x="460" y="380" id="s2-t-b2" class="anim-el">Base 2</text>
+
+                <!-- Rectángulos (mitades) -->
+                <polygon id="s2-r1-top" points="200,350 200,100 350,100" fill="#f59e0b" class="anim-el" />
+                <polygon id="s2-r1-bot" points="200,350 350,100 350,350" fill="#f59e0b" class="anim-el" />
+                
+                <polygon id="s2-r2-top" points="350,100 600,100 600,350" fill="#f97316" class="anim-el" />
+                <polygon id="s2-r2-bot" points="350,100 600,350 350,350" fill="#f97316" class="anim-el" />
+
+                <line id="s2-d1" x1="200" y1="350" x2="350" y2="100" stroke="white" stroke-width="2" stroke-dasharray="5,5" class="anim-el" />
+                <line id="s2-d2" x1="350" y1="100" x2="600" y2="350" stroke="white" stroke-width="2" stroke-dasharray="5,5" class="anim-el" />
+            </g>
+
+            <!-- ================= PARTE 3: TRIÁNGULO OBTUSÁNGULO ================= -->
+            <g id="scene-3" class="anim-el rotated">
+                <polygon id="s3-tri" points="150,350 650,350 300,200" fill="#8b5cf6" class="anim-el" />
+                
+                <line id="s3-h-line" x1="300" y1="200" x2="300" y2="350" stroke="white" stroke-width="3" stroke-dasharray="6,6" class="anim-el" />
+                <text x="310" y="280" id="s3-t-h" class="anim-el" style="transform: rotate(0deg);">Altura (h)</text>
+                <text x="210" y="380" id="s3-t-b1" class="anim-el">Base 1</text>
+                <text x="460" y="380" id="s3-t-b2" class="anim-el">Base 2</text>
+
+                <!-- Rectángulos (mitades) -->
+                <polygon id="s3-r1-top" points="150,350 150,200 300,200" fill="#ec4899" class="anim-el" />
+                <polygon id="s3-r1-bot" points="150,350 300,200 300,350" fill="#ec4899" class="anim-el" />
+                
+                <polygon id="s3-r2-top" points="300,200 650,200 650,350" fill="#06b6d4" class="anim-el" />
+                <polygon id="s3-r2-bot" points="300,200 650,350 300,350" fill="#06b6d4" class="anim-el" />
+
+                <line id="s3-d1" x1="150" y1="350" x2="300" y2="200" stroke="white" stroke-width="2" stroke-dasharray="5,5" class="anim-el" />
+                <line id="s3-d2" x1="300" y1="200" x2="650" y2="350" stroke="white" stroke-width="2" stroke-dasharray="5,5" class="anim-el" />
+            </g>
+        </svg>
+    </div>
+
+    <div id="subtitles"></div>
+    <button id="replay-btn" onclick="startTimeline()">Volver a ver</button>
+
+    <script>
+        // Utilidad para pausar la ejecución cronológicamente
+        const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+        
+        // Control de clases y textos
+        const show = (id) => document.getElementById(id).classList.add('visible');
+        const showSemi = (id) => document.getElementById(id).classList.add('semi-transparent');
+        const hide = (id) => {
+            const el = document.getElementById(id);
+            el.classList.remove('visible');
+            el.classList.remove('semi-transparent');
+        };
+        const narrate = async (text, ms) => {
+            const sub = document.getElementById('subtitles');
+            sub.style.opacity = 0;
+            await wait(300);
+            sub.innerHTML = text;
+            sub.style.opacity = 1;
+        };
+        const setFormula = (text) => {
+            const f = document.getElementById('main-formula');
+            f.innerHTML = text;
+            f.classList.add('visible');
+        };
+        const hideFormula = () => document.getElementById('main-formula').classList.remove('visible');
+
+        async function startTimeline() {
+            // Resetear todo al estado inicial
+            document.querySelectorAll('.anim-el').forEach(el => {
+                el.classList.remove('visible', 'semi-transparent');
+            });
+            document.getElementById('scene-3').classList.add('rotated');
+            document.getElementById('scene-3').classList.remove('flat');
+            document.getElementById('replay-btn').classList.remove('show');
+            document.getElementById('scene-3').classList.add('visible'); // El grupo en sí siempre es visible
+            
+            await wait(1000);
+
+            /* =========================================================
+               ESCENA 1: TRIÁNGULO RECTÁNGULO
+               ========================================================= */
+            narrate("Comenzamos con un triángulo rectángulo.", 0);
+            show('s1-tri');
+            await wait(2500);
+
+            narrate("Identificamos su Base y su Altura.", 0);
+            show('s1-t-base'); show('s1-t-alt');
+            await wait(3000);
+
+            narrate("Al multiplicar la base por la altura, se sobrepone un rectángulo completo.", 0);
+            showSemi('s1-rect-top'); showSemi('s1-rect-bot');
+            setFormula("Área = Base × Altura");
+            await wait(3500);
+
+            narrate("Trazamos una línea que corta el rectángulo por la diagonal...", 0);
+            show('s1-diag');
+            await wait(2000);
+
+            narrate("Y al dividir por dos esta área (eliminando la mitad)...", 0);
+            hide('s1-rect-top');
+            await wait(2000);
+
+            narrate("Obtenemos el área exacta de nuestro triángulo original.", 0);
+            hide('s1-rect-bot'); // Dejamos solo el azul original brillar
+            setFormula("Área del Triángulo = (Base × Altura) / 2");
+            await wait(4500);
+
+            // Limpieza de escena 1
+            document.querySelectorAll('#scene-1 .anim-el').forEach(el => el.classList.remove('visible', 'semi-transparent'));
+            hideFormula();
+            await wait(1000);
+
+            /* =========================================================
+               ESCENA 2: TRIÁNGULO ACUTÁNGULO
+               ========================================================= */
+            narrate("¿Qué pasa con un triángulo acutángulo? Aparece uno nuevo.", 0);
+            show('s2-tri');
+            await wait(3000);
+
+            narrate("Trazamos una altura en su interior, dividiéndolo en dos.", 0);
+            show('s2-h-line'); show('s2-t-h');
+            await wait(2500);
+
+            narrate("Esto crea dos triángulos rectángulos con bases distintas.", 0);
+            show('s2-t-b1'); show('s2-t-b2');
+            await wait(3000);
+
+            narrate("Repetimos el proceso: dibujamos rectángulos multiplicando ambas bases por la altura compartida.", 0);
+            showSemi('s2-r1-top'); showSemi('s2-r1-bot');
+            showSemi('s2-r2-top'); showSemi('s2-r2-bot');
+            setFormula("Área rectángulos = (Base1 × h) + (Base2 × h)");
+            await wait(4500);
+
+            narrate("Cortamos cada rectángulo por la diagonal...", 0);
+            show('s2-d1'); show('s2-d2');
+            await wait(2000);
+
+            narrate("Y dividimos sus áreas en dos.", 0);
+            hide('s2-r1-top'); hide('s2-r2-top');
+            setFormula("Área = (Base1 × h)/2 + (Base2 × h)/2");
+            await wait(3500);
+
+            narrate("Factorizamos la altura y el 1/2. Nos queda la suma de las bases originales.", 0);
+            hide('s2-r1-bot'); hide('s2-r2-bot');
+            setFormula("Área = 1/2 × h × (Base1 + Base2)");
+            await wait(4000);
+
+            narrate("Por lo tanto, la fórmula se mantiene intacta.", 0);
+            setFormula("Área del Triángulo = (Base × Altura) / 2");
+            await wait(4000);
+
+            // Limpieza de escena 2
+            document.querySelectorAll('#scene-2 .anim-el').forEach(el => el.classList.remove('visible', 'semi-transparent'));
+            hideFormula();
+            await wait(1000);
+
+            /* =========================================================
+               ESCENA 3: TRIÁNGULO OBTUSÁNGULO
+               ========================================================= */
+            narrate("Finalmente, observemos un triángulo obtusángulo.", 0);
+            show('s3-tri'); // Aparece rotado por CSS
+            await wait(3000);
+
+            narrate("Lo rotamos hasta que su ángulo obtuso quede en la parte superior...", 0);
+            document.getElementById('scene-3').classList.remove('rotated');
+            document.getElementById('scene-3').classList.add('flat');
+            await wait(3000);
+
+            narrate("Logrando que la base opuesta quede totalmente horizontal.", 0);
+            await wait(2000);
+
+            narrate("Ahora podemos trazar la altura desde el vértice superior hacia el interior de la base.", 0);
+            show('s3-h-line'); show('s3-t-h');
+            show('s3-t-b1'); show('s3-t-b2');
+            await wait(3500);
+
+            narrate("Nuevamente dividimos la figura en dos triángulos rectángulos y generamos sus rectángulos.", 0);
+            showSemi('s3-r1-top'); showSemi('s3-r1-bot');
+            showSemi('s3-r2-top'); showSemi('s3-r2-bot');
+            await wait(3500);
+
+            narrate("Cortamos, y dividimos sus áreas a la mitad.", 0);
+            show('s3-d1'); show('s3-d2');
+            await wait(1500);
+            hide('s3-r1-top'); hide('s3-r2-top');
+            setFormula("Área = (Base1 × h)/2 + (Base2 × h)/2");
+            await wait(3500);
+
+            narrate("Factorizando de la misma forma, juntamos las bases originales.", 0);
+            hide('s3-r1-bot'); hide('s3-r2-bot');
+            setFormula("Área = 1/2 × h × (Base original)");
+            await wait(3500);
+
+            narrate("¡Demostrado! Sin importar la forma, el área interior siempre será Base por Altura dividido en 2.", 0);
+            setFormula("Área de cualquier triángulo = (Base × Altura) / 2");
+            
+            await wait(2000);
+            document.getElementById('replay-btn').classList.add('show');
+        }
+
+        // Iniciar al cargar la página
+        window.onload = () => {
+            setTimeout(startTimeline, 500);
+        };
+    </script>
+</body>
+</html>

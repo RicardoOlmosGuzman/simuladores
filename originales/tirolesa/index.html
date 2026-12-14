@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clase 9 · La tirolesa · Cómo armar el modelo y medir</title>
+<style>
+:root{--bg:#f3f1ec;--panel:#ffffff;--ink:#1d1d1f;--soft:#5d5d63;--line:#d7d3ca;--acc:#b8332a;--btn:#1d1d1f;--btntext:#fff;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15161a;--panel:#202227;--ink:#f1f1f3;--soft:#a9a9b1;--line:#34363d;--acc:#ff7a6e;--btn:#f1f1f3;--btntext:#15161a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--panel:#202227;--ink:#f1f1f3;--soft:#a9a9b1;--line:#34363d;--acc:#ff7a6e;--btn:#f1f1f3;--btntext:#15161a;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:baseline;gap:.8rem;padding:.7rem 1.2rem .4rem;flex-wrap:wrap}
+header h1{font-size:clamp(1rem,2.2vw,1.35rem);margin:0;font-weight:800}
+header span{color:var(--soft);font-size:clamp(.8rem,1.6vw,.95rem)}
+#stage{position:relative;flex:1;min-height:0;margin:0 1rem;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#e9e6df;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+#stage canvas{display:block;width:100%;height:100%}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:clamp(.8rem,1.7vw,1.15rem);color:#111;background:rgba(255,255,255,.9);border:1.5px solid #111;border-radius:8px;padding:.05em .45em;pointer-events:none;white-space:nowrap}
+.lbl.pt{border-radius:999px;min-width:1.7em;text-align:center}
+.lbl.dark{background:rgba(20,20,24,.85);color:#fff;border-color:#fff}
+.lbl.red{color:#b8332a;border-color:#b8332a}
+.hint{position:absolute;right:.7rem;top:.6rem;font-size:.78rem;color:#555;background:rgba(255,255,255,.75);border-radius:8px;padding:.15rem .5rem;pointer-events:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin:.7rem 1rem 1rem;padding:.8rem 1.1rem;display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem;align-items:center}
+.num{grid-row:span 2;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;color:var(--acc);line-height:1;min-width:2.2ch;text-align:center}
+#cap{font-size:clamp(1rem,2.3vw,1.45rem);font-weight:700;line-height:1.3;min-height:2.6em}
+.ctrl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+button{font:inherit;font-weight:800;font-size:.95rem;border:0;border-radius:10px;padding:.45rem .9rem;background:var(--btn);color:var(--btntext);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.dots{display:flex;gap:.35rem;margin-left:auto;flex-wrap:wrap}
+.dot{width:1.9rem;height:1.9rem;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--soft);font-size:.8rem;padding:0;font-weight:800}
+.dot.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.dot.done{color:var(--ink);border-color:var(--ink)}
+label.tog{display:flex;align-items:center;gap:.35rem;color:var(--soft);font-size:.85rem;font-weight:700}
+.bar{grid-column:1/-1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+</style>
+</head>
+<body>
+<header><h1>La tirolesa · Cómo armar el modelo y medir</h1><span>Clase 9 · I° medio A</span></header>
+<div id="stage"><div class="hint">Arrastra para girar · doble clic para volver</div></div>
+<div class="panel">
+  <div class="num" id="num">1</div>
+  <div id="cap"></div>
+  <div class="ctrl">
+    <button class="ghost" id="prev">◀ Anterior</button>
+    <button id="play">❚❚ Pausa</button>
+    <button class="ghost" id="next">Siguiente ▶</button>
+    <button class="ghost" id="again">↺ Desde el inicio</button>
+    <label class="tog"><input type="checkbox" id="loopchk" checked> Repetir en bucle</label>
+    <label class="tog"><input type="checkbox" id="stop"> Detener al final de cada paso</label>
+    <div class="dots" id="dots"></div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const BG_ON=new THREE.Color('#e9e6df'),BG_OFF=new THREE.Color('#17181d');
+scene.background=BG_ON.clone();
+const camera=new THREE.PerspectiveCamera(38,1,0.3,500);
+const amb=new THREE.AmbientLight(0xffffff,0.75);scene.add(amb);
+const sunL=new THREE.DirectionalLight(0xffffff,0.55);sunL.position.set(-20,60,50);scene.add(sunL);
+
+// ---------- medidas del modelo (cm) ----------
+const H0=0.35;                    // altura de la base (hoja) = altura del foco
+const O=new THREE.Vector3(0,H0,0);
+const XA=15, XW=20, AB=11.5;          // palito a 15 cm de O y 5 cm de la pared
+const yB=H0+AB, yBp=H0+AB*XW/XA;   // punta del palito y punta de la sombra
+const LL=Math.hypot(XW,yBp-H0), dOB=Math.hypot(XA,AB);
+
+const spot=new THREE.SpotLight(0xfff6e0,0,0,0.85,0.35,1);
+spot.position.set(-0.05,H0,0);spot.castShadow=true;spot.shadow.mapSize.set(2048,2048);spot.shadow.camera.near=0.5;spot.shadow.camera.far=80;spot.shadow.bias=-0.0008;
+const spotT=new THREE.Object3D();spotT.position.set(XW,H0+2,0);scene.add(spotT);spot.target=spotT;scene.add(spot);
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:0,transparent:true,opacity:1},o));
+// mesa (borde en x = 0)
+const table=new THREE.Mesh(new THREE.BoxGeometry(90,3,90),M('#c9b08c'));table.position.set(45,-1.5,0);table.receiveShadow=true;scene.add(table);
+// ---------- texturas de las hojas ----------
+const PX=30;
+function pageCanvas(marks,side){const cv=document.createElement('canvas');cv.width=20*PX;cv.height=27*PX;const x=cv.getContext('2d');
+ if(!marks){x.fillStyle='#fcfcf8';x.fillRect(0,0,cv.width,cv.height);x.strokeStyle='#bcd3ea';x.lineWidth=2;for(let i=1;i<27;i++){x.beginPath();x.moveTo(0,i*PX);x.lineTo(cv.width,i*PX);x.stroke();}}
+ else{x.clearRect(0,0,cv.width,cv.height);x.strokeStyle='#111';x.lineWidth=5;x.beginPath();x.moveTo(0,13.5*PX);x.lineTo(cv.width,13.5*PX);x.stroke();
+  if(marks===2&&side==='base'){x.fillStyle='#111';[[0,'O'],[XA,'A']].forEach(([cm,t])=>{x.beginPath();x.arc(cm*PX+(cm===0?8:0),13.5*PX,10,0,7);x.fill();});}
+  if(marks===2&&side==='wall'){x.fillStyle='#111';x.font='bold 30px sans-serif';x.textAlign='center';
+   for(let i=1;i<=18;i++){const px=i*PX;x.lineWidth=i%2?3:5;x.beginPath();x.moveTo(px,13.5*PX-(i%2?14:24));x.lineTo(px,13.5*PX+(i%2?14:24));x.stroke();
+    if(i%2===0){x.save();x.translate(px,13.5*PX+50);x.rotate(Math.PI/2);x.fillText(String(i),0,10);x.restore();}}}}
+ const t=new THREE.CanvasTexture(cv);t.anisotropy=8;return t;}
+// tapas y hojas
+const cover=M('#2f5d8a',{roughness:.6});
+const baseCover=new THREE.Mesh(new THREE.BoxGeometry(20.6,0.15,27.6),cover);baseCover.position.set(10,0.075,0);baseCover.receiveShadow=true;scene.add(baseCover);
+const basePage=new THREE.Mesh(new THREE.BoxGeometry(20,0.2,27),[M('#f4f4ef'),M('#f4f4ef'),new THREE.MeshStandardMaterial({map:pageCanvas(0)}),M('#f4f4ef'),M('#f4f4ef'),M('#f4f4ef')]);
+basePage.position.set(10,0.25,0);basePage.receiveShadow=true;scene.add(basePage);
+function overlay(tex){const m=new THREE.MeshStandardMaterial({map:tex,transparent:true,opacity:0,depthWrite:false});const p=new THREE.Mesh(new THREE.PlaneGeometry(20,27),m);p.rotation.x=-Math.PI/2;p.receiveShadow=true;return p;}
+const bLine=overlay(pageCanvas(1,'base'));bLine.position.set(10,H0+0.005,0);scene.add(bLine);
+const bMarks=overlay(pageCanvas(2,'base'));bMarks.position.set(10,H0+0.01,0);scene.add(bMarks);
+const hinge=new THREE.Group();hinge.position.set(XW,H0,0);scene.add(hinge);
+const wallPage=new THREE.Mesh(new THREE.BoxGeometry(20,0.2,27),[M('#f4f4ef'),M('#f4f4ef'),new THREE.MeshStandardMaterial({map:pageCanvas(0)}),M('#f4f4ef'),M('#f4f4ef'),M('#f4f4ef')]);
+wallPage.position.set(10,-0.1,0);wallPage.receiveShadow=true;hinge.add(wallPage);
+const wallCover=new THREE.Mesh(new THREE.BoxGeometry(20.6,0.15,27.6),cover);wallCover.position.set(10.3,-0.28,0);hinge.add(wallCover);
+const wLine=overlay(pageCanvas(1,'wall'));wLine.position.set(10,0.005,0);hinge.add(wLine);
+const wMarks=overlay(pageCanvas(2,'wall'));wMarks.position.set(10,0.01,0);hinge.add(wMarks);
+// costura del cuaderno
+const spine=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.12,27.2),M('#3a3a3f',{roughness:.5}));spine.position.set(XW,H0+0.04,0);scene.add(spine);
+const stitchM=M('#f2f2f2');for(let z=-12.5;z<=12.5;z+=2.5){const st=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.14,0.9),stitchM);st.position.set(XW,H0+0.06,z);scene.add(st);}
+// lápiz que traza la línea
+const pencil=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.05,14,10),M('#f2b134'));pencil.visible=false;scene.add(pencil);
+// scotch
+const tapeM=M('#d9e7ef',{opacity:0.75,roughness:.3});
+const tapes=[[1,0.42,12.6,4,0.05,3],[1,0.42,-12.6,4,0.05,3],[XW-0.2,6,13.2,0.05,8,3.5],[XW-0.2,6,-13.2,0.05,8,3.5]].map(([x,y,z,sx,sy,sz])=>{const t=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),tapeM.clone());t.position.set(x,y,z);scene.add(t);return t;});
+// celular sostenido fuera de la mesa
+const phone=new THREE.Group();scene.add(phone);
+const mPhone=M('#2b2d33',{roughness:.4});
+const body=new THREE.Mesh(new THREE.BoxGeometry(0.8,15,7.4),mPhone);body.position.set(-0.45,H0-6.4,0);phone.add(body);
+const mFlash=new THREE.MeshStandardMaterial({color:'#ffffff',emissive:'#fff2c4',emissiveIntensity:0,transparent:true});
+const flash=new THREE.Mesh(new THREE.CircleGeometry(0.4,24),mFlash);flash.rotation.y=Math.PI/2;flash.position.set(-0.04,H0,0);phone.add(flash);
+const hand=new THREE.Mesh(new THREE.BoxGeometry(2.6,6,8.6),M('#e2b89a',{roughness:.7}));hand.position.set(-1.6,H0-11,0);phone.add(hand);
+// plasticina y palito
+const plast=new THREE.Mesh(new THREE.SphereGeometry(1.3,24,16),M('#3f8f63',{roughness:.6}));plast.scale.set(1,0.6,1);plast.castShadow=true;scene.add(plast);
+const palito=new THREE.Mesh(new THREE.BoxGeometry(0.3,AB+0.4,1.1),M('#e3c38c',{roughness:.7}));palito.castShadow=true;scene.add(palito);
+// lana
+const lanaG=new THREE.Group();scene.add(lanaG);
+const lanaM=M('#e0392b',{roughness:.9,emissive:'#b0201a',emissiveIntensity:.55});
+const lanaC=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,1,10),lanaM);lanaC.rotation.z=-Math.PI/2;lanaG.add(lanaC);
+const dotB=new THREE.Mesh(new THREE.SphereGeometry(0.32,14,10),M('#111'));dotB.position.set(dOB,0,-0.05);lanaG.add(dotB);
+const dotBp=new THREE.Mesh(new THREE.SphereGeometry(0.32,14,10),M('#111'));dotBp.position.set(LL,0,-0.05);lanaG.add(dotBp);
+const ang=Math.atan2(yBp-H0,XW);
+const markBp=new THREE.Mesh(new THREE.SphereGeometry(0.33,14,10),M('#111'));markBp.position.set(XW-0.1,yBp,-0.3);scene.add(markBp);
+// regla
+function rulerTex(){const cv=document.createElement('canvas');cv.width=1500;cv.height=150;const x=cv.getContext('2d');
+ x.fillStyle='#f6e7a8';x.fillRect(0,0,1500,150);x.strokeStyle='#222';x.fillStyle='#222';
+ for(let i=0;i<=300;i++){const px=i*5;const h=i%10==0?60:(i%5==0?42:26);x.lineWidth=i%10==0?3:1.5;x.beginPath();x.moveTo(px,150);x.lineTo(px,150-h);x.stroke();
+  if(i%10==0&&i>0&&i<300){x.save();x.translate(px,46);x.rotate(Math.PI);x.font='bold 34px sans-serif';x.textAlign='center';x.fillText(String(i/10),0,12);x.restore();}}
+ const t=new THREE.CanvasTexture(cv);t.anisotropy=8;return t;}
+const rMat=new THREE.MeshStandardMaterial({map:rulerTex(),roughness:.6,transparent:true,opacity:0});
+const ruler=new THREE.Mesh(new THREE.BoxGeometry(30,0.15,3),[M('#e8d58f'),M('#e8d58f'),rMat,M('#e8d58f'),M('#e8d58f'),M('#e8d58f')]);scene.add(ruler);
+
+// ---------- etiquetas ----------
+const labels=[];
+function lab(text,cls,getPos){const d=document.createElement('div');d.className='lbl '+(cls||'');d.textContent=text;stage.appendChild(d);const o={d,getPos,op:0};labels.push(o);return o;}
+const v=(x,y,z)=>()=>new THREE.Vector3(x,y,z);
+const lO=lab('O','pt',v(-0.6,H0+1.8,-3));
+const lA=lab('A','pt',v(XA,H0+0.6,-2.6));
+const lAp=lab('A′','pt',v(XW+0.2,H0+0.8,-2.6));
+const l5=lab('5 cm','',v(17.5,H0+0.3,-4.5));
+const lMid=lab('costura','',v(XW,H0+0.3,-15.2));
+const lScale=lab('escala de 0 a 18 cm','',()=>new THREE.Vector3(XW+0.3,10,-7));
+const lTape=lab('scotch','',v(2,1.5,-14.5));
+const lCel=lab('alguien sostiene el celular','dark',v(-1,-6,-6));
+const lSombra=lab('sombra','dark',v(XW-0.3,7,-3.5));
+const lLana=lab('lana','red',()=>lanaG.localToWorld(new THREE.Vector3(9,1.3,0)));
+const lB=lab('B','pt',()=>lanaG.localToWorld(new THREE.Vector3(dOB,1.5,0)));
+const lBp=lab('B′','pt',()=>lanaG.localToWorld(new THREE.Vector3(LL,1.5,0)));
+const lAB=lab('AB','',v(XA+1.8,6.5,-1.6));
+const lApBp=lab('A′B′: se lee en la escala','',v(XW-0.5,yBp/2+1,-5));
+const lMarkBp=lab('B′: marquen con un punto la punta de la sombra','',v(XW-0.5,yBp+2,-4));
+const lTabla=lab('Anoten todo en la tabla de la guía','dark',v(14,0.5,-29));
+const lOB=lab('OB','',v(8.5,0.4,-23.6));const lBBp=lab('BB′','',v(20.4,0.4,-23.6));
+const lOA=lab('OA','',v(7.5,H0+0.4,-4.2));const lAAp=lab('AA′','',v(17.5,H0+0.4,-4.2));
+
+// ---------- línea de tiempo ----------
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const L=(a,b,t)=>a+(b-a)*t;
+const seg=(T,a,b)=>ease((T-a)/(b-a));
+const win=(T,a,b,c,d)=>seg(T,a,b)*(1-seg(T,c,d));
+const steps=[
+ {t:0,  txt:'Abran el cuaderno y, con la regla, tracen una línea que cruce las dos hojas por la mitad, perpendicular a la costura.'},
+ {t:6,  txt:'En la hoja izquierda, escriban las marcas de 0 a 18 cm desde la costura. En la hoja derecha, marquen A a 5 cm de la costura y O en el borde. Midan OA y AA′.'},
+ {t:15, txt:'Pongan el cuaderno al borde de la mesa, con O justo en el borde. Levanten la hoja izquierda hasta que quede derecha y peguen todo con scotch.'},
+ {t:21, txt:'Peguen la plasticina en A y claven el palito derecho, hasta que toque la hoja.'},
+ {t:26, txt:'Midan con la regla la altura del palito AB y anótenla.'},
+ {t:31, txt:'Una persona sostiene el celular fuera de la mesa, con la linterna justo en O, a la altura de la base y apuntando a la pared.'},
+ {t:36, txt:'Apaguen la luz y enciendan la linterna. Marquen con un punto la punta de la sombra (B′) y lean su altura A′B′ en la escala.'},
+ {t:44, txt:'Estiren la lana desde O hasta B′, pasando justo por la punta del palito. Marquen en la lana B y B′.'},
+ {t:51, txt:'Enciendan la luz. Saquen la lana, estírenla sobre la mesa, midan OB y BB′ y anoten todo en la tabla de la guía.'},
+ {t:60, end:true}
+];
+const TOTAL=60;
+const camK=[
+ [0,[10,40,-42],[20,0,0]],[5,[10,40,-42],[20,0,0]],
+ [7,[18,30,-34],[20,0,0]],[14,[18,30,-34],[20,0,0]],
+ [16,[-22,26,-46],[12,4,0]],[20.5,[-22,26,-46],[12,4,0]],
+ [22,[2,14,-30],[15,4,0]],[25.5,[2,14,-30],[15,4,0]],
+ [27,[2,13,-28],[15,6.5,0]],[30.5,[2,13,-28],[15,6.5,0]],
+ [32,[-26,6,-34],[2,-2,0]],[35.5,[-26,6,-34],[2,-2,0]],
+ [37,[-14,15,-40],[14,8,0]],[43.5,[-14,15,-40],[14,8,0]],
+ [45,[2,15,-48],[11,8,0]],[50.5,[2,15,-48],[11,8,0]],
+ [52.5,[14,30,-52],[14,0,-18]],[60,[14,30,-52],[14,0,-18]]
+];
+function camAt(T){let i=0;while(i<camK.length-1&&camK[i+1][0]<=T)i++;const a=camK[i],b=camK[Math.min(i+1,camK.length-1)];
+ const p=b[0]===a[0]?0:ease((T-a[0])/(b[0]-a[0]));
+ return {pos:a[1].map((x,j)=>L(x,b[1][j],p)),tgt:a[2].map((x,j)=>L(x,b[2][j],p))};}
+function setOp(mat,o){(Array.isArray(mat)?mat:[mat]).forEach(m=>{m.opacity=o;m.visible=o>0.01;});}
+
+const orbit={az:0,el:0};
+function apply(T){
+ // 1. línea
+ bLine.material.opacity=seg(T,1,3);wLine.material.opacity=seg(T,3,5);
+ pencil.visible=T>0.8&&T<5.3;pencil.position.set(L(0,40,seg(T,1,5)),H0+6.8,0);pencil.rotation.set(0,0,-0.35);
+ lMid.op=win(T,0.5,1.5,14,15);
+ // 2. marcas y medidas en el cuaderno abierto
+ bMarks.material.opacity=seg(T,7,8.5);wMarks.material.opacity=seg(T,8.5,10.5);
+ lO.op=seg(T,7,8);lA.op=seg(T,7.5,8.5);l5.op=win(T,7.5,8.5,10.5,11);lScale.op=win(T,9,10,14,15);
+ lOA.op=win(T,11.2,12,14,14.6);lAAp.op=win(T,12.2,13,14,14.6);
+ // 3. doblar y scotch
+ hinge.rotation.z=L(0,Math.PI/2,seg(T,16,19));
+ tapes.forEach((t,i)=>setOp(t.material,seg(T,19+i*0.3,19.6+i*0.3)*0.75));
+ lTape.op=win(T,19.2,20,20.8,21.3);lAp.op=seg(T,19,20);
+ // 4. plasticina y palito
+ const pl=seg(T,21.5,22.8);plast.position.set(XA,L(10,H0+0.5,pl),0);plast.scale.set(pl,0.6*pl,pl);plast.visible=pl>0.001;
+ const pa=seg(T,22.8,25);palito.position.set(XA,L(22,H0+AB/2-0.2,pa),0);palito.visible=pa>0.001;
+ // 6. celular
+ const ph=seg(T,31.5,34);phone.position.set(L(-25,0,ph),L(-8,0,ph),0);phone.visible=ph>0.001;
+ const phFade=1-seg(T,51,52.5);setOp([mPhone,hand.material],phFade);phone.visible=ph>0.001&&phFade>0.01;
+ lCel.op=win(T,33.5,34.5,35.5,36);
+ // 7. luz, sombra y punto B′
+ const dark=seg(T,36.5,38)*(1-seg(T,51,52.5));
+ amb.intensity=L(0.75,0.06,dark);sunL.intensity=L(0.55,0,dark);scene.background.copy(BG_ON).lerp(BG_OFF,dark);
+ const on=seg(T,37.5,38.5)*(1-seg(T,51,52));spot.intensity=3*on;mFlash.emissiveIntensity=3*on;
+ lSombra.op=win(T,38.5,39.2,39.8,40.3);
+ markBp.visible=T>=40.3;lMarkBp.op=win(T,40.3,41,42,42.5);lApBp.op=win(T,42.3,43,43.8,44.2);
+ // 8. lana
+ const dr=seg(T,44.5,47.5);const lay=seg(T,51.5,54.5);
+ lanaG.position.set(0,L(H0,0.2,lay)+Math.sin(lay*Math.PI)*8,L(0,-21.6,lay));lanaG.rotation.z=L(ang,0,lay);
+ const len=LL*dr;lanaC.scale.y=Math.max(len,0.001);lanaC.position.x=len/2;lanaG.visible=dr>0.001;
+ dotB.visible=T>=48.3;dotBp.visible=T>=49;
+ lLana.op=win(T,45,46,49.5,50);lB.op=(T>=48.3?1:0)*(1-seg(T,50.5,51));lBp.op=(T>=49?1:0)*(1-seg(T,50.5,51));
+ // regla: OA y AA′ (abierto), AB (vertical), OB y BB′ (mesa)
+ let rop=0,rx=15,ry=H0+0.12,rz=-2.4,rr=0;
+ if(T<20){rop=win(T,10.5,11.2,14,14.6);}
+ else if(T<40){rop=win(T,26.5,27.3,30.2,30.8);rx=XA+0.9;ry=H0+15;rz=-0.9;rr=Math.PI/2;}
+ else{rop=seg(T,55,55.8);rx=15;ry=0.25;rz=-18.8;rr=0;}
+ ruler.position.set(rx,ry,rz);ruler.rotation.set(0,0,rr);ruler.material.forEach(m=>setOp(m,rop));ruler.visible=rop>0.01;
+ lAB.op=win(T,27.8,28.5,30.2,30.8);
+ lOB.op=seg(T,56.2,57);lBBp.op=seg(T,57.2,58);lTabla.op=seg(T,58.4,59);
+ // cámara
+ const c=camAt(T);const tg=new THREE.Vector3(...c.tgt);const off=new THREE.Vector3(...c.pos).sub(tg);
+ const sph=new THREE.Spherical().setFromVector3(off);sph.theta+=orbit.az;sph.phi=Math.min(Math.max(sph.phi-orbit.el,0.12),1.62);
+ camera.position.copy(tg).add(new THREE.Vector3().setFromSpherical(sph));camera.lookAt(tg);
+}
+
+// ---------- control ----------
+let T=0,playing=true,last=performance.now(),holdUntil=null;
+const cap=document.getElementById('cap'),num=document.getElementById('num'),bar=document.getElementById('bar');
+const btnPlay=document.getElementById('play'),chkStop=document.getElementById('stop'),chkLoop=document.getElementById('loopchk'),dots=document.getElementById('dots');
+const nSteps=steps.length-1;
+for(let i=0;i<nSteps;i++){const b=document.createElement('button');b.className='dot';b.textContent=i+1;b.setAttribute('aria-label','Paso '+(i+1));b.onclick=()=>goStep(i,true);dots.appendChild(b);}
+function stepIdx(t){let i=0;while(i<nSteps-1&&steps[i+1].t<=t+1e-6)i++;return i;}
+function goStep(i,play){i=Math.max(0,Math.min(nSteps-1,i));T=steps[i].t;holdUntil=steps[i+1].t;setPlay(play!==false);}
+function setPlay(p){playing=p;btnPlay.textContent=p?'❚❚ Pausa':'▶ Reproducir';}
+btnPlay.onclick=()=>{if(T>=TOTAL-0.01){goStep(0,true);return}if(!playing){const i=stepIdx(T);holdUntil=(T>=steps[i+1].t-0.05&&i<nSteps-1)?steps[i+2].t:steps[i+1].t;}setPlay(!playing);};
+document.getElementById('next').onclick=()=>goStep(stepIdx(T)+1,true);
+document.getElementById('prev').onclick=()=>{const i=stepIdx(T);goStep(T-steps[i].t>1.2?i:i-1,true);};
+document.getElementById('again').onclick=()=>{orbit.az=0;orbit.el=0;goStep(0,true);};
+holdUntil=steps[1].t;
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();document.getElementById('next').click()}if(e.key==='ArrowLeft'){e.preventDefault();document.getElementById('prev').click()}if(e.key===' '){e.preventDefault();btnPlay.click()}});
+let drag=null;
+stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,az:orbit.az,el:orbit.el};stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!drag)return;orbit.az=drag.az-(e.clientX-drag.x)*0.006;orbit.el=Math.max(-0.6,Math.min(0.9,drag.el+(e.clientY-drag.y)*0.004));});
+stage.addEventListener('pointerup',()=>drag=null);
+stage.addEventListener('dblclick',()=>{orbit.az=0;orbit.el=0});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+window.addEventListener('resize',resize);resize();
+const tmp=new THREE.Vector3();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(playing){T+=dt;
+  if(chkStop.checked&&holdUntil!=null&&T>=holdUntil){T=holdUntil;setPlay(false);}
+  else if(T>=TOTAL){if(chkLoop.checked){T=0;holdUntil=steps[1].t;}else{T=TOTAL;setPlay(false);}}}
+ apply(T);renderer.render(scene,camera);
+ const i=stepIdx(T);num.textContent=i+1;cap.textContent=steps[i].txt;bar.style.width=(T/TOTAL*100)+'%';
+ [...dots.children].forEach((d,j)=>{d.classList.toggle('on',j===i);d.classList.toggle('done',j<i)});
+ const w=stage.clientWidth,h=stage.clientHeight;
+ labels.forEach(o=>{if(o.op<=0.01){o.d.style.opacity=0;return}tmp.copy(o.getPos()).project(camera);
+  if(tmp.z>1){o.d.style.opacity=0;return}o.d.style.left=((tmp.x+1)/2*w)+'px';o.d.style.top=((1-tmp.y)/2*h)+'px';o.d.style.opacity=o.op;});
+ requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

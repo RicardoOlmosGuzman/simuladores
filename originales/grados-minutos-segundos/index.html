@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grados, minutos y segundos de arco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#e8edf5; --surface:#ffffff; --surface-2:#eef2f9; --stage:#f8fafe;
+  --ink:#14213d; --muted:#56637f; --line:#cdd6e5;
+  --circle:#14213d; --tick:#2a3653;
+  --ray:#3b5bdb; --ray-ink:#2f4bc0;
+  --deg:#f0a500; --deg-ink:#8f5c00;
+  --min:#12a3a0; --min-ink:#0a6c6a;
+  --sec:#e5486f; --sec-ink:#b0234b;
+  --btn:#14213d; --btn-ink:#ffffff;
+  --focus:#3b5bdb;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0a1124; --surface:#101a33; --surface-2:#16223f; --stage:#0d1730;
+    --ink:#e7ecf7; --muted:#9aa7c4; --line:#27355a;
+    --circle:#e7ecf7; --tick:#c3cde3;
+    --ray:#8aa4ff; --ray-ink:#a9bcff;
+    --deg:#ffbd3a; --deg-ink:#ffcf70;
+    --min:#3dd6cf; --min-ink:#7ee6e0;
+    --sec:#ff7397; --sec-ink:#ffa0b8;
+    --btn:#e7ecf7; --btn-ink:#0d1730;
+    --focus:#a9bcff;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0a1124; --surface:#101a33; --surface-2:#16223f; --stage:#0d1730;
+  --ink:#e7ecf7; --muted:#9aa7c4; --line:#27355a;
+  --circle:#e7ecf7; --tick:#c3cde3;
+  --ray:#8aa4ff; --ray-ink:#a9bcff;
+  --deg:#ffbd3a; --deg-ink:#ffcf70;
+  --min:#3dd6cf; --min-ink:#7ee6e0;
+  --sec:#ff7397; --sec-ink:#ffa0b8;
+  --btn:#e7ecf7; --btn-ink:#0d1730;
+  --focus:#a9bcff;
+}
+:root{ box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html{ scroll-padding-top:env(safe-area-inset-top,0px); }
+*,*::before,*::after{ box-sizing:inherit; }
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Lexend","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:17px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.wrap{ max-width:1180px; margin:0 auto; padding:20px 16px 32px; }
+header{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 20px; margin:0 4px 14px; }
+h1{ font-weight:700; font-size:clamp(1.35rem, 2.6vw, 2rem); line-height:1.15; margin:0; letter-spacing:-0.01em; }
+h1 .u{ font-weight:500; color:var(--muted); }
+.hint{ margin:0; color:var(--muted); font-size:.9rem; }
+kbd{ font-family:inherit; font-size:.82em; border:1px solid var(--line); border-bottom-width:2px; border-radius:6px; padding:0 .4em; background:var(--surface); }
+
+.player{ background:var(--surface); border:1px solid var(--line); border-radius:20px; overflow:hidden; }
+.stage{ position:relative; width:100%; height:440px; background:var(--stage); cursor:pointer; touch-action:manipulation; }
+.stage canvas{ display:block; width:100%; height:100%; }
+
+.caption{ padding:16px 22px 8px; min-height:9.2em; transition:opacity .16s ease, transform .16s ease; }
+.caption.swap{ opacity:0; transform:translateY(4px); }
+.meta{ color:var(--muted); font-size:.85rem; margin:0 0 2px; }
+.caption h2{ font-weight:600; font-size:clamp(1.2rem, 2.1vw, 1.55rem); line-height:1.2; margin:0 0 6px; }
+.caption p{ margin:0; max-width:66ch; font-size:clamp(1rem, 1.5vw, 1.12rem); }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.chip{ display:inline-block; background:var(--surface-2); border:1px solid var(--line); border-radius:999px; padding:.18em .8em; font-weight:600; font-variant-numeric:tabular-nums; }
+.c-deg{ color:var(--deg-ink); } .c-min{ color:var(--min-ink); } .c-sec{ color:var(--sec-ink); }
+.cards{ display:grid; grid-template-columns:repeat(auto-fit, minmax(210px,1fr)); gap:10px; margin-top:10px; }
+.card{ background:var(--surface-2); border-radius:12px; padding:10px 14px; font-size:.95rem; line-height:1.4; }
+.card strong{ display:block; font-size:1.2rem; font-weight:700; }
+
+.controls{ border-top:1px solid var(--line); padding:12px 22px 18px; }
+.progress{ display:flex; gap:4px; margin-bottom:12px; }
+.seg{ flex:1; height:22px; padding:0; border:0; background:none; cursor:pointer; position:relative; border-radius:6px; }
+.seg::before{ content:""; position:absolute; left:0; right:0; top:8px; height:6px; border-radius:3px; background:var(--line); transition:background .2s; }
+.seg.done::before{ background:var(--muted); }
+.seg.on::before{ background:var(--ray); top:6px; height:10px; border-radius:5px; }
+.row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.spacer{ flex:1; }
+.btn{
+  font:inherit; font-weight:600; font-size:1rem; color:var(--ink); background:var(--surface);
+  border:1px solid var(--line); border-radius:999px; padding:.55em 1.1em; cursor:pointer; line-height:1.2;
+  display:inline-flex; align-items:center; gap:.45em;
+}
+.btn:hover:not(:disabled){ border-color:var(--muted); }
+.btn:disabled{ opacity:.4; cursor:default; }
+.btn.primary{ background:var(--btn); color:var(--btn-ink); border-color:var(--btn); }
+.btn svg{ width:1em; height:1em; fill:currentColor; }
+label.speed{ display:inline-flex; align-items:center; gap:.5em; color:var(--muted); font-size:.92rem; }
+select{ font:inherit; font-size:.95rem; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:.35em .6em; }
+:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+
+.player:fullscreen{ width:100vw; height:100vh; border-radius:0; border:0; display:flex; flex-direction:column; }
+.player:fullscreen .stage{ flex:1; min-height:0; height:auto; }
+.player:fullscreen .caption{ min-height:7.5em; }
+
+@media (max-width:640px){
+  .wrap{ padding:12px 10px 24px; }
+  .caption{ padding:14px 16px 6px; min-height:11em; }
+  .controls{ padding:10px 14px 14px; }
+  .btn{ padding:.55em .9em; }
+  .btn .t{ display:none; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Grados, minutos y segundos de arco</h1>
+    <p class="hint">Avanza con <kbd>→</kbd> o tocando la imagen; retrocede con <kbd>←</kbd>.</p>
+  </header>
+
+  <section class="player" id="player" aria-label="Animación paso a paso">
+    <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Animación de una circunferencia y sus divisiones en grados, minutos y segundos de arco"></canvas></div>
+
+    <div class="caption" id="caption" aria-live="polite">
+      <p class="meta" id="meta"></p>
+      <h2 id="ctitle"></h2>
+      <div id="ctext"></div>
+    </div>
+
+    <div class="controls">
+      <div class="progress" id="progress"></div>
+      <div class="row">
+        <button class="btn" id="restart" title="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg><span class="t">Inicio</span></button>
+        <button class="btn" id="prev"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg><span class="t">Anterior</span></button>
+        <button class="btn primary" id="play"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 4v16l13-8z"/></svg><span class="t" id="playLabel">Reproducir</span></button>
+        <button class="btn" id="next"><span class="t">Siguiente</span><svg viewBox="0 0 24 24"><path d="M8.6 5.4 10 4l8 8-8 8-1.4-1.4 6.6-6.6z"/></svg></button>
+        <span class="spacer"></span>
+        <label class="speed">Velocidad
+          <select id="speed">
+            <option value="1.6">Lenta</option>
+            <option value="1" selected>Normal</option>
+            <option value="0.65">Rápida</option>
+          </select>
+        </label>
+        <button class="btn" id="fs" hidden title="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg><span class="t">Pantalla completa</span></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+"use strict";
+const DEG = Math.PI / 180;
+const TD = 270;                          // grado elegido: 270° a 271°
+const TM = 270 + 30 / 60;                // minuto elegido: 30′ a 31′
+const TS = 270 + 30 / 60 + 30 / 3600;    // segundo elegido: 30″ a 31″
+const PX_CM = 2.54 / 96;                 // 1 px CSS ≈ 0,26 mm
+const FONT = '"Lexend","Segoe UI",system-ui,sans-serif';
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mod = (a, n) => ((a % n) + n) % n;
+
+/* ---------- Pasos ---------- */
+const DEF = { ray:0, rayOp:1, sweepOp:1, degRev:0, degCnt:0, degHi:0, pulse:0, L:0,
+              minRev:0, minCnt:0, minHi:0, secRev:0, secCnt:0, secHi:0, fin:0 };
+
+const STEPS = [
+  { t:"Una línea que gira", dur:700, set:{},
+    p:"Imagina una línea que gira en torno a un centro, como la manecilla de un reloj. Vamos a medir <b>cuánto</b> gira. Parte en 0°." },
+  { t:"Un cuarto de vuelta: 90°", dur:1700, set:{ ray:90 },
+    p:"La línea gira un cuarto de vuelta. Ese giro mide <b>90 grados</b> (90°): es un ángulo recto." },
+  { t:"Media vuelta: 180°", dur:1700, set:{ ray:180 },
+    p:"Sigue girando hasta apuntar justo al lado contrario. Completó media vuelta: <b>180°</b>." },
+  { t:"Tres cuartos de vuelta: 270°", dur:1700, set:{ ray:270 },
+    p:"Un cuarto más y llegamos a <b>270°</b>: tres cuartos de vuelta." },
+  { t:"Vuelta completa: 360°", dur:1700, set:{ ray:360 },
+    p:"La línea vuelve a donde partió: dio una vuelta completa, <b>360°</b>. Por eso 0° y 360° quedan en el mismo lugar.",
+    chips:["1 vuelta = 360°"] },
+  { t:"360 partes iguales", dur:4300, set:{ degRev:360, degCnt:1, sweepOp:.35, rayOp:.35 },
+    p:"Ahora dividimos la vuelta en <b>360 partes iguales</b>. Cada una de esas partes es <b>1 grado</b>. Contemos…",
+    chips:["1° = 1/360 de vuelta"] },
+  { t:"Un solo grado", dur:1100, set:{ degCnt:0, degHi:1, pulse:1, sweepOp:0, rayOp:0 },
+    p:"Elijamos uno: el grado que va de 270° a 271°. Comparado con la vuelta entera, es una tajada delgadísima." },
+  { t:"Zoom a 1°", dur:2900, set:{ L:1, pulse:0 },
+    p:"Acerquémonos hasta que ese grado ocupe casi toda la pantalla. A esta escala el arco se ve casi recto, y el centro de la circunferencia queda muy lejos, hacia arriba." },
+  { t:"Minutos de arco", dur:4600, set:{ minRev:60, minCnt:1 },
+    p:"Dividimos ese grado en <b>60 partes iguales</b>. Cada parte es un <b class='c-min'>minuto de arco</b>, y se anota con una comilla: <b class='c-min'>1′</b>.",
+    chips:["1° = 60′"] },
+  { t:"Un solo minuto", dur:1100, set:{ minCnt:0, minHi:1 },
+    p:"Tomemos uno, por ejemplo el que va de 30′ a 31′. Un minuto de arco es la sesentava parte de un grado.",
+    chips:["1′ = 1/60 de grado"] },
+  { t:"Zoom a 1′", dur:2900, set:{ L:2 },
+    p:"Hacemos zoom otra vez, hasta que ese minuto llene la pantalla. Mira el indicador de arriba a la derecha: estamos miles de veces más cerca que al principio." },
+  { t:"Segundos de arco", dur:4600, set:{ secRev:60, secCnt:1 },
+    p:"Repetimos la idea: dividimos el minuto en <b>60 partes iguales</b>. Cada parte es un <b class='c-sec'>segundo de arco</b>, y se anota con doble comilla: <b class='c-sec'>1″</b>.",
+    chips:["1′ = 60″"] },
+  { t:"Un solo segundo", dur:1100, set:{ secCnt:0, secHi:1 },
+    p:"Este pedacito, de 30″ a 31″, es <b class='c-sec'>1 segundo de arco</b>. Hay 60 en cada minuto y 3600 en cada grado.",
+    chips:["1° = 60′ = 3600″"] },
+  { t:"Así se ve 1″", dur:2900, set:{ L:3 },
+    p:"Último zoom. Para que 1″ se vea así de ancho en tu pantalla, la circunferencia completa tendría que tener un radio de <b class='r3'>…</b>: su centro estaría a esa distancia, por encima de la pantalla." },
+  { t:"De vuelta a la circunferencia", dur:5200, set:{ L:0 },
+    p:"Ahora nos alejamos de una sola vez. Fíjate en que el segundo y el minuto se pierden de vista mucho antes que el grado." },
+  { t:"Los tres, uno dentro del otro", dur:1900, set:{ fin:1 },
+    p:"<b class='c-deg'>1°</b>, <b class='c-min'>1′</b> y <b class='c-sec'>1″</b>: cada uno cabe 60 veces en el anterior. En la circunferencia completa solo el grado alcanza a verse; para ver los otros dos hace falta la lupa.",
+    chips:["1 vuelta = 360° = 21.600′ = 1.296.000″"] },
+  { t:"¿Qué tan grandes son en el cielo?", dur:600, set:{},
+    p:"Los astrónomos miden el tamaño de lo que ven en el cielo con estos ángulos.",
+    cards:[
+      ["≈ 31′", "La Luna llena: un poco más de medio grado."],
+      ["≈ 1′", "Lo más fino que distingue un buen ojo humano."],
+      ["1″", "Una moneda de 2 cm vista a unos 4 km de distancia."],
+      ["≈ 1″ o menos", "Lo que la turbulencia del aire difumina las estrellas en los observatorios del norte de Chile."]
+    ] }
+];
+const N = STEPS.length;
+const STATES = [];
+{ let acc = { ...DEF }; for (const s of STEPS) { acc = { ...acc, ...s.set }; STATES.push(acc); } }
+
+/* ---------- Elementos ---------- */
+const $ = id => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d"), stage = $("stage"), player = $("player");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let C = {};
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ["stage","ink","muted","line","circle","tick","ray","ray-ink","deg","deg-ink","min","min-ink","sec","sec-ink","surface-2"])
+    C[k] = cs.getPropertyValue("--" + k).trim();
+}
+readColors();
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readColors);
+new MutationObserver(readColors).observe(document.documentElement, { attributes:true, attributeFilter:["data-theme"] });
+
+/* ---------- Formatos ---------- */
+const nf = (d) => new Intl.NumberFormat("es-CL", { maximumFractionDigits:d, minimumFractionDigits:0 });
+const nfSig = new Intl.NumberFormat("es-CL", { maximumSignificantDigits:2 });
+function fmtLen(px) {
+  const cm = px * PX_CM;
+  if (cm < 100) return nf(1).format(cm) + " cm";
+  const m = cm / 100;
+  if (m < 1000) return nf(m < 10 ? 1 : 0).format(m) + " m";
+  const km = m / 1000;
+  return nf(km < 10 ? 1 : 0).format(km) + " km";
+}
+const fmtZoom = z => z < 1.05 ? "1" : (z < 100 ? nf(0).format(z) : nfSig.format(z));
+
+/* ---------- Cámaras ---------- */
+let W = 0, H = 0, dpr = 1, CAMS = [], CAMF = null, INSETS = [];
+function arcCam(start, span, w, h, frac, yOff) {
+  const mid = (start + span / 2) * DEG;
+  const s = frac * w / (span * DEG);
+  return { fx: Math.cos(mid), fy: Math.sin(mid) + yOff / s, s };
+}
+function layout() {
+  const fsOn = document.fullscreenElement === player;
+  const w = stage.clientWidth;
+  if (!fsOn) {
+    const h = w > 700 ? clamp(w * 0.56, 420, 620) : clamp(w * 1.05, 360, 540);
+    stage.style.height = Math.round(h) + "px";
+  } else stage.style.height = "";
+  W = stage.clientWidth; H = stage.clientHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+
+  const R0 = Math.min(W * 0.3, H * 0.36);
+  const frac = W > 700 ? 0.66 : 0.72;
+  CAMS = [
+    { fx:0, fy:0, s:R0 },
+    arcCam(TD, 1, W, H, frac, H * 0.12),
+    arcCam(TM, 1 / 60, W, H, frac, H * 0.12),
+    arcCam(TS, 1 / 3600, W, H, frac, H * 0.12)
+  ];
+  const r = Math.min(W * 0.11, H * 0.14, 110);
+  const yI = H - r - 48;
+  const Ah = yI - r - 18;
+  const Rf = Math.min(Ah * 0.34, W * 0.28);
+  const cyf = Ah / 2 + 14;
+  CAMF = { fx:0, fy:(cyf - H / 2) / Rf, s:Rf };
+  const defs = [[TD, 1], [TM, 1 / 60], [TS, 1 / 3600]];
+  INSETS = [0.2, 0.5, 0.8].map((x, i) => ({
+    cx: W * x, cy: yI, r,
+    cam: arcCam(defs[i][0], defs[i][1], 2 * r, 2 * r, 0.66, r * 0.2)
+  }));
+  document.querySelectorAll(".r3").forEach(el => el.textContent = fmtLen(CAMS[3].s));
+}
+
+function tweenCam(A, B, u) {
+  if (u <= 0) return A;
+  if (u >= 1) return B;
+  const zin = B.s >= A.s;
+  const Z = zin ? B : A, O = zin ? A : B;
+  const s = A.s * Math.pow(B.s / A.s, u);
+  const dx = O.s * (Z.fx - O.fx), dy = O.s * (Z.fy - O.fy);
+  const k = zin ? 1 - u : u;
+  return { fx: Z.fx - k * dx / s, fy: Z.fy - k * dy / s, s };
+}
+function camAt(L, fin) {
+  L = clamp(L, 0, 3);
+  const k = Math.min(2, Math.floor(L));
+  let cam = tweenCam(CAMS[k], CAMS[k + 1], L - k);
+  if (fin > 0) {
+    cam = { fx: cam.fx + (CAMF.fx - cam.fx) * fin, fy: cam.fy + (CAMF.fy - cam.fy) * fin,
+            s: cam.s * Math.pow(CAMF.s / cam.s, fin) };
+  }
+  return cam;
+}
+
+/* ---------- Dibujo ---------- */
+function setFont(size, weight = 500) { ctx.font = `${weight} ${size}px ${FONT}`; }
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function textAt(txt, x, y, dirx, diry, size, weight, col, alpha) {
+  if (alpha <= 0.01) return;
+  setFont(size, weight);
+  ctx.fillStyle = col; ctx.globalAlpha = alpha;
+  ctx.textAlign = dirx > 0.5 ? "left" : dirx < -0.5 ? "right" : "center";
+  const lines = String(txt).split("\n"), lh = size * 1.12;
+  let y0;
+  if (diry > 0.5) { ctx.textBaseline = "top"; y0 = y; }
+  else if (diry < -0.5) { ctx.textBaseline = "bottom"; y0 = y - (lines.length - 1) * lh; }
+  else { ctx.textBaseline = "middle"; y0 = y - (lines.length - 1) * lh / 2; }
+  lines.forEach((l, i) => ctx.fillText(l, x, y0 + i * lh));
+}
+
+function draw(vp, cam, S, o, now) {
+  const s = cam.s, vcx = vp.x + vp.w / 2, vcy = vp.y + vp.h / 2;
+  const X = wx => vcx + s * (wx - cam.fx);
+  const Y = wy => vcy - s * (wy - cam.fy);
+  const rim = (td, r = 1) => { const t = td * DEG; return [X(r * Math.cos(t)), Y(r * Math.sin(t))]; };
+  const out = td => { const t = td * DEG; return [Math.cos(t), -Math.sin(t)]; };
+  const ox = X(0), oy = Y(0);
+  const full = s < 4000 || (ox > vp.x - 60 && ox < vp.x + vp.w + 60 && oy > vp.y - 60 && oy < vp.y + vp.h + 60);
+  let wA = -1e9, wB = 1e9, mid = 0;
+  if (!full) {
+    const cs = [[vp.x, vp.y], [vp.x + vp.w, vp.y], [vp.x, vp.y + vp.h], [vp.x + vp.w, vp.y + vp.h]];
+    let a0 = null, lo = 0, hi = 0;
+    for (const [sx, sy] of cs) {
+      const a = Math.atan2(cam.fy - (sy - vcy) / s, cam.fx + (sx - vcx) / s);
+      if (a0 === null) { a0 = a; continue; }
+      let d = a - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      lo = Math.min(lo, d); hi = Math.max(hi, d);
+    }
+    const pad = 40 / s;
+    wA = (a0 + lo - pad) / DEG; wB = (a0 + hi + pad) / DEG; mid = (wA + wB) / 2;
+  }
+  const shiftOf = t => full ? 0 : -360 * Math.round((t - mid) / 360);
+  const inW = t => full || (t >= wA && t <= wB);
+  const rIn = Math.max(0, 1 - 1.3 * Math.hypot(vp.w, vp.h) / s);
+
+  const arcPath = (a, b, r = 1, n = 48, cont = false) => {
+    if (!full) { a = Math.max(a, wA); b = Math.min(b, wB); }
+    if (b <= a) return false;
+    for (let i = 0; i <= n; i++) {
+      const [x, y] = rim(a + (b - a) * i / n, r);
+      if (i === 0 && !cont) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    return true;
+  };
+  const line = (x1, y1, x2, y2) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+
+  const rayVis = o.main ? S.rayOp * clamp(1 - S.L * 5) * (1 - S.fin) : 0;
+
+  /* barrido del ángulo */
+  if (rayVis > 0.01 && full && S.ray > 0.2 && S.sweepOp > 0.01) {
+    ctx.globalAlpha = 0.14 * S.sweepOp * rayVis; ctx.fillStyle = C.ray;
+    ctx.beginPath(); ctx.moveTo(ox, oy);
+    const n = Math.max(4, Math.ceil(S.ray / 2));
+    for (let i = 0; i <= n; i++) { const [x, y] = rim(S.ray * i / n); ctx.lineTo(x, y); }
+    ctx.closePath(); ctx.fill();
+  }
+
+  /* bandas resaltadas */
+  const band = (st, sp, col, al) => {
+    if (al < 0.004) return;
+    const sh = shiftOf(st + sp / 2), a = st + sh, b = a + sp;
+    const spanPx = s * sp * DEG;
+    ctx.fillStyle = col; ctx.strokeStyle = col;
+    ctx.globalAlpha = al * 0.2; ctx.beginPath();
+    if (arcPath(a, b, 1, 40)) {
+      if (rIn <= 0) ctx.lineTo(ox, oy);
+      else { const ca = full ? a : Math.max(a, wA), cb = full ? b : Math.min(b, wB);
+        for (let i = 40; i >= 0; i--) { const [x, y] = rim(ca + (cb - ca) * i / 40, rIn); ctx.lineTo(x, y); } }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = al * 0.85; ctx.lineWidth = 1.6;
+    for (const e of [a, b]) if (inW(e)) { const [x1, y1] = rim(e, rIn); const [x2, y2] = rim(e); line(x1, y1, x2, y2); }
+    ctx.globalAlpha = al; ctx.lineWidth = 5;
+    ctx.beginPath(); if (arcPath(a, b, 1, 40)) ctx.stroke();
+    if (spanPx < 3) {
+      const tm = (a + b) / 2;
+      if (inW(tm)) { const [x, y] = rim(tm); const [ux, uy] = out(tm); ctx.lineWidth = 3;
+        line(x + ux * 7, y + uy * 7, x - ux * 30, y - uy * 30); }
+    }
+  };
+  band(TD, 1, C.deg, S.degHi * (1 - 0.45 * S.minHi));
+  band(TM, 1 / 60, C.min, S.minHi * (1 - 0.45 * S.secHi));
+  band(TS, 1 / 3600, C.sec, S.secHi);
+
+  /* circunferencia */
+  ctx.globalAlpha = 1; ctx.strokeStyle = C.circle; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  if (full) ctx.arc(ox, oy, s, 0, 2 * Math.PI);
+  else arcPath(wA, wB, 1, 180);
+  ctx.stroke();
+
+  /* marcas */
+  const famA = sp => clamp((sp - 1) / 2);
+  const tlen = (sp, kind) => {
+    const base = clamp(sp * 1.4, 10, 56);
+    const mult = kind === 3 ? 1 : kind === 2 ? 0.72 : 0.48;
+    return base * (mult + (1 - mult) * clamp((sp - 20) / 40));
+  };
+  const tick = (td, len, w) => {
+    const [x, y] = rim(td); const [ux, uy] = out(td);
+    ctx.lineWidth = w; line(x, y, x - ux * len, y - uy * len);
+  };
+  ctx.strokeStyle = C.tick;
+  const spD = s * DEG, spM = spD / 60, spS = spM / 60;
+  const degVis = d => { const dm = mod(d, 360); let a = clamp(S.degRev - dm); if (dm % 90 === 0 && S.ray >= dm - 0.5) a = 1; return a; };
+  const aD = famA(spD);
+  if (aD > 0.01) {
+    const d0 = full ? 0 : Math.ceil(wA), d1 = full ? 359 : Math.floor(wB);
+    for (let d = d0; d <= d1; d++) {
+      const v = degVis(d); if (v <= 0) continue;
+      const dm = mod(d, 360), kind = dm % 10 === 0 ? 3 : dm % 5 === 0 ? 2 : 1;
+      let len = tlen(spD, kind), w = kind === 3 ? 1.7 : 1.25;
+      if (dm % 90 === 0) { len = Math.min(64, Math.max(17, len * 1.5)); w = 2.3; }
+      ctx.globalAlpha = aD * v; tick(d, len, w);
+    }
+  }
+  const famTicks = (base, unit, rev, sp) => {
+    const a = famA(sp); if (a <= 0.01 || rev <= 0.001) return;
+    const sh = shiftOf(base + 30 * unit);
+    for (let k = 0; k <= 60; k++) {
+      const t = base + k * unit + sh; if (!inW(t)) continue;
+      const v = clamp(rev - k + 1); if (v <= 0) continue;
+      const kind = k % 10 === 0 ? 3 : k % 5 === 0 ? 2 : 1;
+      ctx.globalAlpha = a * v; tick(t, tlen(sp, kind), kind === 3 ? 1.7 : 1.25);
+    }
+  };
+  famTicks(TD, 1 / 60, S.minRev, spM);
+  famTicks(TM, 1 / 3600, S.secRev, spS);
+
+  /* conteo en curso: trazo de progreso y cursor */
+  const progress = (base, total, unitDeg, rev, col, cnt) => {
+    if (cnt <= 0.01 || rev <= 0.001) return;
+    const sh = shiftOf(base + total * unitDeg / 2);
+    const a = base + sh, b = a + rev * unitDeg;
+    ctx.strokeStyle = col; ctx.globalAlpha = cnt * 0.9; ctx.lineWidth = 5;
+    ctx.beginPath(); if (arcPath(a, b, 1, Math.max(8, Math.ceil(rev * 2)))) ctx.stroke();
+    if (rev < total - 0.01 && inW(b)) {
+      const [x, y] = rim(b), [ux, uy] = out(b);
+      ctx.lineWidth = 3.2; ctx.globalAlpha = cnt;
+      line(x + ux * 8, y + uy * 8, x - ux * Math.min(70, Math.max(28, tlen(s * unitDeg * DEG, 3) + 14)), y - uy * Math.min(70, Math.max(28, tlen(s * unitDeg * DEG, 3) + 14)));
+    }
+  };
+  if (o.main) {
+    progress(0, 360, 1, S.degRev, C.deg, S.degCnt);
+    progress(TD, 60, 1 / 60, S.minRev, C.min, S.minCnt);
+    progress(TM, 60, 1 / 3600, S.secRev, C.sec, S.secCnt);
+  }
+
+  /* rótulos */
+  if (o.labels) {
+    const pick = (sp, opts, need) => { for (const k of opts) if (sp * k >= need) return k; return 0; };
+    const aML = S.minRev > 0.001 ? clamp((spM * 10 - 30) / 12) * clamp(S.minRev) : 0;
+    const aSL = S.secRev > 0.001 ? clamp((spS * 10 - 30) / 12) * clamp(S.secRev) : 0;
+    const offS = 20, offM = 20 + 24 * aSL, offD = 20 + 24 * aML + 24 * aSL;
+    const lab = (td, off, txt, size, weight, col, al) => {
+      const [x, y] = rim(td), [ux, uy] = out(td);
+      textAt(txt, x + ux * off, y + uy * off, ux, uy, size, weight, col, al);
+    };
+    const stD = pick(spD, [1, 10, 90], 64);
+    if (stD) {
+      const d0 = full ? 0 : Math.ceil(wA), d1 = full ? 359 : Math.floor(wB);
+      for (let d = d0; d <= d1; d++) {
+        const dm = mod(d, 360); if (dm % stD) continue;
+        const v = degVis(d); if (v <= 0) continue;
+        const txt = dm === 0 ? (S.ray >= 359.5 ? "0°\n360°" : "0°") : dm + "°";
+        lab(d, offD, txt, 16, 600, C.ink, v * clamp(aD * 3));
+      }
+    }
+    const famLabels = (base, unit, rev, sp, sym, off, col, aF) => {
+      if (aF <= 0.01) return;
+      const st = pick(sp, [1, 5, 10], 36); if (!st) return;
+      const sh = shiftOf(base + 30 * unit);
+      for (let k = 0; k <= 60; k += st) {
+        const t = base + k * unit + sh; if (!inW(t)) continue;
+        const v = clamp(rev - k + 1); if (v <= 0) continue;
+        lab(t, off, k + sym, 14, 600, col, v * aF);
+      }
+    };
+    famLabels(TD, 1 / 60, S.minRev, spM, "′", offM, C["min-ink"], aML);
+    famLabels(TM, 1 / 3600, S.secRev, spS, "″", offS, C["sec-ink"], aSL);
+  }
+
+  /* llaves sobre el arco */
+  if (o.brackets) {
+    const bracket = (st, sp, col, txtCol, al, txt) => {
+      const spanPx = s * sp * DEG;
+      const a = al * clamp((spanPx - 6) / 6) * clamp((1.05 * vp.w - spanPx) / (0.15 * vp.w));
+      if (a <= 0.01) return;
+      const sh = shiftOf(st + sp / 2), ta = st + sh, tb = ta + sp, tm = (ta + tb) / 2;
+      const h = Math.min(66, 26 + spanPx * 0.06);
+      const P = (t, hh) => { const [x, y] = rim(t), [ux, uy] = out(t); return [x - ux * hh, y - uy * hh]; };
+      ctx.strokeStyle = col; ctx.globalAlpha = a; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      let [x, y] = P(ta, h - 9); ctx.moveTo(x, y);
+      for (let i = 0; i <= 40; i++) { [x, y] = P(ta + (tb - ta) * i / 40, h); ctx.lineTo(x, y); }
+      [x, y] = P(tb, h - 9); ctx.lineTo(x, y);
+      ctx.stroke();
+      const [lx, ly] = P(tm, h + 8), [ux, uy] = out(tm);
+      textAt(txt, lx, ly, -ux, -uy, spanPx > 80 ? 19 : 15, 700, txtCol, a);
+    };
+    bracket(TD, 1, C.deg, C["deg-ink"], S.degHi, S.minRev >= 59.5 ? "1° = 60′" : "1°");
+    bracket(TM, 1 / 60, C.min, C["min-ink"], S.minHi, S.secRev >= 59.5 ? "1′ = 60″" : "1′");
+    bracket(TS, 1 / 3600, C.sec, C["sec-ink"], S.secHi, "1″");
+  }
+
+  /* línea que gira */
+  if (rayVis > 0.01 && full) {
+    const [tx, ty] = rim(S.ray, 1 + 16 / s);
+    ctx.strokeStyle = C.ray; ctx.fillStyle = C.ray; ctx.globalAlpha = rayVis;
+    ctx.lineWidth = 3.6; line(ox, oy, tx, ty);
+    const [px, py] = rim(S.ray); ctx.beginPath(); ctx.arc(px, py, 5.5, 0, 2 * Math.PI); ctx.fill();
+    if (S.ray > 0.5) { ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox, oy, 30, 0, -S.ray * DEG, true); ctx.stroke(); }
+    const mt = S.ray / 2 * DEG;
+    textAt(Math.round(S.ray) + "°", ox + 58 * Math.cos(mt), oy - 58 * Math.sin(mt), 0, 0, 18, 700, C["ray-ink"], rayVis * clamp(S.ray / 15));
+  }
+
+  /* centro */
+  if (full && ox > vp.x && ox < vp.x + vp.w && oy > vp.y && oy < vp.y + vp.h) {
+    ctx.globalAlpha = 1; ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(ox, oy, 4.5, 0, 2 * Math.PI); ctx.fill();
+  }
+
+  if (!o.main) { ctx.globalAlpha = 1; return; }
+
+  /* pulso sobre el grado elegido */
+  if (S.pulse > 0.01 && full) {
+    const [x, y] = rim(TD + 0.5);
+    const ph = (now / 1200) % 1;
+    ctx.strokeStyle = C.deg; ctx.lineWidth = 2.5;
+    ctx.globalAlpha = S.pulse * (1 - ph); ctx.beginPath(); ctx.arc(x, y, 10 + 22 * ph, 0, 2 * Math.PI); ctx.stroke();
+    ctx.globalAlpha = S.pulse; ctx.beginPath(); ctx.arc(x, y, 12, 0, 2 * Math.PI); ctx.stroke();
+    textAt("1°", x + 24, y + 30, 1, 0, 20, 700, C["deg-ink"], S.pulse);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function overlays(S, cam, now) {
+  /* contador */
+  const counters = [
+    [S.degCnt, "Contando grados", Math.floor(clamp(S.degRev, 0, 360)) + "°", "de 360°", C["deg-ink"]],
+    [S.minCnt, "Contando minutos de arco", Math.floor(clamp(S.minRev, 0, 60)) + "′", "de 60′ (= 1°)", C["min-ink"]],
+    [S.secCnt, "Contando segundos de arco", Math.floor(clamp(S.secRev, 0, 60)) + "″", "de 60″ (= 1′)", C["sec-ink"]]
+  ];
+  for (const [a, title, val, sub, col] of counters) {
+    if (a <= 0.01) continue;
+    const sm = W < 560, fT = sm ? 11 : 13, fV = sm ? 26 : 34, fS = sm ? 12 : 14;
+    setFont(fT, 500); const tw = ctx.measureText(title).width;
+    const bw = Math.max(sm ? 130 : 170, tw + 26), bh = sm ? 62 : 80;
+    ctx.globalAlpha = a * 0.94; ctx.fillStyle = C["surface-2"]; roundRect(14, 14, bw, bh, 14); ctx.fill();
+    textAt(title, 27, sm ? 22 : 24, 1, 1, fT, 500, C.muted, a);
+    setFont(fV, 700);
+    const vw = ctx.measureText(val).width;
+    textAt(val, 27, sm ? 38 : 44, 1, 1, fV, 700, col, a);
+    textAt(sub, 27 + vw + 8, sm ? 50 : 62, 1, 1, fS, 500, C.muted, a);
+  }
+  /* indicador de zoom */
+  const aR = 1 - S.fin;
+  if (aR > 0.01) {
+    const z = cam.s / CAMS[0].s;
+    const l1 = "zoom ×" + fmtZoom(z), l2 = "radio ≈ " + fmtLen(cam.s);
+    setFont(15, 700); const w1 = ctx.measureText(l1).width; setFont(13, 500); const w2 = ctx.measureText(l2).width;
+    const bw = Math.max(w1, w2) + 24;
+    ctx.globalAlpha = aR * 0.9; ctx.fillStyle = C["surface-2"]; roundRect(W - bw - 14, 14, bw, 54, 12); ctx.fill();
+    textAt(l1, W - 26, 22, -1, 1, 15, 700, C.ink, aR);
+    textAt(l2, W - 26, 44, -1, 1, 13, 500, C.muted, aR);
+  }
+  /* aviso del centro lejano */
+  const aC = clamp((S.L - 0.4) * 2) * (1 - S.fin);
+  textAt("↑ hacia el centro (muy lejos)", W / 2, 104, 0, 1, 14, 500, C.muted, aC);
+
+  /* vista final con lupas */
+  const aF = clamp((S.fin - 0.35) / 0.65);
+  if (aF > 0.01) {
+    const st = { ...S, pulse:0 };
+    const X = wx => W / 2 + cam.s * (wx - cam.fx), Y = wy => H / 2 - cam.s * (wy - cam.fy);
+    const t = (TD + 0.5) * DEG, rx = X(Math.cos(t)), ry = Y(Math.sin(t));
+    ctx.globalAlpha = aF; ctx.strokeStyle = C.deg; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(rx, ry, 13, 0, 2 * Math.PI); ctx.stroke();
+    const I0 = INSETS[0];
+    let dx = I0.cx - rx, dy = I0.cy - ry; const dl = Math.hypot(dx, dy); dx /= dl; dy /= dl;
+    ctx.setLineDash([5, 5]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(rx + dx * 15, ry + dy * 15); ctx.lineTo(I0.cx - dx * (I0.r + 5), I0.cy - dy * (I0.r + 5)); ctx.stroke();
+    ctx.setLineDash([]);
+    const cols = [[C.deg, C["deg-ink"], "1°"], [C.min, C["min-ink"], "1′"], [C.sec, C["sec-ink"], "1″"]];
+    INSETS.forEach((I, i) => {
+      ctx.save();
+      ctx.globalAlpha = aF;
+      ctx.beginPath(); ctx.arc(I.cx, I.cy, I.r, 0, 2 * Math.PI); ctx.clip();
+      ctx.fillStyle = C.stage; ctx.fillRect(I.cx - I.r, I.cy - I.r, 2 * I.r, 2 * I.r);
+      ctx.globalAlpha = 1;
+      draw({ x:I.cx - I.r, y:I.cy - I.r, w:2 * I.r, h:2 * I.r }, I.cam, st, { main:false, labels:false, brackets:false }, now);
+      ctx.restore();
+      ctx.globalAlpha = aF; ctx.strokeStyle = cols[i][0]; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(I.cx, I.cy, I.r, 0, 2 * Math.PI); ctx.stroke();
+      // tapa la parte dibujada fuera del círculo por la opacidad del recorte
+      textAt(cols[i][2], I.cx, I.cy + I.r + 8, 0, 1, 16, 700, cols[i][1], aF);
+      textAt("zoom ×" + fmtZoom(I.cam.s / CAMF.s), I.cx, I.cy + I.r + 27, 0, 1, W < 520 ? 11 : 13, 500, C.muted, aF);
+      if (i < 2) {
+        const J = INSETS[i + 1];
+        const x1 = I.cx + I.r + 6, x2 = J.cx - J.r - 6, y = I.cy;
+        if (x2 - x1 > 10) {
+          ctx.strokeStyle = C.muted; ctx.fillStyle = C.muted; ctx.lineWidth = 2; ctx.globalAlpha = aF;
+          ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2 - 6, y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - 8, y - 5); ctx.lineTo(x2 - 8, y + 5); ctx.closePath(); ctx.fill();
+          textAt("×60", (x1 + x2) / 2, y - 6, 0, -1, 12, 600, C.muted, aF);
+        }
+      }
+    });
+  }
+  ctx.globalAlpha = 1;
+}
+
+function render(now) {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = C.stage; ctx.fillRect(0, 0, W, H);
+  const cam = camAt(cur.L, cur.fin);
+  draw({ x:0, y:0, w:W, h:H }, cam, cur, { main:true, labels:true, brackets:true }, now);
+  overlays(cur, cam, now);
+}
+
+/* ---------- Animación entre pasos ---------- */
+const easeC = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const easeS = u => 0.5 - 0.5 * Math.cos(Math.PI * u);
+const EASE = k => (k === "degRev" || k === "minRev" || k === "secRev") ? easeS : easeC;
+
+let idx = 0, cur = { ...STATES[0] }, from = { ...cur }, target = STATES[0];
+let t0 = 0, dur = 1, tweening = false, playing = false, timer = null, speed = 1;
+
+function go(i) {
+  i = clamp(i, 0, N - 1);
+  const prev = idx;
+  let d;
+  if (i === prev + 1) d = STEPS[i].dur;
+  else if (i === prev - 1) d = Math.max(450, STEPS[prev].dur * 0.55);
+  else if (i === prev) d = 400;
+  else d = 1600;
+  if (reduceMotion) d *= 0.45;
+  dur = d * speed; from = { ...cur }; target = STATES[i]; t0 = performance.now(); tweening = true;
+  idx = i;
+  clearTimeout(timer);
+  showCaption();
+  updateUI();
+}
+function arrive() {
+  if (!playing) return;
+  if (idx >= N - 1) { setPlaying(false); return; }
+  const txt = STEPS[idx].p.replace(/<[^>]+>/g, "");
+  const hold = Math.min(7500, 2400 + txt.length * 22) * speed;
+  timer = setTimeout(() => go(idx + 1), hold);
+}
+function frame(now) {
+  if (tweening) {
+    let u = (now - t0) / dur;
+    if (u >= 1) { u = 1; tweening = false; }
+    for (const k in DEF) cur[k] = from[k] + (target[k] - from[k]) * EASE(k)(u);
+    if (!tweening) arrive();
+  }
+  render(now);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Interfaz ---------- */
+const prog = $("progress");
+STEPS.forEach((st, i) => {
+  const b = document.createElement("button");
+  b.className = "seg"; b.title = `Paso ${i + 1}: ${st.t}`; b.setAttribute("aria-label", b.title);
+  b.addEventListener("click", () => { setPlaying(false); go(i); });
+  prog.appendChild(b);
+});
+function showCaption() {
+  const st = STEPS[idx], cap = $("caption");
+  cap.classList.add("swap");
+  setTimeout(() => {
+    $("meta").textContent = `Paso ${idx + 1} de ${N}`;
+    $("ctitle").textContent = st.t;
+    let html = `<p>${st.p}</p>`;
+    if (st.chips && st.chips.length) html += `<div class="chips">${st.chips.map(c => `<span class="chip">${c}</span>`).join("")}</div>`;
+    if (st.cards) html += `<div class="cards">${st.cards.map(([a, b]) => `<div class="card"><strong>${a}</strong>${b}</div>`).join("")}</div>`;
+    $("ctext").innerHTML = html;
+    document.querySelectorAll(".r3").forEach(el => el.textContent = fmtLen(CAMS[3].s));
+    cap.classList.remove("swap");
+  }, 150);
+}
+function updateUI() {
+  [...prog.children].forEach((b, i) => { b.classList.toggle("on", i === idx); b.classList.toggle("done", i < idx); b.setAttribute("aria-current", i === idx ? "step" : "false"); });
+  $("prev").disabled = idx === 0;
+  $("next").disabled = idx === N - 1;
+}
+function setPlaying(p) {
+  playing = p; clearTimeout(timer);
+  $("playLabel").textContent = p ? "Pausa" : "Reproducir";
+  $("playIcon").innerHTML = p ? '<path d="M6 4h4v16H6zm8 0h4v16h-4z"/>' : '<path d="M7 4v16l13-8z"/>';
+  if (p) {
+    if (idx >= N - 1) go(0);
+    else if (!tweening) go(idx + 1);
+  }
+}
+const next = () => { setPlaying(false); if (idx < N - 1) go(idx + 1); };
+const prev = () => { setPlaying(false); if (idx > 0) go(idx - 1); };
+$("next").addEventListener("click", next);
+$("prev").addEventListener("click", prev);
+$("restart").addEventListener("click", () => { setPlaying(false); go(0); });
+$("play").addEventListener("click", () => setPlaying(!playing));
+stage.addEventListener("click", next);
+$("speed").addEventListener("change", e => { speed = parseFloat(e.target.value) || 1; });
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT") return;
+  if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+  else if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); setPlaying(!playing); }
+  else if (e.key === "Home") { setPlaying(false); go(0); }
+  else if (e.key === "f" || e.key === "F") toggleFs();
+});
+function toggleFs() {
+  if (!document.fullscreenEnabled) return;
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else player.requestFullscreen().catch(() => {});
+  } catch (err) {}
+}
+if (document.fullscreenEnabled) { $("fs").hidden = false; $("fs").addEventListener("click", toggleFs); }
+document.addEventListener("fullscreenchange", () => requestAnimationFrame(layout));
+
+new ResizeObserver(() => layout()).observe(player);
+layout();
+showCaption(); updateUI();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {});
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

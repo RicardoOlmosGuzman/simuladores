@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#070a12" />
+<title>NEON LAB · Péndulo doble 3D</title>
+<style>
+  :root{
+    --bg:#070a12; --glass:rgba(13,20,34,.72); --glass-2:rgba(16,25,43,.76);
+    --line:rgba(137,213,255,.19); --cyan:#69f5ff; --violet:#a58bff; --pink:#ff62d8;
+    --amber:#ffd486; --text:#eef7ff; --muted:#8b9bb4; --green:#8bffca;
+    --shadow:0 18px 50px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.055);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  button,input{font:inherit}
+  button{color:inherit}
+  #stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 52% 43%,#111b31 0%,#080d18 43%,#05070d 100%)}
+  #stage canvas{display:block;width:100%;height:100%;outline:none}
+  .vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(2,4,10,.28) 100%),linear-gradient(180deg,rgba(4,7,13,.35),transparent 23%,transparent 72%,rgba(4,7,13,.45));z-index:1}
+  .topbar{position:fixed;z-index:5;top:18px;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:14px;pointer-events:none}
+  .brand,.top-actions,.status-chip{pointer-events:auto}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(105,245,255,.38);border-radius:12px;background:linear-gradient(145deg,rgba(105,245,255,.14),rgba(165,139,255,.09));box-shadow:0 0 28px rgba(105,245,255,.11),inset 0 0 16px rgba(105,245,255,.06)}
+  .brand-mark svg{width:23px;height:23px;filter:drop-shadow(0 0 5px rgba(105,245,255,.5))}
+  .brand-title{font-size:13px;letter-spacing:.23em;font-weight:800;white-space:nowrap}
+  .brand-sub{font-size:9px;letter-spacing:.19em;color:var(--muted);margin-top:3px;white-space:nowrap}
+  .status-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:9px 13px;background:rgba(9,15,26,.55);backdrop-filter:blur(14px);font-size:10px;letter-spacing:.12em;color:#b7c7dc;white-space:nowrap}
+  .live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 11px var(--green)}
+  .top-actions{display:flex;gap:8px}
+  .icon-btn{border:1px solid rgba(158,190,231,.22);background:rgba(12,19,32,.72);backdrop-filter:blur(15px);border-radius:12px;min-width:42px;height:42px;padding:0 13px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:var(--shadow);transition:border-color .2s,transform .2s,background .2s;font-size:11px;letter-spacing:.04em}
+  .icon-btn:hover{border-color:rgba(105,245,255,.55);background:rgba(23,37,59,.88);transform:translateY(-1px)}
+  .icon-btn svg{width:15px;height:15px}
+  .panel{position:fixed;z-index:4;left:20px;top:82px;bottom:82px;width:318px;max-height:calc(100vh - 164px);border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,rgba(17,27,46,.82),rgba(7,13,24,.72));backdrop-filter:blur(22px) saturate(135%);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;transition:width .28s ease,top .28s ease,bottom .28s ease}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 17px 14px;border-bottom:1px solid rgba(141,183,226,.12);flex-shrink:0}
+  .eyebrow{font-size:9px;color:var(--cyan);letter-spacing:.22em;font-weight:800;text-transform:uppercase}
+  .panel-title{font-size:14px;font-weight:650;letter-spacing:.02em;margin-top:4px}
+  .fold-btn{width:28px;height:28px;display:grid;place-items:center;border:1px solid rgba(137,213,255,.18);border-radius:8px;background:rgba(255,255,255,.035);cursor:pointer;color:#b7c8dd}
+  .fold-btn svg{width:14px;height:14px;transition:transform .25s}
+  .panel-content{padding:14px 16px 19px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(105,245,255,.2) transparent;opacity:1;transition:opacity .2s}
+  .panel-content::-webkit-scrollbar{width:4px}.panel-content::-webkit-scrollbar-thumb{background:rgba(105,245,255,.25);border-radius:8px}
+  .section{padding:2px 0 13px;margin-bottom:13px;border-bottom:1px solid rgba(141,183,226,.105)}
+  .section:last-child{border-bottom:0;margin:0;padding-bottom:0}
+  .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .section-title{font-size:10px;letter-spacing:.13em;font-weight:800;color:#c8d6ea}
+  .section-code{font-size:9px;color:#667c9a;letter-spacing:.08em}
+  .control{margin:0 0 13px}.control:last-child{margin-bottom:0}
+  .control-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .control label{font-size:11px;color:#afbed2}
+  .readout{font-size:10px;font-variant-numeric:tabular-nums;color:var(--cyan);background:rgba(105,245,255,.07);border:1px solid rgba(105,245,255,.13);border-radius:6px;padding:3px 6px;min-width:53px;text-align:center}
+  input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:3px;border-radius:6px;background:linear-gradient(90deg,rgba(105,245,255,.85),rgba(165,139,255,.6));outline:none;display:block;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;border:2px solid #b9fbff;background:#0a1525;box-shadow:0 0 0 4px rgba(105,245,255,.10),0 0 12px rgba(105,245,255,.5)}
+  input[type=range]::-moz-range-thumb{width:9px;height:9px;border-radius:50%;border:2px solid #b9fbff;background:#0a1525;box-shadow:0 0 0 4px rgba(105,245,255,.10),0 0 12px rgba(105,245,255,.5)}
+  .range-ends{display:flex;justify-content:space-between;margin-top:6px;color:#586a83;font-size:9px;font-variant-numeric:tabular-nums}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;gap:14px}
+  .toggle-row .toggle-text{font-size:11px;color:#b4c3d8}
+  .toggle{position:relative;width:33px;height:18px;flex-shrink:0}
+  .toggle input{opacity:0;width:0;height:0;position:absolute}
+  .toggle-track{position:absolute;inset:0;border-radius:99px;background:#273247;border:1px solid rgba(160,184,218,.22);cursor:pointer;transition:.2s}
+  .toggle-track:before{content:"";position:absolute;width:10px;height:10px;left:3px;top:3px;background:#93a3b9;border-radius:50%;transition:.2s}
+  .toggle input:checked + .toggle-track{background:rgba(105,245,255,.19);border-color:rgba(105,245,255,.6)}
+  .toggle input:checked + .toggle-track:before{transform:translateX(15px);background:var(--cyan);box-shadow:0 0 9px rgba(105,245,255,.55)}
+  .panel.collapsed{width:66px;bottom:auto;max-height:none}
+  .panel.collapsed .panel-head{padding:14px 18px;justify-content:center}
+  .panel.collapsed .panel-head-copy{display:none}
+  .panel.collapsed .fold-btn svg{transform:rotate(180deg)}
+  .panel.collapsed .panel-content{display:none}
+  .panel.collapsed .fold-btn{border:0;background:transparent}
+  .telemetry{position:fixed;z-index:4;right:20px;top:82px;width:224px;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+  .tele-card{border:1px solid var(--line);border-radius:15px;background:linear-gradient(140deg,rgba(16,25,43,.79),rgba(7,13,24,.66));backdrop-filter:blur(18px);box-shadow:var(--shadow);padding:13px 14px}
+  .tele-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .tele-title{font-size:9px;letter-spacing:.16em;color:#a9bad0;font-weight:800}
+  .tele-tag{font-size:8px;letter-spacing:.1em;color:var(--green);border:1px solid rgba(139,255,202,.22);background:rgba(139,255,202,.06);padding:3px 5px;border-radius:5px}
+  .fps-row{display:flex;align-items:baseline;gap:7px}.fps-number{font-size:28px;font-weight:650;letter-spacing:-.05em;font-variant-numeric:tabular-nums}.fps-unit{font-size:9px;color:var(--muted);letter-spacing:.14em}
+  .fps-bar{display:flex;gap:3px;margin-top:8px;height:3px}.fps-bar span{height:100%;flex:1;border-radius:4px;background:rgba(105,245,255,.13)}.fps-bar span.on{background:var(--cyan);box-shadow:0 0 7px rgba(105,245,255,.4)}
+  .energy-main{display:flex;align-items:baseline;gap:5px;margin:3px 0 10px}.energy-number{font-size:24px;font-weight:650;letter-spacing:-.05em;font-variant-numeric:tabular-nums}.energy-unit{font-size:9px;color:#92a4bd;letter-spacing:.1em}
+  .energy-split{display:grid;grid-template-columns:1fr 1fr;gap:8px}.energy-cell{border-top:1px solid rgba(141,183,226,.12);padding-top:8px}.energy-label{color:#8192ab;font-size:9px;letter-spacing:.08em}.energy-val{font-size:12px;margin-top:4px;font-variant-numeric:tabular-nums;color:#e0ebfa}
+  .tele-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid rgba(141,183,226,.12);font-size:9px;color:#8091a8}.delta-good{color:var(--green)}.delta-warn{color:var(--amber)}
+  .bottom-hud{position:fixed;z-index:3;bottom:18px;left:20px;right:20px;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none;gap:14px}
+  .hint{display:flex;gap:12px;align-items:center;color:#74859d;font-size:9px;letter-spacing:.06em;text-shadow:0 2px 8px #000}
+  .hint-key{border:1px solid rgba(155,185,225,.25);border-radius:5px;padding:5px 7px;color:#b7c7dc;background:rgba(12,19,32,.55);backdrop-filter:blur(12px);font-size:9px}
+  .coordinates{font-size:9px;letter-spacing:.15em;color:#5f728d;text-align:right;text-shadow:0 1px 6px #000}
+  .coordinates strong{color:#9aacbf;font-weight:600}
+  .corner-mark{position:fixed;z-index:2;top:84px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.24em;color:rgba(151,187,226,.38);pointer-events:none;white-space:nowrap}
+  .crosshair{position:fixed;z-index:2;left:50%;top:50%;width:24px;height:24px;transform:translate(-50%,-50%);pointer-events:none;opacity:.28}
+  .crosshair:before,.crosshair:after{content:"";position:absolute;background:#86eaff}
+  .crosshair:before{width:1px;height:24px;left:11px;top:0}.crosshair:after{height:1px;width:24px;left:0;top:11px}
+  .toast{position:fixed;z-index:9;left:50%;bottom:55px;transform:translate(-50%,12px);opacity:0;padding:9px 13px;border:1px solid rgba(105,245,255,.28);border-radius:9px;background:rgba(8,17,29,.88);backdrop-filter:blur(12px);font-size:10px;color:#cffbff;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .noscript{position:fixed;z-index:99;inset:30% 20px auto;padding:20px;background:#101a2b;border:1px solid #456;border-radius:12px;text-align:center}
+  @media(max-width:760px){
+    .topbar{top:10px;left:10px;right:10px}.brand-mark{width:33px;height:33px}.brand-title{font-size:11px}.brand-sub{font-size:8px}.status-chip{display:none}.icon-btn{height:36px;min-width:36px;border-radius:10px;padding:0 10px}.icon-btn .btn-label{display:none}
+    .panel{left:10px;top:auto;bottom:12px;width:min(310px,calc(100vw - 20px));max-height:47vh;border-radius:15px}.panel-head{padding:12px 14px}.panel-content{padding:11px 14px 16px}.panel.collapsed{width:56px;bottom:12px}.panel.collapsed .panel-head{padding:12px}
+    .telemetry{right:10px;top:60px;width:158px;gap:7px}.tele-card{padding:10px;border-radius:12px}.tele-title{font-size:8px}.fps-number{font-size:22px}.energy-number{font-size:18px}.energy-unit{font-size:8px}.energy-split{gap:5px}.energy-label{font-size:8px}.energy-val{font-size:10px}.tele-foot{font-size:8px}
+    .bottom-hud{left:10px;right:10px;bottom:12px}.hint{display:none}.coordinates{font-size:8px;margin-left:auto}.corner-mark{top:61px;font-size:8px}.crosshair{display:none}
+  }
+  @media(max-height:650px) and (min-width:761px){.panel{top:70px;bottom:58px;max-height:calc(100vh - 128px)}.telemetry{top:70px}.panel-content{padding-top:10px}.section{padding-bottom:9px;margin-bottom:8px}.control{margin-bottom:9px}.bottom-hud{bottom:10px}.brand-mark{width:32px;height:32px}}
+</style>
+</head>
+<body>
+<div id="stage" aria-label="Simulación 3D interactiva"></div>
+<div class="vignette"></div>
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#69f5ff" stroke-width="1.35"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4L12 2.8Z"/><path d="m4 7.4 8 4.7 8-4.7M12 12.1v9.1M8 5.1l8 13.8" opacity=".7"/><circle cx="12" cy="12" r="2.1" fill="#69f5ff" stroke="none"/></svg></div>
+    <div><div class="brand-title">NEON<span style="color:var(--cyan)">/</span>LAB</div><div class="brand-sub">DYNAMICS SIMULATOR · 3D</div></div>
+  </div>
+  <div class="status-chip"><span class="live-dot"></span><span id="systemStatus">SISTEMA ACTIVO</span><span style="color:#526680">/</span><span>20 NODOS</span></div>
+  <div class="top-actions">
+    <button class="icon-btn" id="pauseBtn" title="Pausar / continuar (Espacio)" aria-label="Pausar o continuar"><svg id="pauseIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 5v14M16 5v14"/></svg><span class="btn-label" id="pauseLabel">PAUSAR</span></button>
+    <button class="icon-btn" id="resetBtn" title="Reiniciar simulación (R)" aria-label="Reiniciar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 11a8.5 8.5 0 1 1 2.2 6M3.5 4.5V11h6.5"/></svg><span class="btn-label">REINICIAR</span></button>
+  </div>
+</div>
+<div class="corner-mark">SPHERICAL DOUBLE PENDULUM <span style="color:var(--pink)">◆</span> CHAOTIC MOTION</div>
+<div class="crosshair"></div>
+
+<aside class="panel" id="controlPanel">
+  <div class="panel-head">
+    <div class="panel-head-copy"><div class="eyebrow">CONTROL DE EXPERIMENTO</div><div class="panel-title">Parámetros físicos</div></div>
+    <button class="fold-btn" id="foldBtn" aria-label="Plegar panel" title="Plegar / desplegar panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m14.5 5-7 7 7 7"/></svg></button>
+  </div>
+  <div class="panel-content">
+    <div class="section">
+      <div class="section-head"><span class="section-title">01 / PÉNDULO DOBLE</span><span class="section-code">2 DOF × 3D</span></div>
+      <div class="control"><div class="control-top"><label for="m1">Masa del primer cuerpo</label><output class="readout" id="m1Out">1.80 kg</output></div><input id="m1" type="range" min="0.3" max="5" step="0.1" value="1.8"><div class="range-ends"><span>0.3 kg</span><span>5.0 kg</span></div></div>
+      <div class="control"><div class="control-top"><label for="m2">Masa del segundo cuerpo</label><output class="readout" id="m2Out">1.20 kg</output></div><input id="m2" type="range" min="0.3" max="5" step="0.1" value="1.2"><div class="range-ends"><span>0.3 kg</span><span>5.0 kg</span></div></div>
+      <div class="control"><div class="control-top"><label for="l1">Longitud de varilla 01</label><output class="readout" id="l1Out">1.45 m</output></div><input id="l1" type="range" min="0.7" max="2.2" step="0.05" value="1.45"><div class="range-ends"><span>0.70 m</span><span>2.20 m</span></div></div>
+      <div class="control"><div class="control-top"><label for="l2">Longitud de varilla 02</label><output class="readout" id="l2Out">1.30 m</output></div><input id="l2" type="range" min="0.7" max="2.2" step="0.05" value="1.3"><div class="range-ends"><span>0.70 m</span><span>2.20 m</span></div></div>
+    </div>
+    <div class="section">
+      <div class="section-head"><span class="section-title">02 / ENTORNO</span><span class="section-code">FIELD & COLLISION</span></div>
+      <div class="control"><div class="control-top"><label for="gravity">Gravedad</label><output class="readout" id="gravityOut">9.81 m/s²</output></div><input id="gravity" type="range" min="0" max="18" step="0.1" value="9.81"><div class="range-ends"><span>0.0</span><span>18.0 m/s²</span></div></div>
+      <div class="control"><div class="control-top"><label for="rotation">Rotación del dodecaedro</label><output class="readout" id="rotationOut">0.38 rad/s</output></div><input id="rotation" type="range" min="0" max="1.5" step="0.01" value="0.38"><div class="range-ends"><span>0.00</span><span>1.50 rad/s</span></div></div>
+      <div class="control"><div class="control-top"><label for="elasticity">Elasticidad de choques</label><output class="readout" id="elasticityOut">0.82</output></div><input id="elasticity" type="range" min="0" max="1" step="0.01" value="0.82"><div class="range-ends"><span>0 · inelástico</span><span>1 · elástico</span></div></div>
+      <div class="control"><div class="control-top"><label for="ballMass">Masa de las 20 esferas</label><output class="readout" id="ballMassOut">0.65 kg</output></div><input id="ballMass" type="range" min="0.15" max="2.5" step="0.05" value="0.65"><div class="range-ends"><span>0.15 kg</span><span>2.50 kg</span></div></div>
+    </div>
+    <div class="section">
+      <div class="section-head"><span class="section-title">03 / VISUALIZACIÓN</span><span class="section-code">RENDER</span></div>
+      <div class="toggle-row"><span class="toggle-text">Vectores de velocidad y gravedad</span><label class="toggle"><input id="vectorsToggle" type="checkbox" checked><span class="toggle-track"></span></label></div>
+      <div class="toggle-row"><span class="toggle-text">Estelas de movimiento 3D</span><label class="toggle"><input id="trailsToggle" type="checkbox" checked><span class="toggle-track"></span></label></div>
+      <div class="toggle-row"><span class="toggle-text">Iluminación y sombras</span><label class="toggle"><input id="shadowsToggle" type="checkbox" checked><span class="toggle-track"></span></label></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;color:#62758e;font-size:9px;letter-spacing:.08em;margin-top:2px"><span>INTEGRADOR · FIXED STEP</span><span style="color:#89a0bd">120 HZ</span></div>
+  </div>
+</aside>
+
+<aside class="telemetry" aria-label="Telemetría">
+  <div class="tele-card">
+    <div class="tele-head"><span class="tele-title">RENDIMIENTO</span><span class="tele-tag">LIVE</span></div>
+    <div class="fps-row"><span class="fps-number" id="fpsValue">60</span><span class="fps-unit">FPS</span></div>
+    <div class="fps-bar" id="fpsBar"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+  <div class="tele-card">
+    <div class="tele-head"><span class="tele-title">ENERGÍA DEL SISTEMA</span><span class="tele-tag" id="energyTag">CALCULADA</span></div>
+    <div class="energy-main"><span class="energy-number" id="totalEnergy">—</span><span class="energy-unit">J</span></div>
+    <div class="energy-split"><div class="energy-cell"><div class="energy-label">CINÉTICA · K</div><div class="energy-val" id="kineticEnergy">— J</div></div><div class="energy-cell"><div class="energy-label">POTENCIAL · U</div><div class="energy-val" id="potentialEnergy">— J</div></div></div>
+    <div class="tele-foot"><span>VARIACIÓN DESDE INICIO</span><span id="energyDelta" class="delta-good">+0.00%</span></div>
+  </div>
+  <div class="tele-card" style="padding:11px 14px">
+    <div class="tele-head" style="margin-bottom:7px"><span class="tele-title">COLISIONES</span><span class="tele-tag" id="collisionState">EN LÍNEA</span></div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between"><span id="collisionCount" style="font-size:21px;font-weight:650;font-variant-numeric:tabular-nums">000</span><span style="font-size:9px;color:#7e90a8;letter-spacing:.09em">IMPACTOS REGISTRADOS</span></div>
+  </div>
+</aside>
+
+<div class="bottom-hud">
+  <div class="hint"><span><span class="hint-key">ARRASTRAR</span> orbitar</span><span><span class="hint-key">RUEDA</span> zoom</span><span><span class="hint-key">ESPACIO</span> pausa</span><span><span class="hint-key">R</span> reiniciar</span></div>
+  <div class="coordinates"><div>ORBITAL CAMERA <strong>● ENABLED</strong></div><div style="margin-top:4px">CHAMBER <strong>R = 4.20 m</strong> &nbsp; / &nbsp; <span id="simTime">T+ 00:00.0</span></div></div>
+</div>
+<div id="toast" class="toast">SIMULACIÓN REINICIADA</div>
+<noscript><div class="noscript">Este simulador necesita JavaScript y conexión a internet para cargar Three.js.</div></noscript>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const stage = $('stage');
+  const R = 4.2;
+  const BALL_COUNT = 20;
+  const BALL_RADIUS = 0.19;
+  const BOB1_RADIUS = 0.25;
+  const BOB2_RADIUS = 0.23;
+  const FIXED_DT = 1 / 120;
+  const MAX_FRAME_DT = 0.05;
+  const MAX_TRAIL = 46;
+  const COLORS = { cyan: 0x69f5ff, pink: 0xff62d8, violet: 0xa58bff, amber: 0xffd486, mint: 0x8bffca };
+  let renderer, scene, camera, orbit;
+  let chamberRoot, chamberMesh, edgeLines, vertexLights = [];
+  let pivotMesh, rod1, rod2, bob1Mesh, bob2Mesh, shadowPlane, gridHelper;
+  let gravityArrow;
+  const balls = [];
+  const pendulumTrails = [];
+  const vectorArrows = [];
+  const facePlanes = [];
+  const tmpQ = new THREE.Quaternion();
+  const invQ = new THREE.Quaternion();
+  const tmpV = new THREE.Vector3();
+  const tmpV2 = new THREE.Vector3();
+  const tmpV3 = new THREE.Vector3();
+  const worldUp = new THREE.Vector3(0, 1, 0);
+  const sim = {
+    running: true, elapsed: 0, accumulator: 0, lastFrame: 0, frameCount: 0, lastFpsUpdate: 0, fps: 60,
+    m1: 1.8, m2: 1.2, l1: 1.45, l2: 1.3, gravity: 9.81, rotation: 0.38, elasticity: 0.82, ballMass: 0.65,
+    collisions: 0, initialEnergy: null, lastCollisionUI: 0, showVectors: true, showTrails: true, showShadows: true, initialized: false
+  };
+
+  function init() {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070a12);
+    scene.fog = new THREE.FogExp2(0x070a12, 0.0125);
+
+    camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(10.5, 7.1, 12.5);
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.domElement.setAttribute('aria-label', 'Escena 3D; arrastra para orbitar y usa la rueda para acercar');
+    stage.appendChild(renderer.domElement);
+
+    orbit = new OrbitControls(camera, renderer.domElement);
+    orbit.enableDamping = true;
+    orbit.dampingFactor = 0.055;
+    orbit.minDistance = 6.5;
+    orbit.maxDistance = 28;
+    orbit.target.set(0, 0.1, 0);
+    orbit.maxPolarAngle = Math.PI * 0.92;
+
+    addLights();
+    addStars();
+    addChamber();
+    addFloor();
+    addPendulum();
+    addParticles();
+    addVectors();
+    bindUI();
+    syncOutputs();
+    resetSimulation(false);
+    sim.initialized = true;
+    sim.initialEnergy = calculateEnergy().total;
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+    renderer.setAnimationLoop(animate);
+  }
+
+  function addLights() {
+    const hemi = new THREE.HemisphereLight(0x9abaff, 0x111526, 1.45);
+    scene.add(hemi);
+    const key = new THREE.DirectionalLight(0xd8f3ff, 3.4);
+    key.position.set(4.8, 8.5, 5.5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.left = -7; key.shadow.camera.right = 7; key.shadow.camera.top = 7; key.shadow.camera.bottom = -7;
+    key.shadow.bias = -0.00035;
+    key.shadow.radius = 5;
+    scene.add(key);
+    const cyanLight = new THREE.PointLight(COLORS.cyan, 19, 15, 2);
+    cyanLight.position.set(-3.8, 2.6, 3.7); scene.add(cyanLight);
+    const pinkLight = new THREE.PointLight(COLORS.pink, 14, 13, 2);
+    pinkLight.position.set(3.3, -0.3, -3.6); scene.add(pinkLight);
+    const frontLight = new THREE.PointLight(0x698bff, 7, 18, 2);
+    frontLight.position.set(0, 4.5, -7); scene.add(frontLight);
+  }
+
+  function addStars() {
+    const n = 1500;
+    const arr = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const rad = 11 + Math.random() * 35;
+      const theta = Math.random() * Math.PI * 2;
+      const z = Math.random() * 2 - 1;
+      const planar = Math.sqrt(1 - z * z);
+      arr[i * 3] = rad * planar * Math.cos(theta);
+      arr[i * 3 + 1] = rad * z;
+      arr[i * 3 + 2] = rad * planar * Math.sin(theta);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    const mat = new THREE.PointsMaterial({ color: 0x91bfff, size: 0.035, transparent: true, opacity: 0.6, sizeAttenuation: true, depthWrite: false });
+    scene.add(new THREE.Points(geo, mat));
+  }
+
+  function buildPlanes(geometry) {
+    geometry.computeBoundingBox();
+    const pos = geometry.attributes.position;
+    const normals = [];
+    for (let i = 0; i < pos.count; i += 3) {
+      const a = new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i));
+      const b = new THREE.Vector3(pos.getX(i + 1), pos.getY(i + 1), pos.getZ(i + 1));
+      const c = new THREE.Vector3(pos.getX(i + 2), pos.getY(i + 2), pos.getZ(i + 2));
+      const n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a)).normalize();
+      const centroid = a.clone().add(b).add(c).multiplyScalar(1 / 3);
+      if (n.dot(centroid) < 0) n.negate();
+      if (!normals.some(existing => existing.normal.dot(n) > 0.999)) {
+        normals.push({ normal: n, distance: n.dot(a) });
+      }
+    }
+    facePlanes.splice(0, facePlanes.length, ...normals);
+  }
+
+  function addChamber() {
+    chamberRoot = new THREE.Group();
+    scene.add(chamberRoot);
+    const geo = new THREE.DodecahedronGeometry(R, 0);
+    buildPlanes(geo);
+    const glass = new THREE.MeshPhysicalMaterial({
+      color: 0x6abfff, metalness: 0.32, roughness: 0.17, transmission: 0.12, transparent: true,
+      opacity: 0.105, side: THREE.DoubleSide, depthWrite: false, clearcoat: 0.8, clearcoatRoughness: 0.15
+    });
+    chamberMesh = new THREE.Mesh(geo, glass);
+    chamberMesh.castShadow = false;
+    chamberMesh.receiveShadow = true;
+    chamberRoot.add(chamberMesh);
+
+    const edgesGeo = new THREE.EdgesGeometry(geo, 0.1);
+    const edgeMat = new THREE.LineBasicMaterial({ color: COLORS.cyan, transparent: true, opacity: 0.76, depthWrite: false });
+    edgeLines = new THREE.LineSegments(edgesGeo, edgeMat);
+    edgeLines.material.toneMapped = false;
+    chamberRoot.add(edgeLines);
+    const edgeGlow = new THREE.LineSegments(edgesGeo, new THREE.LineBasicMaterial({ color: COLORS.violet, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending }));
+    edgeGlow.scale.setScalar(1.003);
+    chamberRoot.add(edgeGlow);
+
+    const vertArray = geo.attributes.position;
+    const verts = [];
+    for (let i = 0; i < vertArray.count; i++) {
+      const v = new THREE.Vector3(vertArray.getX(i), vertArray.getY(i), vertArray.getZ(i));
+      if (!verts.some(p => p.distanceToSquared(v) < 1e-5)) verts.push(v);
+    }
+    const vertexGeo = new THREE.SphereGeometry(0.045, 10, 8);
+    verts.forEach((v, i) => {
+      const mat = new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? COLORS.pink : COLORS.cyan });
+      const node = new THREE.Mesh(vertexGeo, mat);
+      node.position.copy(v);
+      chamberRoot.add(node);
+      vertexLights.push(node);
+    });
+  }
+
+  function addFloor() {
+    const planeGeo = new THREE.PlaneGeometry(24, 24);
+    const planeMat = new THREE.ShadowMaterial({ color: 0x010208, opacity: 0.3 });
+    shadowPlane = new THREE.Mesh(planeGeo, planeMat);
+    shadowPlane.rotation.x = -Math.PI / 2;
+    shadowPlane.position.y = -4.55;
+    shadowPlane.receiveShadow = true;
+    scene.add(shadowPlane);
+
+    gridHelper = new THREE.GridHelper(24, 48, 0x1a526c, 0x11253c);
+    gridHelper.position.y = -4.53;
+    gridHelper.material.transparent = true;
+    gridHelper.material.opacity = 0.26;
+    scene.add(gridHelper);
+
+    const ringGroup = new THREE.Group();
+    for (let i = 0; i < 3; i++) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(5.6 + i * 0.55, 0.006, 4, 160), new THREE.MeshBasicMaterial({ color: i === 1 ? COLORS.pink : COLORS.cyan, transparent: true, opacity: 0.12 - i * 0.025 }));
+      ring.rotation.x = Math.PI / 2 + i * 0.16;
+      ring.position.y = -4.49 + i * 0.008;
+      ringGroup.add(ring);
+    }
+    scene.add(ringGroup);
+  }
+
+  function addTrail(color, opacity, maxPoints = MAX_TRAIL) {
+    const geometry = new THREE.BufferGeometry();
+    const arr = new Float32Array(maxPoints * 3);
+    geometry.setAttribute('position', new THREE.BufferAttribute(arr, 3).setUsage(THREE.DynamicDrawUsage));
+    geometry.setDrawRange(0, 0);
+    const material = new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending });
+    const line = new THREE.Line(geometry, material);
+    line.frustumCulled = false;
+    scene.add(line);
+    return { line, points: [], maxPoints };
+  }
+
+  function addPendulum() {
+    const pivotGeo = new THREE.SphereGeometry(0.09, 20, 16);
+    pivotMesh = new THREE.Mesh(pivotGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: COLORS.cyan, emissiveIntensity: 2.2, metalness: 0.25, roughness: 0.2 }));
+    pivotMesh.castShadow = true;
+    scene.add(pivotMesh);
+
+    const rodGeo = new THREE.CylinderGeometry(0.022, 0.022, 1, 12, 1, false);
+    rod1 = new THREE.Mesh(rodGeo, new THREE.MeshStandardMaterial({ color: COLORS.cyan, emissive: COLORS.cyan, emissiveIntensity: 1.25, metalness: 0.55, roughness: 0.2 }));
+    rod2 = new THREE.Mesh(rodGeo, new THREE.MeshStandardMaterial({ color: COLORS.pink, emissive: COLORS.pink, emissiveIntensity: 1.15, metalness: 0.4, roughness: 0.18 }));
+    rod1.castShadow = rod2.castShadow = true;
+    scene.add(rod1, rod2);
+
+    bob1Mesh = new THREE.Mesh(new THREE.SphereGeometry(BOB1_RADIUS, 28, 22), new THREE.MeshPhysicalMaterial({ color: 0xb3fbff, emissive: COLORS.cyan, emissiveIntensity: 1.5, metalness: 0.38, roughness: 0.16, clearcoat: 1 }));
+    bob2Mesh = new THREE.Mesh(new THREE.SphereGeometry(BOB2_RADIUS, 28, 22), new THREE.MeshPhysicalMaterial({ color: 0xffb7ef, emissive: COLORS.pink, emissiveIntensity: 1.55, metalness: 0.33, roughness: 0.16, clearcoat: 1 }));
+    bob1Mesh.castShadow = bob2Mesh.castShadow = true;
+    scene.add(bob1Mesh, bob2Mesh);
+
+    pendulumTrails.push(addTrail(COLORS.cyan, 0.68, 68));
+    pendulumTrails.push(addTrail(COLORS.pink, 0.74, 68));
+  }
+
+  function isInsideLocal(p, radius) {
+    for (const plane of facePlanes) if (plane.normal.dot(p) > plane.distance - radius) return false;
+    return true;
+  }
+
+  function randomBallPoint(existing) {
+    for (let attempt = 0; attempt < 2400; attempt++) {
+      const p = new THREE.Vector3((Math.random() * 2 - 1) * 2.85, (Math.random() * 2 - 1) * 2.85, (Math.random() * 2 - 1) * 2.85);
+      if (!isInsideLocal(p, BALL_RADIUS + 0.04)) continue;
+      if (p.y > 1.55) continue;
+      if (existing.some(q => q.distanceTo(p) < BALL_RADIUS * 2.4)) continue;
+      // Leave initial room for both pendulum masses and their rods.
+      const anchor = new THREE.Vector3(0, 2.0, 0);
+      const first = anchor.clone().add(new THREE.Vector3(0.36, -0.92, 0.08).normalize().multiplyScalar(sim.l1));
+      const second = first.clone().add(new THREE.Vector3(-0.34, -0.88, -0.32).normalize().multiplyScalar(sim.l2));
+      if (p.distanceTo(first) < 0.62 || p.distanceTo(second) < 0.58) continue;
+      if (distancePointSegment(p, anchor, first) < 0.34 || distancePointSegment(p, first, second) < 0.32) continue;
+      return p;
+    }
+    return new THREE.Vector3((Math.random() - 0.5) * 1.7, -1.5 - Math.random(), (Math.random() - 0.5) * 1.7);
+  }
+
+  function distancePointSegment(point, a, b) {
+    const ab = b.clone().sub(a);
+    const t = THREE.MathUtils.clamp(point.clone().sub(a).dot(ab) / Math.max(ab.lengthSq(), 1e-8), 0, 1);
+    return point.distanceTo(a.clone().add(ab.multiplyScalar(t)));
+  }
+
+  function addParticles() {
+    const geom = new THREE.SphereGeometry(BALL_RADIUS, 20, 16);
+    for (let i = 0; i < BALL_COUNT; i++) {
+      const hue = i % 5;
+      const color = [0x91f7ff, 0x9b8cff, 0xff83d8, 0x88caff, 0xffd68c][hue];
+      const mat = new THREE.MeshPhysicalMaterial({ color, emissive: color, emissiveIntensity: 0.35, metalness: 0.25, roughness: 0.22, clearcoat: 0.85, clearcoatRoughness: 0.16 });
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      scene.add(mesh);
+      balls.push({
+        mesh, position: new THREE.Vector3(), velocity: new THREE.Vector3(), radius: BALL_RADIUS,
+        mass: sim.ballMass, initialLocal: new THREE.Vector3(), initialVelocity: new THREE.Vector3(), trail: addTrail(color, 0.24, 34), lastTrailAt: 0,
+        color
+      });
+      vectorArrows.push(null);
+    }
+  }
+
+  function addVectors() {
+    balls.forEach((b, i) => {
+      const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.5, 0x79f7ff, 0.12, 0.075);
+      arrow.line.material.transparent = true; arrow.line.material.opacity = 0.75;
+      arrow.cone.material.transparent = true; arrow.cone.material.opacity = 0.88;
+      scene.add(arrow);
+      vectorArrows[i] = arrow;
+    });
+    const a1 = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(), 0.55, COLORS.cyan, 0.14, 0.085);
+    const a2 = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(), 0.55, COLORS.pink, 0.14, 0.085);
+    scene.add(a1, a2);
+    vectorArrows.push(a1, a2);
+    gravityArrow = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0.35, 0), 1.05, COLORS.amber, 0.22, 0.13);
+    gravityArrow.line.material.transparent = true; gravityArrow.line.material.opacity = 0.7;
+    gravityArrow.cone.material.transparent = true; gravityArrow.cone.material.opacity = 0.85;
+    scene.add(gravityArrow);
+  }
+
+  function bindUI() {
+    const rangeDefs = [
+      ['m1', 'm1Out', v => `${Number(v).toFixed(2)} kg`, 'm1'],
+      ['m2', 'm2Out', v => `${Number(v).toFixed(2)} kg`, 'm2'],
+      ['l1', 'l1Out', v => `${Number(v).toFixed(2)} m`, 'l1'],
+      ['l2', 'l2Out', v => `${Number(v).toFixed(2)} m`, 'l2'],
+      ['gravity', 'gravityOut', v => `${Number(v).toFixed(2)} m/s²`, 'gravity'],
+      ['rotation', 'rotationOut', v => `${Number(v).toFixed(2)} rad/s`, 'rotation'],
+      ['elasticity', 'elasticityOut', v => Number(v).toFixed(2), 'elasticity'],
+      ['ballMass', 'ballMassOut', v => `${Number(v).toFixed(2)} kg`, 'ballMass']
+    ];
+    rangeDefs.forEach(([inputId, outId, format, key]) => {
+      const input = $(inputId);
+      input.addEventListener('input', () => {
+        sim[key] = Number(input.value);
+        $(outId).textContent = format(input.value);
+        if (key === 'ballMass') balls.forEach(b => b.mass = sim.ballMass);
+        if (sim.initialized) updateEnergyReadout();
+      });
+    });
+    $('pauseBtn').addEventListener('click', togglePause);
+    $('resetBtn').addEventListener('click', () => resetSimulation(true));
+    $('foldBtn').addEventListener('click', () => {
+      $('controlPanel').classList.toggle('collapsed');
+      const collapsed = $('controlPanel').classList.contains('collapsed');
+      $('foldBtn').setAttribute('aria-label', collapsed ? 'Desplegar panel' : 'Plegar panel');
+    });
+    $('vectorsToggle').addEventListener('change', e => { sim.showVectors = e.target.checked; updateVisibility(); });
+    $('trailsToggle').addEventListener('change', e => { sim.showTrails = e.target.checked; updateVisibility(); });
+    $('shadowsToggle').addEventListener('change', e => {
+      sim.showShadows = e.target.checked;
+      renderer.shadowMap.enabled = sim.showShadows;
+      shadowPlane.visible = sim.showShadows;
+      gridHelper.visible = sim.showShadows;
+      updateVisibility();
+    });
+  }
+
+  function syncOutputs() {
+    const formats = {m1:v=>`${v.toFixed(2)} kg`,m2:v=>`${v.toFixed(2)} kg`,l1:v=>`${v.toFixed(2)} m`,l2:v=>`${v.toFixed(2)} m`,gravity:v=>`${v.toFixed(2)} m/s²`,rotation:v=>`${v.toFixed(2)} rad/s`,elasticity:v=>v.toFixed(2),ballMass:v=>`${v.toFixed(2)} kg`};
+    Object.keys(formats).forEach(k => { $(k+'Out').textContent = formats[k](sim[k]); });
+  }
+
+  function anchorWorld(q = chamberRoot.quaternion) {
+    return new THREE.Vector3(0, 2.0, 0).applyQuaternion(q);
+  }
+
+  function resetSimulation(showToast = true) {
+    sim.elapsed = 0; sim.accumulator = 0; sim.collisions = 0; sim.lastCollisionUI = 0;
+    chamberRoot.rotation.set(0, 0, 0);
+    chamberRoot.updateMatrixWorld(true);
+    const q = chamberRoot.quaternion.clone();
+    const used = [];
+    balls.forEach((b, i) => {
+      let local;
+      if (b.initialLocal.lengthSq() < 0.0001) {
+        local = randomBallPoint(used);
+        b.initialLocal.copy(local);
+        b.initialVelocity.set((Math.random() - .5) * 1.4, (Math.random() - .5) * 0.6, (Math.random() - .5) * 1.4);
+      } else local = b.initialLocal.clone();
+      used.push(local);
+      b.position.copy(local).applyQuaternion(q);
+      b.velocity.copy(b.initialVelocity).applyQuaternion(q);
+      b.mass = sim.ballMass;
+      b.mesh.position.copy(b.position);
+      b.trail.points.length = 0;
+      b.trail.lastAt = -Infinity;
+      b.trail.line.geometry.setDrawRange(0, 0);
+    });
+    const anchor = anchorWorld(q);
+    const d1 = new THREE.Vector3(0.36, -0.92, 0.08).normalize();
+    const d2 = new THREE.Vector3(-0.34, -0.88, -0.32).normalize();
+    pendulum = {
+      p1: anchor.clone().add(d1.multiplyScalar(sim.l1)),
+      p2: anchor.clone().add(d1.multiplyScalar(sim.l1)).add(d2.multiplyScalar(sim.l2)),
+      v1: new THREE.Vector3(0.15, 0, 0.45),
+      v2: new THREE.Vector3(-0.28, 0.1, -0.12)
+    };
+    pendulumTrails.forEach(t => { t.points.length = 0; t.lastAt = -Infinity; t.line.geometry.setDrawRange(0, 0); });
+    sim.initialEnergy = calculateEnergy().total;
+    syncOutputs();
+    updateSceneObjects(0);
+    updateTelemetry(0, true);
+    if (showToast) showToastMessage('CONDICIONES INICIALES RESTAURADAS');
+  }
+
+  let pendulum = { p1: new THREE.Vector3(), p2: new THREE.Vector3(), v1: new THREE.Vector3(), v2: new THREE.Vector3() };
+
+  function togglePause() {
+    sim.running = !sim.running;
+    $('pauseLabel').textContent = sim.running ? 'PAUSAR' : 'CONTINUAR';
+    $('pauseIcon').innerHTML = sim.running ? '<path d="M8 5v14M16 5v14"/>' : '<path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none"/>';
+    $('systemStatus').textContent = sim.running ? 'SISTEMA ACTIVO' : 'SIMULACIÓN PAUSADA';
+    $('collisionState').textContent = sim.running ? 'EN LÍNEA' : 'PAUSADA';
+    showToastMessage(sim.running ? 'SIMULACIÓN EN MARCHA' : 'SIMULACIÓN EN PAUSA');
+  }
+
+  function onKeyDown(e) {
+    if (e.code === 'Space' && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); togglePause(); }
+    if (e.key.toLowerCase() === 'r' && !/INPUT|TEXTAREA/.test(e.target.tagName)) resetSimulation(true);
+    if (e.key.toLowerCase() === 'h' && !/INPUT|TEXTAREA/.test(e.target.tagName)) $('controlPanel').classList.toggle('collapsed');
+  }
+
+  function onResize() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+
+  function showToastMessage(message) {
+    const toast = $('toast'); toast.textContent = message; toast.classList.add('show');
+    clearTimeout(showToastMessage.timer);
+    showToastMessage.timer = setTimeout(() => toast.classList.remove('show'), 1500);
+  }
+
+  function constrainRodToAnchor(pos, vel, anchor, length, dt) {
+    const before = pos.clone();
+    const delta = pos.clone().sub(anchor);
+    if (delta.lengthSq() < 1e-10) delta.set(0, -1, 0);
+    delta.normalize();
+    pos.copy(anchor).addScaledVector(delta, length);
+    vel.addScaledVector(pos.clone().sub(before), 1 / dt);
+  }
+
+  function constrainRodBetween(p1, v1, m1, p2, v2, m2, length, dt) {
+    const delta = p2.clone().sub(p1);
+    let dist = delta.length();
+    if (dist < 1e-7) { delta.set(0, -1, 0); dist = 1; }
+    const correction = delta.multiplyScalar((dist - length) / dist);
+    const inv1 = 1 / Math.max(m1, 0.001);
+    const inv2 = 1 / Math.max(m2, 0.001);
+    const sum = inv1 + inv2;
+    const shift1 = correction.clone().multiplyScalar(inv1 / sum);
+    const shift2 = correction.clone().multiplyScalar(-inv2 / sum);
+    p1.add(shift1); p2.add(shift2);
+    v1.addScaledVector(shift1, 1 / dt); v2.addScaledVector(shift2, 1 / dt);
+  }
+
+  function resolveWall(body, dt) {
+    invQ.copy(chamberRoot.quaternion).invert();
+    const local = body.position.clone().applyQuaternion(invQ);
+    for (const plane of facePlanes) {
+      const penetration = plane.normal.dot(local) - (plane.distance - body.radius);
+      if (penetration > 0) {
+        const nWorld = plane.normal.clone().applyQuaternion(chamberRoot.quaternion).normalize();
+        body.position.addScaledVector(nWorld, -penetration);
+        const contact = body.position.clone().addScaledVector(nWorld, body.radius);
+        const wallV = sim.angularVelocity.clone().cross(contact);
+        const rel = body.velocity.clone().sub(wallV);
+        const vn = rel.dot(nWorld);
+        if (vn > 0) {
+          body.velocity.addScaledVector(nWorld, -(1 + sim.elasticity) * vn);
+          // Small tangential loss makes repeated glass contacts visually stable.
+          const tangent = rel.addScaledVector(nWorld, -vn);
+          body.velocity.addScaledVector(tangent, -0.035);
+          registerCollision();
+        }
+        local.copy(body.position).applyQuaternion(invQ);
+      }
+    }
+  }
+
+  function resolveSpherePair(a, b) {
+    const delta = b.position.clone().sub(a.position);
+    const minDist = a.radius + b.radius;
+    const distSq = delta.lengthSq();
+    if (distSq >= minDist * minDist) return;
+    let dist = Math.sqrt(Math.max(distSq, 1e-12));
+    if (dist < 1e-5) { delta.set(1, 0, 0); dist = 1; }
+    const n = delta.multiplyScalar(1 / dist);
+    const invA = 1 / Math.max(a.mass, 0.001);
+    const invB = 1 / Math.max(b.mass, 0.001);
+    const invSum = invA + invB;
+    const penetration = minDist - dist;
+    const correction = n.clone().multiplyScalar(Math.max(penetration - 0.001, 0) * 0.82 / invSum);
+    a.position.addScaledVector(correction, -invA);
+    b.position.addScaledVector(correction, invB);
+    const rel = b.velocity.clone().sub(a.velocity);
+    const vn = rel.dot(n);
+    if (vn < 0) {
+      const j = -(1 + sim.elasticity) * vn / invSum;
+      a.velocity.addScaledVector(n, -j * invA);
+      b.velocity.addScaledVector(n, j * invB);
+      const tangent = rel.addScaledVector(n, -vn);
+      a.velocity.addScaledVector(tangent, 0.012 * invA / invSum);
+      b.velocity.addScaledVector(tangent, -0.012 * invB / invSum);
+      registerCollision();
+    }
+  }
+
+  function asBody(position, velocity, mass, radius) { return { position, velocity, mass, radius }; }
+
+  function registerCollision() { sim.collisions++; }
+
+  sim.angularVelocity = new THREE.Vector3();
+  function physicsStep(dt) {
+    // The rotating container is kinematic; its wall velocity participates in impacts.
+    const rate = sim.rotation;
+    chamberRoot.rotation.x += rate * dt * 0.43;
+    chamberRoot.rotation.y += rate * dt * 0.71;
+    chamberRoot.rotation.z += rate * dt * 0.29;
+    chamberRoot.updateMatrixWorld(true);
+    sim.angularVelocity.set(rate * 0.43, rate * 0.71, rate * 0.29);
+    const anchor = anchorWorld();
+
+    balls.forEach(b => {
+      b.velocity.y -= sim.gravity * dt;
+      b.position.addScaledVector(b.velocity, dt);
+      b.velocity.multiplyScalar(0.9994);
+    });
+    pendulum.v1.y -= sim.gravity * dt;
+    pendulum.v2.y -= sim.gravity * dt;
+    pendulum.p1.addScaledVector(pendulum.v1, dt);
+    pendulum.p2.addScaledVector(pendulum.v2, dt);
+    pendulum.v1.multiplyScalar(0.9997);
+    pendulum.v2.multiplyScalar(0.9997);
+
+    const bob1 = asBody(pendulum.p1, pendulum.v1, sim.m1, BOB1_RADIUS);
+    const bob2 = asBody(pendulum.p2, pendulum.v2, sim.m2, BOB2_RADIUS);
+    for (let iter = 0; iter < 3; iter++) {
+      constrainRodToAnchor(pendulum.p1, pendulum.v1, anchor, sim.l1, dt);
+      constrainRodBetween(pendulum.p1, pendulum.v1, sim.m1, pendulum.p2, pendulum.v2, sim.m2, sim.l2, dt);
+      balls.forEach(b => resolveWall(b, dt));
+      resolveWall(bob1, dt); resolveWall(bob2, dt);
+      for (let i = 0; i < balls.length; i++) {
+        for (let j = i + 1; j < balls.length; j++) resolveSpherePair(balls[i], balls[j]);
+        resolveSpherePair(balls[i], bob1);
+        resolveSpherePair(balls[i], bob2);
+      }
+      resolveSpherePair(bob1, bob2);
+    }
+    // A final projection keeps rods at exactly the selected length.
+    constrainRodToAnchor(pendulum.p1, pendulum.v1, anchor, sim.l1, dt);
+    constrainRodBetween(pendulum.p1, pendulum.v1, sim.m1, pendulum.p2, pendulum.v2, sim.m2, sim.l2, dt);
+    sim.elapsed += dt;
+  }
+
+  function updateRod(mesh, a, b) {
+    const delta = b.clone().sub(a);
+    const len = delta.length();
+    mesh.position.copy(a).add(b).multiplyScalar(0.5);
+    mesh.scale.set(1, Math.max(len, 0.001), 1);
+    mesh.quaternion.setFromUnitVectors(worldUp, delta.normalize());
+  }
+
+  function pushTrail(trail, point, intervalGate = true) {
+    if (intervalGate && trail.lastAt !== undefined && sim.elapsed - trail.lastAt < 0.04) return;
+    trail.lastAt = sim.elapsed;
+    trail.points.push(point.clone());
+    if (trail.points.length > trail.maxPoints) trail.points.shift();
+    const attr = trail.line.geometry.attributes.position;
+    for (let i = 0; i < trail.points.length; i++) attr.setXYZ(i, trail.points[i].x, trail.points[i].y, trail.points[i].z);
+    attr.needsUpdate = true;
+    trail.line.geometry.setDrawRange(0, trail.points.length);
+  }
+
+  function updateSceneObjects(frameDt) {
+    const anchor = anchorWorld();
+    pivotMesh.position.copy(anchor);
+    bob1Mesh.position.copy(pendulum.p1);
+    bob2Mesh.position.copy(pendulum.p2);
+    updateRod(rod1, anchor, pendulum.p1);
+    updateRod(rod2, pendulum.p1, pendulum.p2);
+    balls.forEach(b => {
+      b.mesh.position.copy(b.position);
+      const s = 1 + Math.min(0.12, b.velocity.length() * 0.008);
+      b.mesh.scale.setScalar(s);
+      pushTrail(b.trail, b.position);
+    });
+    pushTrail(pendulumTrails[0], pendulum.p1, true);
+    pushTrail(pendulumTrails[1], pendulum.p2, true);
+
+    vectorArrows.forEach((arrow, i) => {
+      if (!arrow) return;
+      if (i < balls.length) {
+        const b = balls[i];
+        arrow.visible = sim.showVectors && b.velocity.length() > 0.04;
+        arrow.position.copy(b.position);
+        if (arrow.visible) {
+          const speed = b.velocity.length();
+          arrow.setDirection(b.velocity.clone().normalize());
+          arrow.setLength(THREE.MathUtils.clamp(speed * 0.22, 0.12, 1.15), 0.15, 0.08);
+        }
+      } else {
+        const n = i - balls.length;
+        const p = n === 0 ? pendulum.p1 : pendulum.p2;
+        const v = n === 0 ? pendulum.v1 : pendulum.v2;
+        arrow.visible = sim.showVectors && v.length() > 0.03;
+        arrow.position.copy(p);
+        if (arrow.visible) {
+          arrow.setDirection(v.clone().normalize());
+          arrow.setLength(THREE.MathUtils.clamp(v.length() * 0.23, 0.15, 1.25), 0.16, 0.09);
+        }
+      }
+    });
+    gravityArrow.visible = sim.showVectors;
+    gravityArrow.setLength(THREE.MathUtils.clamp(sim.gravity * 0.12, 0.02, 1.35), 0.22, 0.13);
+    pendulumTrails.forEach(t => { t.line.visible = sim.showTrails; });
+    balls.forEach(b => { b.trail.line.visible = sim.showTrails; });
+    chamberMesh.material.opacity = sim.showShadows ? 0.105 : 0.07;
+    edgeLines.material.opacity = sim.showShadows ? 0.76 : 0.56;
+  }
+
+  function calculateEnergy() {
+    let kinetic = 0, potential = 0;
+    const yOffset = R + 0.25;
+    balls.forEach(b => {
+      kinetic += 0.5 * b.mass * b.velocity.lengthSq();
+      potential += b.mass * sim.gravity * (b.position.y + yOffset);
+    });
+    kinetic += 0.5 * sim.m1 * pendulum.v1.lengthSq() + 0.5 * sim.m2 * pendulum.v2.lengthSq();
+    potential += sim.m1 * sim.gravity * (pendulum.p1.y + yOffset) + sim.m2 * sim.gravity * (pendulum.p2.y + yOffset);
+    return { kinetic, potential, total: kinetic + potential };
+  }
+
+  function formatEnergy(v) {
+    if (!Number.isFinite(v)) return '—';
+    const av = Math.abs(v);
+    if (av >= 10000) return (v / 1000).toFixed(2) + 'k';
+    if (av >= 1000) return v.toFixed(0);
+    if (av >= 100) return v.toFixed(1);
+    return v.toFixed(2);
+  }
+
+  function updateEnergyReadout() {
+    const e = calculateEnergy();
+    $('totalEnergy').textContent = formatEnergy(e.total);
+    $('kineticEnergy').textContent = `${formatEnergy(e.kinetic)} J`;
+    $('potentialEnergy').textContent = `${formatEnergy(e.potential)} J`;
+    if (sim.initialEnergy === null || !Number.isFinite(sim.initialEnergy)) sim.initialEnergy = e.total;
+    const delta = (e.total - sim.initialEnergy) / Math.max(Math.abs(sim.initialEnergy), 1e-6) * 100;
+    const el = $('energyDelta');
+    el.textContent = `${delta >= 0 ? '+' : ''}${delta.toFixed(2)}%`;
+    el.className = Math.abs(delta) < 8 ? 'delta-good' : 'delta-warn';
+  }
+
+  function updateTelemetry(now, force = false) {
+    if (force || now - sim.lastFpsUpdate >= 450) {
+      if (!force) sim.fps = Math.round(sim.frameCount * 1000 / Math.max(now - sim.lastFpsUpdate, 1));
+      sim.frameCount = 0;
+      sim.lastFpsUpdate = now;
+      $('fpsValue').textContent = String(sim.fps);
+      const bars = $('fpsBar').children;
+      const lit = Math.round(THREE.MathUtils.clamp(sim.fps / 60, 0, 1) * bars.length);
+      for (let i = 0; i < bars.length; i++) bars[i].classList.toggle('on', i < lit);
+      $('collisionCount').textContent = String(sim.collisions).padStart(3, '0');
+      $('simTime').textContent = `T+ ${formatTime(sim.elapsed)}`;
+      updateEnergyReadout();
+    }
+  }
+
+  function formatTime(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${String(m).padStart(2, '0')}:${s.toFixed(1).padStart(4, '0')}`;
+  }
+
+  function updateVisibility() {
+    vectorArrows.forEach(a => { if (a) a.visible = sim.showVectors; });
+    gravityArrow.visible = sim.showVectors;
+    pendulumTrails.forEach(t => t.line.visible = sim.showTrails);
+    balls.forEach(b => b.trail.line.visible = sim.showTrails);
+    shadowPlane.visible = sim.showShadows;
+    gridHelper.visible = sim.showShadows;
+  }
+
+  function animate(now) {
+    if (!sim.lastFrame) sim.lastFrame = now;
+    const frameDt = Math.min((now - sim.lastFrame) / 1000, MAX_FRAME_DT);
+    sim.lastFrame = now;
+    if (sim.running) {
+      sim.accumulator += frameDt;
+      let steps = 0;
+      while (sim.accumulator >= FIXED_DT && steps < 8) {
+        physicsStep(FIXED_DT);
+        sim.accumulator -= FIXED_DT;
+        steps++;
+      }
+      if (steps === 8) sim.accumulator = 0;
+    }
+    updateSceneObjects(frameDt);
+    orbit.update();
+    renderer.render(scene, camera);
+    sim.frameCount++;
+    updateTelemetry(now);
+  }
+
+  // CDN/module errors are surfaced in the scene instead of leaving a blank canvas.
+  try { init(); }
+  catch (err) {
+    console.error(err);
+    stage.innerHTML = '<div class="noscript"><strong>No se pudo iniciar el simulador 3D.</strong><br><br>Comprueba la conexión a internet y que tu navegador permita WebGL. Detalle: ' + String(err.message || err).replace(/[<>]/g, '') + '</div>';
+  }
+})();
+</script>
+</body>
+</html>

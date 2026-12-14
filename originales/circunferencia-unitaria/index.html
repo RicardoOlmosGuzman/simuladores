@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circunferencia unitaria y razones trigonométricas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F8FC; --pgrid:#E3EBF4; --surface:#FFFFFF; --soft:#F1F5FA; --line:#D3DEEA; --grid:#E6EEF6;
+  --ink:#15233A; --muted:#56657C;
+  --sen:#D6336C; --cos:#1971C2; --tan:#0B8A62; --ang:#F08C00; --ang-ink:#B85C00;
+  --ang-soft:rgba(240,140,0,.16); --focus:#7048E8;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0D1522; --pgrid:#142033; --surface:#152032; --soft:#1B2940; --line:#2A3B55; --grid:#1D2A3E;
+    --ink:#E7EEF8; --muted:#9AAAC0;
+    --sen:#F26B9B; --cos:#4DABF7; --tan:#3DD9A6; --ang:#FFA94D; --ang-ink:#FFC078;
+    --ang-soft:rgba(255,169,77,.18); --focus:#B197FC; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0D1522; --pgrid:#142033; --surface:#152032; --soft:#1B2940; --line:#2A3B55; --grid:#1D2A3E;
+  --ink:#E7EEF8; --muted:#9AAAC0;
+  --sen:#F26B9B; --cos:#4DABF7; --tan:#3DD9A6; --ang:#FFA94D; --ang-ink:#FFC078;
+  --ang-soft:rgba(255,169,77,.18); --focus:#B197FC; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none !important}
+body{
+  margin:0; color:var(--ink); font-family:var(--body); font-size:17px; line-height:1.5;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--pgrid) 1px,transparent 1px),linear-gradient(90deg,var(--pgrid) 1px,transparent 1px);
+  background-size:26px 26px;
+}
+img,svg{max-width:100%}
+.wrap{max-width:1260px;margin:0 auto;padding:22px clamp(12px,3vw,32px) 56px}
+.top{max-width:64ch;padding:6px 0 4px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.02;letter-spacing:-.025em;margin:0 0 .35em}
+h2{font-family:var(--display);font-weight:800;font-size:1.25rem;line-height:1.2;margin:0}
+.lede{margin:0;color:var(--muted);font-size:1.06rem}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:18px 0;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:14px;width:max-content;max-width:100%}
+.tabs button{font:inherit;font-weight:700;font-size:.98rem;border:0;background:none;color:var(--muted);padding:.55rem 1rem;border-radius:10px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--surface)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stage{padding:8px}
+.lab{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);gap:18px;align-items:start}
+.side{display:grid;gap:18px}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;margin-top:18px;align-items:start}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:940px){.lab,.lower,.duo{grid-template-columns:1fr}}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:6px 10px 8px}
+.slider{display:flex;align-items:center;gap:10px;flex:1 1 230px;font-weight:700}
+.slider output{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;accent-color:var(--ang);min-width:120px;height:28px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-weight:700;min-width:3.3rem;padding:.4rem .7rem;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--ang);border-color:var(--ang);color:#1C1200}
+.btn{font:inherit;font-weight:700;font-size:.93rem;padding:.48rem .85rem;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.primary,.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* toggles */
+.tg+.tg{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.tg h3{font-size:.9rem;font-weight:700;color:var(--muted);margin:0 0 4px}
+.tog{display:flex;align-items:center;gap:.65rem;width:100%;text-align:left;background:none;border:0;padding:.4rem .25rem;font:inherit;color:inherit;cursor:pointer;border-radius:8px}
+.tog:hover{background:var(--soft)}
+.tog .sw{width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.tog .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:transform .15s}
+.tog[aria-pressed="true"] .sw{background:var(--c,var(--ink))}
+.tog[aria-pressed="true"] .sw::after{transform:translateX(16px)}
+.tog.compact{width:auto}
+.tg .btn{margin:6px 0 2px .25rem}
+
+/* readouts */
+.theta{font-family:var(--display);font-weight:800;font-size:2.5rem;line-height:1;margin:2px 0 10px;font-variant-numeric:tabular-nums}
+.theta span{color:var(--ang-ink)}
+.rrow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:9px 12px;border-left:5px solid var(--c);background:var(--soft);border-radius:4px 10px 10px 4px;margin-top:8px;transition:opacity .2s}
+.rrow .nm{font-weight:700;color:var(--c);font-size:1.15rem}
+.rrow .df{display:block;font-size:.84rem;color:var(--muted);line-height:1.3}
+.rrow .rv{text-align:right;font-variant-numeric:tabular-nums}
+.rrow .ex{font-size:1.4rem;font-weight:700;display:block;line-height:1.25}
+.rrow .dec{color:var(--muted);font-size:.95rem}
+.rrow.off{opacity:.3}
+.note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--ang-soft);font-size:.95rem}
+.hint{margin:10px 0 0;color:var(--muted);font-size:.92rem}
+
+/* math typesetting */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.12;margin:0 .08em;font-size:.9em}
+.fr .fn{border-bottom:.09em solid currentColor;padding:0 .18em}
+.fr .fd{padding:0 .18em}
+.rad{white-space:nowrap}
+.rad .rn{border-top:.09em solid currentColor;padding-left:.06em;margin-left:.02em}
+.cs{color:var(--sen);font-weight:700}
+.cc{color:var(--cos);font-weight:700}
+.ct{color:var(--tan);font-weight:700}
+.eq{font-size:1.12rem;margin:.35em 0;font-variant-numeric:tabular-nums}
+.pl{margin:.2em 0;color:var(--muted)}
+
+/* table */
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:1.05rem}
+th,td{padding:.5rem .35rem;text-align:center;border-bottom:1px solid var(--line);vertical-align:middle}
+thead th{border-bottom:2px solid var(--ink)}
+tbody th{text-align:left;white-space:nowrap;padding-left:.2rem}
+tr.tr-sen th{color:var(--sen)} tr.tr-cos th{color:var(--cos)} tr.tr-tan th{color:var(--tan)}
+td.cur,th.cur{background:var(--ang-soft)}
+.colb{font:inherit;font-weight:800;border:0;background:none;color:var(--ink);cursor:pointer;padding:.25rem .45rem;border-radius:8px}
+.colb:hover{background:var(--soft)}
+.qm{width:2.3rem;height:2.3rem;border-radius:50%;border:2px dashed var(--line);background:none;font:inherit;font-weight:800;color:var(--muted);cursor:pointer}
+.qm:hover{border-color:var(--ink);color:var(--ink)}
+tr.pat th,tr.pat td{font-size:.86rem;color:var(--muted);border-bottom-style:dashed}
+.nd-txt{font-size:.85rem;color:var(--muted)}
+.tbtns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* tab 2 */
+.argument{margin:.6em 0 0;padding-left:1.3em}
+.argument li{margin:.45em 0}
+.argument li::marker{font-weight:800;color:var(--ang-ink)}
+.prow{border-left:5px solid var(--c);background:var(--soft);border-radius:4px 10px 10px 4px;padding:10px 12px;margin-top:10px}
+.prow .pgrid{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.prow small{display:block;color:var(--muted);font-size:.8rem}
+.prow .peq{font-weight:800;font-size:1.3rem;color:var(--muted)}
+.prow .pc{font-variant-numeric:tabular-nums}
+.prow .pconc{margin-top:6px;font-weight:700;color:var(--c)}
+.small{font-size:.92rem;color:var(--muted)}
+
+/* tab 3 */
+.intro3{max-width:70ch;margin:0 0 16px;color:var(--muted)}
+.build{display:flex;flex-direction:column;gap:8px}
+.build svg{max-height:340px;align-self:center}
+.steptext{min-height:7.5em}
+.steptext p{margin:.3em 0}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pos{color:var(--muted);font-size:.95rem;font-variant-numeric:tabular-nums}
+.goto{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+.rtab{display:grid;grid-template-columns:auto auto;gap:4px 18px;margin:.4em 0;font-variant-numeric:tabular-nums}
+
+/* svg */
+.svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#uc{max-height:82vh;touch-action:none;cursor:crosshair;margin:0 auto}
+#uc.drag{cursor:grabbing}
+.exsvg{max-height:360px}
+.svg text{font-family:var(--body);fill:var(--ink);font-size:17px;paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
+.svg text.sm{font-size:14px}
+.svg text.mu{fill:var(--muted)}
+.svg text.ts{fill:var(--sen);font-weight:700}
+.svg text.tc{fill:var(--cos);font-weight:700}
+.svg text.tt{fill:var(--tan);font-weight:700}
+.svg text.ta{fill:var(--ang-ink);font-weight:700;font-size:21px;font-family:var(--display)}
+.svg text.tb{font-weight:700}
+.svg text.on{fill:var(--ang-ink);font-weight:700}
+.svg .axis{stroke:var(--ink);stroke-width:1.6}
+.svg .axis2{stroke:var(--muted);stroke-width:1.4}
+.svg .circ{fill:none;stroke:var(--muted);stroke-width:2;opacity:.45}
+.svg .arcq{fill:none;stroke:var(--ink);stroke-width:3.5}
+.svg .uarc{fill:none;stroke:var(--muted);stroke-width:1.8;stroke-dasharray:5 6}
+.svg .nd{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.svg .nd.on{fill:var(--ang);stroke:var(--ang)}
+.svg .tick{stroke:var(--ink);stroke-width:1.6}
+.svg .tick.on{stroke:var(--ang);stroke-width:3}
+.svg .hyp{stroke:var(--ink);stroke-width:4.5;stroke-linecap:round}
+.svg .lsen{stroke:var(--sen);stroke-width:7;stroke-linecap:round}
+.svg .lcos{stroke:var(--cos);stroke-width:7;stroke-linecap:round}
+.svg .ltan{stroke:var(--tan);stroke-width:7;stroke-linecap:round}
+.svg .big{stroke-width:14;opacity:.3;stroke-linecap:butt}
+.svg .hyp.big{stroke-width:3;opacity:.7;stroke-linecap:round}
+.svg .psen{stroke:var(--sen);stroke-width:8;stroke-linecap:round}
+.svg .pcos{stroke:var(--cos);stroke-width:8;stroke-linecap:round}
+.svg .dguide{stroke:var(--muted);stroke-width:1.8;stroke-dasharray:6 6}
+.svg .dcos{stroke:var(--cos);stroke-width:2.6;stroke-dasharray:8 6}
+.svg .dsen{stroke:var(--sen);stroke-width:2.6;stroke-dasharray:8 6}
+.svg .dext{stroke:var(--tan);stroke-width:2;stroke-dasharray:6 6}
+.svg .tline{stroke:var(--tan);stroke-width:1.8;stroke-dasharray:3 5}
+.svg .symline{stroke:var(--muted);stroke-width:1.8;stroke-dasharray:10 6}
+.svg .hypd{stroke:var(--ink);stroke-width:2.4;stroke-dasharray:8 6}
+.svg .trifill{fill:var(--ink);opacity:.06}
+.svg .tanfill{fill:var(--tan);opacity:.12}
+.svg .symfill{fill:var(--cos);opacity:.08}
+.svg .bigfill{fill:var(--ang);opacity:.1}
+.svg .smallfill{fill:var(--ink);opacity:.1}
+.svg .angw{fill:var(--ang-soft);stroke:var(--ang);stroke-width:2.5}
+.svg .aarc{fill:var(--ang-soft);stroke:var(--ang);stroke-width:2}
+.svg .ra{fill:none;stroke:var(--ink);stroke-width:1.8}
+.svg .hash{stroke:var(--ink);stroke-width:2.2}
+.svg .dim{stroke:var(--muted);stroke-width:1.4}
+.svg .ghost{opacity:.6}
+.svg .pv-halo{fill:var(--ang);opacity:.2}
+.svg .pv{fill:var(--surface);stroke:var(--ink);stroke-width:3.5}
+.svg .pv-dot{fill:var(--ink)}
+.svg .tdot{fill:var(--tan)}
+.svg .pdot{fill:var(--surface);stroke:var(--cos);stroke-width:3}
+#uc.drag .pv-halo{opacity:.35}
+.svg .sqc{fill:var(--cos);opacity:.16;stroke:var(--cos);stroke-width:1.5}
+.svg .sqs{fill:var(--sen);opacity:.16;stroke:var(--sen);stroke-width:1.5}
+.svg .sqh{fill:var(--ink);opacity:.07;stroke:var(--ink);stroke-width:1.5}
+.svg .fillsoft{fill:var(--ink);opacity:.07}
+.svg .fillhi{fill:var(--ang);opacity:.16}
+.svg .outline{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.svg .edge{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.svg .edged{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:7 6}
+.svg .faded{opacity:.22}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <h1>La circunferencia unitaria</h1>
+    <p class="lede">Arrastra el punto P por el borde de la circunferencia. Como el radio mide 1, los catetos del triángulo que se forma son exactamente el seno y el coseno del ángulo.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button role="tab" id="t1" aria-controls="p1" aria-selected="true">Circunferencia unitaria</button>
+    <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Semejanza de triángulos</button>
+    <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">¿De dónde salen los notables?</button>
+  </nav>
+
+  <!-- ============ TAB 1 ============ -->
+  <section id="p1" role="tabpanel" aria-labelledby="t1">
+    <div class="lab">
+      <div class="card stage">
+        <svg id="uc" class="svg" viewBox="20 230 640 590" tabindex="0" role="slider" aria-label="Ángulo θ: arrastra el punto P o usa las flechas" aria-valuemin="0" aria-valuemax="90" aria-valuenow="30" aria-valuetext="30 grados">
+          <defs>
+            <pattern id="gridpat" x="300" y="540" width="62.5" height="62.5" patternUnits="userSpaceOnUse">
+              <path d="M62.5 0H0V62.5" fill="none" style="stroke:var(--grid)" stroke-width="1.2"/>
+            </pattern>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+              <path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/>
+            </marker>
+          </defs>
+          <g id="ucg"></g>
+        </svg>
+        <div class="controls">
+          <label class="slider"><span>θ</span><input type="range" id="thetaR" min="0" max="90" step="1" value="30" aria-label="Ángulo θ en grados"><output id="thetaO">30°</output></label>
+          <div class="chips" id="chips" aria-label="Ángulos notables">
+            <button class="chip" data-go="0">0°</button><button class="chip" data-go="30">30°</button><button class="chip" data-go="45">45°</button><button class="chip" data-go="60">60°</button><button class="chip" data-go="90">90°</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="card" aria-live="polite">
+          <div class="theta">θ = <span id="thetaVal">30</span>°</div>
+          <div class="rrow" id="r-sen" style="--c:var(--sen)">
+            <div><span class="nm">sen θ</span><span class="df">cateto opuesto / hipotenusa</span></div>
+            <div class="rv"><span class="ex"></span><span class="dec"></span></div>
+          </div>
+          <div class="rrow" id="r-cos" style="--c:var(--cos)">
+            <div><span class="nm">cos θ</span><span class="df">cateto adyacente / hipotenusa</span></div>
+            <div class="rv"><span class="ex"></span><span class="dec"></span></div>
+          </div>
+          <div class="rrow" id="r-tan" style="--c:var(--tan)">
+            <div><span class="nm">tan θ</span><span class="df">cateto opuesto / cateto adyacente</span></div>
+            <div class="rv"><span class="ex"></span><span class="dec"></span></div>
+          </div>
+          <p class="note" id="symNote" hidden></p>
+          <p class="hint" id="hint"></p>
+        </div>
+        <div class="card" id="togs"></div>
+      </aside>
+    </div>
+
+    <div class="lower">
+      <div class="card" id="extractCard">
+        <div class="chead">
+          <h2>El triángulo, fuera de la circunferencia</h2>
+          <button class="tog compact" data-k="squares" aria-pressed="false" style="--c:var(--ink)"><span class="sw" aria-hidden="true"></span><span>Cuadrados de Pitágoras</span></button>
+        </div>
+        <svg id="ex" class="svg exsvg" viewBox="0 0 400 300" aria-hidden="true"><g id="exg"></g></svg>
+        <div id="pyth"></div>
+      </div>
+      <div class="card" id="tableCard">
+        <div class="chead">
+          <h2>Ángulos notables</h2>
+          <div class="tbtns">
+            <button class="btn" id="challengeB" aria-pressed="false">Modo desafío</button>
+            <button class="btn" id="patternB" aria-pressed="false">Ver patrón</button>
+            <button class="btn" id="revealB" hidden>Revelar todo</button>
+          </div>
+        </div>
+        <p class="small" id="tableHint">Toca un ángulo del encabezado para llevar P hasta él.</p>
+        <div class="tablewrap"><table id="ntable"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 2 ============ -->
+  <section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <div class="lab">
+      <div class="card stage">
+        <svg id="sim" class="svg" viewBox="0 0 690 540" aria-label="Dos triángulos rectángulos semejantes que comparten el ángulo θ"><g id="simg"></g></svg>
+        <div class="controls">
+          <label class="slider"><span>θ</span><input type="range" id="th2" min="10" max="70" step="1" value="35"><output id="th2o">35°</output></label>
+          <label class="slider"><span>Hipotenusa grande</span><input type="range" id="h2" min="1.2" max="3.2" step="0.1" value="2.4"><output id="h2o">2,4</output></label>
+          <button class="tog compact" data-k2="tan" aria-pressed="false" style="--c:var(--tan)"><span class="sw" aria-hidden="true"></span><span>Triángulo con cateto adyacente 1</span></button>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="card">
+          <h2>Mismo ángulo, mismas razones</h2>
+          <ol class="argument">
+            <li>Los dos triángulos tienen un ángulo recto y comparten el ángulo θ. Por el criterio AA, son <b>semejantes</b>.</li>
+            <li>En triángulos semejantes, los lados correspondientes son proporcionales: el cociente entre dos lados del grande es igual al cociente entre los mismos lados del chico.</li>
+            <li>El chico tiene hipotenusa 1, así que sus catetos miden sen θ y cos θ. Por eso, en cualquier triángulo rectángulo con ángulo θ: <span class="cs">sen θ = CO/H</span>, <span class="cc">cos θ = CA/H</span> y <span class="ct">tan θ = CO/CA</span>.</li>
+          </ol>
+          <p class="small">Mueve la hipotenusa grande: los lados cambian, las razones no.</p>
+        </div>
+        <div class="card" id="prop"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ TAB 3 ============ -->
+  <section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <p class="intro3">Los valores exactos de 30°, 45° y 60° no hay que memorizarlos a ciegas: salen de dos figuras conocidas y del teorema de Pitágoras. En ambas la hipotenusa mide 1, igual que el radio de la circunferencia unitaria.</p>
+    <div class="duo">
+      <div class="card build">
+        <h2>30° y 60°: medio triángulo equilátero</h2>
+        <svg class="svg" viewBox="0 0 380 335" aria-hidden="true"><g id="eqg"></g></svg>
+        <div class="steptext" id="eqt"></div>
+        <div class="stepper">
+          <button class="btn" data-step="e" data-d="-1">Anterior</button>
+          <span class="pos" id="eqp"></span>
+          <button class="btn primary" data-step="e" data-d="1">Siguiente</button>
+        </div>
+        <div class="goto"><button class="btn" data-go="30">Ver 30° en la circunferencia</button><button class="btn" data-go="60">Ver 60° en la circunferencia</button></div>
+      </div>
+      <div class="card build">
+        <h2>45°: medio cuadrado</h2>
+        <svg class="svg" viewBox="0 0 380 335" aria-hidden="true"><g id="sqg"></g></svg>
+        <div class="steptext" id="sqt"></div>
+        <div class="stepper">
+          <button class="btn" data-step="q" data-d="-1">Anterior</button>
+          <span class="pos" id="sqp"></span>
+          <button class="btn primary" data-step="q" data-d="1">Siguiente</button>
+        </div>
+        <div class="goto"><button class="btn" data-go="45">Ver 45° en la circunferencia</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const DEG=Math.PI/180;
+const NOT=[0,30,45,60,90];
+const RM=window.matchMedia('(prefers-reduced-motion: reduce)');
+const fmt=(x,d=3)=>{ if(Math.abs(x)<5e-10) x=0; return x.toFixed(d).replace('.',','); };
+const frac=(n,d)=>`<span class="fr"><span class="fn">${n}</span><span class="fd">${d}</span></span>`;
+const rad=n=>`<span class="rad">√<span class="rn">${n}</span></span>`;
+function cs(t){ let c=Math.cos(t*DEG), s=Math.sin(t*DEG); if(t===90)c=0; if(t===0)s=0; return {c,s}; }
+
+const EXACT={
+  0:{sen:'0',cos:'1',tan:'0'},
+  30:{sen:frac('1','2'),cos:frac(rad(3),'2'),tan:frac(rad(3),'3')},
+  45:{sen:frac(rad(2),'2'),cos:frac(rad(2),'2'),tan:'1'},
+  60:{sen:frac(rad(3),'2'),cos:frac('1','2'),tan:rad(3)},
+  90:{sen:'1',cos:'0',tan:null}
+};
+const PLAIN={0:{sen:'0',cos:'1',tan:'0'},30:{sen:'1/2',cos:'√3/2',tan:'√3/3'},45:{sen:'√2/2',cos:'√2/2',tan:'1'},60:{sen:'√3/2',cos:'1/2',tan:'√3'},90:{sen:'1',cos:'0',tan:''}};
+const SQ={0:['0','1'],30:['1/4','3/4'],45:['2/4','2/4'],60:['3/4','1/4'],90:['1','0']};
+const TICKS=[[0.5,'1/2'],[Math.SQRT1_2,'√2/2'],[Math.sqrt(3)/2,'√3/2']];
+
+/* ---------- svg helpers ---------- */
+const n1=v=>(+v).toFixed(1);
+const L=(x1,y1,x2,y2,cls,extra='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" class="${cls}" ${extra}/>`;
+const T=(x,y,txt,cls='',anchor='middle')=>`<text x="${n1(x)}" y="${n1(y)}" class="${cls}" text-anchor="${anchor}">${txt}</text>`;
+const poly=(pts,cls)=>`<polygon points="${pts.map(p=>n1(p.x)+','+n1(p.y)).join(' ')}" class="${cls}"/>`;
+const pt=(P,r,phi)=>({x:P.x+r*Math.cos(phi*DEG),y:P.y-r*Math.sin(phi*DEG)});
+function arcPath(P,r,p1,p2,wedge){
+  const a=pt(P,r,p1), b=pt(P,r,p2), large=(p2-p1)>180?1:0;
+  return wedge?`M${n1(P.x)} ${n1(P.y)} L${n1(a.x)} ${n1(a.y)} A${r} ${r} 0 ${large} 0 ${n1(b.x)} ${n1(b.y)} Z`
+              :`M${n1(a.x)} ${n1(a.y)} A${r} ${r} 0 ${large} 0 ${n1(b.x)} ${n1(b.y)}`;
+}
+function raMark(V,u1,u2,k=14){
+  const a={x:V.x+u1.x*k,y:V.y+u1.y*k}, b={x:a.x+u2.x*k,y:a.y+u2.y*k}, c={x:V.x+u2.x*k,y:V.y+u2.y*k};
+  return `<path d="M${n1(a.x)} ${n1(a.y)} L${n1(b.x)} ${n1(b.y)} L${n1(c.x)} ${n1(c.y)}" class="ra"/>`;
+}
+function hashV(x,y,n){let h='';for(let i=0;i<n;i++){const yy=y+(i-(n-1)/2)*7;h+=L(x-8,yy,x+8,yy,'hash');}return h;}
+function hashH(x,y,n){let h='';for(let i=0;i<n;i++){const xx=x+(i-(n-1)/2)*7;h+=L(xx,y-8,xx,y+8,'hash');}return h;}
+
+/* ================= TAB 1 ================= */
+const S={theta:30,sen:true,cos:true,tan:false,legs:true,proj:true,coords:false,notables:true,sym:false,extract:true,snap:true,grid:true,squares:false,challenge:false,pattern:false,ghost:null};
+const revealed=new Set();
+const O={x:300,y:540}, R=250;
+const X=u=>O.x+u*R, Y=v=>O.y-v*R;
+const VB_OFF=[20,230,640,590], VB_ON=[0,0,760,830];
+let vb=VB_OFF.slice();
+const svg=$('#uc'), g=$('#ucg');
+
+const TOG1=[
+  {g:'Razones',items:[['sen','Seno','var(--sen)'],['cos','Coseno','var(--cos)'],['tan','Tangente','var(--tan)']]},
+  {g:'Cómo se muestran',items:[['legs','Como catetos del triángulo'],['proj','Como proyecciones en los ejes'],['coords','Coordenadas de P']],
+   extra:'<button class="btn" id="ghostB">Mostrar que miden lo mismo</button>'},
+  {g:'Para profundizar',items:[['notables','Ángulos notables en la circunferencia','var(--ang)'],['sym','Simetría con el ángulo complementario','var(--cos)'],['extract','Triángulo extraído y Pitágoras'],['snap','Imán a ángulos notables','var(--ang)'],['grid','Cuadrícula']]}
+];
+function buildToggles(){
+  let h='';
+  for(const grp of TOG1){
+    h+=`<div class="tg"><h3>${grp.g}</h3>`;
+    for(const [k,label,col] of grp.items){
+      h+=`<button class="tog" data-k="${k}" aria-pressed="${S[k]}" style="--c:${col||'var(--ink)'}"><span class="sw" aria-hidden="true"></span><span>${label}</span></button>`;
+    }
+    if(grp.extra) h+=grp.extra;
+    h+='</div>';
+  }
+  $('#togs').innerHTML=h;
+}
+
+function render1(){
+  const t=S.theta,{c,s}=cs(t),px=X(c),py=Y(s),P={x:px,y:py};
+  const top=vb[1]+18;
+  let h='';
+  if(S.grid) h+=`<rect x="-60" y="-60" width="900" height="960" fill="url(#gridpat)"/>`;
+  if(S.tan){
+    h+=L(X(1),Y(-1.1),X(1),top-14,'tline');
+    h+=T(X(1)+8,Y(-0.95),'recta x = 1','sm tt','start');
+  }
+  if(S.sym){
+    h+=L(O.x,O.y,X(1.2),Y(1.2),'symline');
+    h+=T(X(1.2)+6,Y(1.2)+6,'y = x','sm mu','start');
+  }
+  // axes
+  const xe=S.tan?1.64:1.42;
+  h+=L(X(-1.14),O.y,X(xe),O.y,'axis','marker-end="url(#arr)"');
+  h+=L(O.x,Y(-1.14),O.x,Y(1.17),'axis','marker-end="url(#arr)"');
+  h+=T(X(xe)+4,O.y+24,'x','mu','end')+T(O.x+14,Y(1.17)+14,'y','mu','start');
+  h+=T(X(1)+8,O.y+24,'1','sm','start')+T(X(-1)-8,O.y+24,'−1','sm','end');
+  h+=T(O.x-10,Y(1)-8,'1','sm','end')+T(O.x-10,Y(-1)+22,'−1','sm','end')+T(O.x-10,O.y+22,'0','sm mu','end');
+  // circle
+  h+=`<circle cx="${O.x}" cy="${O.y}" r="${R}" class="circ"/>`;
+  h+=`<path d="M${X(1)} ${O.y} A${R} ${R} 0 0 0 ${O.x} ${Y(1)}" class="arcq"/>`;
+  // notable ticks on axes
+  if(S.notables){
+    const isN=NOT.includes(t);
+    for(const [v,lab] of TICKS){
+      const onx=isN&&Math.abs(c-v)<1e-9, ony=isN&&Math.abs(s-v)<1e-9;
+      h+=L(X(v),O.y-5,X(v),O.y+5,'tick'+(onx?' on':''));
+      h+=T(X(v),O.y+44,lab,'sm'+(onx?' on':' mu'));
+      h+=L(O.x-5,Y(v),O.x+5,Y(v),'tick'+(ony?' on':''));
+      h+=T(O.x-24,Y(v)+5,lab,'sm'+(ony?' on':' mu'),'end');
+    }
+  }
+  // fills
+  if(S.legs) h+=poly([O,{x:px,y:O.y},P],'trifill');
+  // symmetry (reflection over y = x)
+  if(S.sym){
+    const Q={x:X(s),y:Y(c)};
+    h+=poly([O,{x:Q.x,y:O.y},Q],'symfill');
+    h+=L(O.x,O.y,Q.x,Q.y,'hypd');
+    if(c>0.001) h+=L(Q.x,O.y,Q.x,Q.y,'dcos');
+    h+=`<circle cx="${n1(Q.x)}" cy="${n1(Q.y)}" r="8" class="pdot"/>`;
+    h+=T(Q.x-14,Q.y-12,'P′','tb','end');
+    if(c*R>50) h+=T(Q.x-10,(O.y+Q.y)/2+30,'cos θ','sm tc','end');
+    // complementary angle inside the main triangle, at P
+    if(t>4&&t<86){
+      h+=`<path d="${arcPath(P,30,180+t,270,true)}" class="angw" style="opacity:.8"/>`;
+      const lp=pt(P,58,(180+t+270)/2);
+      h+=T(lp.x,lp.y+6,'90° − θ','sm on');
+    }
+  }
+  // tangent
+  if(S.tan){
+    if(t<90){
+      const tn=Math.tan(t*DEG); let ty=Y(tn), clipped=false;
+      if(ty<top){clipped=true;ty=top;}
+      const rx=clipped? O.x+(O.y-top)/tn : X(1);
+      const pts=clipped?[O,{x:X(1),y:O.y},{x:X(1),y:top},{x:rx,y:top}]:[O,{x:X(1),y:O.y},{x:X(1),y:ty}];
+      h+=poly(pts,'tanfill');
+      if(t>0) h+=L(px,py,rx,ty,'dext');
+      if(t>0) h+=L(X(1),O.y,X(1),ty,'ltan');
+      if(!clipped) h+=`<circle cx="${n1(X(1))}" cy="${n1(ty)}" r="6" class="tdot"/>`;
+      const val=NOT.includes(t)?'= '+PLAIN[t].tan:'≈ '+fmt(tn);
+      const my=clipped?top+60:Math.min((O.y+ty)/2,O.y-26);
+      h+=T(X(1)+16,my,'tan θ','tt','start')+T(X(1)+16,my+22,val,'sm tt','start');
+      if(clipped) h+=T(X(1)+16,my+44,'↑ sigue hacia arriba','sm mu','start');
+    } else {
+      h+=T(X(1)+16,top+40,'tan 90° no está definida:','sm tt','start');
+      h+=T(X(1)+16,top+62,'el radio queda paralelo','sm mu','start');
+      h+=T(X(1)+16,top+82,'a la recta x = 1','sm mu','start');
+    }
+  }
+  // angle
+  if(t>0){
+    h+=`<path d="${arcPath(O,48,0,t,true)}" class="angw"/>`;
+    if(t>=7){const lp=pt(O,74,t/2);h+=T(lp.x,lp.y+7,'θ','ta');}
+  }
+  // projections
+  if(S.proj){
+    if(S.sen&&s>0.001){ h+=L(O.x,py,px,py,S.cos?'dcos':'dguide'); h+=L(O.x-9,O.y,O.x-9,py,'psen'); }
+    if(S.cos&&c>0.001){ if(!S.legs||!S.sen) h+=L(px,py,px,O.y,S.sen?'dsen':'dguide'); h+=L(O.x,O.y+9,px,O.y+9,'pcos'); }
+  }
+  // legs
+  if(S.legs){
+    if(S.cos&&c>0.001) h+=L(O.x,O.y,px,O.y,'lcos');
+    if(S.sen&&s>0.001) h+=L(px,O.y,px,py,'lsen');
+    if(c*R>24&&s*R>24) h+=raMark({x:px,y:O.y},{x:-1,y:0},{x:0,y:-1});
+  }
+  // equal-length marks
+  if(S.proj&&S.legs){
+    if(S.sen&&s*R>30){ h+=hashV(O.x-9,(O.y+py)/2,1); h+=hashV(px,(O.y+py)/2,1); }
+    if(S.cos&&c*R>30){ h+=hashH((O.x+px)/2,O.y+9,2); if(S.sen&&s>0.001) h+=hashH((O.x+px)/2,py,2); }
+  }
+  // ghost slide
+  if(S.ghost){
+    const p=S.ghost.p;
+    if(S.sen&&s>0.001){ const gx=O.x-9+(px-(O.x-9))*p; h+=L(gx,O.y,gx,py,'lsen ghost'); }
+    if(S.cos&&c>0.001){ const gy=O.y+9+(py-(O.y+9))*p; h+=L(O.x,gy,px,gy,'lcos ghost'); }
+    if(p>=1){
+      if(S.sen&&s*R>40) h+=T(px+14,(O.y+py)/2+32,'misma medida','sm ts','start');
+      if(S.cos&&c*R>60) h+=T((O.x+px)/2,py-14,'misma medida','sm tc');
+    }
+  }
+  // hypotenuse
+  h+=L(O.x,O.y,px,py,'hyp');
+  const mh={x:(O.x+px)/2-20*s,y:(O.y+py)/2-20*c};
+  h+=T(mh.x,mh.y+6,'1','tb');
+  // leg labels
+  if(S.legs){
+    if(S.cos&&c*R>150) h+=T(px-24,O.y-12,'cos θ','tc','end');
+    if(S.sen&&s*R>44){
+      const inside=S.tan&&c>0.78;
+      h+=T(inside?px-12:px+12,(O.y+py)/2+6,'sen θ','ts',inside?'end':'start');
+    }
+  }
+  // notable points
+  if(S.notables){
+    for(const a of NOT){
+      const q=cs(a), on=a===t;
+      h+=`<circle cx="${n1(X(q.c))}" cy="${n1(Y(q.s))}" r="${on?7.5:5.5}" class="nd${on?' on':''}"/>`;
+      const lp=pt(O,R*1.1,a);
+      h+=T(a===90?lp.x:lp.x+2,a===0?O.y-12:lp.y+(a===90?0:6),a+'°','sm'+(on?' on':' mu'),a===90?'middle':'start');
+    }
+  }
+  // coordinates
+  if(S.coords){
+    const cp={x:P.x+(t>80?0:24),y:P.y-48}, anc=t>80?'middle':'start';
+    const yy=cp.y;
+    const ex=NOT.includes(t)?`(${PLAIN[t].cos} ; ${PLAIN[t].sen})`:`(${fmt(c)} ; ${fmt(s)})`;
+    h+=T(cp.x,yy,'P = (cos θ ; sen θ)','sm tb',anc)+T(cp.x,yy+20,'P = '+ex,'sm',anc);
+  }
+  // pivot
+  h+=`<circle cx="${n1(px)}" cy="${n1(py)}" r="24" class="pv-halo"/><circle cx="${n1(px)}" cy="${n1(py)}" r="12" class="pv"/><circle cx="${n1(px)}" cy="${n1(py)}" r="4" class="pv-dot"/>`;
+  if(!S.coords){ const lp=pt(P,34,t+(t>80?-35:25)); h+=T(lp.x,lp.y+6,'P','tb'); }
+  g.innerHTML=h;
+  svg.setAttribute('aria-valuenow',t);
+  svg.setAttribute('aria-valuetext',t+' grados');
+}
+
+function readouts(){
+  const t=S.theta,{c,s}=cs(t),ex=EXACT[t];
+  $('#thetaVal').textContent=t;
+  $('#thetaR').value=t; $('#thetaO').textContent=t+'°';
+  const set=(id,exact,dec,on)=>{
+    const r=$('#r-'+id); r.classList.toggle('off',!on);
+    $('.ex',r).innerHTML=exact; $('.dec',r).textContent=dec;
+  };
+  set('sen',ex?'= '+ex.sen:fmt(s),ex?'≈ '+fmt(s):'aprox.',S.sen);
+  set('cos',ex?'= '+ex.cos:fmt(c),ex?'≈ '+fmt(c):'aprox.',S.cos);
+  if(t===90) set('tan','no definida','CA = 0',S.tan);
+  else { const tn=Math.tan(t*DEG); set('tan',ex?'= '+ex.tan:fmt(tn),ex?'≈ '+fmt(tn):'aprox.',S.tan); }
+  const sn=$('#symNote');
+  if(S.sym){
+    const ex2=EXACT[90-t];
+    sn.hidden=false;
+    sn.innerHTML=`<b>Ángulos complementarios:</b> θ y 90° − θ suman 90°. Al reflejar P en la recta y = x, el seno y el coseno se intercambian.<br>
+      <span class="cs">sen ${t}°</span> = <span class="cc">cos ${90-t}°</span> ${ex?'= '+ex.sen:'≈ '+fmt(s)}
+      &nbsp;y&nbsp; <span class="cc">cos ${t}°</span> = <span class="cs">sen ${90-t}°</span> ${ex2?'= '+ex2.sen:'≈ '+fmt(c)}`;
+  } else sn.hidden=true;
+  $('#hint').textContent=NOT.includes(t)?'Ángulo notable: el valor es exacto.':'Toca un ángulo notable (o activa el imán) para ver valores exactos.';
+  $$('#chips .chip').forEach(b=>b.classList.toggle('on',+b.dataset.go===t));
+}
+
+function renderExtract(){
+  $('#extractCard').hidden=!S.extract;
+  if(!S.extract) return;
+  const t=S.theta,{c,s}=cs(t),Lh=S.squares?140:230,isN=NOT.includes(t);
+  const A={x:0,y:0},B={x:Lh*c,y:0},C={x:Lh*c,y:-Lh*s};
+  let pts=[A,B,C],h='';
+  if(S.squares){
+    const sqA=[A,B,{x:B.x,y:Lh*c},{x:0,y:Lh*c}];
+    const sqB=[B,C,{x:C.x+Lh*s,y:C.y},{x:B.x+Lh*s,y:0}];
+    const nv={x:-Lh*s,y:-Lh*c};
+    const sqH=[A,C,{x:C.x+nv.x,y:C.y+nv.y},{x:nv.x,y:nv.y}];
+    pts=pts.concat(sqA,sqB,sqH);
+    h+=poly(sqH,'sqh')+poly(sqA,'sqc')+poly(sqB,'sqs');
+    const ctr=q=>({x:(q[0].x+q[2].x)/2,y:(q[0].y+q[2].y)/2});
+    const a=ctr(sqA),b=ctr(sqB),hh=ctr(sqH);
+    if(c*Lh>52) h+=T(a.x,a.y-2,'cos²θ','sm tc')+T(a.x,a.y+18,(isN?'= ':'≈ ')+(isN?SQ[t][1]:fmt(c*c)),'sm tc');
+    if(s*Lh>52) h+=T(b.x,b.y-2,'sen²θ','sm ts')+T(b.x,b.y+18,(isN?'= ':'≈ ')+(isN?SQ[t][0]:fmt(s*s)),'sm ts');
+    h+=T(hh.x,hh.y-2,'1²','sm tb')+T(hh.x,hh.y+18,'= 1','sm');
+  }
+  h+=poly([A,B,C],'trifill');
+  if(c>0.001) h+=L(A.x,A.y,B.x,B.y,'lcos');
+  if(s>0.001) h+=L(B.x,B.y,C.x,C.y,'lsen');
+  h+=L(A.x,A.y,C.x,C.y,'hyp');
+  if(c*Lh>24&&s*Lh>24) h+=raMark(B,{x:-1,y:0},{x:0,y:-1},12);
+  if(t>0&&c>0.001){ h+=`<path d="${arcPath(A,32,0,t,true)}" class="angw"/>`; if(t>=10){const lp=pt(A,52,t/2);h+=T(lp.x,lp.y+7,'θ','ta');} }
+  const pc=isN?'= '+PLAIN[t].cos:'≈ '+fmt(c), ps=isN?'= '+PLAIN[t].sen:'≈ '+fmt(s);
+  if(!S.squares){
+    if(c>0.001) h+=T(B.x/2,26,'cos θ '+pc,'sm tc');
+    if(s>0.001) h+=T(B.x+12,C.y/2+5,'sen θ '+ps,'sm ts','start');
+    h+=T(C.x/2-16*s,C.y/2-14*c,'1','tb','end');
+  }
+  $('#exg').innerHTML=h;
+  let minx=Math.min(...pts.map(p=>p.x)),maxx=Math.max(...pts.map(p=>p.x)),miny=Math.min(...pts.map(p=>p.y)),maxy=Math.max(...pts.map(p=>p.y));
+  minx-=30; miny-=26; maxy+=S.squares?20:40; maxx+=S.squares?20:(s>0.001?140:30);
+  if(maxx-minx<260){const d=(260-(maxx-minx))/2;minx-=d;maxx+=d;}
+  $('#ex').setAttribute('viewBox',`${n1(minx)} ${n1(miny)} ${n1(maxx-minx)} ${n1(maxy-miny)}`);
+
+  let p=`<p class="pl">La hipotenusa mide 1, así que Pitágoras dice:</p><p class="eq"><span class="cs">(sen θ)²</span> + <span class="cc">(cos θ)²</span> = 1²</p>`;
+  const E={
+    0:`0² + 1² = 0 + 1 = 1`,
+    30:`<span class="cs">(${frac('1','2')})²</span> + <span class="cc">(${frac(rad(3),'2')})²</span> = ${frac('1','4')} + ${frac('3','4')} = 1`,
+    45:`<span class="cs">(${frac(rad(2),'2')})²</span> + <span class="cc">(${frac(rad(2),'2')})²</span> = ${frac('2','4')} + ${frac('2','4')} = 1`,
+    60:`<span class="cs">(${frac(rad(3),'2')})²</span> + <span class="cc">(${frac('1','2')})²</span> = ${frac('3','4')} + ${frac('1','4')} = 1`,
+    90:`1² + 0² = 1 + 0 = 1`
+  };
+  p+=`<p class="eq">${isN?E[t]:`<span class="cs">${fmt(s)}²</span> + <span class="cc">${fmt(c)}²</span> ≈ ${fmt(s*s)} + ${fmt(c*c)} = 1`}</p>`;
+  if(t===0) p+=`<p class="small">A 0° el triángulo se aplasta: el cateto opuesto mide 0 y el adyacente coincide con el radio.</p>`;
+  else if(t===90) p+=`<p class="small">A 90° el triángulo se aplasta: el cateto adyacente mide 0 y el opuesto coincide con el radio.</p>`;
+  else p+=`<p class="small">Esto vale para cualquier ángulo: arrastra P y la suma sigue dando 1.</p>`;
+  $('#pyth').innerHTML=p;
+}
+
+function renderTable(){
+  const t=S.theta;
+  const rows=[['sen','sen θ'],['cos','cos θ'],['tan','tan θ']];
+  let h='<thead><tr><th scope="col">θ</th>'+NOT.map(a=>`<th scope="col" class="${a===t?'cur':''}"><button class="colb" data-go="${a}">${a}°</button></th>`).join('')+'</tr></thead><tbody>';
+  for(const [k,lab] of rows){
+    h+=`<tr class="tr-${k}"><th scope="row">${lab}</th>`+NOT.map(a=>{
+      const v=(a===90&&k==='tan')?'<span class="nd-txt">no definida</span>':EXACT[a][k];
+      const key=k+a, cls=a===t?' class="cur"':'';
+      if(S.challenge&&!revealed.has(key)) return `<td${cls}><button class="qm" data-rev="${key}" aria-label="Revelar ${lab} de ${a} grados">?</button></td>`;
+      return `<td${cls}>${v}</td>`;
+    }).join('')+'</tr>';
+    if(S.pattern&&k!=='tan'){
+      const seq=k==='sen'?[0,1,2,3,4]:[4,3,2,1,0];
+      h+=`<tr class="pat"><th scope="row">patrón</th>`+seq.map((n,i)=>`<td${NOT[i]===t?' class="cur"':''}>${frac(rad(n),'2')}</td>`).join('')+'</tr>';
+    }
+  }
+  $('#ntable').innerHTML=h+'</tbody>';
+  $('#tableHint').innerHTML=S.pattern
+    ?'El seno sigue la secuencia √0/2, √1/2, √2/2, √3/2, √4/2; el coseno la recorre al revés. La tangente se obtiene dividiendo sen θ entre cos θ.'
+    :(S.challenge?'Calcula cada valor antes de revelarlo. Pista: usa el triángulo extraído y Pitágoras.':'Toca un ángulo del encabezado para llevar P hasta él.');
+}
+
+function renderAll1(){ render1(); readouts(); renderExtract(); renderTable(); }
+function setTheta(a){ S.theta=Math.max(0,Math.min(90,Math.round(a))); renderAll1(); }
+
+let raf=null;
+function stopTween(){ if(raf){cancelAnimationFrame(raf);raf=null;} }
+function animateTheta(target){
+  stopTween();
+  if(RM.matches||target===S.theta){ setTheta(target); return; }
+  const from=S.theta,t0=performance.now(),dur=Math.min(750,260+Math.abs(target-from)*7);
+  const step=now=>{
+    let k=Math.min(1,(now-t0)/dur); const e=1-Math.pow(1-k,3);
+    S.theta=Math.round(from+(target-from)*e); renderAll1();
+    if(k<1) raf=requestAnimationFrame(step); else { raf=null; setTheta(target); }
+  };
+  raf=requestAnimationFrame(step);
+}
+function applyVB(){ svg.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' ')); }
+function setVB(target){
+  const from=vb.slice();
+  if(RM.matches){ vb=target.slice(); applyVB(); render1(); return; }
+  const t0=performance.now();
+  const f=now=>{ const k=Math.min(1,(now-t0)/380), e=1-Math.pow(1-k,3); vb=from.map((v,i)=>v+(target[i]-v)*e); applyVB(); render1(); if(k<1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+let ghostTimer=null;
+function playGhost(){
+  let changed=false;
+  if(!S.proj){S.proj=true;changed=true;} if(!S.legs){S.legs=true;changed=true;}
+  if(changed){ syncToggles(); renderAll1(); }
+  clearTimeout(ghostTimer);
+  const finish=()=>{ ghostTimer=setTimeout(()=>{S.ghost=null;render1();},2600); };
+  if(RM.matches){ S.ghost={p:1}; render1(); finish(); return; }
+  const t0=performance.now(),dur=1150;
+  const f=now=>{ const k=Math.min(1,(now-t0)/dur); S.ghost={p:k<1?(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2):1}; render1(); if(k<1) requestAnimationFrame(f); else finish(); };
+  requestAnimationFrame(f);
+}
+function syncToggles(){ $$('.tog[data-k]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k])); }
+
+/* drag */
+let dragging=false;
+function svgPoint(e){ const p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+function setFromPoint(p){
+  let a=Math.atan2(O.y-p.y,p.x-O.x)/DEG;
+  if(a<0) a=a<-135?90:0; else if(a>90) a=90;
+  a=Math.round(a);
+  if(S.snap){ for(const n of NOT){ if(Math.abs(a-n)<=3){a=n;break;} } }
+  stopTween();
+  if(a!==S.theta) setTheta(a);
+}
+svg.addEventListener('pointerdown',e=>{
+  const p=svgPoint(e), d=Math.hypot(p.x-O.x,p.y-O.y);
+  if(d<R*0.18||d>R*1.45) return;
+  dragging=true; svg.setPointerCapture(e.pointerId); svg.classList.add('drag'); setFromPoint(p); e.preventDefault();
+});
+svg.addEventListener('pointermove',e=>{ if(dragging) setFromPoint(svgPoint(e)); });
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>svg.addEventListener(ev,()=>{ dragging=false; svg.classList.remove('drag'); }));
+svg.addEventListener('keydown',e=>{
+  const map={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:15,PageDown:-15};
+  if(e.key in map){ e.preventDefault(); stopTween(); setTheta(S.theta+map[e.key]); }
+  else if(e.key==='Home'){ e.preventDefault(); animateTheta(0); }
+  else if(e.key==='End'){ e.preventDefault(); animateTheta(90); }
+});
+$('#thetaR').addEventListener('input',e=>{ stopTween(); setTheta(+e.target.value); });
+
+/* ================= TAB 2 ================= */
+const S2={theta:35,h:2.4,tan:false};
+const O2={x:50,y:462},U=145;
+function render2(){
+  const t=S2.theta,{c,s}=cs(t),H=S2.h,a=H*s,b=H*c,o=O2;
+  const sf={x:o.x+U*c,y:o.y}, sm={x:o.x+U*c,y:o.y-U*s}, bf={x:o.x+H*U*c,y:o.y}, bg={x:o.x+H*U*c,y:o.y-H*U*s};
+  let h='';
+  h+=L(o.x-20,o.y,676,o.y,'axis2')+L(o.x,o.y+20,o.x,14,'axis2');
+  h+=`<path d="M${o.x+U} ${o.y} A${U} ${U} 0 0 0 ${o.x} ${o.y-U}" class="uarc"/>`;
+  h+=T(o.x+4,o.y-U-10,'radio 1','sm mu','start');
+  h+=poly([o,bf,bg],'bigfill');
+  if(S2.tan){
+    const tn=Math.tan(t*DEG); let ty=o.y-U*tn; const tf={x:o.x+U,y:o.y};
+    const topY=16, clipped=ty<topY; if(clipped) ty=topY;
+    const rx=clipped?o.x+(o.y-topY)/tn:tf.x;
+    h+=poly(clipped?[o,tf,{x:tf.x,y:topY},{x:rx,y:topY}]:[o,tf,{x:tf.x,y:ty}],'tanfill');
+    h+=L(tf.x,tf.y,tf.x,ty,'ltan');
+    h+=T(tf.x+10,Math.max((o.y+ty)/2,topY+20)-10,'tan θ','tt','start');
+    h+=T(tf.x+10,Math.max((o.y+ty)/2,topY+20)+10,'≈ '+fmt(tn),'sm tt','start');
+  }
+  h+=L(o.x,o.y,bf.x,bf.y,'lcos big')+L(bf.x,bf.y,bg.x,bg.y,'lsen big')+L(o.x,o.y,bg.x,bg.y,'hyp big');
+  h+=poly([o,sf,sm],'smallfill');
+  h+=L(o.x,o.y,sf.x,sf.y,'lcos')+L(sf.x,sf.y,sm.x,sm.y,'lsen')+L(o.x,o.y,sm.x,sm.y,'hyp');
+  h+=raMark(bf,{x:-1,y:0},{x:0,y:-1},16)+raMark(sf,{x:-1,y:0},{x:0,y:-1},11);
+  h+=`<path d="${arcPath(o,36,0,t,true)}" class="angw"/>`;
+  const lp=pt(o,56,t/2); h+=T(lp.x,lp.y+7,'θ','ta');
+  // small labels
+  const inside=S2.tan;
+  if(s*U>30) h+=T(inside?sf.x-9:sf.x+9,(o.y+sm.y)/2+5,'sen θ','sm ts',inside?'end':'start');
+  h+=T((o.x+sf.x)/2+8,o.y+22,'cos θ','sm tc');
+  h+=T((o.x+sm.x)/2-14*s,(o.y+sm.y)/2-14*c+5,'1','tb','end');
+  // big labels
+  h+=T(bf.x+14,(o.y+bg.y)/2+5,'CO = '+fmt(a),'ts','start');
+  h+=L(o.x,o.y+42,bf.x,o.y+42,'dim')+L(o.x,o.y+36,o.x,o.y+48,'dim')+L(bf.x,o.y+36,bf.x,o.y+48,'dim');
+  h+=T((o.x+bf.x)/2,o.y+66,'CA = '+fmt(b),'tc');
+  const hp={x:o.x+(bg.x-o.x)*0.78-24*s,y:o.y+(bg.y-o.y)*0.78-24*c};
+  h+=T(hp.x,hp.y+6,'H = '+fmt(H,1),'tb','end');
+  $('#simg').innerHTML=h;
+  $('#th2o').textContent=t+'°'; $('#h2o').textContent=fmt(H,1);
+
+  const row=(col,big,small,conc)=>`<div class="prow" style="--c:var(--${col})"><div class="pgrid"><div class="pc"><small>Triángulo grande</small>${big}</div><div class="peq">=</div><div class="pc"><small>Triángulo de hipotenusa 1</small>${small}</div></div><div class="pconc">${conc}</div></div>`;
+  $('#prop').innerHTML=`<h2>Compara las razones</h2>`+
+    row('sen',`${frac('CO','H')} = ${frac(fmt(a),fmt(H,1))} = ${fmt(a/H)}`,`${frac('sen θ','1')} = ${fmt(s)}`,'sen θ = cateto opuesto / hipotenusa')+
+    row('cos',`${frac('CA','H')} = ${frac(fmt(b),fmt(H,1))} = ${fmt(b/H)}`,`${frac('cos θ','1')} = ${fmt(c)}`,'cos θ = cateto adyacente / hipotenusa')+
+    row('tan',`${frac('CO','CA')} = ${frac(fmt(a),fmt(b))} = ${fmt(a/b)}`,`${frac('sen θ','cos θ')} = ${fmt(s/c)}`,'tan θ = cateto opuesto / cateto adyacente')+
+    (S2.tan?`<p class="small">El triángulo verde también es semejante: su cateto adyacente mide 1, así que su cateto opuesto mide justo tan θ.</p>`:'');
+}
+$('#th2').addEventListener('input',e=>{S2.theta=+e.target.value;render2();});
+$('#h2').addEventListener('input',e=>{S2.h=+e.target.value;render2();});
+
+/* ================= TAB 3 ================= */
+const S3={e:0,q:0};
+function renderEq(){
+  const k=S3.e, A={x:50,y:292}, B={x:330,y:292}, hg=280*Math.sqrt(3)/2, C={x:190,y:292-hg}, M={x:190,y:292};
+  let h='';
+  if(k===0){
+    h+=poly([A,B,C],'fillsoft')+poly([A,B,C],'outline');
+    h+=`<path d="${arcPath(A,30,0,60,true)}" class="aarc"/><path d="${arcPath(B,30,120,180,true)}" class="aarc"/><path d="${arcPath(C,30,240,300,true)}" class="aarc"/>`;
+    let p=pt(A,50,30);h+=T(p.x,p.y+6,'60°','sm on'); p=pt(B,50,150);h+=T(p.x,p.y+6,'60°','sm on'); p=pt(C,52,270);h+=T(p.x,p.y+6,'60°','sm on');
+    h+=T(190,318,'1','tb')+T(106,160,'1','tb','end')+T(274,160,'1','tb','start');
+  } else {
+    const f=k>=2?' faded':'';
+    h+=`<g class="${f.trim()}">`+poly([M,B,C],'fillsoft')+L(M.x,M.y,B.x,B.y,'edge')+L(B.x,B.y,C.x,C.y,'edge')+
+       `<path d="${arcPath(B,30,120,180,true)}" class="aarc"/><path d="${arcPath(C,30,270,300,true)}" class="aarc"/>`;
+    let p=pt(B,50,150); h+=T(p.x,p.y+6,'60°','sm on'); p=pt(C,66,287); h+=T(p.x,p.y+6,'30°','sm on');
+    h+=T(260,318,'1/2','tb')+T(274,160,'1','tb','start')+'</g>';
+    h+=poly([A,M,C],k>=3?'fillhi':'fillsoft');
+    h+=L(C.x,C.y,A.x,A.y,'edge');
+    h+=L(A.x,A.y,M.x,M.y,k>=3?'lcos':'edge');
+    h+=L(M.x,M.y,C.x,C.y,k===1?'edged':(k>=3?'lsen':'edge'));
+    h+=raMark(M,{x:-1,y:0},{x:0,y:-1},14);
+    h+=`<path d="${arcPath(A,30,0,60,true)}" class="aarc"/><path d="${arcPath(C,30,240,270,true)}" class="aarc"/>`;
+    p=pt(A,50,30); h+=T(p.x,p.y+6,'60°','sm on'); p=pt(C,66,253); h+=T(p.x,p.y+6,'30°','sm on');
+    h+=T(120,318,'1/2',k>=3?'tc':'tb')+T(106,160,'1','tb','end');
+    if(k>=2) h+=T(C.x+10,(C.y+M.y)/2+6,k===2?'h = √3/2':'√3/2',k>=3?'ts':'tb','start');
+    else h+=T(C.x+10,(C.y+M.y)/2+6,'altura','sm mu','start');
+  }
+  $('#eqg').innerHTML=h;
+  const texts=[
+    `<p>Parte de un triángulo <b>equilátero de lado 1</b>. Sus tres lados son iguales y sus tres ángulos miden 60°.</p>`,
+    `<p>Traza la <b>altura</b> desde el vértice de arriba. Cae perpendicular a la base, la divide en dos mitades de ${frac('1','2')} y parte el ángulo de arriba en dos ángulos de 30°.</p>`,
+    `<p>Quédate con la mitad izquierda: un triángulo rectángulo de hipotenusa 1 y cateto ${frac('1','2')}. Con Pitágoras:</p><p class="eq">h² + (${frac('1','2')})² = 1² &nbsp;→&nbsp; h² = ${frac('3','4')} &nbsp;→&nbsp; h = ${frac(rad(3),'2')}</p>`,
+    `<p>Lee las razones. Desde 60°, el <span class="cs">opuesto</span> es ${frac(rad(3),'2')} y el <span class="cc">adyacente</span> es ${frac('1','2')}. Desde 30° se intercambian.</p>
+     <div class="rtab"><span>sen 60° = ${frac(rad(3),'2')}</span><span>sen 30° = ${frac('1','2')}</span><span>cos 60° = ${frac('1','2')}</span><span>cos 30° = ${frac(rad(3),'2')}</span><span>tan 60° = ${rad(3)}</span><span>tan 30° = ${frac('1',rad(3))} = ${frac(rad(3),'3')}</span></div>`
+  ];
+  $('#eqt').innerHTML=texts[k]; $('#eqp').textContent=`Paso ${k+1} de 4`;
+}
+function renderSq(){
+  const k=S3.q, sd=280*Math.SQRT1_2, A={x:92,y:296}, B={x:92+sd,y:296}, C={x:92+sd,y:296-sd}, D={x:92,y:296-sd};
+  let h='';
+  if(k===0){
+    h+=poly([A,B,C,D],'fillsoft')+poly([A,B,C,D],'outline')+L(A.x,A.y,C.x,C.y,'edge');
+    h+=raMark(B,{x:-1,y:0},{x:0,y:-1},14)+raMark(D,{x:1,y:0},{x:0,y:1},14);
+    h+=T((A.x+C.x)/2-12,(A.y+C.y)/2-8,'1','tb','end');
+  } else {
+    h+=`<g class="faded">`+poly([A,C,D],'fillsoft')+L(A.x,A.y,D.x,D.y,'edge')+L(D.x,D.y,C.x,C.y,'edge')+'</g>';
+    h+=poly([A,B,C],k>=3?'fillhi':'fillsoft');
+    h+=L(A.x,A.y,C.x,C.y,'edge');
+    h+=L(A.x,A.y,B.x,B.y,k>=3?'lcos':'edge')+L(B.x,B.y,C.x,C.y,k>=3?'lsen':'edge');
+    h+=raMark(B,{x:-1,y:0},{x:0,y:-1},14);
+    h+=`<path d="${arcPath(A,34,0,45,true)}" class="aarc"/><path d="${arcPath(C,34,225,270,true)}" class="aarc"/>`;
+    let p=pt(A,56,22.5); h+=T(p.x,p.y+6,'45°','sm on'); p=pt(C,58,247.5); h+=T(p.x,p.y+6,'45°','sm on');
+    h+=T((A.x+C.x)/2-12,(A.y+C.y)/2-8,'1','tb','end');
+    const lab=k===1?'x':'√2/2';
+    h+=T((A.x+B.x)/2,322,lab,k>=3?'tc':'tb')+T(B.x+12,(B.y+C.y)/2+6,lab,k>=3?'ts':'tb','start');
+    if(k===1){ h+=hashH((A.x+B.x)/2,A.y,1)+hashV(B.x,(B.y+C.y)/2,1); }
+  }
+  $('#sqg').innerHTML=h;
+  const texts=[
+    `<p>Toma un <b>cuadrado cuya diagonal mide 1</b>. La diagonal lo corta en dos triángulos iguales y parte cada ángulo recto en dos ángulos de 45°.</p>`,
+    `<p>Queda un triángulo rectángulo con dos ángulos de 45°. Como sus ángulos agudos son iguales, es <b>isósceles</b>: sus dos catetos miden lo mismo. Llamémoslos x.</p>`,
+    `<p>Con Pitágoras:</p><p class="eq">x² + x² = 1² &nbsp;→&nbsp; 2x² = 1 &nbsp;→&nbsp; x² = ${frac('1','2')} &nbsp;→&nbsp; x = ${frac('1',rad(2))} = ${frac(rad(2),'2')}</p>`,
+    `<p>Lee las razones. Desde 45°, el <span class="cs">opuesto</span> y el <span class="cc">adyacente</span> miden lo mismo:</p>
+     <div class="rtab"><span>sen 45° = ${frac(rad(2),'2')}</span><span>cos 45° = ${frac(rad(2),'2')}</span><span>tan 45° = 1</span><span class="small">(opuesto ÷ adyacente, y son iguales)</span></div>`
+  ];
+  $('#sqt').innerHTML=texts[k]; $('#sqp').textContent=`Paso ${k+1} de 4`;
+}
+function syncSteppers(){
+  $$('[data-step]').forEach(b=>{ const v=S3[b.dataset.step], d=+b.dataset.d; b.disabled=(d<0&&v===0)||(d>0&&v===3); });
+}
+
+/* ================= tabs & events ================= */
+function switchTab(n){
+  $$('[role=tab]').forEach((b,i)=>{ const on=i+1===n; b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1; });
+  $$('[role=tabpanel]').forEach((p,i)=>p.hidden=i+1!==n);
+}
+$$('[role=tab]').forEach((b,i)=>{
+  b.addEventListener('click',()=>switchTab(i+1));
+  b.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft') return;
+    const tabs=$$('[role=tab]'); const j=(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length;
+    switchTab(j+1); tabs[j].focus();
+  });
+});
+
+document.addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]');
+  if(go){ const v=+go.dataset.go; if(!$('#p1').hidden){ animateTheta(v); } else { switchTab(1); window.scrollTo({top:0,behavior:RM.matches?'auto':'smooth'}); animateTheta(v); } return; }
+  const tg=e.target.closest('.tog[data-k]');
+  if(tg){
+    const k=tg.dataset.k; S[k]=!S[k]; tg.setAttribute('aria-pressed',S[k]);
+    if(k==='tan') setVB(S.tan?VB_ON:VB_OFF);
+    renderAll1(); return;
+  }
+  const tg2=e.target.closest('.tog[data-k2]');
+  if(tg2){ S2.tan=!S2.tan; tg2.setAttribute('aria-pressed',S2.tan); render2(); return; }
+  const rv=e.target.closest('[data-rev]');
+  if(rv){ revealed.add(rv.dataset.rev); renderTable(); return; }
+  const st=e.target.closest('[data-step]');
+  if(st){ const key=st.dataset.step; S3[key]=Math.max(0,Math.min(3,S3[key]+ +st.dataset.d)); key==='e'?renderEq():renderSq(); syncSteppers(); return; }
+  if(e.target.closest('#ghostB')){ playGhost(); return; }
+  if(e.target.closest('#challengeB')){
+    S.challenge=!S.challenge; revealed.clear();
+    $('#challengeB').setAttribute('aria-pressed',S.challenge); $('#revealB').hidden=!S.challenge; renderTable(); return;
+  }
+  if(e.target.closest('#patternB')){ S.pattern=!S.pattern; $('#patternB').setAttribute('aria-pressed',S.pattern); renderTable(); return; }
+  if(e.target.closest('#revealB')){ NOT.forEach(a=>['sen','cos','tan'].forEach(k=>revealed.add(k+a))); renderTable(); return; }
+});
+
+buildToggles();
+applyVB();
+renderAll1();
+render2();
+renderEq(); renderSq(); syncSteppers();
+})();
+</script>
+</body>
+</html>

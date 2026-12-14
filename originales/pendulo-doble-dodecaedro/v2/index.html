@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PÉNDULO DOBLE ESFÉRICO · DODECA-20</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cyan:#00e5ff;
+    --magenta:#ff2bd6;
+    --violet:#8b5cff;
+    --mint:#00ffa8;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;overflow:hidden;background:#03050a;
+    font-family:'Share Tech Mono',ui-monospace,monospace;
+    color:#bfe9ff;-webkit-font-smoothing:antialiased;user-select:none;
+  }
+  canvas{display:block;}
+
+  /* ---------- PANEL ---------- */
+  #panel{
+    position:fixed;top:16px;left:16px;width:300px;z-index:20;
+    background:linear-gradient(160deg,rgba(10,22,38,.62),rgba(5,9,18,.42));
+    backdrop-filter:blur(16px) saturate(170%);
+    -webkit-backdrop-filter:blur(16px) saturate(170%);
+    border:1px solid rgba(0,229,255,.22);border-radius:14px;
+    box-shadow:0 18px 55px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.05),0 0 30px rgba(0,229,255,.09);
+    overflow:hidden;
+  }
+  #panel::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--cyan),var(--magenta),transparent);
+  }
+  .p-head{display:flex;align-items:center;gap:9px;padding:12px 14px;cursor:pointer;
+          border-bottom:1px solid rgba(0,229,255,.12);}
+  .p-head h1{font-family:'Orbitron',sans-serif;font-size:10.5px;letter-spacing:.14em;
+             font-weight:700;margin:0;flex:1;color:#dff8ff;text-transform:uppercase;
+             text-shadow:0 0 14px rgba(0,229,255,.55);white-space:nowrap;}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);
+       box-shadow:0 0 10px var(--cyan);animation:pulse 2.2s infinite;flex:none;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+  .chev{color:var(--cyan);font-size:13px;transition:transform .32s cubic-bezier(.6,.1,.2,1);}
+  #panel.collapsed .chev{transform:rotate(-90deg);}
+  .p-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:11px;
+          max-height:calc(100vh - 130px);overflow-y:auto;overflow-x:hidden;
+          transition:max-height .38s cubic-bezier(.6,.1,.2,1),opacity .25s,padding .38s;}
+  .p-body::-webkit-scrollbar{width:5px;}
+  .p-body::-webkit-scrollbar-thumb{background:rgba(0,229,255,.3);border-radius:3px;}
+  #panel.collapsed .p-body{max-height:0;opacity:0;padding-top:0;padding-bottom:0;overflow:hidden;}
+
+  .ctl label{display:flex;justify-content:space-between;align-items:baseline;
+             font-size:9.5px;letter-spacing:.13em;color:#79cfe4;margin-bottom:6px;text-transform:uppercase;}
+  .ctl label b{color:var(--cyan);font-weight:400;font-size:10px;font-variant-numeric:tabular-nums;
+               text-shadow:0 0 10px rgba(0,229,255,.6);}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:3px;
+    background:linear-gradient(90deg,rgba(0,229,255,.85),rgba(255,43,214,.85));
+    outline:none;cursor:pointer;display:block;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+    background:#04121a;border:2px solid var(--cyan);
+    box-shadow:0 0 10px var(--cyan),0 0 22px rgba(0,229,255,.5);cursor:pointer;transition:transform .15s;}
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);}
+  input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#04121a;
+    border:2px solid var(--cyan);box-shadow:0 0 10px var(--cyan);cursor:pointer;}
+  input[type=range]::-moz-range-track{height:3px;border-radius:3px;
+    background:linear-gradient(90deg,rgba(0,229,255,.85),rgba(255,43,214,.85));}
+
+  .toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .tg{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 9px;
+      border-radius:9px;font-size:9px;letter-spacing:.1em;background:rgba(0,229,255,.05);
+      border:1px solid rgba(0,229,255,.15);cursor:pointer;transition:.22s;text-transform:uppercase;color:#7fd4e8;}
+  .tg:hover{background:rgba(0,229,255,.12);}
+  .tg.on{background:rgba(0,229,255,.16);border-color:rgba(0,229,255,.5);color:#eafcff;
+         box-shadow:0 0 16px rgba(0,229,255,.22),inset 0 0 12px rgba(0,229,255,.08);}
+  .tg .sw{width:22px;height:11px;border-radius:6px;background:rgba(255,255,255,.11);position:relative;transition:.22s;flex:none;}
+  .tg .sw::after{content:'';position:absolute;top:1px;left:1px;width:9px;height:9px;border-radius:50%;background:#4f6d7a;transition:.22s;}
+  .tg.on .sw{background:rgba(0,229,255,.35);}
+  .tg.on .sw::after{left:12px;background:var(--cyan);box-shadow:0 0 9px var(--cyan);}
+
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;}
+  button.act{padding:10px 6px;border-radius:9px;font-family:'Share Tech Mono',monospace;
+    font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;
+    background:linear-gradient(180deg,rgba(0,229,255,.18),rgba(0,229,255,.04));
+    border:1px solid rgba(0,229,255,.4);color:#c9f6ff;cursor:pointer;transition:.18s;}
+  button.act:hover{background:rgba(0,229,255,.3);box-shadow:0 0 20px rgba(0,229,255,.45);color:#fff;}
+  button.act:active{transform:scale(.97);}
+  button.act.mag{border-color:rgba(255,43,214,.45);
+    background:linear-gradient(180deg,rgba(255,43,214,.18),rgba(255,43,214,.04));color:#ffd9f7;}
+  button.act.mag:hover{background:rgba(255,43,214,.3);box-shadow:0 0 20px rgba(255,43,214,.5);}
+
+  /* ---------- HUD ---------- */
+  #hud{
+    position:fixed;top:16px;right:16px;width:216px;z-index:20;padding:12px 14px 13px;
+    background:linear-gradient(160deg,rgba(10,22,38,.6),rgba(5,9,18,.4));
+    backdrop-filter:blur(16px) saturate(170%);
+    -webkit-backdrop-filter:blur(16px) saturate(170%);
+    border:1px solid rgba(255,43,214,.22);border-radius:14px;
+    box-shadow:0 18px 55px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.05),0 0 30px rgba(255,43,214,.08);
+    font-size:9.5px;letter-spacing:.09em;
+  }
+  #hud::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--magenta),var(--cyan),transparent);}
+  .hud-title{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:.2em;color:#ffb9ee;
+    text-transform:uppercase;margin-bottom:9px;text-shadow:0 0 12px rgba(255,43,214,.6);}
+  .hud-row{display:flex;justify-content:space-between;align-items:baseline;padding:2.5px 0;color:#7fd4e8;}
+  .hud-row b{color:var(--cyan);font-weight:400;font-variant-numeric:tabular-nums;
+    text-shadow:0 0 9px rgba(0,229,255,.5);}
+  .hud-row b.warn{color:#ff7a5c;text-shadow:0 0 9px rgba(255,90,60,.7);}
+  #fpsChart{width:100%;height:32px;display:block;margin:5px 0 7px;border-radius:5px;background:rgba(0,229,255,.045);}
+  .sep{height:1px;background:linear-gradient(90deg,rgba(0,229,255,.3),transparent);margin:7px 0;}
+
+  #hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:20;
+    font-size:9px;letter-spacing:.16em;color:rgba(120,200,225,.55);text-transform:uppercase;
+    pointer-events:none;text-align:center;}
+  @media (max-width:760px){
+    #panel{width:250px;} #hud{width:176px;font-size:8.5px;} #hint{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div id="panel">
+  <div class="p-head" id="pHead">
+    <span class="dot"></span>
+    <h1>Péndulo Doble · Dodeca-20</h1>
+    <span class="chev" id="chev">▾</span>
+  </div>
+  <div class="p-body" id="pBody">
+    <div class="ctl">
+      <label>Masa 1 <b id="v-m1">2.20</b></label>
+      <input type="range" id="s-m1" min="0.4" max="6" step="0.05" value="2.2">
+    </div>
+    <div class="ctl">
+      <label>Masa 2 <b id="v-m2">1.60</b></label>
+      <input type="range" id="s-m2" min="0.4" max="6" step="0.05" value="1.6">
+    </div>
+    <div class="ctl">
+      <label>Varilla 1 <b id="v-l1">2.20</b></label>
+      <input type="range" id="s-l1" min="0.8" max="3.6" step="0.05" value="2.2">
+    </div>
+    <div class="ctl">
+      <label>Varilla 2 <b id="v-l2">2.00</b></label>
+      <input type="range" id="s-l2" min="0.8" max="3.6" step="0.05" value="2.0">
+    </div>
+    <div class="ctl">
+      <label>Gravedad <b id="v-g">9.81</b></label>
+      <input type="range" id="s-g" min="0" max="25" step="0.1" value="9.81">
+    </div>
+    <div class="ctl">
+      <label>Rotación dodeca <b id="v-spin">0.35</b></label>
+      <input type="range" id="s-spin" min="0" max="1.5" step="0.01" value="0.35">
+    </div>
+    <div class="ctl">
+      <label>Elasticidad <b id="v-e">0.45</b></label>
+      <input type="range" id="s-e" min="0" max="1" step="0.01" value="0.45">
+    </div>
+
+    <div class="toggles">
+      <div class="tg on" id="t-vec">Vectores <span class="sw"></span></div>
+      <div class="tg on" id="t-trail">Estelas <span class="sw"></span></div>
+      <div class="tg on" id="t-bloom">Bloom <span class="sw"></span></div>
+      <div class="tg" id="t-pause">Pausa <span class="sw"></span></div>
+    </div>
+
+    <div class="btns">
+      <button class="act" id="b-reset">Reset</button>
+      <button class="act mag" id="b-kick">Impulso</button>
+    </div>
+  </div>
+</div>
+
+<div id="hud">
+  <div class="hud-title">Telemetría</div>
+  <div class="hud-row"><span>FPS</span><b id="t-fps">60.0</b></div>
+  <canvas id="fpsChart" width="380" height="64"></canvas>
+  <div class="hud-row"><span>CUERPOS</span><b id="t-bodies">22</b></div>
+  <div class="sep"></div>
+  <div class="hud-row"><span>E. CINÉTICA</span><b id="t-ke">0.0</b></div>
+  <div class="hud-row"><span>E. POTENCIAL</span><b id="t-pe">0.0</b></div>
+  <div class="hud-row"><span>E. TOTAL</span><b id="t-et">0.0</b></div>
+  <div class="hud-row"><span>DERIVA</span><b id="t-drift" class="warn">0.0%</b></div>
+</div>
+
+<div id="hint">arrastra = orbitar · rueda = zoom · clic derecho = desplazar</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls }     from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer }    from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass }        from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass }   from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { RoomEnvironment }   from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============================================================
+   1. CONFIGURACIÓN
+   ============================================================ */
+const CIRC_R   = 7.55;                                  // circunradio dodecaedro
+const RATIO    = 0.7946544723;                          // inradio/circunradio
+const IN_R     = CIRC_R * RATIO;                        // ≈ 6.0
+const PHI      = (1 + Math.sqrt(5)) / 2;
+const N_SPH    = 20;
+const SUBSTEPS = 5;
+const ITERS    = 3;
+
+const P = { m1:2.2, m2:1.6, l1:2.2, l2:2.0, g:9.81, e:0.45, spin:0.35 };
+const FLAGS = { vectors:true, trails:true, bloom:true, paused:false };
+
+/* ============================================================
+   2. RENDERER · ESCENA · CÁMARA
+   ============================================================ */
+const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x03050a);
+scene.fog = new THREE.FogExp2(0x03050a, 0.011);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 400);
+camera.position.set(15, 11, 17);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.065;
+controls.rotateSpeed = 0.85;
+controls.minDistance = 5;
+controls.maxDistance = 80;
+controls.target.set(0, 1.2, 0);
+
+/* Entorno PBR */
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+scene.environment = envRT.texture;
+
+/* Post-proceso */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight), 0.85, 0.65, 0.2
+);
+composer.addPass(bloomPass);
+
+/* ============================================================
+   3. LUCES
+   ============================================================ */
+scene.add(new THREE.HemisphereLight(0x2a5cff, 0x0a0014, 0.30));
+
+const keyLight = new THREE.DirectionalLight(0xd4ecff, 2.0);
+keyLight.position.set(12, 20, 10);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 1;
+keyLight.shadow.camera.far = 70;
+keyLight.shadow.camera.left = -18;
+keyLight.shadow.camera.right = 18;
+keyLight.shadow.camera.top = 18;
+keyLight.shadow.camera.bottom = -18;
+keyLight.shadow.bias = -0.0008;
+scene.add(keyLight);
+
+const rimA = new THREE.PointLight(0x00e5ff, 90, 40, 2);
+rimA.position.set(-14, 6, -10);
+scene.add(rimA);
+
+const rimB = new THREE.PointLight(0xff2bd6, 90, 40, 2);
+rimB.position.set(14, -4, 12);
+scene.add(rimB);
+
+/* ============================================================
+   4. DODECAEDRO TRANSPARENTE
+   ============================================================ */
+const dodecaGroup = new THREE.Group();
+scene.add(dodecaGroup);
+
+const dodecaGeo = new THREE.DodecahedronGeometry(CIRC_R, 0);
+
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: 0x66e6ff,
+  metalness: 0.0,
+  roughness: 0.06,
+  transmission: 0.94,
+  thickness: 1.6,
+  ior: 1.32,
+  transparent: true,
+  opacity: 0.14,
+  side: THREE.DoubleSide,
+  depthWrite: false,
+  envMapIntensity: 1.1,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.06,
+});
+const glassMesh = new THREE.Mesh(dodecaGeo, glassMat);
+dodecaGroup.add(glassMesh);
+
+/* Aristas luminosas */
+const edgeGeo = new THREE.EdgesGeometry(dodecaGeo);
+const edgeMat = new THREE.LineBasicMaterial({
+  color: 0x2ff0ff, transparent:true, opacity:0.95,
+  blending: THREE.AdditiveBlending, depthWrite:false
+});
+dodecaGroup.add(new THREE.LineSegments(edgeGeo, edgeMat));
+
+/* Segunda capa de aristas (halo) */
+const edgeMat2 = new THREE.LineBasicMaterial({
+  color: 0xff2bd6, transparent:true, opacity:0.35,
+  blending: THREE.AdditiveBlending, depthWrite:false
+});
+const halo = new THREE.LineSegments(edgeGeo, edgeMat2);
+halo.scale.setScalar(1.006);
+dodecaGroup.add(halo);
+
+/* Vértices brillantes */
+const vertPos = dodecaGeo.attributes.position;
+const seen = new Set();
+const vPts = [];
+for (let i = 0; i < vertPos.count; i++){
+  const x = vertPos.getX(i), y = vertPos.getY(i), z = vertPos.getZ(i);
+  const k = `${x.toFixed(3)}|${y.toFixed(3)}|${z.toFixed(3)}`;
+  if (!seen.has(k)) { seen.add(k); vPts.push(x, y, z); }
+}
+const vGeo = new THREE.BufferGeometry();
+vGeo.setAttribute('position', new THREE.Float32BufferAttribute(vPts, 3));
+const vMat = new THREE.PointsMaterial({
+  color: 0xaef6ff, size: 0.22, sizeAttenuation:true,
+  transparent:true, opacity:0.9, blending: THREE.AdditiveBlending, depthWrite:false
+});
+dodecaGroup.add(new THREE.Points(vGeo, vMat));
+
+/* ---- Normales de las 12 caras (vértices del icosaedro, normalizados) ---- */
+const baseNormals = [];
+const icoVerts = [
+  [0, 1, PHI], [0, 1, -PHI], [0, -1, PHI], [0, -1, -PHI],
+  [1, PHI, 0], [1, -PHI, 0], [-1, PHI, 0], [-1, -PHI, 0],
+  [PHI, 0, 1], [PHI, 0, -1], [-PHI, 0, 1], [-PHI, 0, -1],
+];
+for (const v of icoVerts){
+  const n = new THREE.Vector3(v[0], v[1], v[2]).normalize();
+  baseNormals.push(n);
+}
+/* Normales actuales (rotadas con el dodecaedro) */
+const wallNormals = baseNormals.map(n => n.clone());
+
+/* ============================================================
+   5. SUELO + GRID
+   ============================================================ */
+const floorY = -CIRC_R - 1.2;
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(120, 120),
+  new THREE.MeshStandardMaterial({ color:0x040810, roughness:0.55, metalness:0.85 })
+);
+floor.rotation.x = -Math.PI/2;
+floor.position.y = floorY;
+floor.receiveShadow = true;
+scene.add(floor);
+
+const grid = new THREE.GridHelper(120, 60, 0x00e5ff, 0xff2bd6);
+grid.position.y = floorY + 0.01;
+grid.material.transparent = true;
+grid.material.opacity = 0.16;
+grid.material.blending = THREE.AdditiveBlending;
+grid.material.depthWrite = false;
+scene.add(grid);
+
+/* ============================================================
+   6. CUERPOS
+   ============================================================ */
+const PIVOT = new THREE.Vector3(0, 5.3, 0);
+const _v = () => new THREE.Vector3();
+
+class Body {
+  constructor(pos, mass, radius){
+    this.pos = pos.clone();
+    this.prev = pos.clone();
+    this.mass = mass;
+    this.radius = radius;
+    this.invMass = 1 / mass;
+    this.vel = new THREE.Vector3();
+  }
+  syncVelocity(h){
+    this.vel.copy(this.pos).sub(this.prev).divideScalar(h);
+  }
+  setVelocity(v, h){
+    this.prev.copy(this.pos).addScaledVector(v, -h);
+    this.vel.copy(v);
+  }
+}
+
+/* ---- Pivote (masa infinita) ---- */
+const pivotBody = {
+  pos: PIVOT.clone(),
+  prev: PIVOT.clone(),
+  mass: 1e9,
+  invMass: 0,
+  radius: 0.16,
+  vel: new THREE.Vector3(),
+  syncVelocity(){}, setVelocity(){}
+};
+
+/* ---- Masas del péndulo ---- */
+const bob1 = new Body(_v(), P.m1, 0.30);
+const bob2 = new Body(_v(), P.m2, 0.28);
+
+/* ---- Esferas ---- */
+const spheres = [];
+const SPHERE_COLORS = [0x00e5ff, 0xff2bd6, 0x8b5cff, 0x00ffa8, 0x36f0ff, 0xff6ad5];
+
+function makeSpheres(){
+  for (const s of spheres) scene.remove(s.mesh);
+  spheres.length = 0;
+
+  for (let i = 0; i < N_SPH; i++){
+    const r = 0.26 + Math.random() * 0.20;
+    const mass = r * r * r * 26;
+    // posición aleatoria dentro del inradio
+    let p;
+    do {
+      p = new THREE.Vector3(
+        (Math.random()*2-1) * 4.6,
+        (Math.random()*2-1) * 4.6 + 1.0,
+        (Math.random()*2-1) * 4.6
+      );
+    } while (p.length() > IN_R - r - 0.4);
+
+    const b = new Body(p, mass, r);
+    const col = SPHERE_COLORS[i % SPHERE_COLORS.length];
+
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: col,
+      emissive: new THREE.Color(col).multiplyScalar(0.22),
+      emissiveIntensity: 1.4,
+      metalness: 0.92,
+      roughness: 0.16,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08,
+      envMapIntensity: 1.4,
+    });
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 26, 20), mat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+    b.mesh = mesh;
+    spheres.push(b);
+  }
+}
+
+/* ============================================================
+   7. VISUAL DEL PÉNDULO
+   ============================================================ */
+const bobMat1 = new THREE.MeshPhysicalMaterial({
+  color: 0x00e5ff, emissive: 0x00a8c0, emissiveIntensity: 1.8,
+  metalness: 0.95, roughness: 0.10, clearcoat: 1.0, envMapIntensity: 1.6
+});
+const bobMat2 = new THREE.MeshPhysicalMaterial({
+  color: 0xff2bd6, emissive: 0xb00090, emissiveIntensity: 1.8,
+  metalness: 0.95, roughness: 0.10, clearcoat: 1.0, envMapIntensity: 1.6
+});
+const bobMesh1 = new THREE.Mesh(new THREE.SphereGeometry(0.30, 32, 24), bobMat1);
+const bobMesh2 = new THREE.Mesh(new THREE.SphereGeometry(0.28, 32, 24), bobMat2);
+bobMesh1.castShadow = bobMesh2.castShadow = true;
+scene.add(bobMesh1, bobMesh2);
+
+const pivotMesh = new THREE.Mesh(
+  new THREE.IcosahedronGeometry(0.17, 1),
+  new THREE.MeshStandardMaterial({ color:0xffffff, emissive:0x66f0ff, emissiveIntensity:2.4, metalness:1, roughness:0.1 })
+);
+scene.add(pivotMesh);
+
+/* Varillas */
+const rodMat = new THREE.LineBasicMaterial({
+  color: 0x8ff4ff, transparent:true, opacity:0.95,
+  blending: THREE.AdditiveBlending, depthWrite:false
+});
+const rodGeo1 = new THREE.BufferGeometry().setFromPoints([_v(), _v()]);
+const rodGeo2 = new THREE.BufferGeometry().setFromPoints([_v(), _v()]);
+const rod1 = new THREE.Line(rodGeo1, rodMat);
+const rod2 = new THREE.Line(rodGeo2, rodMat);
+scene.add(rod1, rod2);
+
+/* ============================================================
+   8. ESTELAS 3D
+   ============================================================ */
+const TRAIL_MAX = 160;
+class Trail {
+  constructor(color, max = TRAIL_MAX){
+    this.max = max;
+    this.arr = new Float32Array(max * 3);
+    this.count = 0;
+    this.geo = new THREE.BufferGeometry();
+    this.geo.setAttribute('position', new THREE.BufferAttribute(this.arr, 3));
+    this.geo.setDrawRange(0, 0);
+    const mat = new THREE.LineBasicMaterial({
+      color, transparent:true, opacity:0.8,
+      blending: THREE.AdditiveBlending, depthWrite:false
+    });
+    this.line = new THREE.Line(this.geo, mat);
+    this.line.frustumCulled = false;
+    scene.add(this.line);
+  }
+  push(p){
+    if (this.count < this.max){
+      const i = this.count * 3;
+      this.arr[i] = p.x; this.arr[i+1] = p.y; this.arr[i+2] = p.z;
+      this.count++;
+    } else {
+      this.arr.copyWithin(0, 3);
+      const i = (this.max - 1) * 3;
+      this.arr[i] = p.x; this.arr[i+1] = p.y; this.arr[i+2] = p.z;
+    }
+    this.geo.attributes.position.needsUpdate = true;
+    this.geo.setDrawRange(0, this.count);
+  }
+  clear(){ this.count = 0; this.geo.setDrawRange(0, 0); }
+  setVisible(v){ this.line.visible = v; }
+}
+const trail1 = new Trail(0x00e5ff);
+const trail2 = new Trail(0xff2bd6);
+
+/* ============================================================
+   9. VECTORES (flechas)
+   ============================================================ */
+const arrow1 = new THREE.ArrowHelper(new THREE.Vector3(0,1,0), _v(), 1, 0x00ffa8, 0.4, 0.22);
+const arrow2 = new THREE.ArrowHelper(new THREE.Vector3(0,1,0), _v(), 1, 0xffa500, 0.4, 0.22);
+scene.add(arrow1, arrow2);
+
+/* ============================================================
+   10. FÍSICA
+   ============================================================ */
+const allBodies = [];  // se rellena en reset()
+
+function resetPendulum(){
+  const a1 = 1.05, a2 = 0.65;
+  const p1 = new THREE.Vector3(
+    PIVOT.x + P.l1 * Math.sin(a1),
+    PIVOT.y - P.l1 * Math.cos(a1),
+    PIVOT.z + 0.20
+  );
+  const p2 = new THREE.Vector3(
+    p1.x + P.l2 * Math.sin(a1 + a2),
+    p1.y - P.l2 * Math.cos(a1 + a2),
+    p1.z + 0.15
+  );
+  bob1.pos.copy(p1);
+  bob2.pos.copy(p2);
+  // pequeña velocidad inicial en Z para que el movimiento sea 3D
+  bob1.prev.copy(p1).add(new THREE.Vector3(0, 0, -0.010));
+  bob2.prev.copy(p2).add(new THREE.Vector3(0.008, 0, -0.006));
+  bob1.mass = P.m1; bob1.invMass = 1/P.m1; bob1.radius = 0.20 * Math.cbrt(P.m1) + 0.12;
+  bob2.mass = P.m2; bob2.invMass = 1/P.m2; bob2.radius = 0.20 * Math.cbrt(P.m2) + 0.12;
+  bobMesh1.scale.setScalar(bob1.radius / 0.30);
+  bobMesh2.scale.setScalar(bob2.radius / 0.28);
+  trail1.clear();
+  trail2.clear();
+  energyBase = null;
+}
+
+function resetAll(){
+  resetPendulum();
+  makeSpheres();
+  allBodies.length = 0;
+  allBodies.push(bob1, bob2, ...spheres);
+}
+
+/* --- Restricción de varilla --- */
+const tmpD = new THREE.Vector3();
+function rodConstraint(a, b, L){
+  tmpD.copy(b.pos).sub(a.pos);
+  const dist = tmpD.length();
+  if (dist < 1e-9) return;
+  const wA = a.invMass, wB = b.invMass;
+  const wSum = wA + wB;
+  if (wSum < 1e-12) return;
+  const corr = (dist - L) / dist;
+  a.pos.addScaledVector(tmpD,  corr * (wA / wSum));
+  b.pos.addScaledVector(tmpD, -corr * (wB / wSum));
+}
+
+/* --- Restricción de pared (dodecaedro) --- */
+const tmpV = new THREE.Vector3();
+function wallConstraint(b, h){
+  for (let i = 0; i < wallNormals.length; i++){
+    const n = wallNormals[i];
+    const d = b.pos.dot(n);
+    const over = d + b.radius - IN_R;
+    if (over > 0){
+      b.pos.addScaledVector(n, -over);
+      // reflexión de velocidad
+      tmpV.copy(b.pos).sub(b.prev).divideScalar(h);
+      const vn = tmpV.dot(n);
+      if (vn > 0){
+        tmpV.addScaledVector(n, -(1 + P.e) * vn);
+        b.prev.copy(b.pos).addScaledVector(tmpV, -h);
+      }
+    }
+  }
+}
+
+/* --- Colisión esfera-esfera --- */
+const nrm = new THREE.Vector3();
+const vA = new THREE.Vector3();
+const vB = new THREE.Vector3();
+const rel = new THREE.Vector3();
+function pairCollision(a, b, h){
+  nrm.copy(b.pos).sub(a.pos);
+  const dist = nrm.length();
+  const minD = a.radius + b.radius;
+  if (dist >= minD || dist < 1e-9) return;
+
+  nrm.divideScalar(dist);
+  const overlap = minD - dist;
+  const wA = a.invMass, wB = b.invMass;
+  const wSum = wA + wB;
+  if (wSum < 1e-12) return;
+
+  a.pos.addScaledVector(nrm, -overlap * (wA / wSum));
+  b.pos.addScaledVector(nrm,  overlap * (wB / wSum));
+
+  vA.copy(a.pos).sub(a.prev).divideScalar(h);
+  vB.copy(b.pos).sub(b.prev).divideScalar(h);
+  rel.copy(vB).sub(vA);
+  const vn = rel.dot(nrm);
+  if (vn < 0){
+    const j = -(1 + P.e) * vn / wSum;
+    vA.addScaledVector(nrm, -j * wA);
+    vB.addScaledVector(nrm,  j * wB);
+    a.prev.copy(a.pos).addScaledVector(vA, -h);
+    b.prev.copy(b.pos).addScaledVector(vB, -h);
+  }
+}
+
+/* --- Paso de física --- */
+let lastH = 1/300;
+function physicsStep(dt){
+  const h = dt / SUBSTEPS;
+  lastH = h;
+
+  for (let s = 0; s < SUBSTEPS; s++){
+    // Integración Verlet
+    for (let i = 0; i < allBodies.length; i++){
+      const b = allBodies[i];
+      const vx = (b.pos.x - b.prev.x) * 0.99965;
+      const vy = (b.pos.y - b.prev.y) * 0.99965;
+      const vz = (b.pos.z - b.prev.z) * 0.99965;
+      b.prev.copy(b.pos);
+      b.pos.x += vx;
+      b.pos.y += vy - P.g * h * h;
+      b.pos.z += vz;
+    }
+
+    // Restricciones iterativas
+    for (let it = 0; it < ITERS; it++){
+      rodConstraint(pivotBody, bob1, P.l1);
+      rodConstraint(bob1, bob2, P.l2);
+      for (let i = 0; i < allBodies.length; i++) wallConstraint(allBodies[i], h);
+      // péndulo vs esferas
+      for (let i = 0; i < spheres.length; i++){
+        pairCollision(bob1, spheres[i], h);
+        pairCollision(bob2, spheres[i], h);
+      }
+      // esfera vs esfera
+      for (let i = 0; i < spheres.length; i++){
+        for (let j = i + 1; j < spheres.length; j++){
+          pairCollision(spheres[i], spheres[j], h);
+        }
+      }
+    }
+  }
+
+  // velocidades finales para vectores y energía
+  for (const b of allBodies) b.syncVelocity(h);
+}
+
+/* ============================================================
+   11. ENERGÍA
+   ============================================================ */
+let energyBase = null;
+function computeEnergy(){
+  let ke = 0, pe = 0;
+  for (const b of allBodies){
+    const v2 = b.vel.lengthSq();
+    ke += 0.5 * b.mass * v2;
+    pe += b.mass * P.g * b.pos.y;
+  }
+  return { ke, pe, total: ke + pe };
+}
+
+/* ============================================================
+   12. UI
+   ============================================================ */
+const $ = id => document.getElementById(id);
+
+/* Colapsar */
+$('pHead').addEventListener('click', () => $('panel').classList.toggle('collapsed'));
+
+function bindSlider(id, key, out, fmt = 2){
+  const el = $(id), o = $(out);
+  const upd = () => {
+    P[key] = parseFloat(el.value);
+    o.textContent = P[key].toFixed(fmt);
+    if (key === 'm1' || key === 'm2') resetPendulum();
+  };
+  el.addEventListener('input', upd);
+  upd();
+}
+bindSlider('s-m1','m1','v-m1');
+bindSlider('s-m2','m2','v-m2');
+bindSlider('s-l1','l1','v-l1');
+bindSlider('s-l2','l2','v-l2');
+bindSlider('s-g','g','v-g');
+bindSlider('s-e','e','v-e');
+
+/* Spin (sin recargar) */
+(function(){
+  const el = $('s-spin'), o = $('v-spin');
+  const upd = () => { P.spin = parseFloat(el.value); o.textContent = P.spin.toFixed(2); };
+  el.addEventListener('input', upd); upd();
+})();
+
+/* Toggles */
+function bindToggle(id, key, cb){
+  const el = $(id);
+  el.addEventListener('click', () => {
+    FLAGS[key] = !FLAGS[key];
+    el.classList.toggle('on', FLAGS[key]);
+    if (cb) cb(FLAGS[key]);
+  });
+  el.classList.toggle('on', FLAGS[key]);
+}
+bindToggle('t-vec',   'vectors');
+bindToggle('t-trail', 'trails', v => { trail1.setVisible(v); trail2.setVisible(v); });
+bindToggle('t-bloom', 'bloom',  v => { bloomPass.enabled = v; });
+bindToggle('t-pause', 'paused');
+
+/* Botones */
+$('b-reset').addEventListener('click', resetAll);
+$('b-kick').addEventListener('click', () => {
+  const kick = new THREE.Vector3(
+    (Math.random()*2-1) * 0.14,
+    (Math.random()*2-1) * 0.10,
+    (Math.random()*2-1) * 0.14
+  );
+  bob1.prev.sub(kick);
+  bob2.prev.sub(kick.clone().multiplyScalar(0.8));
+  for (const s of spheres){
+    s.prev.x -= (Math.random()*2-1) * 0.05;
+    s.prev.y -= Math.random() * 0.06;
+    s.prev.z -= (Math.random()*2-1) * 0.05;
+  }
+});
+
+/* ============================================================
+   13. FPS CHART
+   ============================================================ */
+const fpsCanvas = $('fpsChart');
+const fctx = fpsCanvas.getContext('2d');
+const FPS_N = 90;
+const fpsHist = new Array(FPS_N).fill(60);
+
+function drawFPS(){
+  const w = fpsCanvas.width, h = fpsCanvas.height;
+  fctx.clearRect(0, 0, w, h);
+
+  // rejilla
+  fctx.strokeStyle = 'rgba(0,229,255,0.10)';
+  fctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++){
+    const y = (h / 4) * i;
+    fctx.beginPath(); fctx.moveTo(0, y); fctx.lineTo(w, y); fctx.stroke();
+  }
+
+  // relleno
+  const grad = fctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, 'rgba(0,229,255,0.35)');
+  grad.addColorStop(1, 'rgba(0,229,255,0.0)');
+
+  fctx.beginPath();
+  fctx.moveTo(0, h);
+  for (let i = 0; i < FPS_N; i++){
+    const x = (i / (FPS_N - 1)) * w;
+    const v = Math.min(fpsHist[i], 120) / 120;
+    const y = h - v * h;
+    fctx.lineTo(x, y);
+  }
+  fctx.lineTo(w, h);
+  fctx.closePath();
+  fctx.fillStyle = grad;
+  fctx.fill();
+
+  // línea
+  fctx.beginPath();
+  for (let i = 0; i < FPS_N; i++){
+    const x = (i / (FPS_N - 1)) * w;
+    const v = Math.min(fpsHist[i], 120) / 120;
+    const y = h - v * h;
+    if (i === 0) fctx.moveTo(x, y); else fctx.lineTo(x, y);
+  }
+  fctx.strokeStyle = '#00e5ff';
+  fctx.lineWidth = 2;
+  fctx.shadowBlur = 8;
+  fctx.shadowColor = '#00e5ff';
+  fctx.stroke();
+  fctx.shadowBlur = 0;
+
+  // umbral 30 fps
+  const y30 = h - (30/120) * h;
+  fctx.strokeStyle = 'rgba(255,43,214,0.45)';
+  fctx.setLineDash([4,4]);
+  fctx.beginPath(); fctx.moveTo(0, y30); fctx.lineTo(w, y30); fctx.stroke();
+  fctx.setLineDash([]);
+}
+
+/* ============================================================
+   14. RESIZE
+   ============================================================ */
+function onResize(){
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+  bloomPass.resolution.set(w, h);
+}
+window.addEventListener('resize', onResize);
+
+/* ============================================================
+   15. INICIALIZACIÓN
+   ============================================================ */
+resetAll();
+
+/* ============================================================
+   16. LOOP PRINCIPAL
+   ============================================================ */
+const clock = new THREE.Clock();
+let fpsAcc = 0, fpsFrames = 0, fpsVal = 60;
+const eulerRot = new THREE.Euler();
+const qRot = new THREE.Quaternion();
+let trailTick = 0;
+
+const elFPS   = $('t-fps');
+const elKE    = $('t-ke');
+const elPE    = $('t-pe');
+const elET    = $('t-et');
+const elDrift = $('t-drift');
+const elBodies= $('t-bodies');
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  let dt = clock.getDelta();
+  if (dt > 0.05) dt = 0.05;   // clamp para estabilidad
+  if (dt <= 0) dt = 1/60;
+
+  /* ---- FPS ---- */
+  fpsAcc += dt; fpsFrames++;
+  if (fpsAcc >= 0.25){
+    fpsVal = fpsFrames / fpsAcc;
+    fpsHist.push(fpsVal);
+    if (fpsHist.length > FPS_N) fpsHist.shift();
+    fpsAcc = 0; fpsFrames = 0;
+    elFPS.textContent = fpsVal.toFixed(1);
+    elFPS.classList.toggle('warn', fpsVal < 40);
+  }
+
+  /* ---- Rotación del dodecaedro (3 ejes) ---- */
+  const t = clock.elapsedTime;
+  eulerRot.set(t * P.spin * 0.62, t * P.spin * 0.88, t * P.spin * 0.47);
+  qRot.setFromEuler(eulerRot);
+  dodecaGroup.quaternion.copy(qRot);
+
+  // actualizar normales de pared rotadas
+  for (let i = 0; i < baseNormals.length; i++){
+    wallNormals[i].copy(baseNormals[i]).applyQuaternion(qRot);
+  }
+
+  /* ---- Física ---- */
+  if (!FLAGS.paused){
+    physicsStep(dt);
+  }
+
+  /* ---- Actualizar visuales ---- */
+  pivotMesh.position.copy(PIVOT);
+
+  bobMesh1.position.copy(bob1.pos);
+  bobMesh2.position.copy(bob2.pos);
+  bobMesh1.scale.setScalar(bob1.radius / 0.30);
+  bobMesh2.scale.setScalar(bob2.radius / 0.28);
+
+  // varillas
+  const rp1 = rodGeo1.attributes.position;
+  rp1.setXYZ(0, PIVOT.x, PIVOT.y, PIVOT.z);
+  rp1.setXYZ(1, bob1.pos.x, bob1.pos.y, bob1.pos.z);
+  rp1.needsUpdate = true;
+  rodGeo1.computeBoundingSphere();
+
+  const rp2 = rodGeo2.attributes.position;
+  rp2.setXYZ(0, bob1.pos.x, bob1.pos.y, bob1.pos.z);
+  rp2.setXYZ(1, bob2.pos.x, bob2.pos.y, bob2.pos.z);
+  rp2.needsUpdate = true;
+  rodGeo2.computeBoundingSphere();
+
+  // esferas
+  for (const s of spheres){
+    s.mesh.position.copy(s.pos);
+  }
+
+  /* ---- Estelas ---- */
+  if (FLAGS.trails){
+    trailTick += dt;
+    if (trailTick > 1/50){
+      trailTick = 0;
+      trail1.push(bob1.pos);
+      trail2.push(bob2.pos);
+    }
+    trail1.setVisible(true);
+    trail2.setVisible(true);
+  } else {
+    trail1.setVisible(false);
+    trail2.setVisible(false);
+  }
+
+  /* ---- Vectores ---- */
+  if (FLAGS.vectors){
+    arrow1.visible = arrow2.visible = true;
+    const s1 = bob1.vel.length();
+    if (s1 > 0.02){
+      arrow1.position.copy(bob1.pos);
+      arrow1.setDirection(bob1.vel.clone().normalize());
+      arrow1.setLength(Math.min(s1 * 0.20, 2.6), 0.34, 0.17);
+      arrow1.visible = true;
+    } else arrow1.visible = false;
+
+    const s2 = bob2.vel.length();
+    if (s2 > 0.02){
+      arrow2.position.copy(bob2.pos);
+      arrow2.setDirection(bob2.vel.clone().normalize());
+      arrow2.setLength(Math.min(s2 * 0.20, 2.6), 0.34, 0.17);
+      arrow2.visible = true;
+    } else arrow2.visible = false;
+  } else {
+    arrow1.visible = arrow2.visible = false;
+  }
+
+  /* ---- Bloom ---- */
+  bloomPass.enabled = FLAGS.bloom;
+
+  /* ---- Render ---- */
+  controls.update();
+  composer.render();
+
+  /* ---- Telemetría ---- */
+  const E = computeEnergy();
+  if (energyBase === null) energyBase = E.total;
+  const drift = energyBase !== 0
+    ? ((E.total - energyBase) / Math.abs(energyBase)) * 100
+    : 0;
+
+  elKE.textContent = E.ke.toFixed(1);
+  elPE.textContent = E.pe.toFixed(1);
+  elET.textContent = E.total.toFixed(1);
+  elDrift.textContent = (drift >= 0 ? '+' : '') + drift.toFixed(1) + '%';
+  elDrift.classList.toggle('warn', Math.abs(drift) > 25);
+  elBodies.textContent = (2 + spheres.length).toString();
+
+  drawFPS();
+}
+
+animate();
+</script>
+</body>
+</html>

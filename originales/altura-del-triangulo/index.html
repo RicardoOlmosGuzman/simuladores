@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ficha visual · Altura de triángulo (Aya Corredor, Echeverry y Samper, 2014)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#F2F5F7;
+  --grid:#DDE6EC;
+  --tinta:#0E1726;
+  --tinta2:#4A5A6E;
+  --linea:#C9D6E0;
+  --card:#FFFFFF;
+  --azul:#1B4FD8;
+  --magenta:#E1197E;
+  --verde:#058C5E;
+  --ambar:#E08A00;
+  --violeta:#6B34D6;
+  --display:'Space Grotesk',ui-sans-serif,system-ui,sans-serif;
+  --body:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--body);
+  color:var(--tinta);
+  background-color:var(--papel);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;
+  line-height:1.55;
+  font-size:16px;
+}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px 80px}
+
+/* ---------- tipografía base ---------- */
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.12;letter-spacing:-.02em}
+p{margin:0 0 .7em}
+.eyebrow{
+  font-family:var(--mono);font-size:.68rem;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--tinta2);
+  margin:0 0 .5rem;display:block;
+}
+
+/* ---------- hero ---------- */
+.hero{padding:44px 0 26px}
+.tagpair{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.tag{font-family:var(--mono);font-size:.66rem;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;padding:5px 9px;border-radius:3px;background:#fff;border:1px solid var(--linea);color:var(--tinta2)}
+.tag.b{background:var(--azul);border-color:var(--azul);color:#fff}
+h1{font-size:clamp(1.85rem,6.2vw,3.1rem);font-weight:700}
+h1 em{font-style:normal;color:var(--magenta)}
+.byline{margin-top:14px;font-size:1rem;color:var(--tinta2)}
+.byline b{color:var(--tinta);font-weight:600}
+
+/* ---------- firma: triángulo arrastrable ---------- */
+.signature{
+  margin:26px 0 10px;background:var(--card);border:2px solid var(--tinta);
+  border-radius:6px;overflow:hidden;box-shadow:6px 6px 0 rgba(14,23,38,.10);
+}
+.sig-head{padding:14px 18px 8px;border-bottom:1px dashed var(--linea)}
+.sig-head h2{font-size:1.05rem}
+.sig-head p{font-size:.9rem;color:var(--tinta2);margin:.35em 0 0}
+.sig-body{padding:10px 12px 18px}
+svg.fig{display:block;width:100%;height:auto;touch-action:none}
+.sig-controls{padding:0 8px}
+input[type=range]{width:100%;accent-color:var(--magenta);height:30px}
+.readout{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
+  padding:6px 8px 0;font-family:var(--mono);font-size:.78rem;
+}
+.pill{padding:6px 11px;border-radius:99px;font-weight:600;letter-spacing:.02em}
+.pill.ok{background:#E3F5EE;color:var(--verde);border:1px solid #A9DFC9}
+.pill.warn{background:#FFF2E0;color:var(--ambar);border:1px solid #F6D9A8}
+.pill.bad{background:#FDE7F2;color:var(--magenta);border:1px solid #F7BEDA}
+.verdict{text-align:center;font-size:.9rem;color:var(--tinta2);padding:10px 14px 0;font-family:var(--body)}
+.verdict b{color:var(--tinta)}
+
+/* ---------- índice ---------- */
+.index{
+  position:sticky;top:0;z-index:20;margin:26px -18px 0;padding:9px 18px;
+  background:rgba(242,245,247,.94);backdrop-filter:blur(8px);
+  border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);
+  display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.index::-webkit-scrollbar{display:none}
+.index a{
+  flex:0 0 auto;font-family:var(--mono);font-size:.7rem;font-weight:600;text-decoration:none;
+  color:var(--tinta2);background:#fff;border:1px solid var(--linea);
+  padding:6px 11px;border-radius:99px;white-space:nowrap;
+}
+.index a:hover,.index a:focus-visible{border-color:var(--tinta);color:var(--tinta)}
+
+/* ---------- secciones ---------- */
+section{padding:38px 0 6px;scroll-margin-top:56px}
+.shead{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.shead h2{font-size:clamp(1.3rem,4vw,1.8rem)}
+.rule{height:3px;background:var(--tinta);margin:12px 0 22px;border-radius:2px}
+.lead{font-size:1rem;color:var(--tinta2);max-width:62ch;margin-bottom:20px}
+
+/* ---------- tarjetas ---------- */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+.card{
+  background:var(--card);border:1px solid var(--linea);border-radius:6px;
+  padding:16px 16px 14px;border-top:5px solid var(--tinta);
+}
+.card h3{font-size:1rem;margin-bottom:7px}
+.card p{font-size:.92rem;color:var(--tinta2);margin-bottom:.5em}
+.card p:last-child{margin-bottom:0}
+.card .kicker{font-family:var(--mono);font-size:.65rem;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;display:block;margin-bottom:6px}
+.t-azul{border-top-color:var(--azul)} .t-azul .kicker{color:var(--azul)}
+.t-mag{border-top-color:var(--magenta)} .t-mag .kicker{color:var(--magenta)}
+.t-ver{border-top-color:var(--verde)} .t-ver .kicker{color:var(--verde)}
+.t-amb{border-top-color:var(--ambar)} .t-amb .kicker{color:var(--ambar)}
+.t-vio{border-top-color:var(--violeta)} .t-vio .kicker{color:var(--violeta)}
+
+/* ---------- ficha identidad ---------- */
+.idcard{background:var(--tinta);color:#fff;border-radius:6px;padding:20px;display:grid;gap:2px}
+.idrow{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.idrow:last-child{border-bottom:none}
+.idrow dt{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#9DB4CC;padding-top:3px}
+.idrow dd{margin:0;font-size:.94rem}
+.idrow dd a{color:#7FB0FF}
+@media(max-width:600px){.idrow{grid-template-columns:1fr;gap:2px}}
+
+/* ---------- autores ---------- */
+.who{display:flex;gap:14px;align-items:flex-start;background:var(--card);
+  border:1px solid var(--linea);border-radius:6px;padding:15px;border-left:5px solid var(--violeta)}
+.avatar{flex:0 0 46px;height:46px;border-radius:50%;background:var(--violeta);color:#fff;
+  display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1rem}
+.who h3{font-size:1rem}
+.who .role{font-family:var(--mono);font-size:.68rem;color:var(--tinta2);letter-spacing:.06em;margin:3px 0 7px}
+.who p{font-size:.88rem;color:var(--tinta2);margin:0}
+
+/* ---------- esquema marco teórico ---------- */
+.schema{background:var(--card);border:1px solid var(--linea);border-radius:6px;padding:18px}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+@media(max-width:640px){.quad{grid-template-columns:1fr}}
+.qbox{border:2px solid;border-radius:5px;padding:12px}
+.qbox b{display:block;font-family:var(--display);font-size:.95rem;margin-bottom:4px}
+.qbox span{font-size:.85rem;color:var(--tinta2);display:block}
+.q1{border-color:var(--azul)} .q1 b{color:var(--azul)}
+.q2{border-color:var(--magenta)} .q2 b{color:var(--magenta)}
+.q3{border-color:var(--violeta)} .q3 b{color:var(--violeta)}
+.q4{border-color:var(--ambar)} .q4 b{color:var(--ambar)}
+.friction{text-align:center;font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--tinta2);margin:14px 0 4px}
+
+/* ---------- ladder / categorías ---------- */
+.ladder{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;
+  background:var(--card);border:1px solid var(--linea);border-radius:5px;padding:11px 13px}
+.step .code{font-family:var(--mono);font-weight:600;font-size:.78rem;color:#fff;
+  background:var(--tinta);border-radius:4px;text-align:center;padding:4px 0}
+.step b{font-size:.93rem}
+.step span{display:block;font-size:.86rem;color:var(--tinta2)}
+.s-ok .code{background:var(--verde)} .s-mid .code{background:var(--ambar)}
+.s-bad .code{background:var(--magenta)} .s-out .code{background:var(--violeta)}
+
+/* ---------- timeline ---------- */
+.tl{position:relative;padding-left:26px;margin-top:6px}
+.tl::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--linea)}
+.tl-item{position:relative;margin-bottom:16px}
+.tl-item::before{content:'';position:absolute;left:-24px;top:5px;width:12px;height:12px;
+  border-radius:50%;background:var(--azul);border:2px solid var(--papel)}
+.tl-item h3{font-size:.98rem}
+.tl-item p{font-size:.88rem;color:var(--tinta2);margin:.25em 0 0}
+.tl-item .when{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--azul)}
+
+/* ---------- datos ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card);border:1px solid var(--linea);border-radius:6px;padding:14px 12px;text-align:center}
+.stat .n{font-family:var(--display);font-weight:700;font-size:clamp(1.7rem,7vw,2.3rem);line-height:1;display:block}
+.stat small{display:block;font-size:.78rem;color:var(--tinta2);margin-top:7px;line-height:1.35}
+.n-mag{color:var(--magenta)} .n-ver{color:var(--verde)} .n-amb{color:var(--ambar)} .n-azu{color:var(--azul)}
+
+.bars{background:var(--card);border:1px solid var(--linea);border-radius:6px;padding:16px;margin-top:14px}
+.bar{margin-bottom:12px}
+.bar:last-child{margin-bottom:0}
+.bar .lab{display:flex;justify-content:space-between;font-size:.83rem;margin-bottom:4px}
+.bar .lab b{font-family:var(--mono);font-size:.78rem}
+.track{height:13px;background:#EDF1F4;border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px}
+
+/* ---------- cita ---------- */
+.quotes{display:grid;gap:12px}
+blockquote{
+  margin:0;background:var(--card);border:1px solid var(--linea);border-left:5px solid var(--magenta);
+  border-radius:5px;padding:15px 16px;
+}
+blockquote p{font-size:1rem;font-style:italic;color:var(--tinta);margin-bottom:.45em}
+blockquote cite{font-family:var(--mono);font-size:.72rem;font-style:normal;color:var(--tinta2);letter-spacing:.04em}
+blockquote.v{border-left-color:var(--violeta)}
+blockquote.a{border-left-color:var(--ambar)}
+
+.thesis{background:var(--tinta);color:#fff;border-radius:6px;padding:24px 22px}
+.thesis p{font-family:var(--display);font-size:clamp(1.05rem,3.5vw,1.35rem);line-height:1.35;margin:0 0 .6em;font-weight:500}
+.thesis p:last-child{margin-bottom:0;font-family:var(--body);font-size:.94rem;color:#B9CBDC;font-weight:400}
+.thesis u{text-decoration:none;border-bottom:3px solid var(--magenta);padding-bottom:1px}
+
+/* ---------- red de autores ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:18px}
+.lg{font-family:var(--mono);font-size:.68rem;font-weight:600;padding:5px 10px;border-radius:4px;border:1px solid}
+.lg.v{color:var(--verde);border-color:#A9DFC9;background:#E9F8F2}
+.lg.c{color:var(--violeta);border-color:#D3C1F7;background:#F2ECFE}
+.lg.f{color:var(--tinta2);border-color:var(--linea);background:#fff}
+
+.hub{background:var(--tinta);color:#fff;border-radius:6px;padding:16px 18px;text-align:center;margin-bottom:6px}
+.hub b{font-family:var(--display);font-size:1.05rem;display:block}
+.hub span{font-size:.83rem;color:#9DB4CC}
+.branch{border:1px solid var(--linea);background:var(--card);border-radius:6px;padding:15px;border-top:5px solid var(--violeta)}
+.branch h3{font-size:.98rem;margin-bottom:3px}
+.branch .path{font-family:var(--mono);font-size:.72rem;color:var(--tinta2);margin:6px 0 9px;line-height:1.6}
+.branch .path b{color:var(--tinta)}
+.branch p{font-size:.88rem;color:var(--tinta2);margin:0}
+.branch .badge{font-family:var(--mono);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  padding:3px 7px;border-radius:3px;margin-left:6px;vertical-align:2px}
+.badge.v{background:#E9F8F2;color:var(--verde)}
+.badge.c{background:#F2ECFE;color:var(--violeta)}
+.b-ver{border-top-color:var(--verde)}
+.b-azu{border-top-color:var(--azul)}
+.b-mag{border-top-color:var(--magenta)}
+.b-amb{border-top-color:var(--ambar)}
+
+/* ---------- puente con la unidad ---------- */
+.bridge{background:#FFF8EA;border:2px solid var(--ambar);border-radius:6px;padding:18px}
+.bridge h3{color:var(--ambar);font-size:1.05rem;margin-bottom:8px}
+.bridge ul{margin:0;padding-left:20px}
+.bridge li{font-size:.92rem;margin-bottom:9px;color:var(--tinta)}
+.bridge li:last-child{margin-bottom:0}
+.bridge li b{color:#A96400}
+
+/* ---------- referencias ---------- */
+.refs{background:var(--card);border:1px solid var(--linea);border-radius:6px;padding:18px}
+.refs p{font-size:.86rem;color:var(--tinta);padding-left:2em;text-indent:-2em;margin-bottom:.85em;line-height:1.5}
+.refs p:last-child{margin-bottom:0}
+.refs a{color:var(--azul);word-break:break-word}
+.note{font-size:.82rem;color:var(--tinta2);margin-top:14px;padding-top:12px;border-top:1px dashed var(--linea)}
+
+footer{margin-top:44px;padding-top:18px;border-top:3px solid var(--tinta);
+  font-family:var(--mono);font-size:.7rem;color:var(--tinta2);letter-spacing:.05em}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ======================= HERO ======================= -->
+<header class="hero">
+  <div class="tagpair">
+    <span class="tag b">Lectura 1</span>
+    <span class="tag">Didáctica de la geometría</span>
+    <span class="tag">Geometría dinámica</span>
+    <span class="tag">Formación inicial docente</span>
+  </div>
+  <span class="eyebrow">Ficha visual de lectura</span>
+  <h1>Cuando arrastras el triángulo, la altura <em>se te cae afuera</em></h1>
+  <p class="byline">
+    <b>Aya Corredor, Echeverry y Samper (2014)</b> · <i>Tecné, Episteme y Didaxis: TED</i>, n.° 35, pp. 63–86 ·
+    Universidad Pedagógica Nacional, Bogotá.
+  </p>
+</header>
+
+<!-- ======================= FIRMA INTERACTIVA ======================= -->
+<div class="signature">
+  <div class="sig-head">
+    <span class="eyebrow" style="color:var(--magenta)">El hallazgo, en una sola figura</span>
+    <h2>Mueve el vértice C y mira dónde cae el pie de la altura</h2>
+    <p>Esto es literalmente lo que hicieron los estudiantes de Samper con el arrastre de Cabri. Es el momento en que su definición personal se rompe.</p>
+  </div>
+  <div class="sig-body">
+    <svg class="fig" viewBox="0 0 420 250" role="img" aria-label="Triángulo con altura variable según la posición del vértice C">
+      <!-- recta que contiene al lado -->
+      <line id="recta" x1="18" y1="190" x2="402" y2="190" stroke="#1B4FD8" stroke-width="1.6" stroke-dasharray="7 5" opacity="0.55"/>
+      <text x="330" y="182" font-family="IBM Plex Mono, monospace" font-size="10" fill="#1B4FD8" opacity="0.75">recta que contiene a AB</text>
+      <!-- lado AB -->
+      <line id="lado" x1="110" y1="190" x2="310" y2="190" stroke="#0E1726" stroke-width="3.5"/>
+      <!-- triangulo -->
+      <polygon id="tri" points="110,190 310,190 210,70" fill="#1B4FD8" fill-opacity="0.09" stroke="#0E1726" stroke-width="2.2" stroke-linejoin="round"/>
+      <!-- altura -->
+      <line id="alt" x1="210" y1="70" x2="210" y2="190" stroke="#E1197E" stroke-width="3" stroke-linecap="round"/>
+      <path id="sq" d="" fill="none" stroke="#E1197E" stroke-width="1.8"/>
+      <!-- puntos -->
+      <circle cx="110" cy="190" r="5" fill="#0E1726"/><text x="99" y="211" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#0E1726">A</text>
+      <circle cx="310" cy="190" r="5" fill="#0E1726"/><text x="314" y="211" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#0E1726">B</text>
+      <circle id="pC" cx="210" cy="70" r="7" fill="#0E1726"/><text id="lC" x="218" y="66" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#0E1726">C</text>
+      <circle id="pD" cx="210" cy="190" r="6" fill="#E1197E"/><text id="lD" x="216" y="212" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#E1197E">D</text>
+    </svg>
+    <div class="sig-controls">
+      <input id="slider" type="range" min="30" max="390" value="210" aria-label="Posición horizontal del vértice C">
+      <div class="readout">
+        <span id="p1" class="pill ok">triángulo acutángulo</span>
+        <span id="p2" class="pill ok">D está entre A y B</span>
+      </div>
+      <p class="verdict" id="verdict"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= ÍNDICE ======================= -->
+<nav class="index" aria-label="Índice de la ficha">
+  <a href="#ficha">Datos</a>
+  <a href="#quienes">Quiénes son</a>
+  <a href="#idea">La idea</a>
+  <a href="#marco">Marco teórico</a>
+  <a href="#metodo">Metodología</a>
+  <a href="#result">Resultados</a>
+  <a href="#tesis">Argumento</a>
+  <a href="#citas">Citas</a>
+  <a href="#red">Red de autores</a>
+  <a href="#puente">Tu unidad</a>
+  <a href="#critica">Crítica</a>
+  <a href="#refs">APA 7</a>
+</nav>
+
+<!-- ======================= DATOS ======================= -->
+<section id="ficha">
+  <div class="shead"><span class="eyebrow">01</span><h2>Los datos duros</h2></div>
+  <div class="rule"></div>
+  <dl class="idcard">
+    <div class="idrow"><dt>Título</dt><dd>Definición de altura de triángulo: ampliando el espacio de ejemplos con el entorno de geometría dinámica</dd></div>
+    <div class="idrow"><dt>Autoría</dt><dd>Orlando Aya Corredor · Armando Echeverry · Carmen Samper</dd></div>
+    <div class="idrow"><dt>Año</dt><dd>2014 (recibido 01-12-2013, aprobado 10-06-2014)</dd></div>
+    <div class="idrow"><dt>Revista</dt><dd><i>Tecné, Episteme y Didaxis: TED</i>, n.° 35, pp. 63–86 · Universidad Pedagógica Nacional (Colombia) · ISSN 0121-3814</dd></div>
+    <div class="idrow"><dt>DOI</dt><dd><a href="https://doi.org/10.17227/01213814.35ted63.86">10.17227/01213814.35ted63.86</a></dd></div>
+    <div class="idrow"><dt>Palabras clave</dt><dd>Geometría dinámica · definición · demostración · imagen conceptual · espacio de ejemplos</dd></div>
+    <div class="idrow"><dt>Objeto matemático</dt><dd>Altura de un triángulo</dd></div>
+    <div class="idrow"><dt>Sujetos</dt><dd>Estudiantes de Licenciatura en Matemáticas (futuros profesores), UPN Bogotá</dd></div>
+  </dl>
+</section>
+
+<!-- ======================= QUIÉNES SON ======================= -->
+<section id="quienes">
+  <div class="shead"><span class="eyebrow">02</span><h2>Quiénes escriben esto</h2></div>
+  <div class="rule"></div>
+  <p class="lead">No son tres autores sueltos: son el grupo <b>Aprendizaje y Enseñanza de la Geometría (Æ·G)</b> de la Universidad Pedagógica Nacional, el equipo que acuñó el constructo <b>actividad demostrativa</b> en Colombia.</p>
+  <div class="grid" style="gap:12px">
+    <div class="who">
+      <div class="avatar">CS</div>
+      <div>
+        <h3>Carmen Samper de Caicedo</h3>
+        <p class="role">Magíster en Matemáticas · Profesora emérita, UPN Bogotá</p>
+        <p>Es la figura mayor del trío y la referencia central de la didáctica de la geometría colombiana. Con Patricia Perry, Leonor Camargo y Óscar Molina lleva más de dos décadas investigando cómo se aprende a demostrar en geometría con Cabri y GeoGebra. Coautora de <i>Geometría plana: un espacio de aprendizaje</i> (UPN) y del texto fundacional del grupo, <i>Actividad demostrativa en la formación del profesor de matemáticas</i> (2006). En este artículo es, además, la profesora de los episodios de clase que se analizan.</p>
+      </div>
+    </div>
+    <div class="who" style="border-left-color:var(--azul)">
+      <div class="avatar" style="background:var(--azul)">OA</div>
+      <div>
+        <h3>Orlando Aya Corredor</h3>
+        <p class="role">Magíster en Docencia de la Matemática · UPN / U. Jorge Tadeo Lozano</p>
+        <p>Primer autor en los metadatos oficiales. El artículo nace de su tesis de maestría, dirigida por Samper dentro de la línea Æ·G. Su línea propia es la construcción de definiciones geométricas: continúa con Echeverry y Samper en <i>¿Es el cuadrado un rectángulo?</i>, sobre definiciones jerárquicas de cuadriláteros.</p>
+      </div>
+    </div>
+    <div class="who" style="border-left-color:var(--verde)">
+      <div class="avatar" style="background:var(--verde)">AE</div>
+      <div>
+        <h3>Armando Echeverry Gaitán</h3>
+        <p class="role">Magíster en Docencia de la Matemática · Secretaría de Educación de Bogotá</p>
+        <p>El único de los tres que estaba en aula escolar al publicar, no en universidad. Coautor con Camargo, Perry, Samper y Molina del trabajo sobre <b>la función de arrastre</b> como generadora de experiencias de aprendizaje de la demostración: el mecanismo que este artículo pone a prueba.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= LA IDEA ======================= -->
+<section id="idea">
+  <div class="shead"><span class="eyebrow">03</span><h2>La idea en 30 segundos</h2></div>
+  <div class="rule"></div>
+  <div class="grid g3">
+    <div class="card t-azul">
+      <span class="kicker">El problema</span>
+      <h3>Se enseñan definiciones, no se enseña a definir</h3>
+      <p>Cuando la definición llega ya hecha desde la comunidad matemática, el estudiante no la construye: la recibe como imposición. Y entonces no la usa.</p>
+    </div>
+    <div class="card t-mag">
+      <span class="kicker">El síntoma</span>
+      <h3>La altura siempre cae adentro</h3>
+      <p>Casi todos dibujan la altura dentro de un triángulo acutángulo. El obtusángulo y el rectángulo simplemente no existen en su cabeza.</p>
+    </div>
+    <div class="card t-ver">
+      <span class="kicker">La apuesta</span>
+      <h3>Que el software delate la definición</h3>
+      <p>Al arrastrar, una construcción mal definida se rompe en pantalla. El error deja de ser opinión del profesor y pasa a ser evidencia pública.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= MARCO TEÓRICO ======================= -->
+<section id="marco">
+  <div class="shead"><span class="eyebrow">04</span><h2>Marco teórico: cuatro cosas que no son lo mismo</h2></div>
+  <div class="rule"></div>
+  <p class="lead">Este es el corazón conceptual del texto. Los autores separan cuatro objetos que en la práctica docente solemos confundir, y todo el análisis consiste en mostrar que <b>no forman un todo coherente</b>.</p>
+
+  <div class="schema">
+    <div class="quad">
+      <div class="qbox q1"><b>Definición del concepto</b><span>La que da la matemática. Formal, pública, compartida. Vinner (2002); Tall (2002).</span></div>
+      <div class="qbox q2"><b>Imagen conceptual</b><span>Toda la estructura cognitiva asociada al concepto: dibujos mentales, propiedades, procesos. Vinner (2002).</span></div>
+      <div class="qbox q3"><b>Definición personal</b><span>Lo que el estudiante escribe cuando le pides que defina. Puede no coincidir con ninguna de las otras dos.</span></div>
+      <div class="qbox q4"><b>Concepto usado</b><span>Lo que efectivamente pone en juego al demostrar, aunque diga otra cosa. Moore (1994).</span></div>
+    </div>
+    <p class="friction">↕ la fricción entre estas cuatro es el objeto de estudio ↕</p>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card t-vio">
+      <span class="kicker">Fischbein (1993)</span>
+      <h3>Concepto figural</h3>
+      <p>Los conceptos geométricos tienen naturaleza dual: figural y conceptual. En geometría <b>lo figural suele ganarle a lo conceptual</b>, y ahí nacen la mayoría de los errores de razonamiento.</p>
+    </div>
+    <div class="card t-vio">
+      <span class="kicker">Edwards y Ward (2004)</span>
+      <h3>Concepto influenciado</h3>
+      <p>Un concepto nuevo se contamina con la imagen defectuosa de un concepto anterior. Aquí: la altura queda presa de la imagen prototípica de <i>triángulo</i>.</p>
+    </div>
+    <div class="card t-vio">
+      <span class="kicker">Watson y Mason (2005)</span>
+      <h3>Espacios de ejemplos</h3>
+      <p>La colección de ejemplos que una persona puede evocar. Hay cuatro tipos: <b>personal/potencial</b>, <b>situado local</b>, <b>convencional</b> (el de los matemáticos y los textos) y <b>situado colectivo</b> (el de esa clase, ese día).</p>
+    </div>
+    <div class="card t-vio">
+      <span class="kicker">de Villiers (1994, 1998, 2004)</span>
+      <h3>Definir descriptivo vs. constructivo</h3>
+      <p><b>Descriptivo (a posteriori):</b> tras experimentar con el objeto, se elige el subconjunto mínimo de propiedades. <b>Constructivo (a priori):</b> se modifica una definición dada para producir un concepto nuevo. Esta secuencia usa el primero.</p>
+    </div>
+  </div>
+
+  <div class="card t-azul" style="margin-top:14px">
+    <span class="kicker">Constructo propio del grupo Æ·G</span>
+    <h3>Actividad demostrativa</h3>
+    <p>No es solo la demostración formal. Son <b>dos procesos</b>: conjeturación (visualizar, explorar, formular, verificar) y justificación (explicar, probar, sistematizar). La definición es bisagra entre ambos: si tu definición personal está mal, la justificación falla, y si tu espacio de ejemplos es pobre, la conjetura ni siquiera aparece.</p>
+  </div>
+</section>
+
+<!-- ======================= METODOLOGÍA ======================= -->
+<section id="metodo">
+  <div class="shead"><span class="eyebrow">05</span><h2>Cómo lo hicieron</h2></div>
+  <div class="rule"></div>
+  <p class="lead">Estudio <b>cualitativo, descriptivo e interpretativo, de diseño emergente</b> (los instrumentos se fueron construyendo sobre la marcha). Se sigue al mismo grupo durante dos semestres consecutivos, en dos cursos de la línea de geometría de la UPN.</p>
+
+  <div class="tl">
+    <div class="tl-item">
+      <span class="when">Semestre 1 · Elementos de Geometría</span>
+      <h3>Actividad de conceptualización</h3>
+      <p>Tres pasos: (a) dibuja una altura en papel, (b) constrúyela en la calculadora, (c) escribe la definición. El papel revela la imagen conceptual; la construcción revela la definición con la que <i>realmente</i> se trabaja.</p>
+    </div>
+    <div class="tl-item">
+      <span class="when">Semestre 2 · Geometría Plana</span>
+      <h3>Actividad demostrativa</h3>
+      <p>Problema abierto: «determine la relación entre el tipo de triángulo y la propiedad: dos de sus alturas son congruentes». Tres fases: exploración en grupos, socialización de conjeturas, y discusión del papel de la definición en la justificación.</p>
+    </div>
+    <div class="tl-item">
+      <span class="when">Cierre</span>
+      <h3>Cuestionario de cuatro preguntas</h3>
+      <p>Entregadas <b>una a una</b>, cada una solo tras responder la anterior (para que no se corrijan hacia atrás). P1: ¿la altura es un segmento? · P2: ¿el pie D está entre A y B? · P3: ¿qué es BD y cómo lo verificarías en la calculadora? · P4: demuestra que la altura a la base de un isósceles es mediana.</p>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:10px">
+    <div class="card t-amb">
+      <span class="kicker">Instrumentos</span>
+      <h3>Audio, video, escritos, cuestionario</h3>
+      <p>Registros de cuatro clases, producciones grupales y el cuestionario individual.</p>
+    </div>
+    <div class="card t-amb">
+      <span class="kicker">Tecnología</span>
+      <h3>Cabri en calculadora</h3>
+      <p>Dos funciones son las protagonistas: <b>arrastre</b> y <b>comprobar propiedades</b>.</p>
+    </div>
+    <div class="card t-amb">
+      <span class="kicker">Límite declarado</span>
+      <h3>Siempre trabajaron en grupos</h3>
+      <p>Por eso no hay seguimiento individual en los episodios de clase; el cuestionario existe justamente para tapar ese hueco.</p>
+    </div>
+  </div>
+
+  <h3 style="margin:26px 0 10px;font-size:1.05rem">Las categorías de análisis (esto es lo más reutilizable del texto)</h3>
+  <p class="lead" style="margin-bottom:14px">Una definición <b>completa</b> de altura tiene cuatro invariantes: es un <b>segmento</b>, con un extremo en un <b>vértice</b>, el otro extremo en la <b>recta que contiene al lado opuesto</b>, y es <b>perpendicular a esa recta</b>. Quitar cualquiera de los cuatro produce una categoría distinta.</p>
+  <div class="ladder">
+    <div class="step s-ok"><span class="code">DC</span><div><b>Definición completa</b><span>Los cuatro invariantes explícitos, en contexto geométrico y no de medida.</span></div></div>
+    <div class="step s-mid"><span class="code">DI</span><div><b>Definición incompleta</b><span>No explicita dónde están los extremos del segmento.</span></div></div>
+    <div class="step s-bad"><span class="code">I</span><div><b>Definición incorrecta</b><span>Dice «perpendicular al <i>lado</i>» en vez de «a la <i>recta</i> que lo contiene», o le falta la perpendicularidad, o mezcla con mediana / mediatriz / bisectriz.</span></div></div>
+    <div class="step s-out"><span class="code">DFC</span><div><b>Definición fuera de contexto</b><span>Habla de la altura como <b>número</b> (la medida). No está mal en el contexto de área — está mal como objeto geométrico.</span></div></div>
+  </div>
+  <div class="ladder" style="margin-top:10px">
+    <div class="step s-ok"><span class="code">EC</span><div><b>Espacio de ejemplos completo</b><span>Representa todos los casos posibles del pie de la altura: interior, sobre un lado, exterior.</span></div></div>
+    <div class="step s-bad"><span class="code">EI</span><div><b>Espacio de ejemplos incompleto</b><span>Falta al menos un caso. En la práctica: casi siempre falta el <b>rectángulo</b>.</span></div></div>
+  </div>
+</section>
+
+<!-- ======================= RESULTADOS ======================= -->
+<section id="result">
+  <div class="shead"><span class="eyebrow">06</span><h2>Qué encontraron</h2></div>
+  <div class="rule"></div>
+
+  <div class="stats">
+    <div class="stat"><span class="n n-azu">3/7</span><small>grupos dieron definición correcta en la actividad inicial…</small></div>
+    <div class="stat"><span class="n n-mag">7/7</span><small>…pero <b>todos</b> dibujaron el triángulo acutángulo prototípico</small></div>
+    <div class="stat"><span class="n n-amb">32%</span><small>definición completa en la pregunta 1 del cuestionario</small></div>
+    <div class="stat"><span class="n n-mag">96%</span><small>no analizó casos al demostrar (concepto influenciado)</small></div>
+  </div>
+
+  <div class="bars">
+    <span class="eyebrow">Pregunta 2 · espacio personal de ejemplos</span>
+    <div class="bar">
+      <div class="lab"><span>Espacio completo</span><b>36% (9)</b></div>
+      <div class="track"><div class="fill" style="width:36%;background:var(--verde)"></div></div>
+    </div>
+    <div class="bar">
+      <div class="lab"><span>Espacio incompleto — solo acutángulo u obtusángulo</span><b>56% (14)</b></div>
+      <div class="track"><div class="fill" style="width:56%;background:var(--magenta)"></div></div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card t-mag">
+      <span class="kicker">Hallazgo 1 · el episodio de Jairo</span>
+      <h3>El arrastre delata a la clase entera</h3>
+      <p>Amanda construye la altura perpendicular <i>al lado</i>. Jairo arrastra y la altura desaparece al volverse obtusángulo. No lo corrige la profesora: lo corrige un compañero, con evidencia empírica en pantalla. Ese es el modelo de discusión que el artículo quiere mostrar.</p>
+    </div>
+    <div class="card t-ver">
+      <span class="kicker">Hallazgo 2 · el caso de Lola</span>
+      <h3>Pensar en modo dinámico ya modifica la definición</h3>
+      <p>En la P1 escribe «perpendicular al segmento». En la P3, al preguntarle qué <i>acciones</i> haría en la calculadora, reformula sola: perpendicular a la <b>recta</b>. Y además considera que podría ser mediana o mediatriz: su espacio de ejemplos se amplió sin tocar el software.</p>
+    </div>
+    <div class="card t-amb">
+      <span class="kicker">Hallazgo 3 · el caso más difícil</span>
+      <h3>El triángulo rectángulo es el gran ausente</h3>
+      <p>Los espacios incompletos casi siempre excluyen el rectángulo, porque ahí <b>la altura coincide con un lado</b> y cuesta ver dos objetos distintos superpuestos. Los autores recomiendan explícitamente insistir en ese caso.</p>
+    </div>
+    <div class="card t-azul">
+      <span class="kicker">Hallazgo 4 · la advertencia central</span>
+      <h3>El software solo no hace nada</h3>
+      <p>Hacen falta dos acciones docentes deliberadas: <b>(1)</b> diseñar tareas que obliguen a hacer visible la definición personal, y <b>(2)</b> estar atenta para aprovechar el episodio exacto en que aparece la contradicción.</p>
+    </div>
+  </div>
+
+  <div class="card t-mag" style="margin-top:14px">
+    <span class="kicker">Y sin embargo…</span>
+    <h3>Lo figural no se rinde</h3>
+    <p>Aunque vieron el arrastre y participaron de la discusión, en la demostración final <b>volvieron al prototipo</b>: para ellos la altura de un isósceles que también es mediana es solo la relativa a la base. Nadie consideró que las alturas relativas a los lados congruentes también pueden serlo. Modificar una imagen conceptual arraigada requiere mediación de largo plazo, no una clase.</p>
+  </div>
+</section>
+
+<!-- ======================= TESIS ======================= -->
+<section id="tesis">
+  <div class="shead"><span class="eyebrow">07</span><h2>El argumento central</h2></div>
+  <div class="rule"></div>
+  <div class="thesis">
+    <p>La geometría dinámica no enseña la definición: la vuelve <u>ostensible</u>. Al arrastrar, la definición personal se somete a prueba empírica y sus insuficiencias se hacen públicas, discutibles y refutables por los propios estudiantes.</p>
+    <p>Pero el efecto es condicional. Sin diseño de tareas que fuercen a explicitar la definición personal, y sin una profesora que capture el episodio en que la contradicción emerge, el arrastre es solo una animación bonita. Y aun haciéndolo bien, lo figural persiste: ampliar el espacio de ejemplos es un trabajo de largo aliento.</p>
+  </div>
+</section>
+
+<!-- ======================= CITAS ======================= -->
+<section id="citas">
+  <div class="shead"><span class="eyebrow">08</span><h2>Citas para tu ficha</h2></div>
+  <div class="rule"></div>
+  <p class="lead">Cuatro citas breves con página, listas para copiar. Las dos primeras son voces de estudiantes: son las más potentes para una presentación.</p>
+  <div class="quotes">
+    <blockquote>
+      <p>«Que si se tiene un triángulo obtusángulo la altura desaparece».</p>
+      <cite>Jairo, estudiante, en Aya Corredor et al., 2014, p. 78</cite>
+    </blockquote>
+    <blockquote>
+      <p>«Porque lo vimos en la calculadora».</p>
+      <cite>Esperanza, estudiante, en Aya Corredor et al., 2014, p. 79</cite>
+    </blockquote>
+    <blockquote class="v">
+      <p>«el uso de la geometría dinámica por sí sola no va a incidir en el proceso de conceptualización».</p>
+      <cite>Aya Corredor et al., 2014, p. 83</cite>
+    </blockquote>
+    <blockquote class="a">
+      <p>«el dominio de los aspectos figurales es un fenómeno difícil de superar».</p>
+      <cite>Aya Corredor et al., 2014, p. 84</cite>
+    </blockquote>
+  </div>
+</section>
+
+<!-- ======================= RED DE AUTORES ======================= -->
+<section id="red">
+  <div class="shead"><span class="eyebrow">09</span><h2>Tu red de conexiones</h2></div>
+  <div class="rule"></div>
+  <p class="lead">Aquí está lo que pediste: dónde se enchufa este texto con autores que ya conoces. Marqué cada enlace según su fuerza, porque no todos valen lo mismo cuando los defiendas frente a Cubillos.</p>
+  <div class="legend">
+    <span class="lg v">✔ CITA VERIFICADA · aparece literalmente en las bibliografías</span>
+    <span class="lg c">≈ AFINIDAD CONCEPTUAL · mismo problema, distinto marco</span>
+  </div>
+
+  <div class="hub">
+    <b>Aya Corredor, Echeverry y Samper (2014)</b>
+    <span>Grupo Æ·G · Universidad Pedagógica Nacional · Bogotá</span>
+  </div>
+
+  <div class="grid" style="gap:12px">
+
+    <div class="branch b-ver">
+      <h3>El puente más fuerte que tienes<span class="badge v">✔ verificada</span></h3>
+      <p class="path"><b>Gutiérrez y Jaime (1996)</b> — citados dos veces en este artículo, por el uso de definiciones e imágenes de conceptos geométricos en estudiantes de magisterio<br>↓ los mismos dos autores, veinte años después<br><b>Aravena Díaz, Gutiérrez y Jaime (2016)</b> — tu <b>Lectura 2</b>, Van Hiele en centros vulnerables chilenos</p>
+      <p>Ángel Gutiérrez y Adela Jaime (Universitat de València) son literalmente las mismas personas en los dos textos. Es un enlace citacional directo, no una analogía: el problema colombiano de 2014 y el estudio chileno de tu Lectura 2 comparten linaje teórico. Además, Aravena Díaz es la coautora chilena, de la UCM, y Vanegas y Labra la citan como antecedente de su secuencia de homotecia.</p>
+    </div>
+
+    <div class="branch b-azu">
+      <h3>La ascendencia fundacional que ya reconoces<span class="badge v">✔ verificada</span></h3>
+      <p class="path"><b>Vinner · Tall · Fischbein · Duval · Moore</b><br>Fou-Lai y Kai-Ling (2002), citados aquí, nombran exactamente ese quinteto como los que han estudiado las dificultades del aprendizaje de la demostración en geometría.</p>
+      <p>Ese quinteto es la columna vertebral de casi toda la didáctica de la geometría posterior. Cuando en tu curso aparece <b>Duval</b> (registros de representación semiótica), estás en el mismo linaje que el <b>concepto figural</b> de Fischbein que este artículo usa: ambos dicen que la representación no es un vehículo neutro del concepto.</p>
+    </div>
+
+    <div class="branch b-vio" style="border-top-color:var(--violeta)">
+      <h3>Brousseau entra por la puerta de atrás<span class="badge v">✔ verificada</span></h3>
+      <p class="path"><b>Calvo (2001)</b> — citada en este artículo<br>↓ usa el vocabulario exacto: <i>repersonalizar</i> y <i>recontextualizar</i><br><b>Brousseau · TSD · contrato didáctico</b> — tus Lecturas 01, 02 y 03</p>
+      <p>El artículo nunca dice «situación adidáctica», pero cuando Calvo afirma que si la definición se presenta ya hecha «los procesos de recontextualización no se realizan», está describiendo un contrato didáctico roto. Puedes leer toda la secuencia de Samper como una <b>devolución</b>: la profesora no valida, deja que el arrastre valide. Es el mismo mecanismo que <b>Siles (2024)</b> usa para homotecia al retirar los instrumentos de medida.</p>
+    </div>
+
+    <div class="branch b-mag">
+      <h3>Lo figural desplazado: el eco chileno<span class="badge c">≈ conceptual</span></h3>
+      <p class="path"><b>Fischbein (1993)</b> — lo figural prima sobre lo conceptual<br>↓ mismo fenómeno, marco ETM<br><b>Henríquez-Rivas, Ponce, Carrillo, Climent y Espinoza-Vásquez (2021)</b> — el profesor privilegia tratamientos algebraicos sobre representaciones figurales, enseñando <b>Teorema de Tales</b></p>
+      <p>Dos caras del mismo problema. Aquí lo figural <i>domina</i> al estudiante; allá lo figural <i>desaparece</i> porque el profesor lo sustituye por álgebra. Para tu OA9 es la advertencia doble: ni prototipo rígido ni fuga hacia la fórmula. Y ese artículo de 2021 cita en la misma bibliografía a tus Lecturas 5 y 8.</p>
+    </div>
+
+    <div class="branch b-amb">
+      <h3>La continuación del mismo trío<span class="badge v">✔ verificada</span></h3>
+      <p class="path"><b>de Villiers (1994)</b> — clasificación jerárquica de cuadriláteros<br>↓ los mismos tres autores lo aplican<br><b>Aya Corredor, Echeverry y Samper</b> — <i>¿Es el cuadrado un rectángulo?</i> (Sophia)</p>
+      <p>Si te sirvió el aparato de categorías (DC / DI / I / DFC), ese segundo artículo lo aplica a definiciones jerárquicas de cuadriláteros. Y <b>Camargo, Perry, Samper, Molina y Echeverry</b> tienen otro texto en la misma revista TED específicamente sobre la <b>función de arrastre</b>.</p>
+    </div>
+
+    <div class="branch" style="border-top-color:var(--verde)">
+      <h3>Espacios de ejemplos ↔ prácticas productivas<span class="badge c">≈ conceptual</span></h3>
+      <p class="path"><b>Watson y Mason (2005)</b> — espacio de ejemplos convencional vs. personal<br>↓ mismo gesto docente, otra tradición<br><b>Smith y Stein</b> — tu <b>Lectura 1</b> de las cinco prácticas productivas: anticipar y seleccionar respuestas</p>
+      <p>Anticipar el espacio de ejemplos empobrecido de tus estudiantes <b>es</b> la primera práctica productiva. La tabla 2 del artículo (siete definiciones de siete grupos) es exactamente un ejercicio de <i>anticipar</i> y <i>secuenciar</i>. Ojo: esto es afinidad, no cita — no lo presentes como filiación.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ======================= PUENTE CON TU UNIDAD ======================= -->
+<section id="puente">
+  <div class="shead"><span class="eyebrow">10</span><h2>Por qué esto le sirve a tu 1°A</h2></div>
+  <div class="rule"></div>
+  <div class="bridge">
+    <h3>Tres consecuencias directas para OA8–OA10</h3>
+    <ul>
+      <li><b>El Teorema de Euclides vive de la altura.</b> Toda la unidad de OA10 opera sobre la altura relativa a la hipotenusa. Si tus estudiantes llegan con el espacio de ejemplos restringido al acutángulo, Euclides se vuelve una fórmula sin figura. Vale la pena un diagnóstico corto de la definición personal de altura antes de entrar a ese contenido.</li>
+      <li><b>El mismo mecanismo aplica a homotecia.</b> Si el prototipo de altura bloquea el caso exterior, el prototipo de homotecia (razón k&gt;1, centro fuera, figura ampliada) bloquea los casos 0&lt;k&lt;1, k negativo y centro interior. Es exactamente el <i>concepto influenciado</i> de Edwards y Ward aplicado a tu OA8. Gómez Calalán y Andrade-Molina (2022) ya documentaron que el texto escolar chileno reduce la homotecia a proporcionalidad y le quita sus elementos constitutivos.</li>
+      <li><b>Un guion de clase reutilizable.</b> Dibuja en papel → construye en GeoGebra → escribe la definición → arrastra hasta que se rompa → discutan por qué. Son cuatro pasos, encajan en un bloque de 90 minutos y ya están validados en este artículo con un objeto matemático vecino al tuyo.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= CRÍTICA ======================= -->
+<section id="critica">
+  <div class="shead"><span class="eyebrow">11</span><h2>Para tus comentarios personales</h2></div>
+  <div class="rule"></div>
+  <p class="lead">La ficha pide al menos dos comentarios. Estos son observables desde el propio texto, así que puedes sostenerlos sin literatura adicional.</p>
+  <div class="grid g2">
+    <div class="card t-mag">
+      <span class="kicker">Rigor · esto lo verifiqué</span>
+      <h3>Los números no cuadran</h3>
+      <p>La población se declara de <b>20 estudiantes</b> (p. 70), pero los porcentajes del cuestionario suponen 25: 32% = 8, y 96% = 24 de 25. Además, en la P2 se reportan <b>9</b> con espacio completo (p. 80) y luego, al compararla con la P3, se dice que «solo seis» lo hicieron (p. 81). Cita los porcentajes con cautela.</p>
+    </div>
+    <div class="card t-amb">
+      <span class="kicker">Diseño</span>
+      <h3>No hay contraste</h3>
+      <p>Sin grupo control ni condición sin software, no se puede separar el efecto de la geometría dinámica del efecto de la acción docente — que los propios autores declaran decisiva. La hipótesis se ilustra bien, pero no se pone a prueba.</p>
+    </div>
+    <div class="card t-azul">
+      <span class="kicker">Alcance</span>
+      <h3>Son futuros profesores, no escolares</h3>
+      <p>Que estudiantes de Licenciatura en Matemáticas tengan la definición incompleta es un dato fuerte sobre formación inicial. Pero transferirlo a 1° medio exige argumento: en tu caso el apoyo lo dan Vanegas y Labra (2022) y Aravena, Gutiérrez y Jaime (2016), que sí trabajan con escolares chilenos.</p>
+    </div>
+    <div class="card t-vio">
+      <span class="kicker">Pregunta abierta</span>
+      <h3>La P4 no funcionó</h3>
+      <p>Los propios autores reconocen que la pregunta de demostración no dio información útil, y se preguntan si pedir todos los pasos habría cambiado el resultado. Es una invitación explícita a continuar el estudio: ahí hay una hipótesis disponible si necesitas una para tu seminario.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= REFERENCIAS ======================= -->
+<section id="refs">
+  <div class="shead"><span class="eyebrow">12</span><h2>Referencias · APA 7</h2></div>
+  <div class="rule"></div>
+  <div class="refs">
+    <p>Aravena Díaz, M., Gutiérrez, Á., y Jaime, A. (2016). Estudio de los niveles de razonamiento de Van Hiele en alumnos de centros de enseñanza vulnerables de educación media en Chile. <i>Enseñanza de las Ciencias, 34</i>(1), 107–128. <a href="https://doi.org/10.5565/rev/ensciencias.1664">https://doi.org/10.5565/rev/ensciencias.1664</a></p>
+    <p>Aya Corredor, O., Echeverry, A., y Samper, C. (2014). Definición de altura de triángulo: ampliando el espacio de ejemplos con el entorno de geometría dinámica. <i>Tecné, Episteme y Didaxis: TED,</i> (35), 63–86. <a href="https://doi.org/10.17227/01213814.35ted63.86">https://doi.org/10.17227/01213814.35ted63.86</a></p>
+    <p>Gómez Calalán, J., y Andrade-Molina, M. (2022). Discordancias del currículo escolar: Homotecia más allá de la proporcionalidad. <i>Revista Chilena de Educación Matemática, 14</i>(1), 31–42. <a href="https://doi.org/10.46219/rechiem.v14i1.105">https://doi.org/10.46219/rechiem.v14i1.105</a></p>
+    <p>Henríquez-Rivas, C., Ponce, R., Carrillo Yáñez, J., Climent, N., y Espinoza-Vásquez, G. (2021). Trabajo matemático de un profesor basado en tareas y ejemplos propuestos para la enseñanza. <i>Enseñanza de las Ciencias, 39</i>(2), 25–44.</p>
+    <p>Labra Peña, J. A., y Vanegas Ortega, C. M. (2022). Desarrollo del razonamiento geométrico de estudiantes de enseñanza media cuando abordan el concepto de homotecia. <i>Revista Latinoamericana de Investigación en Matemática Educativa, 25</i>(1), 93–120. <a href="https://doi.org/10.12802/relime.22.2514">https://doi.org/10.12802/relime.22.2514</a></p>
+    <p>Siles, T. (2024). Situación adidáctica para el tránsito de la homotecia en el plano euclidiano a la homotecia vectorial. <i>Revista Chilena de Educación Matemática, 16</i>(3), 89–107. <a href="https://doi.org/10.46219/rechiem.v16i3.167">https://doi.org/10.46219/rechiem.v16i3.167</a></p>
+
+    <p class="note"><b>Nota de rigor sobre la autoría.</b> La portada del PDF que tienes lista a Carmen Samper primero, pero los metadatos oficiales de TED, Dialnet y SciELO —y la autocita del propio artículo en su lista de referencias— ordenan <b>Aya Corredor, Echeverry y Samper</b>. Esa es la forma que usé. Si tu profesor tiene otro criterio, avísale que la discrepancia está en la fuente, no en tu ficha. La paginación de Henríquez-Rivas et al. (2021) conviene verificarla en el PDF antes de entregar: la revista no la expone en sus metadatos públicos.</p>
+  </div>
+</section>
+
+<footer>
+  Ficha visual de lectura · DDM y PPII · Lectura 1<br>
+  Elaborada a partir del texto completo del artículo. Toda cita indica página.
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var s=document.getElementById('slider'),
+      tri=document.getElementById('tri'),
+      alt=document.getElementById('alt'),
+      sq=document.getElementById('sq'),
+      pC=document.getElementById('pC'),lC=document.getElementById('lC'),
+      pD=document.getElementById('pD'),lD=document.getElementById('lD'),
+      p1=document.getElementById('p1'),p2=document.getElementById('p2'),
+      vd=document.getElementById('verdict');
+
+  var AX=110, BX=310, BY=190, CY=70, TOL=7;
+
+  function render(){
+    var cx=+s.value;
+    tri.setAttribute('points', AX+','+BY+' '+BX+','+BY+' '+cx+','+CY);
+    alt.setAttribute('x1',cx); alt.setAttribute('x2',cx);
+    pC.setAttribute('cx',cx); lC.setAttribute('x',cx+9);
+    pD.setAttribute('cx',cx); lD.setAttribute('x',cx+7);
+
+    // marca de ángulo recto, hacia el interior del triángulo
+    var dir = (cx < (AX+BX)/2) ? 1 : -1;
+    sq.setAttribute('d','M '+cx+' '+(BY-13)+' L '+(cx+13*dir)+' '+(BY-13)+' L '+(cx+13*dir)+' '+BY);
+
+    var caseType;
+    if(Math.abs(cx-AX)<=TOL || Math.abs(cx-BX)<=TOL) caseType='recto';
+    else if(cx>AX && cx<BX) caseType='dentro';
+    else caseType='fuera';
+
+    if(caseType==='dentro'){
+      p1.className='pill ok'; p1.textContent='pie interior a AB';
+      p2.className='pill ok'; p2.textContent='D está entre A y B';
+      vd.innerHTML='El caso cómodo. <b>Es el único que dibujan casi todos</b> — y por eso una definición incorrecta sobrevive aquí sin que nadie la note.';
+    } else if(caseType==='recto'){
+      p1.className='pill warn'; p1.textContent='triángulo rectángulo';
+      p2.className='pill warn'; p2.textContent='D coincide con un vértice';
+      vd.innerHTML='La altura <b>se superpone a un lado</b>. Este es el caso que más se les olvida: cuesta ver dos objetos geométricos distintos ocupando el mismo lugar.';
+    } else {
+      p1.className='pill bad'; p1.textContent='triángulo obtusángulo';
+      p2.className='pill bad'; p2.textContent='D cae fuera del segmento AB';
+      vd.innerHTML='Aquí se rompe todo. Si definiste la altura como perpendicular <b>al lado</b>, tu construcción acaba de desaparecer. Solo sobrevive si dijiste <b>a la recta que contiene al lado</b>.';
+    }
+  }
+  s.addEventListener('input',render);
+  render();
+})();
+</script>
+</body>
+</html>

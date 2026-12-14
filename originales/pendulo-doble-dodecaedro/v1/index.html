@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>PÉNDULO DOBLE ESFÉRICO · DODECA-20</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cyan:#00e5ff;
+    --magenta:#ff2bd6;
+    --violet:#8b5cff;
+    --mint:#00ffa8;
+    --ink:#03050a;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;overflow:hidden;background:var(--ink);
+    font-family:'Share Tech Mono', ui-monospace, monospace;
+    color:#bfe9ff;
+    -webkit-font-smoothing:antialiased;
+    user-select:none;
+  }
+  canvas{position:fixed;inset:0;display:block;z-index:0;}
+
+  /* ---------- overlays ---------- */
+  #vignette{
+    position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 25%, rgba(0,0,0,.62) 100%);
+  }
+  #scan{
+    position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.35;
+    background:repeating-linear-gradient(0deg, rgba(0,229,255,.045) 0 1px, transparent 1px 3px);
+  }
+
+  /* ---------- panel ---------- */
+  .panel{
+    position:fixed;top:16px;left:16px;width:296px;z-index:10;
+    background:linear-gradient(160deg, rgba(10,22,38,.62), rgba(5,9,18,.42));
+    backdrop-filter:blur(16px) saturate(170%);
+    -webkit-backdrop-filter:blur(16px) saturate(170%);
+    border:1px solid rgba(0,229,255,.22);
+    border-radius:14px;
+    box-shadow:0 18px 55px rgba(0,0,0,.68), inset 0 1px 0 rgba(255,255,255,.05), 0 0 30px rgba(0,229,255,.09);
+    overflow:hidden;
+    transition:box-shadow .3s;
+  }
+  .panel::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg, transparent, var(--cyan), var(--magenta), transparent);
+  }
+  .panel-head{
+    display:flex;align-items:center;gap:9px;padding:12px 14px;
+    cursor:pointer;border-bottom:1px solid rgba(0,229,255,.12);
+  }
+  .panel-head h1{
+    font-family:'Orbitron',sans-serif;font-size:10.5px;letter-spacing:.15em;
+    font-weight:700;margin:0;flex:1;color:#dff8ff;text-transform:uppercase;
+    text-shadow:0 0 14px rgba(0,229,255,.55);white-space:nowrap;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 2.2s infinite;flex:none;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+  .chev{
+    background:none;border:0;color:var(--cyan);font-size:13px;cursor:pointer;
+    transition:transform .32s cubic-bezier(.6,.1,.2,1);padding:0 2px;line-height:1;
+  }
+  .panel.collapsed .chev{transform:rotate(-90deg);}
+  .panel-body{
+    padding:12px 14px 14px;display:flex;flex-direction:column;gap:11px;
+    max-height:calc(100vh - 130px);overflow-y:auto;overflow-x:hidden;
+    transition:max-height .38s cubic-bezier(.6,.1,.2,1), opacity .25s, padding .38s;
+    scrollbar-width:thin;scrollbar-color:rgba(0,229,255,.35) transparent;
+  }
+  .panel-body::-webkit-scrollbar{width:5px;}
+  .panel-body::-webkit-scrollbar-thumb{background:rgba(0,229,255,.3);border-radius:3px;}
+  .panel.collapsed .panel-body{max-height:0;opacity:0;padding-top:0;padding-bottom:0;overflow:hidden;}
+
+  .ctl label{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:9.5px;letter-spacing:.14em;color:#79cfe4;margin-bottom:6px;text-transform:uppercase;
+  }
+  .ctl label b{color:var(--cyan);font-weight:400;font-size:10px;text-shadow:0 0 10px rgba(0,229,255,.6);font-variant-numeric:tabular-nums;}
+
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:3px;
+    background:linear-gradient(90deg, rgba(0,229,255,.85), rgba(255,43,214,.85));
+    outline:none;cursor:pointer;display:block;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+    background:#04121a;border:2px solid var(--cyan);
+    box-shadow:0 0 10px var(--cyan), 0 0 22px rgba(0,229,255,.5);cursor:pointer;
+    transition:transform .15s, box-shadow .15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.22);box-shadow:0 0 16px var(--cyan),0 0 30px rgba(0,229,255,.8);}
+  input[type=range]::-moz-range-thumb{
+    width:12px;height:12px;border-radius:50%;background:#04121a;
+    border:2px solid var(--cyan);box-shadow:0 0 10px var(--cyan);cursor:pointer;
+  }
+  input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:linear-gradient(90deg, rgba(0,229,255,.85), rgba(255,43,214,.85));}
+
+  .toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .tg{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;
+    padding:8px 9px;border-radius:9px;font-size:9px;letter-spacing:.11em;
+    background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.15);
+    cursor:pointer;transition:.22s;text-transform:uppercase;color:#7fd4e8;
+  }
+  .tg:hover{background:rgba(0,229,255,.12);}
+  .tg.on{background:rgba(0,229,255,.16);border-color:rgba(0,229,255,.5);color:#eafcff;box-shadow:0 0 16px rgba(0,229,255,.22), inset 0 0 12px rgba(0,229,255,.08);}
+  .tg .sw{width:22px;height:11px;border-radius:6px;background:rgba(255,255,255,.11);position:relative;transition:.22s;flex:none;}
+  .tg .sw::after{content:'';position:absolute;top:1px;left:1px;width:9px;height:9px;border-radius:50%;background:#4f6d7a;transition:.22s;}
+  .tg.on .sw{background:rgba(0,229,255,.35);}
+  .tg.on .sw::after{left:12px;background:var(--cyan);box-shadow:0 0 9px var(--cyan);}
+
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:3px;}
+  button.act{
+    padding:10px 6px;border-radius:9px;font-family:'Share Tech Mono',monospace;
+    font-size:9.5px;letter-spacing:.14em;font-weight:400;text-transform:uppercase;
+    background:linear-gradient(180deg, rgba(0,229,255,.18), rgba(0,229,255,.04));
+    border:1px solid rgba(0,229,255,.4);color:#c9f6ff;cursor:pointer;transition:.18s;
+  }
+  button.act:hover{background:rgba(0,229,255,.3);box-shadow:0 0 20px rgba(0,229,255,.45), inset 0 0 14px rgba(0,229,255,.18);color:#fff;}
+  button.act:active{transform:scale(.97);}
+  button.act.mag{
+    border-color:rgba(255,43,214,.45);
+    background:linear-gradient(180deg, rgba(255,43,214,.18), rgba(255,43,214,.04));
+    color:#ffd9f7;
+  }
+  button.act.mag:hover{background:rgba(255,43,214,.3);box-shadow:0 0 20px rgba(255,43,214,.5), inset 0 0 14px rgba(255,43,214,.18);}
+
+  /* ---------- HUD ---------- */
+  #hud{
+    position:fixed;top:16px;right:16px;width:212px;z-index:10;padding:12px 14px 13px;
+    background:linear-gradient(160deg, rgba(10,22,38,.6), rgba(5,9,18,.4));
+    backdrop-filter:blur(16px) saturate(170%);
+    -webkit-backdrop-filter:blur(16px) saturate(170%);
+    border:1px solid rgba(255,43,214,.22);
+    border-radius:14px;
+    box-shadow:0 18px 55px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.05), 0 0 30px rgba(255,43,214,.08);
+    font-size:9.5px;letter-spacing:.1em;
+  }
+  #hud::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg, transparent, var(--magenta), var(--cyan), transparent);
+  }
+  .hud-title{
+    font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:.2em;color:#ffb9ee;
+    text-transform:uppercase;margin-bottom:9px;text-shadow:0 0 12px rgba(255,43,214,.6);
+  }
+  .hud-row{display:flex;justify-content:space-between;align-items:baseline;padding:2.5px 0;color:#7fd4e8;}
+  .hud-row b{color:var(--cyan);font-weight:400;font-variant-numeric:tabular-nums;text-shadow:0 0 9px rgba(0,229,255,.5);}
+  .hud-row b.warn{color:#ff7a5c;text-shadow:0 0 9px rgba(255,90,60,.7);}
+  #fpsChart{width:100%;height:30px;display:block;margin:5px 0 7px;border-radius:5px;background:rgba(0,229,255,.045);}
+  .sep{height:1px;background:linear-gradient(90deg, rgba(0,229,255,.3), transparent);margin:7px 0;}
+
+  #hint{
+    position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:10;
+    font-size:9px;letter-spacing:.16em;color:rgba(120,200,225,.55);text-transform:uppercase;
+    pointer-events:none;text-align:center;
+  }
+  @media (max-width:760px){
+    .panel{width:250px;} #hud{width:172px;font-size:8.5px;}
+    #hint{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="panel" id="panel">
+  <div class="panel-head" id="panelHead">
+    <span class="dot"></span>
+    <h1>Péndulo Doble · Dodeca-20</h1>
+    <span class="chev" id="chev">▾</span>
+  </div>
+  <div class="panel-body" id="panelBody"></div>
+</div>
+
+<div id="hud">
+  <div class="hud-title">Telemetría</div>
+  <div class="hud-row"><span>FPS</span><b id="t-fps">60.0</b></div>
+  <canvas id="fpsChart" width="380" height="60"></canvas>
+  <div class="hud-row"><span>CUERPOS</span><b id="t-bodies">22</b></div>
+  <div class="sep"></div>
+  <div class="hud-row"><span>E. CINÉTICA</span><b id="t-ke">0.0</b></div>
+  <div class="hud-row"><span>E. POTENCIAL</span><b id="t-pe">0.0</b></div>
+  <div class="hud-row"><span>E. TOTAL</span><b id="t-et">0.0</b></div>
+  <div class="hud-row"><span>DERIVA</span><b id="t-drift">0.0%</b></div>
+</div>
+
+<div id="hint">arrastra para orbitar · rueda para zoom · clic derecho para desplazar</div>
+<div id="vignette"></div>
+<div id="scan"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============================================================
+   CONFIGURACIÓN
+   ============================================================ */
+const D          = 6.0;                 // inradio del dodecaedro
+const RATIO      = 0.7946544723;        // inradio / circunradio
+const CIRC_R     = D / RATIO;           // circunradio de la geometría
+const PHI        = (1 + Math.sqrt(5)) / 2;
+const N_SPHERES  = 20;
+const SUBSTEPS   = 5;
+const ITERATIONS = 4;
+
+const P = { m1: 2.2, m2: 1.6, l1: 2.2, l2: 2.0, g: 9.81, e: 0.45, spin: 0.35 };
+const FLAGS = { vectors: false, trails: true, bloom: true, paused: false };
+
+/* ============================================================
+   RENDER · ESCENA · CÁMARA
+   ============================================================ */
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.22;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x03050a);
+scene.fog = new THREE.FogExp2(0x03050a, 0.013);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 400);
+camera.position.set(14, 10, 16);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.065;
+controls.rotateSpeed = 0.85;
+controls.minDistance = 5;
+controls.maxDistance = 70;
+controls.target.set(0, 0, 0);
+
+/* Entorno para reflejos metálicos */
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+const envRT = pmrem.fromScene(new RoomEnvironment(), 0.045);
+scene.environment = envRT.texture;
+
+/* Composer + Bloom */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight), 0.85, 0.62, 0.22
+);
+composer.addPass(bloomPass);
+
+/* ============================================================
+   LUCES
+   ============================================================ */
+scene.add(new THREE.HemisphereLight(0x2a5cff, 0x0a0014, 0.32));
+
+const keyLight = new THREE.DirectionalLight(0xcfeaff, 1.7);
+keyLight.position.set(11, 19, 9);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 1;
+keyLight.shadow.camera.far = 70;
+keyLight.shadow.camera.left = -16;
+keyLight.shadow.c

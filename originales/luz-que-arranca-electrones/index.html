@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La luz que arranca electrones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF3F4; --surface:#FFFFFF; --ink:#13232C; --muted:#4E6470; --line:#C9D6DB;
+  --accent:#0F4C63; --btn-ink:#FFFFFF; --yes:#1F7A4D; --no:#B23A32; --soft:#F5F8F9;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#0D171D;--surface:#14222A;--ink:#E4EEF2;--muted:#9DB3BD;--line:#2A3D47;--accent:#7CC8E0;--btn-ink:#0D171D;--yes:#5CC98F;--no:#F07A70;--soft:#1A2B34;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0D171D;--surface:#14222A;--ink:#E4EEF2;--muted:#9DB3BD;--line:#2A3D47;--accent:#7CC8E0;--btn-ink:#0D171D;--yes:#5CC98F;--no:#F07A70;--soft:#1A2B34;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 20px 36px}
+h1{font-size:clamp(26px,3.2vw,40px);line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{margin:6px 0 14px;color:var(--muted);max-width:64ch}
+.exps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.exps button{font:inherit;font-size:16px;border:2px solid var(--accent);background:transparent;color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer}
+.exps button[aria-pressed="true"]{background:var(--accent);color:var(--btn-ink);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}
+@media (max-width:960px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h2{font-size:21px;margin:0}
+.stage{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:900/500;background:#05090C}
+.stage canvas{width:100%;height:100%;display:block}
+.veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,8,10,.86);color:#F3F6F7;text-align:center;padding:16px}
+.veil p{margin:0;font-size:21px;max-width:32ch}
+.reveal{font:inherit;font-size:18px;font-weight:700;background:#F2B33D;color:#1A1205;border:0;border-radius:999px;padding:10px 22px;cursor:pointer}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 18px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:16px}
+.ctrl .row{display:flex;justify-content:space-between;gap:8px}
+.ctrl strong{font-size:16px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select{font:inherit;font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:16px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--accent);font-weight:700}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.meter{background:var(--soft);border-radius:10px;padding:10px 12px}
+.meter .k{font-size:15px;color:var(--muted)}
+.meter .v{font-size:30px;font-weight:700;line-height:1.1}
+.well{width:100%;height:auto;aspect-ratio:460/300;display:block;background:var(--soft);border-radius:10px}
+.note{margin:0;font-size:17px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:400}
+.yes{color:var(--yes);font-weight:700}.no{color:var(--no);font-weight:700}
+.ideas{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+@media (max-width:960px){.ideas{grid-template-columns:1fr}}
+.idea{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.idea h3{margin:0 0 6px;font-size:20px}
+.idea p{margin:0 0 6px}
+.idea.wave{border-left:6px solid var(--no)}
+.idea.photon{border-left:6px solid var(--yes)}
+.care{margin-top:14px;font-size:17px;color:var(--muted);max-width:90ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>La luz que arranca electrones</h1>
+  <p class="sub">Al iluminar una placa de metal, a veces salen electrones y a veces no. ¿Qué lo decide: el color de la luz o su brillo?</p>
+
+  <nav class="exps" aria-label="Experimentos guiados">
+    <button data-exp="1" aria-pressed="false">Experimento 1: rojo débil</button>
+    <button data-exp="2" aria-pressed="false">Experimento 2: rojo muy intenso</button>
+    <button data-exp="3" aria-pressed="false">Experimento 3: violeta débil</button>
+    <button data-exp="4" aria-pressed="false">Experimento 4: violeta intenso</button>
+  </nav>
+
+  <div class="grid">
+    <section class="panel" aria-label="Experimento">
+      <div class="stage">
+        <canvas id="scene" width="900" height="500" aria-label="Lámpara iluminando una placa de metal"></canvas>
+        <div class="veil" id="veil" style="display:none"><p id="veilQ"></p><button class="reveal" id="reveal">Encender la lámpara</button></div>
+      </div>
+      <div class="ctrl">
+        <label><span class="row"><strong>Color de la luz</strong><span id="colName"></span></span>
+          <input type="range" id="lam" min="280" max="700" step="5" value="650" aria-label="Color de la luz"></label>
+        <label><span class="row"><strong>Brillo</strong><span id="briName"></span></span>
+          <input type="range" id="bri" min="1" max="10" step="1" value="3" aria-label="Brillo"></label>
+        <label><strong>Metal de la placa</strong>
+          <select id="metal"><option value="sodio">Sodio</option><option value="zinc">Zinc</option></select></label>
+        <div><strong style="font-size:16px">Dibujar la luz como</strong>
+          <div class="seg" role="group" aria-label="Representación"><button data-view="photon" aria-pressed="true">Paquetes (fotones)</button><button data-view="wave" aria-pressed="false">Onda</button></div></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Lecturas">
+      <div class="read">
+        <div class="meter"><div class="k">Electrones por segundo</div><div class="v" id="rate">0</div></div>
+        <div class="meter"><div class="k">Rapidez al salir</div><div class="v" id="speed">—</div></div>
+      </div>
+      <h2>¿Qué le pasa a un electrón cuando lo golpea un paquete?</h2>
+      <canvas class="well" id="well" width="460" height="300" aria-label="Energía de un paquete comparada con la energía para salir del metal"></canvas>
+      <p class="note" id="wellText"></p>
+      <table aria-label="Resultados">
+        <thead><tr><th>Exp.</th><th>Color</th><th>Brillo</th><th>¿Salen?</th><th>Rapidez</th></tr></thead>
+        <tbody id="results"><tr><td colspan="5" style="color:var(--muted)">Usa los experimentos guiados para llenar la tabla.</td></tr></tbody>
+      </table>
+    </section>
+  </div>
+
+  <div class="ideas">
+    <div class="idea wave">
+      <h3>Lo que esperaba el modelo de onda</h3>
+      <p>Una onda es como el oleaje: mientras más intensa, más energía trae. Entonces, con suficiente brillo (o esperando un rato), cualquier color debería terminar arrancando electrones.</p>
+      <p><strong>No es lo que ocurre:</strong> la luz roja, aunque sea muy intensa, no saca ninguno.</p>
+    </div>
+    <div class="idea photon">
+      <h3>La idea de Einstein (1905)</h3>
+      <p>La luz entrega su energía en <strong>paquetes</strong> (fotones). Cada paquete se lo lleva <strong>un solo electrón, de una vez</strong>. La energía de cada paquete depende del <strong>color</strong>: violeta más que azul, azul más que verde, verde más que rojo.</p>
+      <p>El <strong>brillo</strong> solo cambia <strong>cuántos</strong> paquetes llegan. Por eso más brillo da más electrones, pero no más rápidos.</p>
+    </div>
+  </div>
+  <p class="care">Ojo: un fotón no es una “bolita” como las de Newton. Esa misma luz, cuando pasa por dos rendijas, forma franjas de interferencia como una onda. Para explicar las dos cosas a la vez se necesita un modelo nuevo: el cuántico.</p>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const METALS = { sodio: { W: 2.28, name: 'sodio' }, zinc: { W: 4.3, name: 'zinc' } };
+  const EXPS = {
+    1: { lam: 650, bri: 2, q: 'Luz roja débil. ¿Saldrán electrones?' },
+    2: { lam: 650, bri: 10, q: 'Ahora la misma luz roja, pero muy intensa. ¿Saldrán electrones?' },
+    3: { lam: 410, bri: 2, q: 'Luz violeta débil. ¿Saldrán electrones? ¿Rápidos o lentos?' },
+    4: { lam: 410, bri: 10, q: 'Luz violeta muy intensa. ¿Saldrán más electrones? ¿Saldrán más rápido?' }
+  };
+  const S = { lam: 650, bri: 3, metal: 'sodio', view: 'photon', on: true, exp: 0, photons: [], electrons: [], fails: [], emitAcc: 0, recent: [], t: 0, kick: { t0: 0 } };
+  const done = {};
+  const cv = $('scene'), cx = cv.getContext('2d'), wv = $('well'), wx = wv.getContext('2d');
+  const LAMP = { x: 90, y: 250 }, PLATE = { x0: 760, x1: 805, y0: 80, y1: 420 };
+
+  const energy = () => 1240 / S.lam;
+  const W = () => METALS[S.metal].W;
+  function colorName(l) { if (l < 380) return 'ultravioleta (invisible)'; if (l < 450) return 'violeta'; if (l < 490) return 'azul'; if (l < 570) return 'verde'; if (l < 590) return 'amarillo'; if (l < 620) return 'naranjo'; return 'rojo'; }
+  function rgbOf(l) {
+    let r = 0, g = 0, b = 0;
+    if (l < 380) { r = .62; g = .45; b = 1; }
+    else if (l < 440) { r = -(l - 440) / 60; b = 1; }
+    else if (l < 490) { g = (l - 440) / 50; b = 1; }
+    else if (l < 510) { g = 1; b = -(l - 510) / 20; }
+    else if (l < 580) { r = (l - 510) / 70; g = 1; }
+    else if (l < 645) { r = 1; g = -(l - 645) / 65; }
+    else { r = 1; }
+    const f = l < 420 ? .55 + .45 * Math.max(0, (l - 380) / 40) : 1;
+    return [Math.round(255 * Math.min(1, r * f + .08)), Math.round(255 * g * f), Math.round(255 * Math.min(1, b * f + .05))];
+  }
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  function speedLabel(E, w) { if (E < w) return '—'; const x = E - w; return x < .7 ? 'lenta' : x < 1.5 ? 'media' : 'alta'; }
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+  function syncUI() {
+    $('lam').value = S.lam; $('bri').value = S.bri;
+    $('colName').textContent = colorName(S.lam);
+    $('briName').textContent = S.bri <= 3 ? 'débil' : S.bri <= 7 ? 'medio' : 'muy intenso';
+    const E = energy(), w = W();
+    $('speed').textContent = S.on ? speedLabel(E, w) : '—';
+    $('wellText').textContent = E >= w
+      ? `Un paquete de luz ${colorName(S.lam)} trae energía suficiente para sacar un electrón del ${METALS[S.metal].name}. Lo que sobra se convierte en rapidez.`
+      : `Un paquete de luz ${colorName(S.lam)} no alcanza: el electrón sube un poco y vuelve a caer. Muchos paquetes no se suman, porque cada uno actúa por separado.`;
+  }
+
+  function startExp(n) {
+    const e = EXPS[n]; S.exp = n; S.lam = e.lam; S.bri = e.bri; S.on = false;
+    S.photons = []; S.electrons = []; S.recent = [];
+    document.querySelectorAll('[data-exp]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.exp === n)));
+    $('veilQ').textContent = e.q; $('veil').style.display = 'flex'; syncUI();
+  }
+  function reveal() {
+    S.on = true; $('veil').style.display = 'none';
+    if (S.exp) {
+      const E = energy(), w = W();
+      done[S.exp] = { col: colorName(S.lam), bri: S.bri <= 3 ? 'débil' : 'muy intenso', yes: E >= w, sp: speedLabel(E, w) };
+      renderTable();
+    }
+    syncUI();
+  }
+  function renderTable() {
+    const rows = Object.keys(done).sort().map(k => { const d = done[k]; return `<tr><td>${k}</td><td>${d.col}</td><td>${d.bri}</td><td class="${d.yes ? 'yes' : 'no'}">${d.yes ? 'Sí' : 'No'}</td><td>${d.sp}</td></tr>`; });
+    $('results').innerHTML = rows.join('');
+  }
+
+  function emit(dt) {
+    if (!S.on) return;
+    S.emitAcc += dt * S.bri * 3.2;
+    while (S.emitAcc >= 1) {
+      S.emitAcc -= 1;
+      const ty = PLATE.y0 + 25 + Math.random() * (PLATE.y1 - PLATE.y0 - 50);
+      S.photons.push({ x: LAMP.x + 40, y: LAMP.y + (Math.random() - .5) * 30, ty, sp: 430 });
+    }
+  }
+  function step(dt) {
+    emit(dt);
+    const E = energy(), w = W();
+    S.photons.forEach(p => {
+      const dx = PLATE.x0 - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy);
+      const m = Math.min(d, p.sp * dt); p.x += dx / d * m; p.y += dy / d * m;
+      if (d < 3) {
+        p.dead = true;
+        if (E >= w) {
+          const v = 70 + 230 * Math.sqrt((E - w) / 2.2), a = Math.PI + (Math.random() - .5) * 1.1;
+          S.electrons.push({ x: PLATE.x0 - 8, y: p.ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0 });
+          S.recent.push(S.t);
+        } else S.fails.push({ y: p.ty, life: 0 });
+      }
+    });
+    S.photons = S.photons.filter(p => !p.dead);
+    S.electrons.forEach(e => { e.x += e.vx * dt; e.y += e.vy * dt; e.life += dt; });
+    S.electrons = S.electrons.filter(e => e.x > -20 && e.y > -20 && e.y < 520 && e.life < 6);
+    S.fails.forEach(f => f.life += dt); S.fails = S.fails.filter(f => f.life < .5);
+    S.recent = S.recent.filter(t => S.t - t < 2);
+    $('rate').textContent = S.on ? Math.round(S.recent.length / 2) : 0;
+  }
+
+  function drawLamp(col) {
+    cx.save();
+    if (S.on) { const g = cx.createRadialGradient(LAMP.x, LAMP.y, 5, LAMP.x, LAMP.y, 80 + S.bri * 6); g.addColorStop(0, rgba(col, .55)); g.addColorStop(1, rgba(col, 0)); cx.fillStyle = g; cx.beginPath(); cx.arc(LAMP.x, LAMP.y, 80 + S.bri * 6, 0, 7); cx.fill(); }
+    cx.fillStyle = S.on ? rgba(col, 1) : '#2B3439'; cx.strokeStyle = '#C9D6DB'; cx.lineWidth = 3;
+    cx.beginPath(); cx.arc(LAMP.x, LAMP.y, 32, 0, 7); cx.fill(); cx.stroke();
+    cx.fillStyle = '#58656B'; cx.fillRect(LAMP.x - 16, LAMP.y + 30, 32, 20);
+    cx.fillStyle = 'rgba(243,246,247,.9)'; cx.font = '16px Atkinson Hyperlegible, sans-serif'; cx.textAlign = 'center';
+    cx.fillText('lámpara', LAMP.x, LAMP.y + 74);
+    if (S.lam < 380 && S.on) cx.fillText('luz ultravioleta (invisible)', LAMP.x + 40, LAMP.y - 56);
+    cx.restore();
+  }
+  function drawPacket(p, col) {
+    const dx = PLATE.x0 - LAMP.x, dy = p.ty - LAMP.y, ang = Math.atan2(dy, dx), lp = S.lam / 40, len = 26;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(ang);
+    cx.strokeStyle = rgba(col, 1); cx.lineWidth = 2.6; if (S.lam < 380) cx.setLineDash([3, 3]);
+    cx.beginPath();
+    for (let s = -len; s <= len; s += 1) { const env = Math.exp(-(s * s) / (2 * 9 * 9)), yy = 8 * env * Math.sin(2 * Math.PI * s / lp); s === -len ? cx.moveTo(s, yy) : cx.lineTo(s, yy); }
+    cx.stroke(); cx.restore();
+  }
+  function drawWaveBeam(col) {
+    if (!S.on) return;
+    const amp = 3 + S.bri * 2.4, lp = S.lam / 10, ph = S.t * 2 * Math.PI * 1.2;
+    cx.save(); cx.strokeStyle = rgba(col, .85); cx.lineWidth = 2.4; if (S.lam < 380) cx.setLineDash([4, 4]);
+    for (let k = -3; k <= 3; k++) {
+      const yT = 250 + k * 52;
+      cx.beginPath();
+      for (let x = LAMP.x + 40; x <= PLATE.x0; x += 2) {
+        const u = (x - LAMP.x - 40) / (PLATE.x0 - LAMP.x - 40), y = LAMP.y + (yT - LAMP.y) * u + amp * Math.sin(2 * Math.PI * x / lp - ph) * (0.35 + 0.65 * u);
+        x === LAMP.x + 40 ? cx.moveTo(x, y) : cx.lineTo(x, y);
+      }
+      cx.stroke();
+    }
+    cx.restore();
+  }
+  function drawPlate() {
+    cx.fillStyle = '#7B878D'; cx.fillRect(PLATE.x0, PLATE.y0, PLATE.x1 - PLATE.x0, PLATE.y1 - PLATE.y0);
+    cx.strokeStyle = '#B8C3C8'; cx.lineWidth = 1;
+    for (let y = PLATE.y0; y < PLATE.y1; y += 14) { cx.beginPath(); cx.moveTo(PLATE.x0, y + 12); cx.lineTo(PLATE.x1, y); cx.stroke(); }
+    cx.fillStyle = 'rgba(243,246,247,.9)'; cx.font = '16px Atkinson Hyperlegible, sans-serif'; cx.textAlign = 'center';
+    cx.fillText('placa de ' + METALS[S.metal].name, (PLATE.x0 + PLATE.x1) / 2, PLATE.y1 + 30);
+    for (let y = PLATE.y0 + 20; y < PLATE.y1; y += 34) electron(PLATE.x0 - 1, y, .55, 7);
+    S.fails.forEach(f => { const h = Math.sin(f.life / .5 * Math.PI) * 14; electron(PLATE.x0 - 4 - h, f.y, 1, 8); });
+  }
+  function electron(x, y, a, r) {
+    cx.save(); cx.globalAlpha = a; cx.fillStyle = '#E8F7FF'; cx.strokeStyle = '#0F4C63'; cx.lineWidth = 2;
+    cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.stroke();
+    cx.strokeStyle = '#0F4C63'; cx.beginPath(); cx.moveTo(x - r * .5, y); cx.lineTo(x + r * .5, y); cx.stroke(); cx.restore();
+  }
+  function drawScene() {
+    cx.fillStyle = '#05090C'; cx.fillRect(0, 0, cv.width, cv.height);
+    const col = rgbOf(S.lam);
+    if (S.view === 'wave') drawWaveBeam(col); else S.photons.forEach(p => drawPacket(p, col));
+    drawLamp(col); drawPlate();
+    S.electrons.forEach(e => electron(e.x, e.y, 1, 9));
+    if (S.view === 'wave' && S.on) {
+      cx.fillStyle = 'rgba(243,246,247,.85)'; cx.font = '16px Atkinson Hyperlegible, sans-serif'; cx.textAlign = 'center';
+      cx.fillText('Así lo imaginaba el modelo de onda: más brillo = ola más alta', 430, 470);
+    }
+  }
+
+  function drawWell() {
+    const w = wv.width, h = wv.height, ink = css('--ink'), muted = css('--muted'), Wm = W(), E = energy(), col = rgbOf(S.lam);
+    wx.clearRect(0, 0, w, h);
+    const scale = 40, floorY = h - 40, rimY = floorY - Wm * scale, wx0 = 170, wx1 = 300;
+    // pozo
+    wx.strokeStyle = ink; wx.lineWidth = 3; wx.beginPath();
+    wx.moveTo(20, rimY); wx.lineTo(wx0, rimY); wx.lineTo(wx0, floorY); wx.lineTo(wx1, floorY); wx.lineTo(wx1, rimY); wx.lineTo(w - 20, rimY); wx.stroke();
+    wx.fillStyle = muted; wx.font = '15px Atkinson Hyperlegible, sans-serif'; wx.textAlign = 'right';
+    wx.fillText('afuera del metal', w - 20, rimY - 10);
+    wx.textAlign = 'center'; wx.fillText('dentro del metal', (wx0 + wx1) / 2, floorY + 24);
+    // flecha energía para salir
+    wx.strokeStyle = muted; wx.setLineDash([5, 4]); wx.lineWidth = 1.5; wx.beginPath(); wx.moveTo(wx1 + 30, floorY); wx.lineTo(wx1 + 30, rimY); wx.stroke(); wx.setLineDash([]);
+    wx.textAlign = 'left'; wx.fillText('energía para', wx1 + 38, (floorY + rimY) / 2 - 4); wx.fillText('salir', wx1 + 38, (floorY + rimY) / 2 + 14);
+    // patada del paquete
+    const kickH = Math.min(E * scale, floorY - 14);
+    wx.strokeStyle = rgba(col, 1); wx.lineWidth = 8; wx.beginPath(); wx.moveTo(wx0 + 22, floorY - 2); wx.lineTo(wx0 + 22, floorY - kickH); wx.stroke();
+    wx.fillStyle = rgba(col, 1); wx.beginPath(); wx.moveTo(wx0 + 12, floorY - kickH + 2); wx.lineTo(wx0 + 32, floorY - kickH + 2); wx.lineTo(wx0 + 22, floorY - kickH - 12); wx.fill();
+    wx.fillStyle = muted; wx.textAlign = 'right'; wx.fillText('energía de', wx0 - 12, floorY - kickH / 2 - 6); wx.fillText('UN paquete', wx0 - 12, floorY - kickH / 2 + 12);
+    // electrón animado
+    const T = 1.6, u = ((S.t - S.kick.t0) % T) / T; let ex = (wx0 + wx1) / 2 + 18, ey = floorY - 12;
+    if (E >= Wm) { const up = Math.min(1, u * 2.2); ey = floorY - 12 - up * (floorY - rimY + 10); if (up >= 1) { ex += (u - 1 / 2.2) * 260; ey = rimY - 22; } }
+    else { const hgt = E * scale; ey = floorY - 12 - Math.sin(Math.min(1, u * 1.4) * Math.PI) * hgt; }
+    wx.save(); wx.fillStyle = '#E8F7FF'; wx.strokeStyle = '#0F4C63'; wx.lineWidth = 2;
+    wx.beginPath(); wx.arc(ex, ey, 10, 0, 7); wx.fill(); wx.stroke(); wx.beginPath(); wx.moveTo(ex - 5, ey); wx.lineTo(ex + 5, ey); wx.stroke(); wx.restore();
+  }
+
+  // eventos
+  document.querySelectorAll('[data-exp]').forEach(b => b.addEventListener('click', () => startExp(+b.dataset.exp)));
+  $('reveal').addEventListener('click', reveal);
+  $('lam').addEventListener('input', e => { S.lam = +e.target.value; S.exp = 0; document.querySelectorAll('[data-exp]').forEach(b => b.setAttribute('aria-pressed', 'false')); if (!S.on) reveal(); syncUI(); });
+  $('bri').addEventListener('input', e => { S.bri = +e.target.value; S.exp = 0; document.querySelectorAll('[data-exp]').forEach(b => b.setAttribute('aria-pressed', 'false')); if (!S.on) reveal(); syncUI(); });
+  $('metal').addEventListener('change', e => { S.metal = e.target.value; S.electrons = []; S.recent = []; syncUI(); });
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { S.view = b.dataset.view; document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }));
+
+  syncUI();
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now();
+  function frame(now) {
+    let dt = Math.min(.05, (now - last) / 1000); last = now; if (reduce) dt *= .5;
+    S.t += dt; step(dt); drawScene(); drawWell(); requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

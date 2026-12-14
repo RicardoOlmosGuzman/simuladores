@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teorema de Tales n.° 2: dos triángulos semejantes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=STIX+Two+Text:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF; --ink:#16202A; --soft:#5E6C79; --line:#D5DCE3; --panel:#F6F8FA;
+  --a:#C8302B; --b:#D0559A; --c:#1D4FB3; --d:#4AA6D9;
+  --ang1:#2E9B63; --ang2:#E08A1E; --ang3:#7A4CC8;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10171E; --ink:#EAF0F5; --soft:#9DADBC; --line:#2A3846; --panel:#16212B;
+    --a:#FF6A62; --b:#F08BC2; --c:#6F9BFF; --d:#7FCBF2;
+    --ang1:#4CD08F; --ang2:#FFB14E; --ang3:#B48CFF; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10171E; --ink:#EAF0F5; --soft:#9DADBC; --line:#2A3846; --panel:#16212B;
+  --a:#FF6A62; --b:#F08BC2; --c:#6F9BFF; --d:#7FCBF2;
+  --ang1:#4CD08F; --ang2:#FFB14E; --ang3:#B48CFF; color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  display:flex;flex-direction:column;min-height:100%}
+.m{font-family:"STIX Two Text","Cambria Math","Times New Roman",serif;font-style:italic;font-weight:600}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(.5rem,2vh,1.5rem);
+  padding:1rem clamp(1rem,4vw,3rem) .5rem;max-width:1200px;width:100%;margin:0 auto}
+.slot{display:grid;place-items:center;width:100%;min-height:clamp(9rem,26vh,15rem)}
+.slot>*{grid-area:1/1;text-align:center}
+#aa .t1{font-size:clamp(2rem,4.2vw,3.4rem);font-weight:700;margin:0}
+#aa .t2{font-size:clamp(1.3rem,2.4vw,2rem);color:var(--soft);margin:.2rem 0 0}
+#pf{display:flex;flex-direction:column;align-items:center;gap:clamp(.3rem,1.5vh,1rem)}
+#tit{font-size:clamp(1.8rem,3.8vw,3rem);font-weight:700;margin:0}
+.formulas{display:flex;justify-content:center;align-items:center;gap:clamp(2rem,7vw,6rem);flex-wrap:wrap;
+  font-size:clamp(2.2rem,5vw,4.2rem)}
+.stage{width:100%;display:flex;justify-content:center}
+svg{width:100%;max-width:1100px;height:auto;max-height:52vh;display:block}
+.eq{display:inline-flex;align-items:center;gap:.5rem}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}
+.frac>span:first-child{border-bottom:3px solid var(--ink);padding:0 .3rem .1rem}
+.frac>span:last-child{padding:.1rem .25rem 0}
+.ka{color:var(--a)}.kb{color:var(--b)}.kc{color:var(--c)}.kd{color:var(--d)}
+footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  padding:.4rem clamp(1rem,4vw,3rem) 1rem;max-width:1200px;width:100%;margin:0 auto}
+.dots{display:flex;gap:.4rem}
+.dots span{width:1.8rem;height:.38rem;border-radius:4px;background:var(--line)}
+.dots span.on{background:var(--ink)}
+.btns{display:flex;gap:.5rem}
+.btns button{font:inherit;font-size:1.05rem;padding:.6rem 1.2rem;border-radius:10px;border:1.5px solid var(--ink);
+  background:var(--ink);color:var(--bg);cursor:pointer}
+.btns button.ghost{background:transparent;color:var(--ink)}
+.keys{color:var(--soft);font-size:.9rem}
+button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <div class="slot">
+    <div id="aa"><p class="t1">Criterio AA</p><p class="t2">Los triángulos son semejantes</p></div>
+    <div id="pf"><p id="tit">Teorema de Tales n.° 2</p><div class="formulas" id="form"></div></div>
+  </div>
+  <div class="stage"><svg id="fig" viewBox="0 185 1100 315" role="img" aria-label="Dos triángulos semejantes que salen de la figura de Tales"></svg></div>
+</main>
+<footer>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <span class="keys">Flechas ← → o los botones para avanzar</span>
+  <div class="btns"><button class="ghost" id="prev">Anterior</button><button id="next">Siguiente</button></div>
+</footer>
+<script>
+(function(){
+const svg=document.getElementById('fig');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+// Geometría (coordenadas relativas al vértice común O)
+const C=330, E=140, K=1.5;
+const Q=[C,0], P=[C,-E], Q2=[C*K,0], P2=[C*K,-E*K];
+// Posiciones del vértice O
+const O_orig=[300,430], O_small=[50,445], O_big=[540,445];
+
+// Pasos: sep = separación, h1 (a-e), h2 (c-e), h3 (a-c), aa = criterio, prop = proporción, tit = título final
+const steps=[
+  {sep:0,h1:0,h2:0,h3:0,aa:0,prop:0,tit:0},
+  {sep:1,h1:0,h2:0,h3:0,aa:0,prop:0,tit:0},
+  {sep:1,h1:1,h2:0,h3:0,aa:0,prop:0,tit:0},
+  {sep:1,h1:1,h2:1,h3:0,aa:0,prop:0,tit:0},
+  {sep:1,h1:1,h2:1,h3:1,aa:0,prop:0,tit:0},
+  {sep:1,h1:1,h2:1,h3:1,aa:1,prop:0,tit:0},
+  {sep:1,h1:1,h2:1,h3:1,aa:0,prop:1,tit:0},
+  {sep:0,h1:0,h2:0,h3:0,aa:0,prop:1,tit:1}
+];
+const keys=['sep','h1','h2','h3','aa','prop','tit'];
+
+let out='';
+const P2s=p=>`${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+const add=(p,q)=>[p[0]+q[0],p[1]+q[1]], mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+function seg(p,q,c,w=5,op=1){out+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`}
+function dot(p,op=1){out+=`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="${css('--ink')}" opacity="${op}"/>`}
+function lab(p,html,op=1,fs=34,anchor='middle'){out+=`<text x="${p[0]}" y="${p[1]}" font-size="${fs}" text-anchor="${anchor}" dominant-baseline="middle" font-family="STIX Two Text, Cambria Math, serif" font-style="italic" font-weight="600" opacity="${op}">${html}</text>`}
+function wedge(V,A,B,r,color,op,marks){ // ángulo en V entre las direcciones a A y a B
+  if(op<=0)return;
+  const a1=Math.atan2(A[1]-V[1],A[0]-V[0]), a2=Math.atan2(B[1]-V[1],B[0]-V[0]);
+  let d=a2-a1; while(d<=-Math.PI)d+=2*Math.PI; while(d>Math.PI)d-=2*Math.PI;
+  const p1=[V[0]+r*Math.cos(a1),V[1]+r*Math.sin(a1)], p2=[V[0]+r*Math.cos(a1+d),V[1]+r*Math.sin(a1+d)];
+  const sweep=d>0?1:0;
+  out+=`<path d="M${P2s(V)} L${P2s(p1)} A${r} ${r} 0 0 ${sweep} ${P2s(p2)} Z" fill="${color}" fill-opacity="${.28*op}" stroke="none"/>`;
+  for(let i=0;i<marks;i++){const rr=r-8*i;
+    const q1=[V[0]+rr*Math.cos(a1),V[1]+rr*Math.sin(a1)], q2=[V[0]+rr*Math.cos(a1+d),V[1]+rr*Math.sin(a1+d)];
+    out+=`<path d="M${P2s(q1)} A${rr} ${rr} 0 0 ${sweep} ${P2s(q2)}" fill="none" stroke="${color}" stroke-width="3.5" opacity="${op}"/>`;}
+}
+function square(V,s,color,op){ // ángulo recto entre la base (hacia la izquierda) y el segmento vertical (hacia arriba)
+  if(op<=0)return;
+  out+=`<path d="M${V[0]-s},${V[1]} L${V[0]-s},${V[1]-s} L${V[0]},${V[1]-s} L${V[0]},${V[1]} Z" fill="${color}" fill-opacity="${.28*op}" stroke="${color}" stroke-width="3.5" opacity="${op}"/>`;
+}
+
+function render(st){
+  out='';
+  const ink=css('--ink'),ca=css('--a'),cb=css('--b'),cc=css('--c'),cd=css('--d');
+  const s=ease(st.sep);
+  const Os=mix(O_orig,O_small,s), Ob=mix(O_orig,O_big,s);
+  const S=p=>add(Os,p), B=p=>add(Ob,p);
+  // línea base extendida de la figura original
+  const ext=1-Math.min(1,st.sep*2.5);
+  if(ext>0){seg(add(O_orig,[-55,0]),O_orig,ink,4,ext); seg(add(O_orig,Q2),add(O_orig,[C*K+60,0]),ink,4,ext);}
+  // triángulo grande
+  seg(B([0,0]),B(P),ca); seg(B(P),B(P2),cb);
+  seg(B([0,0]),B(Q),cc); seg(B(Q),B(Q2),cd);
+  seg(B(Q2),B(P2),ink);
+  // triángulo chico
+  seg(S([0,0]),S(P),ca); seg(S([0,0]),S(Q),cc); seg(S(Q),S(P),ink);
+  // ángulos (chico y grande)
+  const g1=css('--ang1'),g2=css('--ang2'),g3=css('--ang3');
+  wedge(S(P),S([0,0]),S(Q),42,g1,st.h1,1); wedge(B(P2),B([0,0]),B(Q2),52,g1,st.h1,1);
+  square(S(Q),26,g2,st.h2); square(B(Q2),30,g2,st.h2);
+  wedge(S([0,0]),S(Q),S(P),66,g3,st.h3,2); wedge(B([0,0]),B(Q2),B(P2),80,g3,st.h3,2);
+  // vértices
+  [S([0,0]),S(P),S(Q),B([0,0]),B(P2),B(Q2)].forEach(p=>dot(p));
+  if(s<.99){dot(B(P),1-s); dot(B(Q),1-s);}
+  // etiquetas de la figura original
+  const lo=Math.max(0,1-st.sep*2), ls=Math.max(0,st.sep*2-1);
+  const nUp=(p,q,d)=>{const v=[q[0]-p[0],q[1]-p[1]],L=Math.hypot(...v);return [ (p[0]+q[0])/2+v[1]/L*d, (p[1]+q[1])/2-v[0]/L*d ];};
+  if(lo>0){
+    lab(nUp(B([0,0]),B(P),30),`<tspan fill="${ca}">a</tspan>`,lo);
+    lab(nUp(B(P),B(P2),30),`<tspan fill="${cb}">b</tspan>`,lo);
+    lab(add(B([C/2,0]),[0,40]),`<tspan fill="${cc}">c</tspan>`,lo);
+    lab(add(B([C*1.25,0]),[0,40]),`<tspan fill="${cd}">d</tspan>`,lo);
+    lab(add(B([C,-E/2]),[24,0]),`<tspan fill="${ink}">e</tspan>`,lo);
+    lab(add(B([C*K,-E*K/2]),[26,0]),`<tspan fill="${ink}">f</tspan>`,lo);
+  }
+  if(ls>0){
+    lab(nUp(S([0,0]),S(P),30),`<tspan fill="${ca}">a</tspan>`,ls);
+    lab(add(S([C/2,0]),[0,40]),`<tspan fill="${cc}">c</tspan>`,ls);
+    lab(add(S([C,-E/2]),[24,0]),`<tspan fill="${ink}">e</tspan>`,ls);
+    lab(nUp(B([0,0]),B(P2),32),`<tspan fill="${ca}">a</tspan><tspan fill="${ink}" font-style="normal"> + </tspan><tspan fill="${cb}">b</tspan>`,ls);
+    lab(add(B([C*K/2,0]),[0,40]),`<tspan fill="${cc}">c</tspan><tspan fill="${ink}" font-style="normal"> + </tspan><tspan fill="${cd}">d</tspan>`,ls);
+    lab(add(B([C*K,-E*K/2]),[26,0]),`<tspan fill="${ink}">f</tspan>`,ls);
+  }
+  svg.innerHTML=out;
+  document.getElementById('aa').style.opacity=st.aa; document.getElementById('form').style.opacity=st.prop; document.getElementById('tit').style.opacity=st.tit;
+}
+
+const F=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+document.getElementById('form').innerHTML=
+  `<span class="eq m">${F('<span class="ka">a</span> + <span class="kb">b</span>','<span class="ka">a</span>')} = ${F('<span class="kc">c</span> + <span class="kd">d</span>','<span class="kc">c</span>')} = ${F('f','e')}</span>`;
+
+let cur=0, state={...steps[0]}, anim=0;
+function go(n){
+  if(n<0||n>=steps.length)return;
+  const from={...state}, to=steps[n]; cur=n;
+  document.getElementById('dots').innerHTML=steps.map((_,i)=>`<span class="${i<=cur?'on':''}"></span>`).join('');
+  document.getElementById('prev').disabled=cur===0; document.getElementById('next').disabled=cur===steps.length-1;
+  cancelAnimationFrame(anim);
+  const dur=reduce?0:(Math.abs(to.sep-from.sep)>0?1600:800), t0=performance.now();
+  const tick=now=>{const t=dur?Math.min(1,(now-t0)/dur):1;
+    keys.forEach(k=>state[k]=from[k]+(to[k]-from[k])*t);
+    render(state); if(t<1)anim=requestAnimationFrame(tick)};
+  anim=requestAnimationFrame(tick);
+}
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render(state));
+go(0);
+})();
+</script>
+</body>
+</html>

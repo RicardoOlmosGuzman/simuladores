@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cilindro y esfera: de dónde salen las fórmulas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EDF1F4;--ink:#17243A;--muted:#5A6A7E;--line:#C5CFD9;--dot:#D3DBE3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0F1621;--ink:#E2E9F1;--muted:#93A1B4;--line:#2C394B;--dot:#1E2938;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0F1621;--ink:#E2E9F1;--muted:#93A1B4;--line:#2C394B;--dot:#1E2938;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:880px;margin:0 auto;padding:14px 14px 28px}
+h1{font-family:Spectral,Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(22px,5.4vw,32px);line-height:1.15;margin:6px 2px 14px;letter-spacing:-0.01em}
+.scenes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.scenes button{font:600 13px Manrope,system-ui,sans-serif;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.scenes button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.scenes button:focus-visible,.ctl button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.stage{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background-color:var(--paper);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:22px 22px}
+canvas{display:block;width:100%;height:min(64vh,620px);min-height:360px;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.hint{position:absolute;right:12px;top:9px;font-size:12px;color:var(--muted);pointer-events:none}
+.steps{display:flex;gap:4px;margin:12px 0 0}
+.steps button{flex:1;height:14px;padding:0;border:0;background:transparent;cursor:pointer;position:relative}
+.steps button::before{content:"";position:absolute;left:0;right:0;top:5px;height:4px;border-radius:2px;background:var(--line)}
+.steps button i{position:absolute;left:0;top:5px;height:4px;border-radius:2px;background:var(--ink);width:0}
+.caption{font-size:15.5px;line-height:1.5;color:var(--muted);min-height:4.5em;margin:8px 2px 0;max-width:62ch}
+.formula{font-family:Spectral,Georgia,serif;font-size:clamp(22px,6vw,32px);min-height:1.5em;margin:4px 2px 0}
+.formula sup,.formula sub{font-size:.6em}
+.ctl{display:flex;align-items:center;gap:8px;margin-top:10px}
+.ctl button{width:42px;height:42px;flex:none;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.ctl button svg{width:18px;height:18px;fill:currentColor}
+.ctl input{flex:1;accent-color:var(--ink);min-width:0}
+footer{font-size:13px;line-height:1.55;color:var(--muted);margin:22px 2px 0;max-width:70ch}
+footer a{color:inherit}
+@media (prefers-reduced-motion:reduce){.scenes button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>De dónde salen las fórmulas del cilindro y la esfera</h1>
+<div class="scenes" id="scenes" role="group" aria-label="Escenas"></div>
+<div class="stage">
+<canvas id="cv" aria-label="Animación geométrica"></canvas>
+<div class="hint">Arrastra para girar</div>
+</div>
+<div class="steps" id="steps"></div>
+<div class="ctl">
+<button id="prev" aria-label="Paso anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+<button id="play" aria-label="Reproducir o pausar"><svg viewBox="0 0 24 24" id="pico"><path d="M7 5v14l12-7z"/></svg></button>
+<button id="next" aria-label="Paso siguiente"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+<input type="range" id="scrub" min="0" max="1000" step="1" value="0" aria-label="Avance de la animación">
+</div>
+<p class="caption" id="cap"></p>
+<p class="formula" id="fx"></p>
+<footer>Ideas tomadas de Arquímedes, <i>Sobre la esfera y el cilindro</i> (teorema de la sombrerera: proyectar la esfera sobre el cilindro conserva el área), de Kepler (la esfera como muchas pirámides con la punta en el centro), del principio de Cavalieri, del video de 3Blue1Brown <a href="https://www.3blue1brown.com/lessons/sphere-area/">“But why is a sphere’s surface area four times its shadow?”</a> (desenrollar círculos en triángulos) y de <a href="https://matematicasvisuales.com/english/html/history/cavalieri/cavalierisphere.html">matematicasvisuales</a>.</footer>
+</main>
+<script>
+const TAU=Math.PI*2,PI=Math.PI;
+const clamp=x=>x<0?0:x>1?1:x;
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const E=(t,a,b)=>ease(seg(t,a,b));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const mix=(c1,c2,u)=>[lerp(c1[0],c2[0],u),lerp(c1[1],c2[1],u),lerp(c1[2],c2[2],u)];
+const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
+const fmt=v=>v.toFixed(2).replace('.',',');
+const wrap=a=>a-TAU*Math.floor((a+PI)/TAU);
+const BLUE=[46,92,170],BLUE2=[66,114,192],SKY=[150,186,230],SAFF=[232,168,38],SAFF2=[245,198,96],MAG=[204,32,104],MAG2=[236,120,160],TEAL=[28,138,120],TEAL2=[98,188,166],GREY=[120,136,158];
+const SAFFD='#B97E0C',MAGD='#B0185A';
+let INK='#17243A',PAPER='#EDF1F4',MUTED='#5A6A7E';
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=400,H=400,DPR=1;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener('resize',resize);
+let cam={yaw:0,pitch:0,fit:4,cx:0,cy:0,cz:0};
+const user={yaw:0,pitch:0};
+const DIST=14;
+let SC=1,ca=1,sa=0,cb=1,sb=0;
+function setupCam(){const a=cam.yaw+user.yaw,b=cam.pitch+user.pitch;ca=Math.cos(a);sa=Math.sin(a);cb=Math.cos(b);sb=Math.sin(b);SC=Math.min(W,H)/cam.fit;}
+function camPt(p){const x=p[0]-cam.cx,y=p[1]-cam.cy,z=p[2]-cam.cz;const x1=x*ca+z*sa,z1=-x*sa+z*ca;return[x1,y*cb-z1*sb,y*sb+z1*cb];}
+function scr(c){const f=DIST/(DIST-c[2]);return[W/2+c[0]*SC*f,H/2-c[1]*SC*f];}
+let IT=[],LB=[];
+const P=(pts,col,a,ex)=>IT.push(Object.assign({t:'p',pts,col,a:a==null?1:a},ex||{}));
+const Ln=(pts,css,w,ex)=>IT.push(Object.assign({t:'l',pts,css,w:w||1.5},ex||{}));
+const Lab=(p,txt,ex)=>LB.push(Object.assign({p,txt},ex||{}));
+const LX=[-0.38,0.62,0.68],LN=Math.hypot(...LX);const L3=LX.map(v=>v/LN);
+function drawPath(s,close){ctx.beginPath();ctx.moveTo(s[0][0],s[0][1]);for(let i=1;i<s.length;i++)ctx.lineTo(s[i][0],s[i][1]);if(close)ctx.closePath();}
+function head(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,s=8;ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(b[0]-ux*s-uy*s*.55,b[1]-uy*s+ux*s*.55);ctx.lineTo(b[0]-ux*s+uy*s*.55,b[1]-uy*s-ux*s*.55);ctx.closePath();ctx.fill();}
+function drawLine(it){const s=it.c.map(scr);ctx.globalAlpha=it.a==null?1:it.a;ctx.strokeStyle=it.css;ctx.fillStyle=it.css;ctx.lineWidth=it.w;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash(it.dash||[]);drawPath(s,false);ctx.stroke();ctx.setLineDash([]);if(it.heads){head(s[1],s[0]);head(s[s.length-2],s[s.length-1]);}if(it.ticks){for(const k of [0,s.length-1]){const o=s[k],q=s[k?k-1:1],dx=q[0]-o[0],dy=q[1]-o[1],l=Math.hypot(dx,dy)||1;ctx.beginPath();ctx.moveTo(o[0]-dy/l*6,o[1]+dx/l*6);ctx.lineTo(o[0]+dy/l*6,o[1]-dx/l*6);ctx.stroke();}}ctx.globalAlpha=1;}
+function render(){
+ctx.clearRect(0,0,W,H);setupCam();
+const items=[],over=[];
+for(const it of IT){it.c=it.pts.map(camPt);let z=0;for(const v of it.c)z+=v[2];it.z=z/it.c.length+(it.bias||0);(it.overlay?over:items).push(it);}
+items.sort((a,b)=>a.z-b.z);
+for(const it of items){
+if(it.t==='l'){drawLine(it);continue;}
+const c=it.c,n=c.length;let br=1;
+if(!it.flat){let nx=0,ny=0,nz=0;for(let i=0;i<n;i++){const a=c[i],b=c[(i+1)%n];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);}const l=Math.hypot(nx,ny,nz);if(l>1e-9){br=0.6+0.42*Math.abs((nx*L3[0]+ny*L3[1]+nz*L3[2])/l);}}
+const col=it.col,fs='rgba('+Math.min(255,col[0]*br|0)+','+Math.min(255,col[1]*br|0)+','+Math.min(255,col[2]*br|0)+','+it.a+')';
+const s=c.map(scr);drawPath(s,true);ctx.fillStyle=fs;ctx.fill();
+if(it.a>0.9){ctx.strokeStyle=fs;ctx.lineWidth=0.8;ctx.lineJoin='round';ctx.stroke();}
+if(it.edge){ctx.strokeStyle=it.edge;ctx.lineWidth=it.ew||1.5;ctx.stroke();}
+}
+for(const it of over)drawLine(it);
+for(const l of LB){const a=l.a==null?1:l.a;if(a<=0)continue;const s=scr(camPt(l.p));const x=s[0]+(l.dx||0),y=s[1]+(l.dy||0);ctx.globalAlpha=a;
+if(l.dot){ctx.beginPath();ctx.arc(x,y,l.dot,0,TAU);ctx.fillStyle=l.color||INK;ctx.fill();}
+if(l.txt){ctx.font=(l.plain?'600 ':'italic ')+(l.size||18)+'px '+(l.plain?'Manrope, system-ui, sans-serif':'Spectral, Georgia, serif');ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle=PAPER;ctx.strokeText(l.txt,x,y);ctx.fillStyle=l.color||INK;ctx.fillText(l.txt,x,y);}
+ctx.globalAlpha=1;}
+}
+function curl(s,m,r){if(m<1e-4)return[s,r];const R=r/m;return[R*Math.sin(s/R),r-R*(1-Math.cos(s/R))];}
+function dim(a,b,txt,lp,al,ex){if(al<=0)return;Ln([a,b],INK,1.3,{overlay:true,a:al,ticks:true});if(txt)Lab(lp,txt,Object.assign({a:al},ex||{}));}
+
+function sA(T){
+const r=1,h=2;
+const op=E(T,1.5,4),m=1-E(T,4.5,8.5),fr=E(T,6.5,9.5);
+const s1=E(T,10.5,11.5),rl=E(T,11.5,15),s2=E(T,15,16);
+cam={yaw:lerp(-0.6,0,fr),pitch:lerp(0.42,0,fr),fit:lerp(4.6,7.9,E(T,4.5,8.5)),cx:0,cy:0,cz:lerp(0,1,fr)};
+const phi=op*PI/2,xs=-PI*s1+TAU*rl-PI*s2,om=-TAU*rl;
+const lid=al=>{const x=r*Math.cos(al),z=r*Math.sin(al),d=r-z;if(op<1)return[x,h/2+d*Math.sin(phi),r-d*Math.cos(phi)];const c=Math.cos(om),s=Math.sin(om),ry=-z;return[xs+x*c-ry*s,h/2+r+x*s+ry*c,r];};
+const base=al=>{const x=r*Math.cos(al),z=r*Math.sin(al),d=r-z;return[x,-h/2-d*Math.sin(phi),r-d*Math.cos(phi)];};
+const lc=op<1?[0,h/2+r*Math.sin(phi),r-r*Math.cos(phi)]:[xs,h/2+r,r];
+const bc=[0,-h/2-r*Math.sin(phi),r-r*Math.cos(phi)];
+const lp=[],bp=[];for(let k=0;k<64;k++){const al=TAU*k/64;lp.push(lid(al));bp.push(base(al));}
+P(bp,SAFF,0.96,{edge:SAFFD,ew:2.5});
+const NC=48,NR=6;
+for(let c=0;c<NC;c++){const a=curl(-PI+TAU*c/NC,m,r),b=curl(-PI+TAU*(c+1)/NC,m,r);const col=(c>>2)%2?BLUE2:BLUE;
+for(let w=0;w<NR;w++){const y0=-h/2+h*w/NR,y1=-h/2+h*(w+1)/NR;P([[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],col,1);}
+for(const yy of [h/2,-h/2])Ln([[a[0],yy,a[1]],[b[0],yy,b[1]]],SAFFD,3.2,{bias:0.02});}
+P(lp,SAFF,0.96,{edge:SAFFD,ew:2.5});
+if(rl>0)Ln([[-PI,h/2,r],[-PI+TAU*rl,h/2,r]],SAFFD,7,{overlay:true});
+const la=seg(T,3.6,4.3);
+if(la>0){Ln([lc,lid(PI/2)],INK,1.6,{overlay:true,a:la});Lab(lc,'',{dot:3.5,a:la});Lab(lid(PI/2),'',{dot:4.5,a:la,color:MAGD});
+Lab(mid(lc,lid(PI/2)),'r',{a:la,dx:12});Lab([lc[0],lc[1]+0.42,lc[2]],'πr²',{a:la*(1-seg(T,10.4,10.6))+seg(T,16,16.4)});Lab(bc,'πr²',{a:la});}
+const lh=seg(T,9.4,10);
+dim([PI+0.3,-h/2,r],[PI+0.3,h/2,r],'h',[PI+0.58,0,r],lh);
+const lw=seg(T,15.6,16.2);
+dim([-PI,h/2+0.0,r],[-PI,h/2,r],'',null,0);
+if(lw>0){Lab([2.25,h/2+0.32,r],'2πr',{a:lw});Lab([0,0,r],'2πr · h',{a:seg(T,16,16.6),size:21});}
+if(rl>0.02&&rl<1)Lab([-PI+TAU*rl,h/2-0.28,r],'',{dot:0});
+}
+
+function sB(T){
+const r=1,h=1.6,N=24,n=12,b=TAU*r/N,L=n*b,K=4;
+const cut=E(T,2,3.2),mv=E(T,3.5,8);
+cam={yaw:lerp(-0.5,-0.28,mv),pitch:lerp(0.45,0.82,mv),fit:lerp(4.3,5.4,mv),cx:0,cy:0,cz:0};
+for(let i=0;i<N;i++){
+const u=E(T,3.5+i*0.12,5+i*0.12);const p0=i*TAU/N,pm=p0+TAU/(2*N);
+const tgt=i%2===0?PI/2:-PI/2,d=wrap(tgt-pm);const j=i>>1;
+const xc=(i%2===0?-L/2+b/2+j*b:-L/2+b+j*b)-b/4,zc=i%2===0?-r/2:r/2;
+const rot=d*u,ax=xc*u,az=zc*u,ex=0.08*cut*(1-u);const ox=ex*Math.cos(pm),oz=ex*Math.sin(pm);
+const cr=Math.cos(rot),sr=Math.sin(rot);
+const tf=(x,z,y)=>[x*cr-z*sr+ax+ox,y,x*sr+z*cr+az+oz];
+const arc=[];for(let k=0;k<=K;k++){const ps=p0+(TAU/N)*k/K;arc.push([r*Math.cos(ps),r*Math.sin(ps)]);}
+const col=mix(TEAL,i%2?TEAL2:TEAL,cut);
+const top=[tf(0,0,h/2)],bot=[tf(0,0,-h/2)];for(const q of arc){top.push(tf(q[0],q[1],h/2));bot.push(tf(q[0],q[1],-h/2));}
+P(top,col,1);P(bot.slice().reverse(),col,1);
+const A0t=tf(0,0,h/2),A0b=tf(0,0,-h/2);
+P([A0t,tf(arc[0][0],arc[0][1],h/2),tf(arc[0][0],arc[0][1],-h/2),A0b],col,1);
+P([A0t,tf(arc[K][0],arc[K][1],h/2),tf(arc[K][0],arc[K][1],-h/2),A0b],col,1);
+for(let k=0;k<K;k++)P([tf(arc[k][0],arc[k][1],h/2),tf(arc[k+1][0],arc[k+1][1],h/2),tf(arc[k+1][0],arc[k+1][1],-h/2),tf(arc[k][0],arc[k][1],-h/2)],col,1);
+}
+const al=seg(T,8.3,9);const xr=L/2+b/4+0.3;
+dim([-L/2,-h/2,r/2+0.28],[L/2,-h/2,r/2+0.28],'πr',[0,-h/2,r/2+0.62],al);
+const xl=-L/2-b/4-0.3;dim([xl,-h/2,-r/2],[xl,-h/2,r/2],'r',[xl-0.3,-h/2,0],al);
+dim([xr,-h/2,r/2+0.1],[xr,h/2,r/2+0.1],'h',[xr+0.3,0,r/2+0.1],al);
+}
+
+function sC(T){
+const NC=48,NR=24;
+const p=E(T,3.5,8),m=1-E(T,10,14),fr=E(T,10.5,14),sp=E(T,15.5,17.5);
+const yaw0=-0.35+0.3*Math.sin(T*0.45);
+cam={yaw:lerp(yaw0,0,fr),pitch:lerp(0.32,0,fr),fit:T<15.5?lerp(3.7,7.7,fr):lerp(7.7,5.8,E(T,27,28.5)),cx:0,cy:0,cz:lerp(0,1,fr)};
+if(T<15.5){
+const pf=seg(T,2.5,3)*(1-seg(T,14,15.5));
+const pos=(s,y)=>{if(m<1){const q=curl(s,m,1);return[q[0],y,q[1]];}const rho=Math.sqrt(Math.max(0,1-y*y)),R=lerp(rho,1,p);return[R*Math.sin(s),y,R*Math.cos(s)];};
+for(let c=0;c<NC;c++){const s0=-PI+TAU*c/NC,s1=-PI+TAU*(c+1)/NC;
+for(let w=0;w<NR;w++){const y0=-1+2*w/NR,y1=-1+2*(w+1)/NR;const band=w>>1;let col=band%2?SKY:BLUE;
+if(c>=27&&c<=30&&(w===20||w===21))col=mix(col,MAG,pf*(0.75+0.25*Math.sin(T*6)*(1-seg(T,3.4,3.6))));
+P([pos(s0,y0),pos(s1,y0),pos(s1,y1),pos(s0,y1)],col,1);}}
+const ga=(1-p)*0.75;
+if(ga>0.01){for(const yy of [-1,1])for(let k=0;k<48;k++){const a0=TAU*k/48,a1=TAU*(k+1)/48;Ln([[Math.sin(a0),yy,Math.cos(a0)],[Math.sin(a1),yy,Math.cos(a1)]],MUTED,1.2,{a:ga});}
+for(let k=0;k<12;k++){const a0=TAU*k/12;for(let q=0;q<8;q++)Ln([[Math.sin(a0),-1+q/4,Math.cos(a0)],[Math.sin(a0),-1+(q+1)/4,Math.cos(a0)]],MUTED,1,{a:ga*0.7});}}
+const aa=seg(T,3.6,4.2)*(1-seg(T,13.6,14.2));
+if(aa>0){const ps0=-PI+TAU*27/48,ps1=-PI+TAU*31/48;const ht=[];for(let q=0;q<=8;q++)ht.push(pos(lerp(ps0,ps1,q/8),0.86));
+Ln(ht,MAGD,2,{overlay:true,a:aa,heads:true});
+const vt=[];for(let q=0;q<=8;q++)vt.push(pos(ps1+0.06,lerp(2/3,5/6,q/8)));Ln(vt,MAGD,2,{overlay:true,a:aa,heads:true});}
+const la=seg(T,14,14.6)*(1-seg(T,15.3,15.5));
+dim([-PI,-1.2,1],[PI,-1.2,1],'2πr',[0,-1.48,1],la);
+dim([PI+0.25,-1,1],[PI+0.25,1,1],'2r',[PI+0.58,0,1],la);
+}else{
+const K=24,w=0.5/K,NS=36,nrm=Math.hypot(1,TAU);
+const defs=[[1,1,1.15,1.15,1],[1,2,-1.15,1.15,0],[0,1,1.15,-1.15,3],[0,2,-1.15,-1.15,2]];
+const oa=seg(T,15.6,16.1)*(1-seg(T,17.3,17.9));
+for(const [top,kind,gx,gy,ord] of defs){const cu=E(T,17.5+ord*2.2,20.5+ord*2.2);
+const sgY=top?1:-1,sgN=kind===2?1:-1;
+const offx=sgN*0.2*sp*(-1/nrm),offy=sgN*0.2*sp*(sgY*TAU/nrm)+sgY*0.28*sp;
+const dir=((kind===1)===(top===1))?1:-1;
+for(let k=0;k<K;k++){
+const uc=(k+0.5)/K,yc=sgY*uc;let x0,x1,rho;
+if(kind===1){x0=-PI+TAU*uc;x1=PI;rho=1-uc;}else{x0=-PI;x1=-PI+TAU*uc;rho=uc;}
+const Lh=x1-x0,xm=(x0+x1)/2;
+const ax=lerp(xm+offx,gx,cu),ay=lerp(yc+offy,gy-dir*rho,cu);
+const band=Math.floor((yc+1)*6);const col=band%2?SKY:BLUE;
+const A=[],B=[];
+for(let q=0;q<=NS;q++){const sg=-Lh/2+Lh*q/NS;let qx,qy,nx,ny;
+if(cu<1e-4){qx=sg;qy=0;nx=0;ny=dir;}else{const R=Lh/(TAU*cu),a=sg/R;qx=R*Math.sin(a);qy=dir*R*(1-Math.cos(a));nx=-Math.sin(a);ny=dir*Math.cos(a);}
+A.push([ax+qx+w*nx,ay+qy+w*ny,1]);B.push([ax+qx-w*nx,ay+qy-w*ny,1]);}
+P(A.concat(B.reverse()),col,1,{flat:true});}
+if(oa>0){let tri;if(kind===1)tri=[[-PI,0],[PI,0],[PI,1]];else tri=[[-PI,0],[-PI,1],[PI,1]];
+const pts=tri.map(q=>[q[0]+offx,sgY*q[1]+offy,1.001]);pts.push(pts[0]);Ln(pts,INK,1.5,{overlay:true,a:oa});
+if(top&&kind===2){Lab([offx,1+offy+0.28,1],'2πr',{a:oa});Lab([-PI+offx-0.28,0.5+offy,1],'r',{a:oa});}}
+}
+const fa=seg(T,27.1,27.8);
+if(fa>0)for(const [,,gx,gy] of defs){Ln([[gx,gy,1],[gx+1,gy,1]],INK,1.6,{overlay:true,a:fa});Lab([gx,gy,1],'',{dot:3.5,a:fa});Lab([gx+0.5,gy,1],'r',{a:fa,dy:-12});Lab([gx,gy-0.45,1],'πr²',{a:fa,size:19});}
+}
+}
+
+function sD(T){
+const NL=6,NM=12;
+const ex=E(T,2,4.5)*(1-E(T,8.5,10.5)),sx=E(T,5,6.5)*(1-E(T,8.5,9.8));
+const k=E(T,4.5,6)*(1-E(T,9.5,11));
+cam={yaw:lerp(-0.4+0.3*Math.sin(T*0.5),-0.15,k),pitch:lerp(0.35,0.1,k),fit:3.7+1.6*ex+1.4*sx,cx:0,cy:1.05*sx,cz:0};
+const sp=(t,f)=>[Math.sin(t)*Math.sin(f),Math.cos(t),Math.sin(t)*Math.cos(f)];
+let spc=null;
+for(let i=0;i<NL;i++)for(let j=0;j<NM;j++){
+const t0=PI*i/NL,t1=PI*(i+1)/NL,f0=TAU*j/NM,f1=TAU*(j+1)/NM;
+const cdir=sp((t0+t1)/2,(f0+f1)/2);const special=i===0&&j===0;
+const e=0.45*ex*(special?1:1-0.4*sx);const sc=special?1+0.9*sx:1;
+const off=special?[cdir[0]*e*(1-sx),cdir[1]*e*(1-sx)+1.5*sx,cdir[2]*e*(1-sx)]:[cdir[0]*e,cdir[1]*e,cdir[2]*e];
+const q=[sp(t0,f0),sp(t0,f1),sp(t1,f1),sp(t1,f0)].map(v=>[off[0]+sc*v[0],off[1]+sc*v[1],off[2]+sc*v[2]]);
+const bcol=special?mix((i+j)%2?SKY:BLUE,MAG,seg(T,4.6,5.2)*(1-seg(T,10,11))):((i+j)%2?SKY:BLUE);
+P(q,bcol,1);
+if(e>0.004){const scol=special?mix(GREY,MAG2,seg(T,4.6,5.2)):GREY;for(let a=0;a<4;a++)P([off,q[a],q[(a+1)%4]],scol,1);}
+if(special)spc={off,bc:[off[0]+sc*cdir[0]*0.98,off[1]+sc*cdir[1]*0.98,off[2]+sc*cdir[2]*0.98]};
+}
+const la=seg(T,6,6.6)*(1-seg(T,8.4,8.8));
+if(la>0&&spc){Ln([spc.off,spc.bc],INK,1.6,{overlay:true,a:la,dash:[5,5]});Lab(spc.off,'',{dot:3.5,a:la});Lab(mid(spc.off,spc.bc),'r',{a:la,dx:-14});Lab(spc.bc,'base',{a:la,dy:-26,size:16});}
+}
+
+function sE(T){
+const XL=-1.3,XR=1.3,Y0=-0.5,NC=28;
+cam={yaw:-0.22+0.1*Math.sin(T*0.4),pitch:0.5,fit:5.15,cx:0,cy:0.05,cz:0};
+const sl=T>=9,fade=sl?lerp(1,0.4,seg(T,9,10)):1;
+const z=T<2?0.5:T<9?0.5-0.42*Math.sin(TAU*(T-2)/7):0.5;
+const hp=(t,f)=>[XL+Math.sin(t)*Math.sin(f),Y0+Math.cos(t),Math.sin(t)*Math.cos(f)];
+for(let i=0;i<6;i++){const t0=PI/2-i*PI/12,t1=t0-PI/12;for(let j=0;j<NC;j++){const f0=TAU*j/NC,f1=TAU*(j+1)/NC;P([hp(t0,f0),hp(t0,f1),hp(t1,f1),hp(t1,f0)],TEAL,0.24*fade);}}
+const circ=(cx,y,rr,n)=>{const a=[];for(let j=0;j<n;j++){const f=TAU*j/n;a.push([cx+rr*Math.sin(f),y,rr*Math.cos(f)]);}return a;};
+P(circ(XL,Y0,1,NC),TEAL,0.24*fade);
+for(let j=0;j<NC;j++){const f0=TAU*j/NC,f1=TAU*(j+1)/NC;const s0=Math.sin(f0),c0=Math.cos(f0),s1=Math.sin(f1),c1=Math.cos(f1);
+P([[XR+s0,Y0,c0],[XR+s1,Y0,c1],[XR+s1,Y0+1,c1],[XR+s0,Y0+1,c0]],BLUE,0.22*fade);
+P([[XR,Y0,0],[XR+s0,Y0+1,c0],[XR+s1,Y0+1,c1]],SKY,0.34*fade);}
+P(circ(XR,Y0,1,NC),BLUE,0.22*fade);
+if(!sl||T<9.6){const sa=sl?1-seg(T,9,9.6):1,y=Y0+z,rho=Math.sqrt(1-z*z);
+P(circ(XL,y,rho,NC),SAFF,0.95*sa,{edge:SAFFD,ew:1.2});
+for(let j=0;j<NC;j++){const f0=TAU*j/NC,f1=TAU*(j+1)/NC;const s0=Math.sin(f0),c0=Math.cos(f0),s1=Math.sin(f1),c1=Math.cos(f1);
+P([[XR+z*s0,y,z*c0],[XR+s0,y,c0],[XR+s1,y,c1],[XR+z*s1,y,z*c1]],SAFF,0.95*sa,{bias:0.01});}
+const a1=seg(T,2,2.6)*sa,a2=seg(T,5.5,6.1)*sa;
+const O=[XL,Y0,0],Pp=[XL,y,0],Q=[XL+rho,y,0];
+if(a1>0){Ln([O,Pp],INK,1.6,{overlay:true,a:a1});Ln([Pp,Q],INK,1.6,{overlay:true,a:a1});Ln([O,Q],MAGD,2,{overlay:true,a:a1});
+Lab(mid(O,Pp),'z',{a:a1,dx:-11});Lab(mid(O,Q),'r',{a:a1,dx:9,dy:9,color:MAGD});Lab(mid(Pp,Q),'√(r² − z²)',{a:a1,dy:-14,size:15});}
+if(a2>0){const Pr=[XR,y,0],Qr=[XR+z,y,0];Ln([[XR,Y0,0],[XR+1,Y0+1,0]],INK,1.2,{overlay:true,a:a2*0.7,dash:[4,4]});Ln([Pr,Qr],INK,1.6,{overlay:true,a:a2});Lab(mid(Pr,Qr),'z',{a:a2,dy:-12});
+Lab([XR+1,y,0],'',{dot:3,a:a2});}
+const a3=seg(T,2.4,3)*sa;
+if(a3>0){Lab([XL,Y0-0.32,1],fmt(1-z*z)+' πr²',{a:a3,size:16,plain:true});Lab([XR,Y0-0.32,1],fmt(1-z*z)+' πr²',{a:a3,size:16,plain:true});}
+}
+if(sl){const NS=8;for(let k=0;k<NS;k++){const on=seg(T,9.4+k*0.4,9.8+k*0.4);if(on<=0)continue;
+const z0=k/NS,z1=(k+1)/NS,zm=(k+0.5)/NS,rm=Math.sqrt(1-zm*zm),col=k%2?SAFF2:SAFF,ya=Y0+z0,yb=Y0+z1;
+P(circ(XL,yb,rm,NC),col,on,{bias:0.02});
+for(let j=0;j<NC;j++){const f0=TAU*j/NC,f1=TAU*(j+1)/NC;const s0=Math.sin(f0),c0=Math.cos(f0),s1=Math.sin(f1),c1=Math.cos(f1);
+P([[XL+rm*s0,ya,rm*c0],[XL+rm*s1,ya,rm*c1],[XL+rm*s1,yb,rm*c1],[XL+rm*s0,yb,rm*c0]],col,on);
+P([[XR+zm*s0,yb,zm*c0],[XR+s0,yb,c0],[XR+s1,yb,c1],[XR+zm*s1,yb,zm*c1]],col,on,{bias:0.02});
+P([[XR+s0,ya,c0],[XR+s1,ya,c1],[XR+s1,yb,c1],[XR+s0,yb,c0]],col,on);
+P([[XR+zm*s0,ya,zm*c0],[XR+zm*s1,ya,zm*c1],[XR+zm*s1,yb,zm*c1],[XR+zm*s0,yb,zm*c0]],col,on);}}}
+const fa=seg(T,0.3,0.9);
+Lab([XL,Y0-0.62,1],'media esfera',{a:fa,size:13,plain:true,color:MUTED});Lab([XR,Y0-0.62,1],'cilindro − cono',{a:fa,size:13,plain:true,color:MUTED});
+}
+
+const FR='<sup>4</sup>⁄<sub>3</sub>';
+const SCENES=[
+{id:'cilindro-area',name:'Área del cilindro',dur:18.5,draw:sA,steps:[
+[0,'Un cilindro de radio r y altura h: una tapa, una base y la superficie curva que las une, el manto.',''],
+[1.5,'Abrimos la tapa y la base como una caja. Cada una es un círculo de radio r.','A = πr² + πr² + manto'],
+[4.5,'Cortamos el manto por una línea vertical y lo desenrollamos. No se estira: solo se aplana.','A = 2πr² + manto'],
+[9.5,'El manto es un rectángulo de alto h. Su borde naranjo es el mismo borde de la tapa. ¿Cuánto mide de largo?','A = 2πr² + (largo) · h'],
+[10.5,'Hacemos rodar la tapa sobre ese borde: una vuelta completa recorre exactamente el largo del rectángulo. Ese largo es el perímetro, 2πr.','largo = 2πr'],
+[16,'Tapa, base y manto: dos círculos y un rectángulo de 2πr por h.','A = 2πr² + 2πr · h']]},
+{id:'cilindro-volumen',name:'Volumen del cilindro',dur:11.5,draw:sB,steps:[
+[0,'En un prisma, volumen = área de la base × altura. El cilindro no tiene esquinas: ¿cómo lo convertimos en una caja?',''],
+[2,'Lo cortamos en cuñas, como una torta.',''],
+[3.5,'Reordenamos las cuñas alternando la punta: una hacia atrás, la siguiente hacia adelante.',''],
+[8.3,'Queda casi una caja. Largo: la mitad del contorno de la base, πr. Ancho: el radio r. Alto: h. Con cuñas más delgadas, la caja es perfecta.','V = πr · r · h = πr² · h']]},
+{id:'esfera-area',name:'Área de la esfera',dur:29.5,draw:sC,steps:[
+[0,'Una esfera de radio r dentro del cilindro que la envuelve justo: radio r y altura 2r.',''],
+[2.5,'Fíjate en un trocito de la superficie, cerca del polo.',''],
+[3.5,'Empujamos cada punto horizontalmente, alejándolo del eje, hasta tocar el cilindro.',''],
+[8,'El trocito quedó 1,51 veces más ancho, pero 0,66 veces más bajo: su área no cambió. Esto pasa con cada trocito (Arquímedes).','1,51 × 0,66 = 1'],
+[10,'Desenrollamos el manto del cilindro.','área de la esfera = área del manto'],
+[14,'Un rectángulo de 2πr por 2r.','A = 2πr · 2r = 4πr²'],
+[15.5,'Lo cortamos en 4 triángulos de base 2πr y altura r.','cada triángulo: ½ · 2πr · r = πr²'],
+[17.5,'Cada triángulo está hecho de tiras. Una tira de largo 2πρ se enrolla en un anillo de radio ρ: el triángulo se vuelve un círculo de radio r.',''],
+[27.1,'Cuatro círculos de radio r: la misma superficie que la esfera.','A = 4 · πr² = 4πr²']]},
+{id:'esfera-volumen-kepler',name:'Volumen de la esfera (Kepler)',dur:13.5,draw:sD,steps:[
+[0,'Pensemos la esfera como un erizo: muchas pirámides delgadas con la punta en el centro.',''],
+[2,'Dividimos la superficie en trocitos y unimos cada uno con el centro. Las separamos un poco para verlas.',''],
+[5,'Cada pirámide tiene altura r (del centro a la superficie) y su base es un trocito de la superficie.','V<sub>pirámide</sub> = ⅓ · base · r'],
+[8.5,'Al juntarlas, las bases cubren toda la superficie de la esfera: 4πr².','V = ⅓ · r · 4πr²'],
+[11,'El volumen sale directamente del área: V = ⅓ · r · A.','V = '+FR+' πr³']]},
+{id:'esfera-volumen-cavalieri',name:'Volumen de la esfera (Cavalieri)',dur:15,draw:sE,steps:[
+[0,'Izquierda: media esfera de radio r. Derecha: un cilindro de radio r y altura r, al que le quitamos un cono.',''],
+[2,'Cortamos ambos a la misma altura z. A la izquierda queda un disco; por Pitágoras, su radio² es r² − z².','disco: π(r² − z²)'],
+[5.5,'A la derecha queda un anillo: el cono mide z de radio a esa altura (sus lados van a 45°) y el cilindro mide r.','anillo: πr² − πz²'],
+[9,'A toda altura las rebanadas tienen la misma área. Apilando rebanadas iguales, los volúmenes son iguales (Cavalieri).','V<sub>½</sub> = πr² · r − ⅓πr² · r = ⅔πr³'],
+[13,'La esfera completa son dos mitades.','V = 2 · ⅔πr³ = '+FR+' πr³']]}];
+
+const scenesEl=document.getElementById('scenes'),stepsEl=document.getElementById('steps'),capEl=document.getElementById('cap'),fxEl=document.getElementById('fx'),scrub=document.getElementById('scrub'),pico=document.getElementById('pico');
+let si=0,T=0,playing=true,last=performance.now(),lastCap=null,lastFx=null,dragging=false;
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+SCENES.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.name;b.addEventListener('click',()=>{if(location.hash!=='#'+s.id)location.hash=s.id;else setScene(i);});scenesEl.appendChild(b);});
+function setScene(i){si=i;T=0;playing=!reduce;user.yaw=0;user.pitch=0;lastCap=lastFx=null;
+[...scenesEl.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i?'true':'false'));
+stepsEl.innerHTML='';const s=SCENES[i];s.steps.forEach((st,k)=>{const end=k+1<s.steps.length?s.steps[k+1][0]:s.dur;const b=document.createElement('button');b.style.flexGrow=Math.max(0.5,end-st[0]);b.setAttribute('aria-label','Paso '+(k+1));b.appendChild(document.createElement('i'));b.addEventListener('click',()=>{T=st[0]+0.01;});stepsEl.appendChild(b);});}
+function fromHash(){const h=location.hash.slice(1);const i=SCENES.findIndex(s=>s.id===h);setScene(i<0?0:i);}
+window.addEventListener('hashchange',fromHash);
+function stepIndex(){const st=SCENES[si].steps;let k=0;for(let i=0;i<st.length;i++)if(T>=st[i][0])k=i;return k;}
+document.getElementById('play').addEventListener('click',()=>{if(T>=SCENES[si].dur-0.01)T=0;playing=!playing;});
+document.getElementById('prev').addEventListener('click',()=>{const st=SCENES[si].steps,k=stepIndex();T=(T-st[k][0]>0.8||k===0)?st[k][0]:st[k-1][0];});
+document.getElementById('next').addEventListener('click',()=>{const st=SCENES[si].steps,k=stepIndex();T=k+1<st.length?st[k+1][0]+0.01:SCENES[si].dur;});
+scrub.addEventListener('input',()=>{T=scrub.value/1000*SCENES[si].dur;playing=false;});
+let px=0,py=0;
+cv.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!dragging)return;user.yaw+=(e.clientX-px)*0.008;user.pitch=Math.max(-1.3,Math.min(1.3,user.pitch+(e.clientY-py)*0.008));px=e.clientX;py=e.clientY;});
+const up=()=>{dragging=false;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;const s=SCENES[si];
+if(playing){T+=dt;if(T>=s.dur){T=s.dur;playing=false;}if(!dragging){user.yaw*=0.965;user.pitch*=0.965;}}
+pico.innerHTML=playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 5v14l12-7z"/>';
+if(document.activeElement!==scrub)scrub.value=Math.round(T/s.dur*1000);
+const cs=getComputedStyle(document.documentElement);INK=cs.getPropertyValue('--ink').trim()||INK;PAPER=cs.getPropertyValue('--paper').trim()||PAPER;MUTED=cs.getPropertyValue('--muted').trim()||MUTED;
+if(cv.clientWidth!==Math.round(W)||cv.clientHeight!==Math.round(H))resize();
+IT=[];LB=[];s.draw(T);render();
+const k=stepIndex(),st=s.steps[k];if(st[1]!==lastCap){capEl.textContent=st[1];lastCap=st[1];}if(st[2]!==lastFx){fxEl.innerHTML=st[2];lastFx=st[2];}
+[...stepsEl.children].forEach((b,i)=>{const a=s.steps[i][0],e=i+1<s.steps.length?s.steps[i+1][0]:s.dur;b.firstChild.style.width=(clamp((T-a)/(e-a))*100)+'%';});
+requestAnimationFrame(frame);}
+resize();fromHash();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

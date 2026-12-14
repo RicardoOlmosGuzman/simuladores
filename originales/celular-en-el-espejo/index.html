@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>El celular en el espejo: simulador de homotecia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,800&family=Permanent+Marker&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>
+if (window.tailwind) tailwind.config = { theme: { extend: { fontFamily: {
+  sans: ['"Bricolage Grotesque"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+  marker: ['"Permanent Marker"', '"Comic Sans MS"', 'cursive']
+} } } };
+</script>
+<style>
+  :root{
+    --paper:#EAF0F2; --surface:#FFFFFF; --ink:#1B2835; --muted:#566775; --line:#CFD9DF;
+    --marker:#FF3D8B; --ray:#F5C518; --img:#2F8FC4; --board:#132536; --chalk:#E8F1F5;
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#0E161E; --surface:#16212B; --ink:#E4ECF1; --muted:#93A4B2; --line:#2A3A47;
+      --img:#5BB8E8; --board:#0F1F2E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#0E161E; --surface:#16212B; --ink:#E4ECF1; --muted:#93A4B2; --line:#2A3A47;
+    --img:#5BB8E8; --board:#0F1F2E;
+  }
+  html{ scroll-padding-top:env(safe-area-inset-top,0px); }
+  *,*::before,*::after{ box-sizing:inherit; }
+  body{ background:var(--paper); color:var(--ink); margin:0; overflow-x:clip; font-feature-settings:"ss01"; }
+  .muted{ color:var(--muted); }
+  .tnum{ font-variant-numeric:tabular-nums; }
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:18px; }
+  .stage{ position:relative; border-radius:14px; overflow:hidden; background:#DDE6E3; touch-action:pan-y; }
+  .stage canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #side-stage{ background:var(--board); cursor:ew-resize; }
+
+  /* Pizarra */
+  .board{ background:var(--board); color:var(--chalk); border-radius:18px; }
+  .board .lbl{ color:#9FB6C4; }
+  .v{ font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif; font-style:italic; font-size:1.08em; }
+  .frac{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; font-size:.92em; margin:0 .15em; }
+  .frac>span:first-child{ border-bottom:1.5px solid currentColor; padding:0 .3em .05em; }
+  .frac>span:last-child{ padding-top:.08em; }
+  .sw-dot{ width:10px; height:10px; border-radius:3px; display:inline-block; flex:none; }
+  .bar{ height:8px; border-radius:99px; transition:none; }
+
+  /* Deslizador */
+  input.dist{ -webkit-appearance:none; appearance:none; width:100%; height:30px; background:transparent; --p:10%; cursor:pointer; }
+  input.dist:focus{ outline:none; }
+  input.dist::-webkit-slider-runnable-track{ height:8px; border-radius:99px; background:linear-gradient(90deg,var(--ink) var(--p),var(--line) var(--p)); }
+  input.dist::-webkit-slider-thumb{ -webkit-appearance:none; width:26px; height:26px; margin-top:-9px; border-radius:50%; background:var(--surface); border:3px solid var(--ink); box-shadow:0 2px 6px rgba(0,0,0,.2); }
+  input.dist::-moz-range-track{ height:8px; border-radius:99px; background:var(--line); }
+  input.dist::-moz-range-progress{ height:8px; border-radius:99px; background:var(--ink); }
+  input.dist::-moz-range-thumb{ width:22px; height:22px; border-radius:50%; background:var(--surface); border:3px solid var(--ink); }
+  input.dist:focus-visible::-webkit-slider-thumb{ outline:3px solid var(--marker); outline-offset:2px; }
+  input.dist:focus-visible::-moz-range-thumb{ outline:3px solid var(--marker); outline-offset:2px; }
+
+  /* Botones */
+  .btn{ border-radius:12px; padding:.72rem .9rem; font-weight:600; line-height:1.15; transition:transform .08s, background-color .15s, color .15s; }
+  .btn:active{ transform:translateY(1px); }
+  .btn:focus-visible, .sw input:focus-visible, .quiz button:focus-visible, .tip:focus-visible{ outline:3px solid var(--marker); outline-offset:2px; }
+  .btn-mark{ background:var(--marker); color:#fff; box-shadow:0 0 0 0 rgba(255,61,139,.0); }
+  .btn-mark.erase{ background:transparent; color:var(--marker); box-shadow:inset 0 0 0 2px var(--marker); }
+  .btn-mark[disabled]{ opacity:.7; cursor:progress; }
+  .btn-ghost{ background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--line); }
+  .btn-ghost[aria-pressed="true"]{ background:var(--ink); color:var(--paper); box-shadow:none; }
+
+  /* Interruptores (checkbox) */
+  .sw{ display:flex; align-items:center; gap:.7rem; cursor:pointer; user-select:none; }
+  .sw input{ -webkit-appearance:none; appearance:none; width:40px; height:24px; border-radius:99px; background:var(--line); position:relative; flex:none; cursor:pointer; transition:background-color .15s; }
+  .sw input::before{ content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .15s; }
+  .sw input:checked{ background:var(--on,var(--ink)); }
+  .sw input:checked::before{ transform:translateX(16px); }
+
+  /* Tooltips */
+  .tip{ position:relative; display:inline-grid; place-items:center; width:19px; height:19px; border-radius:50%; font-size:11px; font-weight:700; border:1.5px solid var(--line); color:var(--muted); cursor:help; vertical-align:middle; flex:none; }
+  .tip::after{ content:attr(data-tip); position:absolute; bottom:calc(100% + 9px); left:50%; transform:translateX(-50%); width:max-content; max-width:min(270px,70vw); background:var(--ink); color:var(--paper); font-size:12.5px; font-weight:500; line-height:1.45; padding:8px 11px; border-radius:9px; opacity:0; pointer-events:none; transition:opacity .15s; z-index:30; text-align:left; white-space:normal; }
+  .tip.r::after{ left:auto; right:-8px; transform:none; }
+  .tip.l::after{ left:-8px; transform:none; }
+  .tip::after{ display:none; }
+  .tip:hover::after,.tip:focus::after{ display:block; opacity:1; }
+  .board .tip{ border-color:#35506A; color:#9FB6C4; }
+
+  /* Guía */
+  #steps li{ display:flex; gap:.6rem; align-items:flex-start; padding:.28rem 0; color:var(--muted); }
+  #steps li .n{ width:22px; height:22px; border-radius:50%; border:1.5px solid var(--line); display:grid; place-items:center; font-size:12px; font-weight:700; flex:none; }
+  #steps li.done{ color:var(--ink); }
+  #steps li.done .n{ background:var(--ink); border-color:var(--ink); color:var(--paper); }
+  #steps li.now{ color:var(--ink); font-weight:600; }
+  #steps li.now .n{ border-color:var(--marker); color:var(--marker); }
+  .msg{ border-left:3px solid var(--marker); padding:.15rem 0 .15rem .8rem; }
+  .quiz button{ border-radius:10px; padding:.5rem .7rem; font-weight:600; box-shadow:inset 0 0 0 1.5px var(--line); text-align:left; }
+  .quiz button.ok{ background:#1F9D6A; color:#fff; box-shadow:none; }
+  .quiz button.no{ box-shadow:inset 0 0 0 1.5px #C9504C; color:#C9504C; }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body class="font-sans antialiased">
+<div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-5 sm:py-7">
+
+  <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-5">
+    <div>
+      <h1 class="text-[1.9rem] sm:text-[2.4rem] leading-[1.05] font-extrabold tracking-[-0.02em]">El celular en el espejo</h1>
+      <p class="muted mt-2 max-w-[64ch] text-[1.02rem] leading-relaxed">Dibuja sobre el vidrio el contorno del reflejo de tu celular y luego retrocede. El reflejo sigue calzando con el dibujo. ¿Magia? No: imágenes virtuales y homotecia.</p>
+    </div>
+    <p class="text-sm muted">Física y matemática para 1° Medio</p>
+  </header>
+
+  <main class="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_370px] items-start">
+    <!-- Columna izquierda: vistas -->
+    <div class="contents lg:flex lg:flex-col lg:gap-5 min-w-0">
+      <section class="card p-3 sm:p-4 order-1">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 pb-3">
+          <h2 class="font-semibold text-lg whitespace-nowrap">Lo que ves</h2>
+          <span class="muted text-sm">Vista 1, en primera persona</span>
+          <span class="tip l" tabindex="0" data-tip="Tus ojos son la cámara. El trazo rosado está pintado sobre el vidrio, a distancia d. El celular reflejado está más lejos: a 2d, detrás del espejo. La lupa amplía la zona del trazo.">?</span>
+        </div>
+        <div class="stage aspect-[16/10]" id="fp-stage">
+          <canvas id="fp" role="img" aria-label="Vista en primera persona de un baño con un espejo; en el espejo se ve el reflejo de la persona sosteniendo su celular y, pintado sobre el vidrio, el contorno del celular."></canvas>
+        </div>
+      </section>
+
+      <section class="card p-3 sm:p-4 order-3">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 pb-3">
+          <h2 class="font-semibold text-lg whitespace-nowrap">Lo que pasa</h2>
+          <span class="muted text-sm">Vista 2, de lado</span>
+          <span class="tip l" tabindex="0" data-tip="Vista lateral del sistema. La escala vertical está exagerada para que se vean los tamaños; las razones entre longitudes no cambian. Puedes arrastrar sobre el dibujo para mover el espejo.">?</span>
+          <span class="muted text-sm ml-auto">Arrastra para mover el espejo</span>
+        </div>
+        <div class="stage aspect-[5/4] sm:aspect-[2/1]" id="side-stage">
+          <canvas id="side" role="img" aria-label="Diagrama lateral: el ojo O, el celular real, el espejo a distancia d y la imagen virtual a distancia 2d, con rayos de luz y triángulos de homotecia."></canvas>
+        </div>
+        <div class="flex flex-wrap gap-x-5 gap-y-2 px-1 pt-3 text-sm muted">
+          <span class="flex items-center gap-2"><span class="sw-dot" style="background:#F5C518"></span>Rayos de luz</span>
+          <span class="flex items-center gap-2"><span class="sw-dot" style="background:#5BB8E8"></span>Imagen virtual (h)</span>
+          <span class="flex items-center gap-2"><span class="sw-dot" style="background:#FF3D8B"></span>Trazo en el espejo (y)</span>
+          <span class="flex items-center gap-2"><span class="sw-dot" style="background:#E6ECF0;border:1px solid var(--line)"></span>Celular real</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Columna derecha: controles, pizarra, guía -->
+    <aside class="contents lg:flex lg:flex-col lg:gap-5 min-w-0 lg:sticky lg:top-4">
+      <section class="card p-5 order-2">
+        <div class="flex items-baseline justify-between gap-3">
+          <label for="dist" class="font-semibold flex items-center gap-2">Distancia al espejo
+            <span class="tip l" tabindex="0" data-tip="La distancia d entre tu ojo y el espejo. Muévela para acercarte o alejarte.">?</span>
+          </label>
+          <output id="d-out" for="dist" class="text-[1.7rem] font-extrabold tnum leading-none">0,70 m</output>
+        </div>
+        <input id="dist" class="dist mt-3" type="range" min="0.6" max="3" step="0.01" value="0.7" aria-describedby="d-out">
+        <div class="flex justify-between text-xs muted"><span>Casi pegado</span><span>Lejos</span></div>
+
+        <div class="grid grid-cols-2 gap-2 mt-4">
+          <button id="btn-mark" class="btn btn-mark" type="button">Marcar contorno</button>
+          <button id="btn-walk" class="btn btn-ghost" type="button" aria-pressed="false">Retroceder solo</button>
+        </div>
+
+        <div class="mt-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <label class="sw" style="--on:#E0A800"><input type="checkbox" id="c-rays" checked><span>Mostrar rayos de luz</span></label>
+            <span class="tip r" tabindex="0" data-tip="La luz sale del celular, rebota en el espejo y llega a tu ojo. Tu cerebro prolonga esos rayos en línea recta y ubica la imagen detrás del vidrio.">?</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label class="sw" style="--on:var(--img)"><input type="checkbox" id="c-homo"><span>Mostrar homotecia</span></label>
+            <span class="tip r" tabindex="0" data-tip="Dos triángulos con el mismo vértice O (tu ojo): el pequeño llega al trazo y el grande a la imagen. El pequeño es una copia a escala k = ½ del grande.">?</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label class="sw" style="--on:var(--ink)"><input type="checkbox" id="c-lupa" checked><span>Lupa sobre el trazo</span></label>
+            <span class="tip r" tabindex="0" data-tip="Amplía la zona del espejo donde está el trazo, útil cuando estás lejos.">?</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="board p-5 order-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold text-lg">Pizarra matemática</h2>
+          <span class="tip r" tabindex="0" data-tip="Los valores se actualizan en tiempo real mientras mueves el deslizador.">?</span>
+        </div>
+
+        <dl class="mt-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-[0.95rem] tnum">
+          <dt class="lbl flex items-center gap-2"><span class="sw-dot" style="background:transparent"></span>Ojo a espejo, <span class="v">d</span></dt><dd id="r-d" class="text-right font-semibold">0,70 m</dd>
+          <dt class="lbl flex items-center gap-2"><span class="sw-dot" style="background:transparent"></span>Ojo a imagen virtual, <span class="v">2d</span></dt><dd id="r-2d" class="text-right font-semibold">1,40 m</dd>
+          <dt class="lbl flex items-center gap-2"><span class="sw-dot" style="background:#E6ECF0"></span>Celular real, <span class="v">h</span></dt><dd class="text-right font-semibold">15,0 cm</dd>
+          <dt class="lbl flex items-center gap-2"><span class="sw-dot" style="background:#5BB8E8"></span>Imagen virtual</dt><dd id="r-img" class="text-right font-semibold">15,0 cm</dd>
+          <dt class="lbl flex items-center gap-2"><span class="sw-dot" style="background:#FF3D8B"></span>Trazo en el espejo, <span class="v">y</span></dt><dd id="r-y" class="text-right font-semibold" style="color:#FF7DB0">7,5 cm</dd>
+        </dl>
+
+        <div class="mt-4 pt-4 border-t border-[#2A4258] space-y-2.5 text-[1.02rem]">
+          <p class="flex flex-wrap items-center gap-x-1">
+            <span class="v">k</span> =
+            <span class="frac"><span class="v">d</span><span><span class="v">2d</span></span></span> =
+            <span class="frac tnum"><span id="f-d">0,70</span><span id="f-2d">1,40</span></span> =
+            <strong id="f-k" class="font-marker text-[1.25rem] ml-1" style="color:#FF7DB0">0,5</strong>
+            <span class="tip r ml-1" tabindex="0" data-tip="Factor de homotecia: cuánto se achica una figura al acercarla al centro O. Como la d aparece arriba y abajo, se cancela: k vale ½ siempre.">?</span>
+          </p>
+          <p class="flex flex-wrap items-center gap-x-1 tnum">
+            <span class="v">y</span> = <span class="v">k</span> · <span class="v">h</span> = 0,5 · 15 cm = <strong class="font-marker text-[1.2rem] ml-1" style="color:#FF7DB0">7,5 cm</strong>
+          </p>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-[#2A4258]">
+          <p class="flex items-center gap-2 text-sm lbl">Tamaño aparente (ángulo en tu vista)
+            <span class="tip r" tabindex="0" data-tip="Si el trazo y el reflejo ocupan el mismo ángulo en tu campo visual, se ven del mismo tamaño y calzan. Al alejarte ambos se achican, pero siempre igual.">?</span>
+          </p>
+          <div class="mt-2 grid grid-cols-[92px_1fr_52px] items-center gap-2 text-sm tnum">
+            <span class="lbl">Reflejo</span><div class="bg-[#22384C] rounded-full"><div id="bar-img" class="bar" style="background:#5BB8E8;width:100%"></div></div><span id="a-img" class="text-right">0,0°</span>
+            <span class="lbl">Trazo</span><div class="bg-[#22384C] rounded-full"><div id="bar-tr" class="bar" style="background:#FF3D8B;width:100%"></div></div><span id="a-tr" class="text-right">0,0°</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card p-5 order-5">
+        <h2 class="font-semibold text-lg">Guía de exploración</h2>
+        <ol id="steps" class="mt-2 text-[0.95rem]">
+          <li data-s="1"><span class="n">1</span><span>Marca el contorno estando cerca del espejo</span></li>
+          <li data-s="2"><span class="n">2</span><span>Aléjate al menos 80 cm más</span></li>
+          <li data-s="3"><span class="n">3</span><span>Activa «Mostrar homotecia»</span></li>
+          <li data-s="4"><span class="n">4</span><span>Responde la pregunta</span></li>
+        </ol>
+        <p id="guide-msg" class="msg mt-3 text-[0.97rem] leading-relaxed" aria-live="polite"></p>
+
+        <div class="quiz mt-4">
+          <p class="font-semibold">¿Cuánto mide el dibujo comparado con el celular real?</p>
+          <div class="grid gap-2 mt-2">
+            <button type="button" data-a="igual">Lo mismo que el celular</button>
+            <button type="button" data-a="mitad">La mitad del celular</button>
+            <button type="button" data-a="depende">Depende de la distancia</button>
+          </div>
+          <p id="quiz-fb" class="mt-2 text-[0.93rem] leading-relaxed muted" aria-live="polite"></p>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="mt-6 max-w-[80ch] text-sm muted leading-relaxed">
+    <strong class="font-semibold" style="color:var(--ink)">Supuesto del modelo.</strong> El celular se sostiene junto a la cara, a la misma distancia del espejo que el ojo (como en el video viral). Si lo sostienes con el brazo estirado, el factor ya no es exactamente ½ y el calce se pierde un poco al retroceder: buena pregunta para discutir en clase.
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SANS = '"Bricolage Grotesque", system-ui, sans-serif';
+  const MARK = '"Permanent Marker", "Comic Sans MS", cursive';
+
+  // ---------- Modelo físico (metros) ----------
+  const EYE = 1.6;                       // altura del ojo
+  const RW = 2.6, RH = 2.5, RD = 4.3;    // ancho, alto y profundidad del baño
+  const ZN = 0.1;                        // plano cercano de la cámara
+  const G = { x0:-0.36, x1:0.36, y0:1.0, y1:2.0 }, FR = 0.04; // vidrio y marco
+  const PH = { cx:0.17, cy:1.45, w:0.075, h:0.15, r:0.011 };   // celular (junto a la cara)
+  const DMIN = 0.6, DMAX = 3.0;
+  const K = 0.5;                         // k = d / 2d
+  const H_CM = PH.h * 100;               // 15 cm
+  const COL = { marker:'#FF3D8B', ray:'#F5C518', img:'#5BB8E8' };
+
+  const st = {
+    d:0.7, target:0.7, rays:true, homo:false, lupa:true,
+    trace:false, prog:0, alpha:0, mode:'idle', markedAt:null, auto:0,
+    done:{1:false,2:false,3:false,4:false}, answer:null
+  };
+
+  // ---------- Contorno del celular y trazo (homotecia desde el ojo) ----------
+  function rrPts(cx, cy, w, h, r){
+    const x0=cx-w/2, x1=cx+w/2, y0=cy-h/2, y1=cy+h/2, P=[];
+    const arc=(ax,ay,a0,a1)=>{ for(let i=0;i<=10;i++){ const a=a0+(a1-a0)*i/10; P.push([ax+r*Math.cos(a), ay+r*Math.sin(a)]); } };
+    arc(x0+r, y1-r, Math.PI, Math.PI/2);
+    arc(x1-r, y1-r, Math.PI/2, 0);
+    arc(x1-r, y0+r, 0, -Math.PI/2);
+    arc(x0+r, y0+r, -Math.PI/2, -Math.PI);
+    P.push(P[0].slice());
+    return P;
+  }
+  // Punto del trazo = O + k·(punto de la imagen − O). El ojo está en (0, EYE) y la imagen conserva x, y.
+  const TRACE = rrPts(PH.cx, PH.cy, PH.w, PH.h, PH.r).map(p => [p[0]*K, EYE + (p[1]-EYE)*K]);
+  const TRACE_LEN = []; { let a=0; TRACE_LEN.push(0); for(let i=1;i<TRACE.length;i++){ a+=Math.hypot(TRACE[i][0]-TRACE[i-1][0], TRACE[i][1]-TRACE[i-1][1]); TRACE_LEN.push(a);} }
+  const TC = [PH.cx*K, EYE + (PH.cy-EYE)*K]; // centro del trazo
+
+  // ---------- Canvas ----------
+  const fp = $('#fp'), fctx = fp.getContext('2d');
+  const buf = document.createElement('canvas'), bctx = buf.getContext('2d');
+  const sd = $('#side'), sctx = sd.getContext('2d');
+  let DPR=1, FW=0, FH=0, SW=0, SH=0;
+  function fit(){
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    const a = fp.parentElement.getBoundingClientRect(); FW=a.width; FH=a.height;
+    fp.width = buf.width = Math.max(1, Math.round(FW*DPR)); fp.height = buf.height = Math.max(1, Math.round(FH*DPR));
+    const b = sd.parentElement.getBoundingClientRect(); SW=b.width; SH=b.height;
+    sd.width = Math.max(1, Math.round(SW*DPR)); sd.height = Math.max(1, Math.round(SH*DPR));
+  }
+  const ro = new ResizeObserver(fit); ro.observe(fp.parentElement); ro.observe(sd.parentElement);
+  fit();
+
+  // ---------- Proyección en perspectiva ----------
+  // Mundo: x lateral, y altura, w profundidad (espejo en w = 0, pieza hacia w < 0).
+  // Cámara (ojo) en (0, EYE, −d). Mundo virtual: reflejo w → −w.
+  let f=1, cx=0, cy=0, D=0.7;
+  const cam = (p, v) => [p[0], p[1]-EYE, v ? D - p[2] : D + p[2]];
+  const pr = p => [cx + f*p[0]/p[2], cy - f*p[1]/p[2]];
+  function clipNear(ps){
+    const out=[];
+    for(let i=0;i<ps.length;i++){
+      const a=ps[i], b=ps[(i+1)%ps.length], ai=a[2]>=ZN, bi=b[2]>=ZN;
+      if(ai) out.push(a);
+      if(ai!==bi){ const t=(ZN-a[2])/(b[2]-a[2]); out.push([a[0]+t*(b[0]-a[0]), a[1]+t*(b[1]-a[1]), ZN]); }
+    }
+    return out;
+  }
+  function poly(c, wp, v, fill, stroke, lw){
+    const ps = clipNear(wp.map(p => cam(p, v)));
+    if(ps.length < 3) return;
+    c.beginPath();
+    ps.forEach((p,i) => { const s=pr(p); i ? c.lineTo(s[0],s[1]) : c.moveTo(s[0],s[1]); });
+    c.closePath();
+    if(fill){ c.fillStyle=fill; c.fill(); }
+    if(stroke){ c.strokeStyle=stroke; c.lineWidth=lw||1; c.stroke(); }
+  }
+  function seg(c, a, b, v){
+    let A=cam(a,v), B=cam(b,v);
+    if(A[2]<ZN && B[2]<ZN) return;
+    if(A[2]<ZN){ const t=(ZN-A[2])/(B[2]-A[2]); A=[A[0]+t*(B[0]-A[0]), A[1]+t*(B[1]-A[1]), ZN]; }
+    else if(B[2]<ZN){ const t=(ZN-B[2])/(A[2]-B[2]); B=[B[0]+t*(A[0]-B[0]), B[1]+t*(A[1]-B[1]), ZN]; }
+    const s=pr(A), e=pr(B); c.moveTo(s[0],s[1]); c.lineTo(e[0],e[1]);
+  }
+  function rrect(c, x, y, w, h, r){
+    c.beginPath(); c.moveTo(x+r, y); c.arcTo(x+w, y, x+w, y+h, r); c.arcTo(x+w, y+h, x, y+h, r);
+    c.arcTo(x, y+h, x, y, r); c.arcTo(x, y, x+w, y, r); c.closePath();
+  }
+
+  // ---------- Escena: baño ----------
+  function drawRoom(c, v){
+    const hw=RW/2, far = v ? -RD : 0, T=1.0;
+    poly(c, [[-hw,0,-RD],[-hw,0,0],[-hw,T,0],[-hw,T,-RD]], v, '#E7EEEE');
+    poly(c, [[-hw,T,-RD],[-hw,T,0],[-hw,RH,0],[-hw,RH,-RD]], v, '#C4D8D3');
+    poly(c, [[hw,0,-RD],[hw,0,0],[hw,T,0],[hw,T,-RD]], v, '#DCE5E5');
+    poly(c, [[hw,T,-RD],[hw,T,0],[hw,RH,0],[hw,RH,-RD]], v, '#B7CDC7');
+    poly(c, [[-hw,RH,-RD],[hw,RH,-RD],[hw,RH,0],[-hw,RH,0]], v, '#F1F4F2');
+    poly(c, [[-hw,0,-RD],[hw,0,-RD],[hw,0,0],[-hw,0,0]], v, '#B5A593');
+    poly(c, [[-hw,0,far],[hw,0,far],[hw,T,far],[-hw,T,far]], v, '#F0F5F5');
+    poly(c, [[-hw,T,far],[hw,T,far],[hw,RH,far],[-hw,RH,far]], v, '#CFE0DB');
+
+    // baldosas del piso
+    c.beginPath(); c.strokeStyle='rgba(95,80,65,0.35)'; c.lineWidth=0.9;
+    for(let i=-3;i<=3;i++) seg(c, [i*0.4,0,-RD], [i*0.4,0,0], v);
+    for(let j=0;j*0.4<=RD+1e-6;j++) seg(c, [-hw,0,-j*0.4], [hw,0,-j*0.4], v);
+    c.stroke();
+    // cerámica de muros
+    c.beginPath(); c.strokeStyle='rgba(120,150,150,0.38)'; c.lineWidth=0.8;
+    for(let k=1;k<5;k++){ const y=k*0.2; seg(c,[-hw,y,-RD],[-hw,y,0],v); seg(c,[hw,y,-RD],[hw,y,0],v); seg(c,[-hw,y,far],[hw,y,far],v); }
+    for(let j=0;j*0.2<=RD+1e-6;j++){ const w=-j*0.2; seg(c,[-hw,0,w],[-hw,T,w],v); seg(c,[hw,0,w],[hw,T,w],v); }
+    for(let i=0;i<=13;i++){ const x=-hw+i*0.2; seg(c,[x,0,far],[x,T,far],v); }
+    c.stroke();
+    c.beginPath(); c.strokeStyle='#93ABA5'; c.lineWidth=2;
+    seg(c,[-hw,T,-RD],[-hw,T,0],v); seg(c,[hw,T,-RD],[hw,T,0],v); seg(c,[-hw,T,far],[hw,T,far],v);
+    c.stroke();
+
+    if(v){ // muro posterior (detrás de ti): puerta y ventana, solo visibles en el espejo
+      const w=-RD;
+      poly(c, [[0.36,0,w],[1.16,0,w],[1.16,2.1,w],[0.36,2.1,w]], v, '#F4F4F0');
+      poly(c, [[0.41,0,w],[1.11,0,w],[1.11,2.05,w],[0.41,2.05,w]], v, '#B7875E');
+      poly(c, [[0.5,1.1,w],[1.02,1.1,w],[1.02,1.9,w],[0.5,1.9,w]], v, null, 'rgba(80,50,25,0.45)', 1.2);
+      poly(c, [[0.5,0.15,w],[1.02,0.15,w],[1.02,0.95,w],[0.5,0.95,w]], v, null, 'rgba(80,50,25,0.45)', 1.2);
+      poly(c, [[0.46,0.98,w],[0.55,0.98,w],[0.55,1.03,w],[0.46,1.03,w]], v, '#E3D3AE');
+      poly(c, [[-1.08,1.12,w],[-0.32,1.12,w],[-0.32,1.88,w],[-1.08,1.88,w]], v, '#FAFAF8');
+      poly(c, [[-1.04,1.16,w],[-0.36,1.16,w],[-0.36,1.84,w],[-1.04,1.84,w]], v, '#A9D5EE');
+      poly(c, [[-1.04,1.16,w],[-0.36,1.16,w],[-0.36,1.36,w],[-1.04,1.36,w]], v, '#CBE6F4');
+      c.beginPath(); c.strokeStyle='#FAFAF8'; c.lineWidth=2;
+      seg(c,[-0.7,1.16,w],[-0.7,1.84,w],v); seg(c,[-1.04,1.5,w],[-0.36,1.5,w],v); c.stroke();
+      // toalla colgada
+      poly(c, [[-0.1,1.05,w],[0.22,1.05,w],[0.22,1.55,w],[-0.1,1.55,w]], v, '#E7B04A');
+      poly(c, [[-0.1,1.12,w],[0.22,1.12,w],[0.22,1.16,w],[-0.1,1.16,w]], v, '#FFFFFF');
+      poly(c, [[-0.14,1.55,w],[0.26,1.55,w],[0.26,1.58,w],[-0.14,1.58,w]], v, '#A8B3B9');
+    }
+  }
+  function lamp(c, v){
+    const pts=[]; for(let i=0;i<22;i++){ const a=i/22*Math.PI*2; pts.push([0.17*Math.cos(a), RH-0.004, -1.4+0.17*Math.sin(a)]); }
+    c.save(); c.shadowColor='rgba(255,236,170,0.95)'; c.shadowBlur=22; poly(c, pts, v, '#FFF6D6'); c.restore();
+  }
+  function counter(c, v){
+    const t=0.86, x=0.46, w0=-0.5;
+    if(!v){
+      poly(c, [[-x,0,w0],[x,0,w0],[x,t,w0],[-x,t,w0]], v, '#56788A');
+      poly(c, [[-x,0,w0],[x,0,w0],[x,0.08,w0],[-x,0.08,w0]], v, '#3E5968');
+      c.beginPath(); c.strokeStyle='rgba(20,40,50,0.5)'; c.lineWidth=1.2;
+      seg(c,[0,0.08,w0],[0,t-0.04,w0],v); seg(c,[-x+0.02,t-0.04,w0],[x-0.02,t-0.04,w0],v); c.stroke();
+      poly(c, [[-0.065,0.6,w0],[-0.04,0.6,w0],[-0.04,0.72,w0],[-0.065,0.72,w0]], v, '#D8DEE0');
+      poly(c, [[0.04,0.6,w0],[0.065,0.6,w0],[0.065,0.72,w0],[0.04,0.72,w0]], v, '#D8DEE0');
+      poly(c, [[-x-0.01,t-0.03,w0-0.01],[x+0.01,t-0.03,w0-0.01],[x+0.01,t,w0-0.01],[-x-0.01,t,w0-0.01]], v, '#CDD1CC');
+    }
+    poly(c, [[-x-0.01,t,w0-0.01],[x+0.01,t,w0-0.01],[x+0.01,t,0],[-x-0.01,t,0]], v, '#E7E9E5');
+    const ell=(rx,rw)=>{ const a=[]; for(let i=0;i<28;i++){ const th=i/28*Math.PI*2; a.push([rx*Math.cos(th), t+0.001, -0.26+rw*Math.sin(th)]); } return a; };
+    poly(c, ell(0.17,0.125), v, '#FBFCFC', '#BFC9CE', 1);
+    poly(c, ell(0.13,0.092), v, '#D7E1E6');
+    // vaso con cepillos
+    poly(c, [[0.3,t,-0.1],[0.36,t,-0.1],[0.36,0.96,-0.1],[0.3,0.96,-0.1]], v, '#E9C46A');
+    c.beginPath(); c.lineWidth=2.2; c.strokeStyle='#3B82C4'; seg(c,[0.315,0.95,-0.1],[0.3,1.08,-0.1],v); c.stroke();
+    c.beginPath(); c.strokeStyle='#2FA37A'; seg(c,[0.345,0.95,-0.1],[0.36,1.07,-0.1],v); c.stroke();
+    // llave
+    poly(c, [[-0.015,t,-0.05],[0.015,t,-0.05],[0.015,0.99,-0.05],[-0.015,0.99,-0.05]], v, '#A7B3BA');
+    poly(c, [[-0.015,0.99,-0.17],[0.015,0.99,-0.17],[0.015,0.99,-0.05],[-0.015,0.99,-0.05]], v, '#D0D8DD');
+    poly(c, [[-0.015,0.965,-0.17],[0.015,0.965,-0.17],[0.015,0.99,-0.17],[-0.015,0.99,-0.17]], v, '#8C99A1');
+  }
+
+  // Reflejo de la persona: está a 2d del ojo. Se dibuja en metros (y hacia arriba).
+  function person(c){
+    const z = 2*D, s = f/z;
+    c.save(); c.translate(cx, cy + f*EYE/z); c.scale(s, -s);
+    const skin='#E0A987', skinD='#C88D6B', hood='#2F7F86', hoodD='#276B71';
+    c.lineCap='round'; c.lineJoin='round';
+    c.fillStyle='#2E3F5C'; rrect(c,-0.16,0.05,0.14,0.9,0.03); c.fill(); rrect(c,0.02,0.05,0.14,0.9,0.03); c.fill();
+    c.fillStyle='#EEF0F2'; c.beginPath(); c.ellipse(-0.09,0.04,0.085,0.042,0,0,Math.PI*2); c.fill();
+    c.beginPath(); c.ellipse(0.09,0.04,0.085,0.042,0,0,Math.PI*2); c.fill();
+    // brazo izquierdo (abajo)
+    c.strokeStyle=hoodD; c.lineWidth=0.085; c.beginPath(); c.moveTo(-0.2,1.37); c.lineTo(-0.25,1.06); c.lineTo(-0.24,0.9); c.stroke();
+    c.fillStyle=skin; c.beginPath(); c.ellipse(-0.24,0.85,0.037,0.047,0,0,Math.PI*2); c.fill();
+    // cuello y torso
+    c.fillStyle=skinD; c.fillRect(-0.04,1.4,0.08,0.13);
+    c.fillStyle=hood; c.beginPath();
+    c.moveTo(-0.075,1.46); c.lineTo(-0.2,1.425); c.quadraticCurveTo(-0.238,1.405,-0.232,1.32); c.lineTo(-0.19,0.92);
+    c.lineTo(0.19,0.92); c.lineTo(0.232,1.32); c.quadraticCurveTo(0.238,1.405,0.2,1.425); c.lineTo(0.075,1.46); c.closePath(); c.fill();
+    c.strokeStyle=hoodD; c.lineWidth=0.012; c.beginPath(); c.moveTo(-0.12,1.0); c.lineTo(-0.09,1.13); c.lineTo(0.09,1.13); c.lineTo(0.12,1.0); c.stroke();
+    c.strokeStyle='rgba(255,255,255,0.75)'; c.lineWidth=0.007; c.beginPath(); c.moveTo(-0.03,1.44); c.lineTo(-0.034,1.31); c.moveTo(0.03,1.44); c.lineTo(0.034,1.31); c.stroke();
+    // cabeza
+    c.fillStyle=skinD; c.beginPath(); c.ellipse(-0.083,1.6,0.016,0.026,0,0,Math.PI*2); c.fill(); c.beginPath(); c.ellipse(0.083,1.6,0.016,0.026,0,0,Math.PI*2); c.fill();
+    c.fillStyle=skin; c.beginPath(); c.ellipse(0,1.605,0.082,0.104,0,0,Math.PI*2); c.fill();
+    c.fillStyle='#3A2A21'; c.beginPath(); c.ellipse(0,1.64,0.09,0.08,0,0,Math.PI); c.fill();
+    c.beginPath(); c.moveTo(-0.088,1.64); c.quadraticCurveTo(-0.03,1.6,0.05,1.652); c.lineTo(0.088,1.64); c.closePath(); c.fill();
+    // ojos (a la altura EYE: el reflejo de tu mirada)
+    for(const ex of [-0.03,0.03]){ c.fillStyle='#fff'; c.beginPath(); c.ellipse(ex,1.6,0.012,0.008,0,0,Math.PI*2); c.fill(); c.fillStyle='#2A2A2A'; c.beginPath(); c.arc(ex,1.6,0.005,0,Math.PI*2); c.fill(); }
+    c.strokeStyle='#3A2A21'; c.lineWidth=0.006; c.beginPath(); c.moveTo(-0.045,1.622); c.lineTo(-0.016,1.625); c.moveTo(0.016,1.625); c.lineTo(0.045,1.622); c.stroke();
+    c.strokeStyle=skinD; c.lineWidth=0.005; c.beginPath(); c.moveTo(0.002,1.595); c.lineTo(0.006,1.575); c.lineTo(-0.004,1.572); c.stroke();
+    c.strokeStyle='#9C4A45'; c.lineWidth=0.006; c.beginPath(); c.arc(0,1.567,0.022,Math.PI+0.5,2*Math.PI-0.5); c.stroke();
+    // brazo derecho levantado sosteniendo el celular junto a la cara
+    c.strokeStyle=hood; c.lineWidth=0.085; c.beginPath(); c.moveTo(0.2,1.37); c.lineTo(0.3,1.19); c.lineTo(0.2,1.355); c.stroke();
+    c.fillStyle=skin; c.beginPath(); c.ellipse(0.172,1.39,0.043,0.038,0,0,Math.PI*2); c.fill();
+    // celular (vemos su parte trasera)
+    rrect(c, PH.cx-PH.w/2, PH.cy-PH.h/2, PH.w, PH.h, PH.r); c.fillStyle='#2C3138'; c.fill(); c.strokeStyle='#59626D'; c.lineWidth=0.003; c.stroke();
+    rrect(c, 0.139, 1.466, 0.036, 0.05, 0.008); c.fillStyle='#1C2025'; c.fill();
+    for(const [lx,ly] of [[0.149,1.505],[0.149,1.479],[0.166,1.492]]){ c.beginPath(); c.arc(lx,ly,0.0065,0,Math.PI*2); c.fillStyle='#0C0E10'; c.fill(); c.strokeStyle='#5E6670'; c.lineWidth=0.0016; c.stroke(); }
+    c.fillStyle=skin; c.beginPath(); c.ellipse(0.132,1.405,0.01,0.015,0,0,Math.PI*2); c.fill(); c.beginPath(); c.ellipse(0.209,1.412,0.01,0.017,0,0,Math.PI*2); c.fill();
+    c.restore();
+  }
+
+  function mirrorAndReflection(c){
+    const gx0=G.x0, gx1=G.x1, gy0=G.y0, gy1=G.y1;
+    poly(c, [[gx0-FR+0.02,gy0-FR-0.03,0],[gx1+FR+0.02,gy0-FR-0.03,0],[gx1+FR+0.02,gy1+FR-0.03,0],[gx0-FR+0.02,gy1+FR-0.03,0]], false, 'rgba(30,55,60,0.2)');
+    poly(c, [[gx0-FR,gy0-FR,0],[gx1+FR,gy0-FR,0],[gx1+FR,gy1+FR,0],[gx0-FR,gy1+FR,0]], false, '#262C32');
+    poly(c, [[gx0-FR*0.45,gy0-FR*0.45,0],[gx1+FR*0.45,gy0-FR*0.45,0],[gx1+FR*0.45,gy1+FR*0.45,0],[gx0-FR*0.45,gy1+FR*0.45,0]], false, null, 'rgba(255,255,255,0.22)', 1.2);
+    const a = pr(cam([gx0,gy1,0],false)), b = pr(cam([gx1,gy0,0],false));
+    c.save();
+    c.beginPath(); c.rect(a[0], a[1], b[0]-a[0], b[1]-a[1]); c.clip();
+    drawRoom(c, true); lamp(c, true); person(c); counter(c, true);
+    c.fillStyle='rgba(40,95,105,0.10)'; c.fillRect(a[0], a[1], b[0]-a[0], b[1]-a[1]);
+    const g = c.createLinearGradient(a[0], a[1], b[0], b[1]);
+    g.addColorStop(0,'rgba(255,255,255,0.22)'); g.addColorStop(0.32,'rgba(255,255,255,0)');
+    g.addColorStop(0.58,'rgba(255,255,255,0)'); g.addColorStop(0.64,'rgba(255,255,255,0.08)'); g.addColorStop(0.72,'rgba(255,255,255,0)');
+    c.fillStyle=g; c.fillRect(a[0], a[1], b[0]-a[0], b[1]-a[1]);
+    c.restore();
+  }
+
+  // El trazo vive sobre el vidrio (w = 0, a distancia d del ojo).
+  const onGlass = p => [cx + f*p[0]/D, cy - f*(p[1]-EYE)/D];
+  function drawTrace(c){
+    if(st.alpha <= 0.001) return;
+    const L = TRACE_LEN[TRACE_LEN.length-1] * st.prog;
+    const pts = TRACE.map(onGlass);
+    c.save(); c.globalAlpha = st.alpha;
+    c.strokeStyle = COL.marker; c.lineWidth = Math.max(1.7, f*0.0035/D); c.lineJoin='round'; c.lineCap='round';
+    c.shadowColor='rgba(255,61,139,0.85)'; c.shadowBlur=9;
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    let tip = pts[0];
+    for(let i=1;i<pts.length;i++){
+      if(TRACE_LEN[i] <= L){ c.lineTo(pts[i][0], pts[i][1]); tip = pts[i]; }
+      else { const u=(L-TRACE_LEN[i-1])/(TRACE_LEN[i]-TRACE_LEN[i-1]); tip=[pts[i-1][0]+u*(pts[i][0]-pts[i-1][0]), pts[i-1][1]+u*(pts[i][1]-pts[i-1][1])]; c.lineTo(tip[0], tip[1]); break; }
+    }
+    c.stroke(); c.restore();
+    if(st.mode === 'drawing') pen(c, tip[0], tip[1]);
+  }
+  function pen(c, x, y){
+    const s = Math.max(0.55, FW/900);
+    c.save(); c.translate(x, y); c.rotate(-0.8); c.scale(s, s);
+    c.shadowColor='rgba(0,0,0,0.3)'; c.shadowBlur=6; c.shadowOffsetY=3;
+    c.fillStyle=COL.marker; c.beginPath(); c.moveTo(0,0); c.lineTo(12,-5); c.lineTo(12,5); c.closePath(); c.fill();
+    c.shadowColor='transparent';
+    rrect(c,11,-7,16,14,2); c.fillStyle='#E9ECEF'; c.fill();
+    rrect(c,26,-8,58,16,5); c.fillStyle='#262B31'; c.fill();
+    rrect(c,70,-9,18,18,5); c.fillStyle=COL.marker; c.fill();
+    c.fillStyle='rgba(255,255,255,0.75)'; c.fillRect(34,-2,26,3);
+    c.restore();
+  }
+
+  // Mano en primer plano (siempre del mismo tamaño en pantalla)
+  const today = new Date().toLocaleDateString('es-CL', { weekday:'long', day:'numeric' });
+  function hand(c){
+    const s = FW/1000*1.12;
+    c.save(); c.translate(FW*0.835, FH*0.8); c.rotate(-0.1); c.scale(s, s);
+    const skin='#E0A987', skinS='#C48665';
+    c.fillStyle='#2F7F86'; c.beginPath(); c.moveTo(18,150); c.lineTo(150,108); c.lineTo(340,430); c.lineTo(110,470); c.closePath(); c.fill();
+    c.fillStyle='#266A70'; c.beginPath(); c.moveTo(18,150); c.lineTo(150,108); c.lineTo(166,140); c.lineTo(30,184); c.closePath(); c.fill();
+    c.fillStyle=skin; c.beginPath(); c.moveTo(-4,118); c.lineTo(112,84); c.lineTo(152,126); c.lineTo(28,162); c.closePath(); c.fill();
+    c.beginPath(); c.ellipse(40,92,80,62,-0.3,0,Math.PI*2); c.fill();
+    // celular
+    c.shadowColor='rgba(0,0,0,0.35)'; c.shadowBlur=24; c.shadowOffsetY=8;
+    rrect(c,-62,-124,124,248,21); c.fillStyle='#15181D'; c.fill();
+    c.shadowColor='transparent';
+    c.strokeStyle='rgba(255,255,255,0.16)'; c.lineWidth=1.5; c.stroke();
+    const g=c.createLinearGradient(0,-118,0,118); g.addColorStop(0,'#1B2D47'); g.addColorStop(0.6,'#2C5E78'); g.addColorStop(1,'#3E8C8E');
+    rrect(c,-56,-118,112,236,16); c.fillStyle=g; c.fill();
+    rrect(c,-18,-111,36,10,5); c.fillStyle='#000'; c.fill();
+    c.fillStyle='rgba(255,255,255,0.8)'; c.font=`500 10px ${SANS}`; c.textAlign='center'; c.fillText(today, 0, -80);
+    c.fillStyle='#fff'; c.font=`600 38px ${SANS}`; c.fillText('9:41', 0, -44);
+    rrect(c,-30,96,60,4,2); c.fillStyle='rgba(255,255,255,0.7)'; c.fill();
+    // dedos y pulgar
+    c.fillStyle=skin; c.strokeStyle='rgba(150,90,60,0.35)'; c.lineWidth=1.2;
+    for(const y of [-28,8,44]){ c.beginPath(); c.ellipse(-61,y,14,17,0,0,Math.PI*2); c.fill(); c.stroke(); }
+    c.beginPath(); c.ellipse(60,68,14,30,-0.35,0,Math.PI*2); c.fill(); c.stroke();
+    c.fillStyle=skinS; c.globalAlpha=0.35; c.beginPath(); c.ellipse(-66,-28,5,9,0,0,Math.PI*2); c.fill(); c.globalAlpha=1;
+    c.restore();
+  }
+
+  function chip(c, x, y, text, bg, fg){
+    c.font = `600 13px ${SANS}`;
+    const w = c.measureText(text).width + 20, h = 26;
+    rrect(c, x, y-h, w, h, 9); c.fillStyle=bg; c.fill();
+    c.fillStyle=fg; c.textAlign='left'; c.textBaseline='middle'; c.fillText(text, x+10, y-h/2+1); c.textBaseline='alphabetic';
+    return w;
+  }
+
+  function lupa(m){
+    const R = Math.max(44, Math.min(FW*0.1, FH*0.17)), lx = R+14, ly = R+14;
+    const [sx, sy] = onGlass(TC);
+    const hpx = f*(PH.h*K)/D;
+    const z = Math.max(1.6, Math.min(14, R*1.1/hpx)), sr = R/z;
+    m.save(); m.beginPath(); m.arc(lx, ly, R, 0, Math.PI*2); m.clip();
+    m.fillStyle='#DDE6E3'; m.fillRect(lx-R, ly-R, 2*R, 2*R);
+    m.drawImage(buf, (sx-sr)*DPR, (sy-sr)*DPR, 2*sr*DPR, 2*sr*DPR, lx-R, ly-R, 2*R, 2*R);
+    m.restore();
+    m.lineWidth=4; m.strokeStyle='#FFFFFF'; m.beginPath(); m.arc(lx, ly, R, 0, Math.PI*2); m.stroke();
+    m.lineWidth=1; m.strokeStyle='rgba(0,0,0,0.35)'; m.beginPath(); m.arc(lx, ly, R+2.5, 0, Math.PI*2); m.stroke();
+    m.lineWidth=1.5; m.strokeStyle='rgba(255,255,255,0.95)'; m.beginPath(); m.arc(sx, sy, sr, 0, Math.PI*2); m.stroke();
+    const an = Math.atan2(sy-ly, sx-lx);
+    m.setLineDash([4,4]); m.strokeStyle='rgba(255,255,255,0.8)'; m.beginPath();
+    m.moveTo(lx+(R+3)*Math.cos(an), ly+(R+3)*Math.sin(an)); m.lineTo(sx-sr*Math.cos(an), sy-sr*Math.sin(an)); m.stroke(); m.setLineDash([]);
+    chip(m, lx-R+4, ly+R+34, `lupa ×${fmt(z,1)}`, 'rgba(19,37,54,0.85)', '#fff');
+  }
+
+  function renderFP(){
+    if(FW < 10) return;
+    const c = bctx; c.setTransform(DPR,0,0,DPR,0,0);
+    f = FW*0.6; cx = FW/2; cy = FH*0.42;
+    c.fillStyle='#DDE6E3'; c.fillRect(0,0,FW,FH);
+    drawRoom(c, false); lamp(c, false); mirrorAndReflection(c); drawTrace(c); counter(c, false);
+    const vg = c.createRadialGradient(cx, cy, FW*0.3, cx, cy, FW*0.78);
+    vg.addColorStop(0,'rgba(10,25,30,0)'); vg.addColorStop(1,'rgba(10,25,30,0.3)');
+    c.fillStyle=vg; c.fillRect(0,0,FW,FH);
+
+    const m = fctx; m.setTransform(1,0,0,1,0,0); m.drawImage(buf, 0, 0);
+    m.setTransform(DPR,0,0,DPR,0,0);
+    hand(m);
+    if(st.lupa) lupa(m);
+    let y = FH - 12;
+    chip(m, 12, y, `d = ${fmt(D,2)} m`, 'rgba(255,255,255,0.92)', '#1B2835');
+    if(st.trace && st.markedAt != null) chip(m, 12, y-32, `contorno marcado a ${fmt(st.markedAt,2)} m`, COL.marker, '#fff');
+  }
+
+  // ---------- Vista 2: lateral ----------
+  let sideMap = { mL:60, sx:100 };
+  function label(c, text, x, y, color, align, font){
+    c.font = font || `600 12px ${SANS}`;
+    const w = c.measureText(text).width, pad=5;
+    let bx = align==='right' ? x-w-pad*2 : align==='center' ? x-w/2-pad : x;
+    rrect(c, bx, y-10, w+pad*2, 20, 6); c.fillStyle='rgba(19,37,54,0.88)'; c.fill();
+    c.fillStyle=color; c.textAlign='left'; c.textBaseline='middle'; c.fillText(text, bx+pad, y+1); c.textBaseline='alphabetic';
+    return w+pad*2;
+  }
+  function arrowHead(c, x, y, ang, size, color){
+    c.save(); c.translate(x,y); c.rotate(ang); c.fillStyle=color; c.beginPath(); c.moveTo(size,0); c.lineTo(-size*0.7,-size*0.6); c.lineTo(-size*0.7,size*0.6); c.closePath(); c.fill(); c.restore();
+  }
+  function dim(c, x1, x2, y, text, short){
+    c.strokeStyle='rgba(232,241,245,0.85)'; c.lineWidth=1.2;
+    c.beginPath(); c.moveTo(x1,y); c.lineTo(x2,y); c.moveTo(x1,y-6); c.lineTo(x1,y+6); c.moveTo(x2,y-6); c.lineTo(x2,y+6); c.stroke();
+    arrowHead(c, x1+1, y, Math.PI, 6, 'rgba(232,241,245,0.9)'); arrowHead(c, x2-1, y, 0, 6, 'rgba(232,241,245,0.9)');
+    c.font=`600 12px ${SANS}`;
+    const t = (x2-x1) > c.measureText(text).width + 30 ? text : short;
+    label(c, t, (x1+x2)/2, y, '#E8F1F5', 'center');
+  }
+
+  function drawSide(time){
+    if(SW < 10) return;
+    const c = sctx, W = SW, H = SH; c.setTransform(DPR,0,0,DPR,0,0);
+    c.fillStyle='#132536'; c.fillRect(0,0,W,H);
+    c.strokeStyle='rgba(255,255,255,0.045)'; c.lineWidth=1; c.beginPath();
+    for(let x=0.5;x<W;x+=22){ c.moveTo(x,0); c.lineTo(x,H); } for(let y=0.5;y<H;y+=22){ c.moveTo(0,y); c.lineTo(W,y); } c.stroke();
+
+    const narrow = W < 540;
+    const mL = narrow ? 50 : 70, mR = narrow ? 70 : 92;
+    const sx = (W-mL-mR)/(2*DMAX); sideMap = { mL, sx };
+    const top = narrow ? 44 : 52, bot = narrow ? 70 : 78;
+    const yMax = 1.635, yMin = 1.35;
+    const sy = (H-top-bot)/(yMax-yMin);
+    const X = m => mL + m*sx, Y = y => top + (yMax-y)*sy;
+    const x0 = X(0), xm = X(D), xi = X(2*D), ye = Y(EYE), base = H-bot;
+    const yT = PH.cy+PH.h/2, yB = PH.cy-PH.h/2;
+    const pT = Y(yT), pB = Y(yB);
+    const tT = Y(EYE+(yT-EYE)*K), tB = Y(EYE+(yB-EYE)*K);
+
+    // espacio virtual
+    c.fillStyle='rgba(91,184,232,0.07)'; c.fillRect(xm, 0, W-xm, base+8);
+    c.font=`500 ${narrow?10.5:12}px ${SANS}`; c.fillStyle='rgba(191,225,240,0.6)'; c.textAlign='left';
+    c.textAlign='right'; if(W-xm > 230) c.fillText('espacio virtual, detrás del espejo', W-12, 18); c.textAlign='left';
+    c.fillStyle='rgba(232,241,245,0.45)'; c.fillText(`escala vertical ×${Math.round(sy/sx)}`, 10, 18);
+
+    // homotecia
+    if(st.homo){
+      c.fillStyle='rgba(91,184,232,0.18)'; c.beginPath(); c.moveTo(x0,ye); c.lineTo(xi,pT); c.lineTo(xi,pB); c.closePath(); c.fill();
+      c.fillStyle='rgba(255,61,139,0.32)'; c.beginPath(); c.moveTo(x0,ye); c.lineTo(xm,tT); c.lineTo(xm,tB); c.closePath(); c.fill();
+      c.setLineDash([6,5]); c.lineWidth=1.4; c.strokeStyle='rgba(91,184,232,0.95)';
+      c.beginPath(); c.moveTo(x0,ye); c.lineTo(xi,pT); c.moveTo(x0,ye); c.lineTo(xi,pB); c.stroke(); c.setLineDash([]);
+      c.font = `15px ${MARK}`; const kw = c.measureText('k = d / 2d = ½').width + 10;
+      if((xi-xm)/2 > kw/2 + 16) label(c, 'k = d / 2d = ½', Math.min((xm+xi)/2, W-kw/2-8), 40, '#FF8DBB', 'center', `15px ${MARK}`);
+      else label(c, 'k = d / 2d = ½', xm+16, 40, '#FF8DBB', 'left', `15px ${MARK}`);
+    }
+
+    // espejo
+    c.strokeStyle='#CFEFF9'; c.lineWidth=5; c.beginPath(); c.moveTo(xm, 8); c.lineTo(xm, base+8); c.stroke();
+    c.strokeStyle='rgba(207,239,249,0.4)'; c.lineWidth=1.2; c.beginPath();
+    for(let y=16;y<base+8;y+=11){ c.moveTo(xm+3,y); c.lineTo(xm+11,y-8); } c.stroke();
+    c.save(); c.translate(xm-9, 62); c.rotate(-Math.PI/2); c.font=`600 12px ${SANS}`; c.fillStyle='#CFEFF9'; c.textAlign='right'; c.fillText('espejo', 0, 0); c.restore();
+
+    // rayos de luz
+    if(st.rays){
+      for(const py of [pT, pB]){
+        const my = (py + ye)/2; // el rayo rebota justo en el borde del trazo
+        c.setLineDash([5,5]); c.strokeStyle='rgba(245,197,24,0.5)'; c.lineWidth=1.3;
+        c.beginPath(); c.moveTo(xm,my); c.lineTo(xi,py); c.stroke(); c.setLineDash([]);
+        c.setLineDash([3,4]); c.strokeStyle='rgba(255,255,255,0.3)'; c.lineWidth=1; c.beginPath(); c.moveTo(xm-28,my); c.lineTo(xm,my); c.stroke(); c.setLineDash([]);
+        c.strokeStyle=COL.ray; c.lineWidth=2; c.beginPath(); c.moveTo(x0,py); c.lineTo(xm,my); c.lineTo(x0,ye); c.stroke();
+        const a1 = Math.atan2(my-py, xm-x0), a2 = Math.atan2(ye-my, x0-xm);
+        arrowHead(c, (x0+xm)/2, (py+my)/2, a1, 6, COL.ray);
+        arrowHead(c, (x0+xm)/2, (my+ye)/2, a2, 6, COL.ray);
+        if(!reduceMotion){
+          const L1 = Math.hypot(xm-x0, my-py), L2 = Math.hypot(x0-xm, ye-my), L = L1+L2;
+          c.fillStyle='#FFF1B0'; c.shadowColor='rgba(245,197,24,0.9)'; c.shadowBlur=8;
+          for(let k=0;k<3;k++){
+            const s = ((time*140) + k*L/3) % L;
+            let px, pyy;
+            if(s < L1){ const u=s/L1; px=x0+u*(xm-x0); pyy=py+u*(my-py); } else { const u=(s-L1)/L2; px=xm+u*(x0-xm); pyy=my+u*(ye-my); }
+            c.beginPath(); c.arc(px, pyy, 2.8, 0, Math.PI*2); c.fill();
+          }
+          c.shadowBlur=0;
+        }
+      }
+    }
+
+    // trazo sobre el espejo
+    if(st.alpha > 0.01 || st.homo){
+      c.save(); c.lineCap='round';
+      if(st.alpha > 0.01){ c.globalAlpha = Math.max(st.alpha, st.homo?0.35:0); c.strokeStyle=COL.marker; c.lineWidth=6; c.shadowColor='rgba(255,61,139,0.9)'; c.shadowBlur=10; }
+      else { c.strokeStyle='rgba(255,61,139,0.75)'; c.lineWidth=3; c.setLineDash([4,4]); }
+      c.beginPath(); c.moveTo(xm, tT); c.lineTo(xm, tB); c.stroke(); c.restore();
+    }
+
+    // imagen virtual
+    c.fillStyle='rgba(91,184,232,0.3)'; c.fillRect(xi-4, pT, 8, pB-pT);
+    c.setLineDash([4,3]); c.strokeStyle=COL.img; c.lineWidth=1.5; c.strokeRect(xi-4, pT, 8, pB-pT); c.setLineDash([]);
+
+    // cabeza, ojo O y celular real
+    c.fillStyle='rgba(232,241,245,0.07)'; c.strokeStyle='rgba(232,241,245,0.3)'; c.lineWidth=1.2;
+    c.beginPath(); c.arc(x0-20, ye+3, 22, 0, Math.PI*2); c.fill(); c.stroke();
+    c.fillStyle='#fff'; c.beginPath(); c.moveTo(x0-10,ye); c.quadraticCurveTo(x0-1,ye-8,x0+7,ye); c.quadraticCurveTo(x0-1,ye+8,x0-10,ye); c.fill();
+    c.fillStyle='#2F8FC4'; c.beginPath(); c.arc(x0,ye,3.4,0,Math.PI*2); c.fill();
+    c.fillStyle='#0B1520'; c.beginPath(); c.arc(x0,ye,1.5,0,Math.PI*2); c.fill();
+    c.font=`16px ${MARK}`; c.fillStyle='#fff'; c.textAlign='left'; c.fillText('O', x0+8, ye-9);
+    rrect(c, x0-4, pT, 8, pB-pT, 2); c.fillStyle='#E6ECF0'; c.fill();
+    c.font=`600 ${narrow?10.5:12}px ${SANS}`; c.fillStyle='#E6ECF0'; c.textAlign='right'; c.fillText('celular', x0-9, (pT+pB)/2+4);
+
+    // corchetes de tamaño
+    c.strokeStyle=COL.img; c.lineWidth=1.3; c.beginPath(); c.moveTo(xi+9,pT); c.lineTo(xi+14,pT); c.lineTo(xi+14,pB); c.lineTo(xi+9,pB); c.stroke();
+    c.font=`600 12px ${SANS}`; c.fillStyle='#8FD0F2'; c.textAlign='left'; c.fillText(narrow?'h':'h = 15 cm', xi+19, (pT+pB)/2+4);
+    label(c, 'imagen virtual', Math.min(Math.max(xi, xm+60), W-56), pB+18, '#8FD0F2', 'center');
+    if(st.alpha > 0.01 || st.homo) label(c, `y = ${fmt(H_CM*K,1)} cm`, xm+10, (tT+tB)/2 + (st.rays ? 0 : 0), '#FF8DBB', 'left');
+
+    // cotas
+    const c1 = base+26, c2 = base+52;
+    c.setLineDash([2,4]); c.strokeStyle='rgba(232,241,245,0.35)'; c.lineWidth=1; c.beginPath();
+    c.moveTo(x0, pB+6); c.lineTo(x0, c2+6); c.moveTo(xi, pB+6); c.lineTo(xi, c2+6); c.moveTo(xm, base+10); c.lineTo(xm, c1+6); c.stroke(); c.setLineDash([]);
+    dim(c, x0, xm, c1, `d = ${fmt(D,2)} m`, 'd');
+    dim(c, xm, xi, c1, `d = ${fmt(D,2)} m`, 'd');
+    dim(c, x0, xi, c2, `2d = ${fmt(2*D,2)} m`, '2d');
+  }
+
+  // ---------- Panel ----------
+  const nf = {};
+  const fmt = (v, n) => { const key=n; nf[key] = nf[key] || new Intl.NumberFormat('es-CL',{minimumFractionDigits:n, maximumFractionDigits:n}); return nf[key].format(v); };
+  const els = {
+    dOut:$('#d-out'), rd:$('#r-d'), r2d:$('#r-2d'), fd:$('#f-d'), f2d:$('#f-2d'),
+    aImg:$('#a-img'), aTr:$('#a-tr'), bImg:$('#bar-img'), bTr:$('#bar-tr'),
+    slider:$('#dist'), mark:$('#btn-mark'), walk:$('#btn-walk'), msg:$('#guide-msg'), fb:$('#quiz-fb')
+  };
+  const setText = (el, t) => { if(el.textContent !== t) el.textContent = t; };
+  const thetaMax = 2*Math.atan((PH.h/2)/(2*DMIN));
+  function updatePanel(){
+    const d = st.d;
+    setText(els.dOut, `${fmt(d,2)} m`); setText(els.rd, `${fmt(d,2)} m`); setText(els.r2d, `${fmt(2*d,2)} m`);
+    setText(els.fd, fmt(d,2)); setText(els.f2d, fmt(2*d,2));
+    const thImg = 2*Math.atan((PH.h/2)/(2*d));          // imagen de 15 cm a 2d
+    const thTr  = 2*Math.atan((PH.h*K/2)/d);             // trazo de 7,5 cm a d
+    setText(els.aImg, `${fmt(thImg*180/Math.PI,1)}°`); setText(els.aTr, `${fmt(thTr*180/Math.PI,1)}°`);
+    els.bImg.style.width = `${(thImg/thetaMax*100).toFixed(1)}%`; els.bTr.style.width = `${(thTr/thetaMax*100).toFixed(1)}%`;
+    els.slider.style.setProperty('--p', `${((st.target-DMIN)/(DMAX-DMIN)*100).toFixed(1)}%`);
+    updateGuide();
+  }
+
+  function updateBtn(){
+    const b = els.mark;
+    if(st.mode === 'drawing'){ b.textContent='Dibujando…'; b.disabled=true; b.classList.remove('erase'); }
+    else if(st.mode === 'erasing'){ b.textContent='Borrando…'; b.disabled=true; }
+    else if(st.trace){ b.textContent='Borrar contorno'; b.disabled=false; b.classList.add('erase'); }
+    else { b.textContent='Marcar contorno'; b.disabled=false; b.classList.remove('erase'); }
+  }
+  function setWalk(){ els.walk.setAttribute('aria-pressed', st.auto ? 'true' : 'false'); els.walk.textContent = st.auto ? 'Detener' : (st.target > DMAX-0.05 ? 'Acercarse solo' : 'Retroceder solo'); }
+
+  let lastMsg = '';
+  function updateGuide(){
+    const dn = st.done;
+    if(st.trace && st.markedAt != null && Math.abs(st.d - st.markedAt) >= 0.8) dn[2] = true;
+    if(dn[2] && st.homo) dn[3] = true;
+    const firstOpen = [1,2,3,4].find(k => !dn[k]);
+    document.querySelectorAll('#steps li').forEach(li => {
+      const k = +li.dataset.s; li.classList.toggle('done', dn[k]); li.classList.toggle('now', k === firstOpen);
+    });
+    let m;
+    if(st.mode === 'drawing') m = 'Estás pintando con plumón sobre el vidrio, justo por el borde del reflejo de tu celular.';
+    else if(!st.trace && !dn[1]) m = 'Pulsa «Marcar contorno» para dibujar sobre el espejo el borde del reflejo de tu celular. Hazlo de cerca, como en el video.';
+    else if(!st.trace) m = 'No hay contorno en el espejo. Pulsa «Marcar contorno» para dibujarlo de nuevo, a la distancia que quieras.';
+    else if(!dn[2]) m = `Marcaste el contorno a ${fmt(st.markedAt,2)} m. Ahora aléjate con el deslizador o pulsa «Retroceder solo». ¿El reflejo se saldrá del dibujo?`;
+    else if(!st.homo) m = `Estás a ${fmt(st.d,2)} m y el reflejo sigue calzando. En la vista lateral, los rayos rebotan exactamente en los bordes del trazo. Activa «Mostrar homotecia» para ver por qué.`;
+    else if(!dn[4]) m = 'Observa cómo la distancia se duplica, pero el centro de homotecia (tu ojo) mantiene la proporción. ¿Cuánto mide el dibujo comparado con el celular real?';
+    else m = 'El trazo está siempre a d de tu ojo y la imagen a 2d. Por eso k = d/2d = ½: la d se cancela y el dibujo mide la mitad del celular, estés donde estés.';
+    if(m !== lastMsg){ els.msg.textContent = m; lastMsg = m; }
+  }
+
+  // ---------- Controles ----------
+  els.slider.addEventListener('input', e => { st.target = +e.target.value; st.auto = 0; setWalk(); });
+  els.mark.addEventListener('click', () => {
+    if(st.mode !== 'idle') return;
+    if(!st.trace){ st.mode='drawing'; st.prog=0; st.alpha=1; st.markedAt=st.target; }
+    else { st.mode='erasing'; }
+    updateBtn();
+  });
+  els.walk.addEventListener('click', () => {
+    if(st.auto){ st.auto = 0; } else { st.auto = st.target > DMAX-0.05 ? -1 : 1; }
+    setWalk();
+  });
+  $('#c-rays').addEventListener('change', e => st.rays = e.target.checked);
+  $('#c-homo').addEventListener('change', e => st.homo = e.target.checked);
+  $('#c-lupa').addEventListener('change', e => st.lupa = e.target.checked);
+
+  // Arrastrar en la vista lateral mueve el espejo
+  let dragging = false;
+  const fromPointer = e => {
+    const r = sd.getBoundingClientRect();
+    const v = (e.clientX - r.left - sideMap.mL) / sideMap.sx;
+    st.target = Math.min(DMAX, Math.max(DMIN, v)); els.slider.value = st.target; st.auto = 0; setWalk();
+  };
+  sd.addEventListener('pointerdown', e => { dragging = true; sd.setPointerCapture(e.pointerId); fromPointer(e); });
+  sd.addEventListener('pointermove', e => { if(dragging) fromPointer(e); });
+  sd.addEventListener('pointerup', () => dragging = false);
+  sd.addEventListener('pointercancel', () => dragging = false);
+
+  // Pregunta
+  const FEED = {
+    igual: 'Parece del mismo tamaño, pero mira la pizarra: el trazo mide 7,5 cm y el celular 15 cm. Se ven iguales porque ocupan el mismo ángulo en tu vista.',
+    mitad: '¡Correcto! El trazo está a d de tu ojo y la imagen a 2d. Con centro O y factor k = d/2d = ½, el trazo mide 0,5 · 15 cm = 7,5 cm.',
+    depende: 'Mueve el deslizador y observa y en la pizarra: no cambia. La d aparece arriba y abajo en k = d/2d, así que se cancela.'
+  };
+  document.querySelectorAll('.quiz button').forEach(b => b.addEventListener('click', () => {
+    const a = b.dataset.a;
+    document.querySelectorAll('.quiz button').forEach(x => x.classList.remove('ok','no'));
+    b.classList.add(a === 'mitad' ? 'ok' : 'no');
+    els.fb.textContent = FEED[a];
+    if(a === 'mitad') st.done[4] = true;
+  }));
+
+  // ---------- Bucle de animación ----------
+  let last = performance.now(), T = 0;
+  function frame(now){
+    const dt = Math.min(0.05, (now-last)/1000); last = now; T += dt;
+    if(st.auto){
+      st.target += st.auto * 0.5 * dt;
+      if(st.target >= DMAX){ st.target = DMAX; st.auto = 0; setWalk(); }
+      if(st.target <= DMIN){ st.target = DMIN; st.auto = 0; setWalk(); }
+      els.slider.value = st.target;
+    }
+    st.d += (st.target - st.d) * (reduceMotion ? 1 : Math.min(1, dt*9));
+    if(Math.abs(st.target - st.d) < 1e-4) st.d = st.target;
+    if(st.mode === 'drawing'){
+      st.prog = Math.min(1, st.prog + dt/1.8);
+      if(st.prog >= 1){ st.mode='idle'; st.trace=true; st.done[1]=true; updateBtn(); }
+    } else if(st.mode === 'erasing'){
+      st.alpha = Math.max(0, st.alpha - dt/0.4);
+      if(st.alpha <= 0){ st.mode='idle'; st.trace=false; st.prog=0; st.markedAt=null; updateBtn(); }
+    }
+    D = st.d;
+    renderFP(); drawSide(T); updatePanel();
+    requestAnimationFrame(frame);
+  }
+  updateBtn(); setWalk();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => {});
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

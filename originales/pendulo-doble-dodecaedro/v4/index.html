@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AETHER-12 // Simulador 3D Péndulo Doble Esférico & Dodecaedro Rotante</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root {
+      --cyber-cyan: #00f3ff;
+      --cyber-magenta: #ff007f;
+      --cyber-violet: #9d4edd;
+      --cyber-lime: #00ff9d;
+      --cyber-amber: #ffb703;
+      --glass-bg: rgba(8, 12, 24, 0.62);
+      --glass-border: rgba(0, 243, 255, 0.24);
+    }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #03050a;
+      font-family: 'Inter', sans-serif;
+      color: #e2e8f0;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 45%, #0c162d 0%, #050811 55%, #020307 100%);
+    }
+    /* Scanline & subtle cyber overlay */
+    .cyber-grid-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background-image: 
+        linear-gradient(rgba(0, 243, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.018) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 
+        0 12px 40px 0 rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+        0 0 20px rgba(0, 243, 255, 0.06);
+      transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-panel:hover {
+      border-color: rgba(0, 243, 255, 0.38);
+    }
+    .glass-pill {
+      background: rgba(10, 16, 32, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 243, 255, 0.28);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+    /* Custom Cyber Range Sliders */
+    input[type="range"].cyber-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      outline: none;
+      position: relative;
+      cursor: pointer;
+    }
+    input[type="range"].cyber-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #00f3ff;
+      border: 2px solid #040814;
+      box-shadow: 0 0 10px #00f3ff, 0 0 4px #ffffff;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="range"].cyber-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      box-shadow: 0 0 16px #00f3ff, 0 0 6px #ffffff;
+    }
+    input[type="range"].cyber-slider.magenta::-webkit-slider-thumb {
+      background: #ff007f;
+      box-shadow: 0 0 10px #ff007f, 0 0 4px #ffffff;
+    }
+    input[type="range"].cyber-slider.lime::-webkit-slider-thumb {
+      background: #00ff9d;
+      box-shadow: 0 0 10px #00ff9d, 0 0 4px #ffffff;
+    }
+    input[type="range"].cyber-slider.amber::-webkit-slider-thumb {
+      background: #ffb703;
+      box-shadow: 0 0 10px #ffb703, 0 0 4px #ffffff;
+    }
+    /* Custom Scrollbar for Controls */
+    .cyber-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .cyber-scroll::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+    }
+    .cyber-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 243, 255, 0.35);
+      border-radius: 999px;
+    }
+    .cyber-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 243, 255, 0.65);
+    }
+    .neon-text-cyan {
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.55);
+    }
+    .neon-text-magenta {
+      text-shadow: 0 0 10px rgba(255, 0, 127, 0.55);
+    }
+    .panel-collapsed-left {
+      transform: translateX(calc(-100% - 24px));
+      opacity: 0;
+      pointer-events: none;
+    }
+    .panel-collapsed-right {
+      transform: translateX(calc(100% + 24px));
+      opacity: 0;
+      pointer-events: none;
+    }
+    .accordion-content {
+      max-height: 500px;
+      overflow: hidden;
+      transition: max-height 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+      opacity: 1;
+    }
+    .accordion-content.collapsed {
+      max-height: 0;
+      opacity: 0;
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
+  </style>
+</head>
+<body class="relative select-none">
+
+  <!-- 3D WebGL Viewport -->
+  <div id="canvas-container" title="Arrastra para orbitar cámara • Rueda para zoom • Clic sobre una esfera para aplicar impulso"></div>
+  <div class="cyber-grid-overlay"></div>
+
+  <!-- Top Minimalist Floating Bar -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none gap-2">
+    <!-- Left Toggle & Brand Title -->
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <button id="btn-toggle-telemetry" class="glass-pill px-3 py-2 rounded-xl flex items-center gap-2 text-xs font-medium text-cyan-300 hover:text-white hover:border-cyan-400 transition group" title="Plegar/Desplegar Telemetría (T)">
+        <svg class="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span class="font-display tracking-wider text-[11px] uppercase hidden sm:inline">Telemetría</span>
+        <span id="badge-fps-mini" class="font-mono-tech text-[11px] text-emerald-400 font-semibold">60 FPS</span>
+      </button>
+
+      <div class="glass-pill px-3.5 py-1.5 rounded-xl hidden md:flex items-center gap-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_#00f3ff]"></span>
+          <span class="font-display text-xs tracking-widest text-white font-bold neon-text-cyan">AETHER-12</span>
+        </div>
+        <span class="text-slate-600">|</span>
+        <span class="text-[11px] text-slate-300 font-mono-tech">Péndulo Doble Esférico 3D + 20 Esferas en Dodecaedro</span>
+      </div>
+    </div>
+
+    <!-- Center Quick Actions Pill -->
+    <div class="glass-pill px-2 py-1.5 rounded-xl flex items-center gap-1.5 pointer-events-auto">
+      <button id="btn-pause" class="px-2.5 py-1 rounded-lg text-xs font-mono-tech flex items-center gap-1.5 bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/30 transition" title="Pausar / Reanudar simulación (Espacio)">
+        <span id="icon-pause">⏸</span>
+        <span id="label-pause" class="hidden sm:inline">Pausa</span>
+      </button>
+      <button id="btn-impulse" class="px-2.5 py-1 rounded-lg text-xs font-mono-tech flex items-center gap-1.5 bg-pink-500/15 hover:bg-pink-500/30 text-pink-200 border border-pink-400/30 transition" title="Inyectar impulso caótico 3D al péndulo y esferas">
+        <span>⚡</span>
+        <span class="hidden sm:inline">Impulso Caótico</span>
+      </button>
+      <button id="btn-reset" class="px-2.5 py-1 rounded-lg text-xs font-mono-tech flex items-center gap-1.5 bg-slate-700/40 hover:bg-slate-700/70 text-slate-200 border border-slate-500/30 transition" title="Reiniciar estado físico">
+        <span>↺</span>
+        <span class="hidden sm:inline">Reiniciar</span>
+      </button>
+      <button id="btn-zen" class="px-2.5 py-1 rounded-lg text-xs font-mono-tech flex items-center gap-1 bg-violet-500/15 hover:bg-violet-500/30 text-violet-200 border border-violet-400/30 transition" title="Modo Minimalista: Plegar toda la interfaz (H)">
+        <span>👁</span>
+        <span class="hidden lg:inline">Vista Limpia</span>
+      </button>
+    </div>
+
+    <!-- Right Toggle Controls -->
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <button id="btn-toggle-controls" class="glass-pill px-3 py-2 rounded-xl flex items-center gap-2 text-xs font-medium text-pink-300 hover:text-white hover:border-pink-400 transition group" title="Plegar/Desplegar Panel de Controles (C)">
+        <span class="font-display tracking-wider text-[11px] uppercase hidden sm:inline">Controles</span>
+        <svg class="w-4 h-4 text-pink-400 group-hover:rotate-45 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- LEFT PANEL: TELEMETRY HUD (Collapsible) -->
+  <aside id="panel-telemetry" class="fixed top-16 left-3 z-20 w-72 sm:w-80 glass-panel rounded-2xl p-4 flex flex-col gap-3.5 max-h-[calc(100vh-5rem)] overflow-y-auto cyber-scroll">
+    <div class="flex items-center justify-between border-b border-cyan-500/20 pb-2.5">
+      <div class="flex items-center gap-2">
+        <span class="w-1.5 h-4 bg-cyan-400 rounded-full shadow-[0_0_8px_#00f3ff]"></span>
+        <h2 class="font-display text-xs tracking-wider uppercase text-cyan-300 font-bold">Telemetría Cuántica</h2>
+      </div>
+      <button id="btn-close-telemetry" class="text-slate-400 hover:text-cyan-300 text-xs font-mono-tech px-1.5 py-0.5 rounded border border-transparent hover:border-cyan-500/30 transition" title="Plegar panel">
+        [–]
+      </button>
+    </div>
+
+    <!-- FPS & Substeps Grid -->
+    <div class="grid grid-cols-3 gap-2">
+      <div class="bg-slate-950/60 border border-cyan-500/20 rounded-xl p-2.5">
+        <div class="text-[10px] font-mono-tech uppercase text-slate-400">Rendimiento</div>
+        <div class="flex items-baseline gap-1 mt-0.5">
+          <span id="stat-fps" class="font-mono-tech text-lg font-bold text-emerald-400">60</span>
+          <span class="text-[10px] font-mono-tech text-slate-400">FPS</span>
+        </div>
+        <div id="stat-frametime" class="text-[10px] font-mono-tech text-slate-500">16.6 ms</div>
+      </div>
+
+      <div class="bg-slate-950/60 border border-cyan-500/20 rounded-xl p-2.5">
+        <div class="text-[10px] font-mono-tech uppercase text-slate-400">Colisiones</div>
+        <div class="flex items-baseline gap-1 mt-0.5">
+          <span id="stat-collisions" class="font-mono-tech text-lg font-bold text-pink-400">0</span>
+        </div>
+        <div id="stat-collisions-rate" class="text-[10px] font-mono-tech text-slate-500">0 imp/s</div>
+      </div>
+
+      <div class="bg-slate-950/60 border border-cyan-500/20 rounded-xl p-2.5">
+        <div class="text-[10px] font-mono-tech uppercase text-slate-400">Vel. Máx</div>
+        <div class="flex items-baseline gap-1 mt-0.5">
+          <span id="stat-vmax" class="font-mono-tech text-lg font-bold text-cyan-300">0.0</span>
+          <span class="text-[10px] font-mono-tech text-slate-400">m/s</span>
+        </div>
+        <div class="text-[10px] font-mono-tech text-slate-500">16 substeps</div>
+      </div>
+    </div>
+
+    <!-- Energy Readout Section -->
+    <div class="bg-slate-950/65 border border-cyan-500/20 rounded-xl p-3 flex flex-col gap-2">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-display uppercase tracking-wider text-slate-300">Balance de Energía</span>
+        <span class="text-[10px] font-mono-tech text-cyan-400/90">Sistema Total (J)</span>
+      </div>
+
+      <!-- Kinetic, Potential, Total -->
+      <div class="space-y-1.5 text-xs font-mono-tech mt-1">
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-1.5 text-slate-300">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#00f3ff]"></span>
+            Cinética (E<sub>k</sub>)
+          </span>
+          <span id="stat-ek" class="text-cyan-300 font-semibold">0.0 J</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-1.5 text-slate-300">
+            <span class="w-2 h-2 rounded-full bg-pink-500 shadow-[0_0_6px_#ff007f]"></span>
+            Potencial (E<sub>p</sub>)
+          </span>
+          <span id="stat-ep" class="text-pink-400 font-semibold">0.0 J</span>
+        </div>
+        <div class="flex items-center justify-between pt-1 border-t border-slate-800">
+          <span class="flex items-center gap-1.5 text-white font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#00ff9d]"></span>
+            Energía Total (E<sub>tot</sub>)
+          </span>
+          <span id="stat-etot" class="text-emerald-300 font-bold">0.0 J</span>
+        </div>
+      </div>
+
+      <!-- Energy Ratio Bar -->
+      <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden flex border border-slate-800 mt-1">
+        <div id="bar-ek" class="h-full bg-gradient-to-r from-cyan-500 to-cyan-300 transition-all duration-75" style="width: 50%"></div>
+        <div id="bar-ep" class="h-full bg-gradient-to-r from-pink-600 to-pink-400 transition-all duration-75" style="width: 50%"></div>
+      </div>
+      <div class="flex justify-between text-[10px] font-mono-tech text-slate-400">
+        <span id="stat-pendulum-e">Péndulo: 0 J</span>
+        <span id="stat-spheres-e">20 Esferas: 0 J</span>
+      </div>
+
+      <!-- Real-Time Oscilloscope Sparkline -->
+      <div class="mt-1">
+        <div class="flex justify-between text-[10px] font-mono-tech text-slate-500 mb-1">
+          <span>Osciloscopio Energético (Tiempo Real)</span>
+          <span class="text-emerald-400">E<sub>tot</sub> / E<sub>k</sub> / E<sub>p</sub></span>
+        </div>
+        <div class="relative h-16 w-full bg-slate-950/90 rounded-lg border border-cyan-500/20 overflow-hidden">
+          <canvas id="energy-chart" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spherical Double Pendulum Angles & State -->
+    <div class="bg-slate-950/60 border border-cyan-500/20 rounded-xl p-3 flex flex-col gap-1.5">
+      <div class="text-[10px] font-display uppercase tracking-wider text-slate-400">Estado Péndulo Esférico 3D</div>
+      <div class="grid grid-cols-2 gap-2 text-[11px] font-mono-tech mt-0.5">
+        <div class="bg-slate-900/70 px-2 py-1.5 rounded border border-slate-800">
+          <span class="text-slate-400 block text-[10px]">Masa 1 (θ₁, φ₁)</span>
+          <span id="stat-angles-1" class="text-cyan-300">0°, 0°</span>
+        </div>
+        <div class="bg-slate-900/70 px-2 py-1.5 rounded border border-slate-800">
+          <span class="text-slate-400 block text-[10px]">Masa 2 (θ₂, φ₂)</span>
+          <span id="stat-angles-2" class="text-pink-300">0°, 0°</span>
+        </div>
+      </div>
+      <div class="text-[10px] text-slate-400 font-mono-tech flex items-center justify-between pt-1">
+        <span>Rotación Dodecaedro:</span>
+        <span id="stat-omega-mag" class="text-amber-300">|ω| = 0.85 rad/s</span>
+      </div>
+    </div>
+
+    <!-- Interactive Hint -->
+    <div class="text-[11px] text-slate-400 leading-relaxed bg-cyan-950/20 border border-cyan-500/20 rounded-xl p-2.5">
+      <span class="text-cyan-300 font-semibold">Tip interactivo:</span> Haz clic sobre cualquier esfera o masa del péndulo en 3D para disparar una onda de choque cinética.
+    </div>
+  </aside>
+
+  <!-- RIGHT PANEL: LIVE CONTROLS (Collapsible Drawer with Accordions) -->
+  <aside id="panel-controls" class="fixed top-16 right-3 z-20 w-80 sm:w-88 glass-panel rounded-2xl p-4 flex flex-col gap-3 max-h-[calc(100vh-5rem)] overflow-y-auto cyber-scroll">
+    <div class="flex items-center justify-between border-b border-pink-500/25 pb-2.5">
+      <div class="flex items-center gap-2">
+        <span class="w-1.5 h-4 bg-pink-500 rounded-full shadow-[0_0_8px_#ff007f]"></span>
+        <h2 class="font-display text-xs tracking-wider uppercase text-pink-300 font-bold">Controles en Vivo</h2>
+      </div>
+      <button id="btn-close-controls" class="text-slate-400 hover:text-pink-300 text-xs font-mono-tech px-1.5 py-0.5 rounded border border-transparent hover:border-pink-500/30 transition" title="Plegar panel">
+        [–]
+      </button>
+    </div>
+
+    <!-- SECTION 1: Péndulo Doble (Masas y Largos de Varillas) -->
+    <div class="bg-slate-950/60 border border-cyan-500/20 rounded-xl p-3">
+      <button type="button" data-accordion="sec-pendulum" class="w-full flex items-center justify-between text-left">
+        <span class="font-display text-[11px] uppercase tracking-wider text-cyan-300 font-semibold flex items-center gap-1.5">
+          <span>01 //</span> Péndulo Doble (Masas y Varillas)
+        </span>
+        <span id="arrow-sec-pendulum" class="text-xs text-cyan-400 font-mono-tech">▾</span>
+      </button>
+
+      <div id="sec-pendulum" class="accordion-content space-y-3 mt-3">
+        <!-- Masa 1 -->
+        <div>
+          <div class="flex justify-between text-xs font-mono-tech mb-1">
+            <label for="slider-m1" class="text-slate-300">Masa Superior (m₁)</label>
+            <span id="val-m1" class="text-cyan-300 font-semibold">4.5 kg</span>
+          </div>
+          <input id="slider-m1" type="range" min="1.0" max="15.0" step="0.5" value="4.5" class="cyber-slider" />
+        </div>
+
+        <!-- Masa 2 -->
+        <div>
+          <div class="flex justify-between text-xs font-mono-tech mb-1">
+            <label for="slider-m2" class="text-slate-300">Masa Inferior (m₂)</label>
+            <span id="val-m2" class="text-pink-400 font-semibold">6.0 kg</span>
+          </div>
+          <input id="slider-m2" type="range" min="1.0" max="15.0" step="0.5" value="6.0" class="cyber-slider magenta" />
+        </div>
+
+        <!-- Largo Varilla 1 -->
+        <div>
+          <div class="flex justify-between text-xs font-mono-tech mb-1">
+            <label for="slider-l1" class="text-slate-300">Largo Varilla 1 (L₁)</label>
+            <span id="val-l1" class="text-cyan-300 font-semibold">3.2 m</span>
+          </div>
+          <input id="slider-l1" type="range" min="1.5" max="4.8" step="0.1" value="3.2" class="cyber-slider" />
+        </div>
+
+        <!-- Largo Varilla 2 -->
+        <div>
+          <div class="flex justify-between text-xs font-mono-tech mb-1">
+            <label for="slider-l2" class="text-slate-300">Largo Varilla 2 (L₂)</label>
+            <span id="val-l2" class="text-pink-400 font-semibold">3.0 m</span>
+          </div>
+          <input id="slider-l2" type="range" min="1.5" max="4.8" step="0.1" value="3.0" class="cyber-slider magenta" />
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: Rotación 3 Ejes del Dodecaedro -->
+    <div class="bg-slate-950/60 border border-amber-500/20 rounded-xl p-3">
+      <button type="button" data-accordion="sec-rotation" class="w-full flex items-center justify-between text-left">
+        <span class="font-display text-[11px] uppercase tracking-wider text-amber-300 font-semibold flex items-center gap-1.5">
+          <span>02 //</span> Rotación Dodecaedro (3 Ejes)
+        </span>
+        <span id="arrow-sec-rotation" class="text-xs text-amber-400 font-mono-tech">▾</span>
+      </button>
+
+      <div id="sec-rotation" class="accordion-content space-y-3 mt-3">
+        <div>
+          <div class="flex justify-between text-xs font-mono-tech mb-1">
+            <label for="slider-wx" class="text-slate-300">Vel. Angular Eje X (ωₓ)</label>
+            <span id="val-wx" class="text-amber-300 font-semibold">0.45 rad/s</span>
+          </div>
+          <input id="slider-wx" type="range" min="-2.5" max="2.5" step="0.05" value="0.45" class="cyber-slider amber" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-mono-tech mb-1">
+            <label for="slider-wy" class="text-slate-300">Vel. Angular Eje Y (ωᵧ)</label>
+            <span id="val-wy" class="text-amber-300 font-semibold">0.65 rad/s</span>
+          </div>
+          <input id="slider-wy" type="range" min="-2.5" max="2.5" step="0.05" value="0.65" class="cyber-slider amber" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-mono-tech mb-1">
+            <label for="slider-wz" class="text-slate-300">Vel. Angular Eje Z (ω₂)</label>
+            <span id="val-wz" class="text-amber-300 font-semibold">0.30 rad/s</span>
+          </div>
+          <input id="slider-wz" type="range" min="-2.5" max="2.5" step="0.05" value="0.30" class="cyber-slider amber" />
+        </div>
+
+        <div class="flex gap-1.5 pt-1">
+          <button id="btn-zero-rot" class="flex-1 py-1.5 rounded-lg text-[11px] font-mono-tech bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            Detener Giro
+          </button>
+          <button id="btn-invert-rot" class="flex-1 py-1.5 rounded-lg text-[11px] font-mono-tech bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
+            Invertir 3 Ejes
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: Campo Gravitatorio, Elasticidad y 20 Esferas -->
+    <div class="bg-slate-950/60 border border-emerald-500/20 rounded-xl p-3">
+      <button type="button" data-accordion="sec-physics" class="w-full flex items-center justify-between text-left">
+        <span class="font-display text-[11px] uppercase tracking-wider text-emerald-300 font-semibold flex items-center gap-1.5">
+          <span>03 //</span> Gravedad, Elasticidad y Esferas
+        </span>
+        <span id="arrow-sec-physics" class="text-xs text-emerald-400 font-mono-tech">▾</span>
+      </button>
+
+      <div id="sec-physics" class="accordion-content space-y-3 mt-3">
+        <div>
+          <div class="flex justify-between text-xs font-mono-tech mb-1">
+            <label for="slider-gravity" class="text-slate-300">Gravedad (g)</label>
+            <span id="val-gravity" class="text-emerald-300 font-semibold">9.81 m/s²</span>
+          </div>
+          <input id="slider-gravity" type="range" min="0.0" max="25.0" step="0.1" value="9.81" class="cyber-slider lime" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-mono-tech mb-1">
+            <label for="slider-restitution" class="text-slate-300">Elasticidad / Restitución (e)</label>
+            <span id="val-restitution" class="text-emerald-300 font-semibold">0.88</span>
+          </div>
+          <input id="slider-restitution" type="range" min="0.20" max="1.00" step="0.02" value="0.88" class="cyber-slider lime" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-mono-tech mb-1">
+            <label for="slider-sphere-mass" class="text-slate-300">Masa de las 20 Esferas (mₛ)</label>
+            <span id="val-sphere-mass" class="text-emerald-300 font-semibold">1.2 kg</span>
+          </div>
+          <input id="slider-sphere-mass" type="range" min="0.3" max="5.0" step="0.1" value="1.2" class="cyber-slider lime" />
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: Vectores 3D, Estelas y Sombras -->
+    <div class="bg-slate-950/60 border border-pink-500/20 rounded-xl p-3">
+      <button type="button" data-accordion="sec-visuals" class="w-full flex items-center justify-between text-left">
+        <span class="font-display text-[11px] uppercase tracking-wider text-pink-300 font-semibold flex items-center gap-1.5">
+          <span>04 //</span> Vectores, Estelas 3D y Sombras
+        </span>
+        <span id="arrow-sec-visuals" class="text-xs text-pink-400 font-mono-tech">▾</span>
+      </button>
+
+      <div id="sec-visuals" class="accordion-content space-y-2.5 mt-3">
+        <!-- Toggle Grid -->
+        <div class="grid grid-cols-2 gap-2 text-xs font-mono-tech">
+          <button id="toggle-vel-vectors" class="py-2 px-2.5 rounded-lg border border-cyan-400/50 bg-cyan-500/20 text-cyan-200 flex items-center justify-between transition">
+            <span>Vectores Vel (v⃗)</span>
+            <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#00f3ff]"></span>
+          </button>
+
+          <button id="toggle-force-vectors" class="py-2 px-2.5 rounded-lg border border-slate-700 bg-slate-900/60 text-slate-400 flex items-center justify-between transition">
+            <span>Vectores Fuerza</span>
+            <span class="w-2 h-2 rounded-full bg-slate-600"></span>
+          </button>
+
+          <button id="toggle-trails" class="py-2 px-2.5 rounded-lg border border-pink-400/50 bg-pink-500/20 text-pink-200 flex items-center justify-between transition">
+            <span>Estelas 3D</span>
+            <span class="w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_6px_#ff007f]"></span>
+          </button>
+
+          <button id="toggle-shadows" class="py-2 px-2.5 rounded-lg border border-emerald-400/50 bg-emerald-500/20 text-emerald-200 flex items-center justify-between transition">
+            <span>Sombras 3D</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#00ff9d]"></span>
+          </button>
+        </div>
+
+        <!-- Trail Length & Vector Scale -->
+        <div class="pt-1">
+          <div class="flex justify-between text-xs font-mono-tech mb-1">
+            <label for="slider-trail-len" class="text-slate-300">Longitud de Estelas 3D</label>
+            <span id="val-trail-len" class="text-pink-300 font-semibold">90 pts</span>
+          </div>
+          <input id="slider-trail-len" type="range" min="20" max="160" step="10" value="90" class="cyber-slider magenta" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-mono-tech mb-1">
+            <label for="slider-vec-scale" class="text-slate-300">Escala de Vectores 3D</label>
+            <span id="val-vec-scale" class="text-cyan-300 font-semibold">1.0x</span>
+          </div>
+          <input id="slider-vec-scale" type="range" min="0.3" max="2.5" step="0.1" value="1.0" class="cyber-slider" />
+        </div>
+
+        <!-- Camera Presets -->
+        <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between gap-1.5">
+          <button id="btn-cam-front" class="flex-1 py-1.5 rounded-lg text-[11px] font-mono-tech bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            Vista Frontal
+          </button>
+          <button id="btn-cam-top" class="flex-1 py-1.5 rounded-lg text-[11px] font-mono-tech bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            Vista Cenital
+          </button>
+          <button id="btn-cam-orbit" class="flex-1 py-1.5 rounded-lg text-[11px] font-mono-tech bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            Auto-Órbita
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom Minimal Status / Legend Bar -->
+  <footer id="footer-bar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 glass-pill px-4 py-1.5 rounded-full flex items-center gap-4 text-[11px] font-mono-tech text-slate-300 pointer-events-auto">
+    <span class="flex items-center gap-1.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f3ff]"></span>
+      Masa m₁
+    </span>
+    <span class="flex items-center gap-1.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-pink-500 shadow-[0_0_8px_#ff007f]"></span>
+      Masa m₂
+    </span>
+    <span class="flex items-center gap-1.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-violet-400 shadow-[0_0_8px_#9d4edd]"></span>
+      20 Esferas
+    </span>
+    <span class="hidden sm:inline text-slate-600">|</span>
+    <span class="hidden sm:inline text-slate-400">Cámara Orbital: Arrastrar / Rueda</span>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. SIMULATION CONFIGURATION & LIVE STATE
+      // =========================================================================
+      const NUM_SPHERES = 20;
+      const SUBSTEPS = 16;
+      const DODEC_CIRCUMRADIUS = 10.2; // Visual radius of the regular dodecahedron
+      const PIVOT_POS = new THREE.Vector3(0, 2.6, 0); // Spherical pendulum anchor point
+
+      const simState = {
+        paused: false,
+        m1: 4.5,
+        m2: 6.0,
+        l1: 3.2,
+        l2: 3.0,
+        sphereMass: 1.2,
+        gravity: 9.81,
+        restitution: 0.88,
+        wallFriction: 0.015,
+        omega: new THREE.Vector3(0.45, 0.65, 0.30),
+        showVelVectors: true,
+        showForceVectors: false,
+        showTrails: true,
+        showShadows: true,
+        trailLength: 90,
+        vectorScale: 1.0,
+        autoOrbit: false,
+        totalCollisions: 0,
+        collisionsThisSecond: 0,
+        collisionRate: 0
+      };
+
+      // =========================================================================
+      // 2. THREE.JS SCENE, CAMERA, RENDERER & SHADOWS
+      // =========================================================================
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x03050a, 0.014);
+
+      const camera = new THREE.PerspectiveCamera(
+        50,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        200
+      );
+      camera.position.set(0, 3.5, 25.5);
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+      container.appendChild(renderer.domElement);
+
+      // OrbitControls setup
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.maxDistance = 60;
+      controls.minDistance = 6;
+      controls.target.set(0, -0.3, 0);
+
+      // =========================================================================
+      // 3. CYBERPUNK LIGHTING & SHADOW STAGE
+      // =========================================================================
+      const ambientLight = new THREE.AmbientLight(0x182644, 1.35);
+      scene.add(ambientLight);
+
+      // Main overhead key light casting crisp soft 3D shadows
+      const dirLight = new THREE.DirectionalLight(0xe0faff, 1.65);
+      dirLight.position.set(8, 22, 12);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 4;
+      dirLight.shadow.camera.far = 48;
+      const dCam = 13.5;
+      dirLight.shadow.camera.left = -dCam;
+      dirLight.shadow.camera.right = dCam;
+      dirLight.shadow.camera.top = dCam;
+      dirLight.shadow.camera.bottom = -dCam;
+      dirLight.shadow.bias = -0.0008;
+      scene.add(dirLight);
+
+      // Neon Rim Lights (Cyan & Magenta)
+      const cyanPointLight = new THREE.PointLight(0x00f3ff, 2.2, 38);
+      cyanPointLight.position.set(-14, 6, 10);
+      scene.add(cyanPointLight);
+
+      const magentaPointLight = new THREE.PointLight(0xff007f, 2.2, 38);
+      magentaPointLight.position.set(14, -6, 10);
+      scene.add(magentaPointLight);
+
+      const violetUnderLight = new THREE.PointLight(0x9d4edd, 1.5, 30);
+      violetUnderLight.position.set(0, -14, 0);
+      scene.add(violetUnderLight);
+
+      // Cyber Shadow-Receiving Pedestal Floor below the Dodecahedron
+      const floorGroup = new THREE.Group();
+      floorGroup.position.y = -11.8;
+      scene.add(floorGroup);
+
+      const floorGeo = new THREE.CircleGeometry(18, 64);
+      floorGeo.rotateX(-Math.PI / 2);
+      const floorMat = new THREE.MeshStandardMaterial({
+        color: 0x050914,
+        roughness: 0.4,
+        metalness: 0.6,
+        transparent: true,
+        opacity: 0.88
+      });
+      const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+      floorMesh.receiveShadow = true;
+      floorGroup.add(floorMesh);
+
+      const polarGrid = new THREE.PolarGridHelper(17.5, 12, 8, 64, 0x00f3ff, 0x1e293b);
+      polarGrid.position.y = 0.02;
+      polarGrid.material.transparent = true;
+      polarGrid.material.opacity = 0.32;
+      floorGroup.add(polarGrid);
+
+      // =========================================================================
+      // 4. TRANSPARENT DODECAHEDRON GEOMETRY & EXACT 12 FACE NORMALS
+      // =========================================================================
+      const dodecGroup = new THREE.Group();
+      scene.add(dodecGroup);
+
+      const dodecGeo = new THREE.DodecahedronGeometry(DODEC_CIRCUMRADIUS, 0);
+
+      // Extract the 12 exact outward face normals and inradius directly from dodecGeo
+      // so visual faces and physics collision planes match 100%
+      const localFacePlanes = [];
+      (function extractDodecPlanes() {
+        const posAttr = dodecGeo.attributes.position;
+        const vA = new THREE.Vector3();
+        const vB = new THREE.Vector3();
+        const vC = new THREE.Vector3();
+        const cb = new THREE.Vector3();
+        const ab = new THREE.Vector3();
+
+        for (let i = 0; i < posAttr.count; i += 3) {
+          vA.fromBufferAttribute(posAttr, i);
+          vB.fromBufferAttribute(posAttr, i + 1);
+          vC.fromBufferAttribute(posAttr, i + 2);
+          cb.subVectors(vC, vB);
+          ab.subVectors(vA, vB);
+          cb.cross(ab).normalize();
+          if (cb.dot(vA) < 0) cb.negate();
+          const dist = cb.dot(vA);
+
+          let exists = false;
+          for (let j = 0; j < localFacePlanes.length; j++) {
+            if (localFacePlanes[j].normal.dot(cb) > 0.99) {
+              exists = true;
+              break;
+            }
+          }
+          if (!exists) {
+            localFacePlanes.push({
+              normal: cb.clone(),
+              inradius: dist
+            });
+          }
+        }
+      })();
+
+      // Back-faces and Front-faces for realistic Glassmorphism Dodecahedron
+      const glassMatBack = new THREE.MeshPhysicalMaterial({
+        color: 0x0a1936,
+        emissive: 0x001a2c,
+        emissiveIntensity: 0.25,
+        roughness: 0.12,
+        metalness: 0.1,
+        transmission: 0.0,
+        transparent: true,
+        opacity: 0.16,
+        side: THREE.BackSide,
+        depthWrite: false
+      });
+      const dodecBackMesh = new THREE.Mesh(dodecGeo, glassMatBack);
+      dodecBackMesh.receiveShadow = true;
+      dodecGroup.add(dodecBackMesh);
+
+      const glassMatFront = new THREE.MeshPhysicalMaterial({
+        color: 0x00f3ff,
+        emissive: 0x051026,
+        emissiveIntensity: 0.15,
+        roughness: 0.08,
+        metalness: 0.15,
+        reflectivity: 0.9,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08,
+        transparent: true,
+        opacity: 0.11,
+        side: THREE.FrontSide,
+        depthWrite: false
+      });
+      const dodecFrontMesh = new THREE.Mesh(dodecGeo, glassMatFront);
+      dodecGroup.add(dodecFrontMesh);
+
+      // Glowing Neon Wireframe Edges of the Dodecahedron
+      const edgesGeo = new THREE.EdgesGeometry(dodecGeo, 12);
+      const edgesMat = new THREE.LineBasicMaterial({
+        color: 0x00f3ff,
+        transparent: true,
+        opacity: 0.85
+      });
+      const dodecEdges = new THREE.LineSegments(edgesGeo, edgesMat);
+      dodecGroup.add(dodecEdges);
+
+      // Outer subtle magenta wireframe cage
+      const outerEdgesGeo = new THREE.EdgesGeometry(
+        new THREE.DodecahedronGeometry(DODEC_CIRCUMRADIUS * 1.018, 0),
+        12
+      );
+      const outerEdgesMat = new THREE.LineBasicMaterial({
+        color: 0xff007f,
+        transparent: true,
+        opacity: 0.35
+      });
+      const dodecOuterEdges = new THREE.LineSegments(outerEdgesGeo, outerEdgesMat);
+      dodecGroup.add(dodecOuterEdges);
+
+      // Glowing cyber nodes at the 20 vertices of the dodecahedron
+      const uniqueVertices = [];
+      (function collectUniqueVertices() {
+        const pos = dodecGeo.attributes.position;
+        const v = new THREE.Vector3();
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i);
+          let found = false;
+          for (let j = 0; j < uniqueVertices.length; j++) {
+            if (uniqueVertices[j].distanceToSquared(v) < 0.01) {
+              found = true;
+              break;
+            }
+          }
+          if (!found) uniqueVertices.push(v.clone());
+        }
+      })();
+
+      const vertexNodeGeo = new THREE.SphereGeometry(0.14, 12, 12);
+      const vertexNodeMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
+      uniqueVertices.forEach((v) => {
+        const node = new THREE.Mesh(vertexNodeGeo, vertexNodeMat);
+        node.position.copy(v);
+        dodecGroup.add(node);
+      });
+
+      // =========================================================================
+      // 5. SPHERICAL DOUBLE PENDULUM 3D (ANCHOR, RODS, MASSES, TRAILS)
+      // =========================================================================
+      // Fixed Pivot Hub at PIVOT_POS
+      const pivotGeo = new THREE.OctahedronGeometry(0.32, 1);
+      const pivotMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0x00f3ff,
+        emissiveIntensity: 0.9,
+        metalness: 0.8,
+        roughness: 0.2
+      });
+      const pivotMesh = new THREE.Mesh(pivotGeo, pivotMat);
+      pivotMesh.position.copy(PIVOT_POS);
+      pivotMesh.castShadow = true;
+      scene.add(pivotMesh);
+
+      // Glowing ring around pivot
+      const pivotRingGeo = new THREE.TorusGeometry(0.52, 0.03, 12, 36);
+      const pivotRingMat = new THREE.MeshBasicMaterial({
+        color: 0x00f3ff,
+        transparent: true,
+        opacity: 0.65
+      });
+      const pivotRing = new THREE.Mesh(pivotRingGeo, pivotRingMat);
+      pivotRing.position.copy(PIVOT_POS);
+      scene.add(pivotRing);
+
+      // Pendulum Rods (Cylinders scaled dynamically between joints)
+      const rodGeo = new THREE.CylinderGeometry(0.075, 0.075, 1, 16);
+      const rod1Mat = new THREE.MeshStandardMaterial({
+        color: 0x94a3b8,
+        emissive: 0x00f3ff,
+        emissiveIntensity: 0.45,
+        metalness: 0.85,
+        roughness: 0.15
+      });
+      const rod2Mat = new THREE.MeshStandardMaterial({
+        color: 0x94a3b8,
+        emissive: 0xff007f,
+        emissiveIntensity: 0.45,
+        metalness: 0.85,
+        roughness: 0.15
+      });
+      const rod1Mesh = new THREE.Mesh(rodGeo, rod1Mat);
+      const rod2Mesh = new THREE.Mesh(rodGeo, rod2Mat);
+      rod1Mesh.castShadow = true;
+      rod2Mesh.castShadow = true;
+      scene.add(rod1Mesh);
+      scene.add(rod2Mesh);
+
+      // Pendulum Bobs (m1 & m2)
+      const bobBaseGeo = new THREE.SphereGeometry(1, 32, 32);
+      const bob1Mat = new THREE.MeshStandardMaterial({
+        color: 0x00f3ff,
+        emissive: 0x00b4d8,
+        emissiveIntensity: 0.65,
+        metalness: 0.5,
+        roughness: 0.12
+      });
+      const bob2Mat = new THREE.MeshStandardMaterial({
+        color: 0xff007f,
+        emissive: 0xd90467,
+        emissiveIntensity: 0.7,
+        metalness: 0.5,
+        roughness: 0.12
+      });
+      const bob1Mesh = new THREE.Mesh(bobBaseGeo, bob1Mat);
+      const bob2Mesh = new THREE.Mesh(bobBaseGeo, bob2Mat);
+      bob1Mesh.castShadow = true;
+      bob1Mesh.receiveShadow = true;
+      bob2Mesh.castShadow = true;
+      bob2Mesh.receiveShadow = true;
+      scene.add(bob1Mesh);
+      scene.add(bob2Mesh);
+
+      // Pendulum Physics State
+      const pendulum = {
+        p1: new THREE.Vector3(),
+        v1: new THREE.Vector3(),
+        f1: new THREE.Vector3(),
+        r1: 0.58,
+        p2: new THREE.Vector3(),
+        v2: new THREE.Vector3(),
+        f2: new THREE.Vector3(),
+        r2: 0.65,
+        flash1: 0,
+        flash2: 0
+      };
+
+      function updateBobRadii() {
+        pendulum.r1 = 0.36 * Math.cbrt(simState.m1);
+        pendulum.r2 = 0.36 * Math.cbrt(simState.m2);
+        bob1Mesh.scale.setScalar(pendulum.r1);
+        bob2Mesh.scale.setScalar(pendulum.r2);
+      }
+
+      function initPendulumState() {
+        updateBobRadii();
+        // Start at a dramatic 3D spherical angle with azimuthal velocity so it orbits & whips in 3D
+        const theta1 = 1.18; // ~67 deg from vertical
+        const phi1 = 0.42;
+        const theta2 = 1.45;
+        const phi2 = -0.85;
+
+        pendulum.p1.set(
+          PIVOT_POS.x + simState.l1 * Math.sin(theta1) * Math.cos(phi1),
+          PIVOT_POS.y - simState.l1 * Math.cos(theta1),
+          PIVOT_POS.z + simState.l1 * Math.sin(theta1) * Math.sin(phi1)
+        );
+        pendulum.p2.set(
+          pendulum.p1.x + simState.l2 * Math.sin(theta2) * Math.cos(phi2),
+          pendulum.p1.y - simState.l2 * Math.cos(theta2),
+          pendulum.p1.z + simState.l2 * Math.sin(theta2) * Math.sin(phi2)
+        );
+
+        // Give initial tangential 3D velocities so motion is genuinely spherical (non-planar)
+        pendulum.v1.set(-2.4, 0.5, 4.2);
+        pendulum.v2.set(3.8, -1.2, -4.6);
+      }
+
+      // =========================================================================
+      // 6. 20 FREE COLLIDING SPHERES INSIDE THE DODECAHEDRON
+      // =========================================================================
+      const spheres = [];
+      const spherePalette = [
+        { color: 0x00f3ff, emissive: 0x007799 },
+        { color: 0xff007f, emissive: 0x880044 },
+        { color: 0x9d4edd, emissive: 0x4a148c },
+        { color: 0x00ff9d, emissive: 0x006644 },
+        { color: 0xffb703, emissive: 0x805b00 }
+      ];
+
+      const sphereGeo = new THREE.SphereGeometry(1, 24, 24);
+
+      function getSphereRadius() {
+        return 0.34 * Math.cbrt(simState.sphereMass);
+      }
+
+      for (let i = 0; i < NUM_SPHERES; i++) {
+        const pal = spherePalette[i % spherePalette.length];
+        const mat = new THREE.MeshStandardMaterial({
+          color: pal.color,
+          emissive: pal.emissive,
+          emissiveIntensity: 0.45,
+          metalness: 0.45,
+          roughness: 0.18
+        });
+        const mesh = new THREE.Mesh(sphereGeo, mat);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+
+        spheres.push({
+          index: i,
+          pos: new THREE.Vector3(),
+          vel: new THREE.Vector3(),
+          force: new THREE.Vector3(),
+          radius: getSphereRadius(),
+          mesh: mesh,
+          baseEmissive: new THREE.Color(pal.emissive),
+          colorHex: pal.color,
+          flash: 0
+        });
+      }
+
+      function initSpheresState() {
+        const r = getSphereRadius();
+        for (let i = 0; i < NUM_SPHERES; i++) {
+          const s = spheres[i];
+          s.radius = r;
+          s.mesh.scale.setScalar(r);
+
+          // Fibonacci / spherical shell distribution inside safe inner radius of dodecahedron
+          const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+          const yNorm = 1 - (i / (NUM_SPHERES - 1)) * 1.6 - 0.1;
+          const radAtY = Math.sqrt(Math.max(0.1, 1 - yNorm * yNorm));
+          const theta = goldenAngle * i;
+          const shellR = 3.2 + (i % 3) * 1.15;
+
+          s.pos.set(
+            Math.cos(theta) * radAtY * shellR,
+            yNorm * 3.8 - 1.2,
+            Math.sin(theta) * radAtY * shellR
+          );
+          s.vel.set(
+            (Math.random() - 0.5) * 6.5,
+            (Math.random() - 0.5) * 5.0,
+            (Math.random() - 0.5) * 6.5
+          );
+          s.flash = 0;
+        }
+      }
+
+      // =========================================================================
+      // 7. 3D TRAILS (ESTELAS 3D) FOR PENDULUM BOBS & SPHERES
+      // =========================================================================
+      const MAX_TRAIL_POINTS = 160;
+
+      function createTrailLine(colorHex, opacity) {
+        const positions = new Float32Array(MAX_TRAIL_POINTS * 3);
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geo.setDrawRange(0, 0);
+        const mat = new THREE.LineBasicMaterial({
+          color: colorHex,
+          transparent: true,
+          opacity: opacity
+        });
+        const line = new THREE.Line(geo, mat);
+        line.frustumCulled = false;
+        scene.add(line);
+        return {
+          line,
+          positions,
+          history: []
+        };
+      }
+
+      const trailBob1 = createTrailLine(0x00f3ff, 0.85);
+      const trailBob2 = createTrailLine(0xff007f, 0.95);
+      const sphereTrails = spheres.map((s) => createTrailLine(s.colorHex, 0.36));
+
+      function pushTrailPoint(trailObj, point, maxLen) {
+        trailObj.history.push(point.x, point.y, point.z);
+        const maxCoords = maxLen * 3;
+        if (trailObj.history.length > maxCoords) {
+          trailObj.history.splice(0, trailObj.history.length - maxCoords);
+        }
+        const count = trailObj.history.length / 3;
+        for (let i = 0; i < trailObj.history.length; i++) {
+          trailObj.positions[i] = trailObj.history[i];
+        }
+        trailObj.line.geometry.attributes.position.needsUpdate = true;
+        trailObj.line.geometry.setDrawRange(0, count);
+      }
+
+      function clearAllTrails() {
+        [trailBob1, trailBob2, ...sphereTrails].forEach((t) => {
+          t.history.length = 0;
+          t.line.geometry.setDrawRange(0, 0);
+        });
+      }
+
+      // =========================================================================
+      // 8. 3D VECTOR ARROWS (VELOCITY & NET FORCE / ACCELERATION)
+      // =========================================================================
+      // Dynamic BufferGeometry LineSegments for ultra-crisp 3D vector arrows with arrowheads
+      const TOTAL_BODIES = NUM_SPHERES + 2; // 20 spheres + 2 pendulum bobs
+
+      function createVectorFieldMesh(colorHex) {
+        // Each arrow = 3 segments (shaft + 2 arrowhead wings) = 6 vertices = 18 floats
+        const positions = new Float32Array(TOTAL_BODIES * 18);
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const mat = new THREE.LineBasicMaterial({
+          color: colorHex,
+          transparent: true,
+          opacity: 0.9
+        });
+        const lines = new THREE.LineSegments(geo, mat);
+        lines.frustumCulled = false;
+        scene.add(lines);
+        return { lines, positions };
+      }
+
+      const velVectorMesh = createVectorFieldMesh(0x00ff9d);   // Neon lime-cyan for velocity vectors
+      const forceVectorMesh = createVectorFieldMesh(0xff9e00); // Neon amber-orange for force vectors
+
+      const tmpDir = new THREE.Vector3();
+      const tmpTip = new THREE.Vector3();
+      const tmpSide = new THREE.Vector3();
+      const tmpUp = new THREE.Vector3(0, 1, 0);
+      const tmpAltUp = new THREE.Vector3(1, 0, 0);
+
+      function setArrowVertices(arr, idx, origin, vec, scaleFactor) {
+        const base = idx * 18;
+        const len = vec.length() * scaleFactor;
+        if (len < 0.05) {
+          for (let i = 0; i < 18; i++) arr[base + i] = origin.x;
+          return;
+        }
+        const clampedLen = Math.min(len, 3.8);
+        tmpDir.copy(vec).normalize();
+        tmpTip.copy(origin).addScaledVector(tmpDir, clampedLen);
+
+        // Shaft segment
+        arr[base + 0] = origin.x;
+        arr[base + 1] = origin.y;
+        arr[base + 2] = origin.z;
+        arr[base + 3] = tmpTip.x;
+        arr[base + 4] = tmpTip.y;
+        arr[base + 5] = tmpTip.z;
+
+        // Arrowhead wings
+        const refUp = Math.abs(tmpDir.y) > 0.9 ? tmpAltUp : tmpUp;
+        tmpSide.crossVectors(tmpDir, refUp).normalize();
+        const headLen = Math.min(0.32, clampedLen * 0.28);
+        const headSpread = headLen * 0.55;
+
+        const wx1 = tmpTip.x - tmpDir.x * headLen + tmpSide.x * headSpread;
+        const wy1 = tmpTip.y - tmpDir.y * headLen + tmpSide.y * headSpread;
+        const wz1 = tmpTip.z - tmpDir.z * headLen + tmpSide.z * headSpread;
+
+        const wx2 = tmpTip.x - tmpDir.x * headLen - tmpSide.x * headSpread;
+        const wy2 = tmpTip.y - tmpDir.y * headLen - tmpSide.y * headSpread;
+        const wz2 = tmpTip.z - tmpDir.z * headLen - tmpSide.z * headSpread;
+
+        arr[base + 6] = tmpTip.x;
+        arr[base + 7] = tmpTip.y;
+        arr[base + 8] = tmpTip.z;
+        arr[base + 9] = wx1;
+        arr[base + 10] = wy1;
+        arr[base + 11] = wz1;
+
+        arr[base + 12] = tmpTip.x;
+        arr[base + 13] = tmpTip.y;
+        arr[base + 14] = tmpTip.z;
+        arr[base + 15] = wx2;
+        arr[base + 16] = wy2;
+        arr[base + 17] = wz2;
+      }
+
+      // =========================================================================
+      // 9. PHYSICS ENGINE: RATTLE 3D DOUBLE PENDULUM + DODECAHEDRON + 20 SPHERES
+      // =========================================================================
+      const worldFaceNormals = localFacePlanes.map(() => new THREE.Vector3());
+      const tmpDelta = new THREE.Vector3();
+      const tmpNormal = new THREE.Vector3();
+      const tmpContact = new THREE.Vector3();
+      const tmpWallVel = new THREE.Vector3();
+      const tmpRelVel = new THREE.Vector3();
+      const tmpTangential = new THREE.Vector3();
+      const tmpPrevP1 = new THREE.Vector3();
+      const tmpPrevP2 = new THREE.Vector3();
+      const qStep = new THREE.Quaternion();
+      const omegaAxis = new THREE.Vector3();
+
+      function updateWorldDodecahedronNormals() {
+        for (let i = 0; i < localFacePlanes.length; i++) {
+          worldFaceNormals[i]
+            .copy(localFacePlanes[i].normal)
+            .applyQuaternion(dodecGroup.quaternion);
+        }
+      }
+
+      // Collide a sphere/bob against the 12 rotating pentagonal walls of the dodecahedron
+      function collideWithDodecahedron(pos, vel, radius) {
+        let hit = false;
+        for (let i = 0; i < localFacePlanes.length; i++) {
+          const n = worldFaceNormals[i];
+          const inradius = localFacePlanes[i].inradius;
+          const distToOriginAlongN = pos.dot(n);
+          const penetration = distToOriginAlongN + radius - inradius;
+
+          if (penetration > 0) {
+            // Push position inside dodecahedron along -n
+            pos.addScaledVector(n, -penetration);
+
+            // Contact point on the rotating wall: c = pos + radius * n
+            tmpContact.copy(pos).addScaledVector(n, radius);
+            // Wall velocity at contact point: v_wall = omega x c
+            tmpWallVel.crossVectors(simState.omega, tmpContact);
+            // Relative velocity: v_rel = vel - v_wall
+            tmpRelVel.subVectors(vel, tmpWallVel);
+
+            const vn = tmpRelVel.dot(n);
+            if (vn > 0) {
+              // Tangential component for rotational drag transfer from the wall
+              tmpTangential.copy(tmpRelVel).addScaledVector(n, -vn);
+              tmpRelVel
+                .copy(tmpTangential)
+                .multiplyScalar(1 - simState.wallFriction)
+                .addScaledVector(n, -simState.restitution * vn);
+              vel.addVectors(tmpWallVel, tmpRelVel);
+              if (vn > 1.2) hit = true;
+            }
+          }
+        }
+        return hit;
+      }
+
+      // Two-body 3D elastic/inelastic sphere-sphere collision
+      function resolveSpherePairCollision(pA, vA, rA, wA, pB, vB, rB, wB) {
+        tmpDelta.subVectors(pB, pA);
+        const distSq = tmpDelta.lengthSq();
+        const minDist = rA + rB;
+        if (distSq >= minDist * minDist || distSq < 1e-8) return false;
+
+        const dist = Math.sqrt(distSq);
+        tmpNormal.copy(tmpDelta).divideScalar(dist);
+        const overlap = minDist - dist;
+        const wSum = wA + wB;
+
+        // Positional separation proportional to inverse mass
+        pA.addScaledVector(tmpNormal, -overlap * (wA / wSum));
+        pB.addScaledVector(tmpNormal, overlap * (wB / wSum));
+
+        // Relative velocity along normal
+        tmpRelVel.subVectors(vB, vA);
+        const vn = tmpRelVel.dot(tmpNormal);
+        if (vn >= 0) return false;
+
+        const impulse = (-(1 + simState.restitution) * vn) / wSum;
+        vA.addScaledVector(tmpNormal, -impulse * wA);
+        vB.addScaledVector(tmpNormal, impulse * wB);
+        return Math.abs(vn) > 0.8;
+      }
+
+      function stepPhysics(frameDt) {
+        const dt = Math.min(frameDt, 0.025) / SUBSTEPS;
+        const g = simState.gravity;
+        const w1 = 1 / simState.m1;
+        const w2 = 1 / simState.m2;
+        const ws = 1 / simState.sphereMass;
+
+        for (let step = 0; step < SUBSTEPS; step++) {
+          // 1. Rotate the dodecahedron in 3 axes
+          const omegaLen = simState.omega.length();
+          if (omegaLen > 1e-5) {
+            omegaAxis.copy(simState.omega).divideScalar(omegaLen);
+            qStep.setFromAxisAngle(omegaAxis, omegaLen * dt);
+            dodecGroup.quaternion.premultiply(qStep);
+            dodecGroup.quaternion.normalize();
+          }
+          updateWorldDodecahedronNormals();
+
+          // 2. Integrate Double Spherical Pendulum (RATTLE / Velocity-Verlet + Rod Projection)
+          tmpPrevP1.copy(pendulum.p1);
+          tmpPrevP2.copy(pendulum.p2);
+
+          pendulum.v1.y -= g * dt;
+          pendulum.v2.y -= g * dt;
+
+          pendulum.p1.addScaledVector(pendulum.v1, dt);
+          pendulum.p2.addScaledVector(pendulum.v2, dt);
+
+          // Project exact rod length constraints (L1 and L2)
+          for (let iter = 0; iter < 4; iter++) {
+            // Rod 1: fixed pivot PIVOT_POS -> p1
+            tmpDelta.subVectors(pendulum.p1, PIVOT_POS);
+            const d1 = tmpDelta.length() || 1e-6;
+            pendulum.p1.copy(PIVOT_POS).addScaledVector(tmpDelta, simState.l1 / d1);
+
+            // Rod 2: p1 -> p2
+            tmpDelta.subVectors(pendulum.p2, pendulum.p1);
+            const d2 = tmpDelta.length() || 1e-6;
+            const err2 = d2 - simState.l2;
+            tmpNormal.copy(tmpDelta).divideScalar(d2);
+            const wSum12 = w1 + w2;
+            pendulum.p1.addScaledVector(tmpNormal, err2 * (w1 / wSum12));
+            pendulum.p2.addScaledVector(tmpNormal, -err2 * (w2 / wSum12));
+          }
+
+          // Reconstruct constrained velocities before collisions
+          pendulum.v1.subVectors(pendulum.p1, tmpPrevP1).divideScalar(dt);
+          pendulum.v2.subVectors(pendulum.p2, tmpPrevP2).divideScalar(dt);
+
+          // Also keep pendulum bobs inside the dodecahedron walls
+          if (collideWithDodecahedron(pendulum.p1, pendulum.v1, pendulum.r1)) {
+            pendulum.flash1 = 1.0;
+          }
+          if (collideWithDodecahedron(pendulum.p2, pendulum.v2, pendulum.r2)) {
+            pendulum.flash2 = 1.0;
+          }
+
+          // 3. Integrate the 20 free spheres under gravity & dodecahedron walls
+          for (let i = 0; i < NUM_SPHERES; i++) {
+            const s = spheres[i];
+            s.vel.y -= g * dt;
+            s.pos.addScaledVector(s.vel, dt);
+
+            if (collideWithDodecahedron(s.pos, s.vel, s.radius)) {
+              s.flash = Math.min(1.0, s.flash + 0.5);
+              simState.totalCollisions++;
+              simState.collisionsThisSecond++;
+            }
+          }
+
+          // 4. Collisions: Pendulum Bobs (m1, m2) <-> 20 Free Spheres
+          for (let i = 0; i < NUM_SPHERES; i++) {
+            const s = spheres[i];
+            if (
+              resolveSpherePairCollision(
+                pendulum.p1,
+                pendulum.v1,
+                pendulum.r1,
+                w1,
+                s.pos,
+                s.vel,
+                s.radius,
+                ws
+              )
+            ) {
+              pendulum.flash1 = 1.0;
+              s.flash = 1.0;
+              simState.totalCollisions++;
+              simState.collisionsThisSecond++;
+            }
+
+            if (
+              resolveSpherePairCollision(
+                pendulum.p2,
+                pendulum.v2,
+                pendulum.r2,
+                w2,
+                s.pos,
+                s.vel,
+                s.radius,
+                ws
+              )
+            ) {
+              pendulum.flash2 = 1.0;
+              s.flash = 1.0;
+              simState.totalCollisions++;
+              simState.collisionsThisSecond++;
+            }
+          }
+
+          // 5. Collisions: 20 Spheres <-> 20 Spheres
+          for (let i = 0; i < NUM_SPHERES; i++) {
+            const sA = spheres[i];
+            for (let j = i + 1; j < NUM_SPHERES; j++) {
+              const sB = spheres[j];
+              if (
+                resolveSpherePairCollision(
+                  sA.pos,
+                  sA.vel,
+                  sA.radius,
+                  ws,
+                  sB.pos,
+                  sB.vel,
+                  sB.radius,
+                  ws
+                )
+              ) {
+                sA.flash = 0.85;
+                sB.flash = 0.85;
+                simState.totalCollisions++;
+                simState.collisionsThisSecond++;
+              }
+            }
+          }
+
+          // 6. RATTLE Final Projection: Ensure rods remain strictly rigid and radial velocities vanish
+          for (let iter = 0; iter < 3; iter++) {
+            // Position projection
+            tmpDelta.subVectors(pendulum.p1, PIVOT_POS);
+            const d1 = tmpDelta.length() || 1e-6;
+            tmpNormal.copy(tmpDelta).divideScalar(d1);
+            pendulum.p1.copy(PIVOT_POS).addScaledVector(tmpNormal, simState.l1);
+
+            // Remove radial velocity along Rod 1
+            const vr1 = pendulum.v1.dot(tmpNormal);
+            pendulum.v1.addScaledVector(tmpNormal, -vr1);
+
+            // Rod 2 position & velocity projection
+            tmpDelta.subVectors(pendulum.p2, pendulum.p1);
+            const d2 = tmpDelta.length() || 1e-6;
+            tmpNormal.copy(tmpDelta).divideScalar(d2);
+            const err2 = d2 - simState.l2;
+            const wSum12 = w1 + w2;
+            pendulum.p1.addScaledVector(tmpNormal, err2 * (w1 / wSum12));
+            pendulum.p2.addScaledVector(tmpNormal, -err2 * (w2 / wSum12));
+
+            tmpRelVel.subVectors(pendulum.v2, pendulum.v1);
+            const vr2 = tmpRelVel.dot(tmpNormal);
+            pendulum.v1.addScaledVector(tmpNormal, vr2 * (w1 / wSum12));
+            pendulum.v2.addScaledVector(tmpNormal, -vr2 * (w2 / wSum12));
+          }
+        }
+
+        // Compute net acceleration/force vectors for visualization
+        pendulum.f1.set(0, -simState.m1 * g, 0);
+        pendulum.f2.set(0, -simState.m2 * g, 0);
+        for (let i = 0; i < NUM_SPHERES; i++) {
+          spheres[i].force.set(0, -simState.sphereMass * g, 0);
+        }
+      }
+
+      // =========================================================================
+      // 10. SYNC VISUAL MESHES, RODS, TRAILS & 3D VECTORS
+      // =========================================================================
+      const upVec = new THREE.Vector3(0, 1, 0);
+      const rodDir = new THREE.Vector3();
+      const rodMid = new THREE.Vector3();
+
+      function updateCylinderTransform(mesh, startPt, endPt) {
+        rodDir.subVectors(endPt, startPt);
+        const len = rodDir.length();
+        rodMid.addVectors(startPt, endPt).multiplyScalar(0.5);
+        mesh.position.copy(rodMid);
+        mesh.scale.set(1, len, 1);
+        if (len > 1e-5) {
+          mesh.quaternion.setFromUnitVectors(upVec, rodDir.normalize());
+        }
+      }
+
+      function syncSceneVisuals() {
+        // Update Pendulum Bobs & Rods
+        bob1Mesh.position.copy(pendulum.p1);
+        bob2Mesh.position.copy(pendulum.p2);
+        updateCylinderTransform(rod1Mesh, PIVOT_POS, pendulum.p1);
+        updateCylinderTransform(rod2Mesh, pendulum.p1, pendulum.p2);
+
+        // Collision flash decay on pendulum bobs
+        pendulum.flash1 = Math.max(0, pendulum.flash1 - 0.05);
+        pendulum.flash2 = Math.max(0, pendulum.flash2 - 0.05);
+        bob1Mat.emissiveIntensity = 0.65 + pendulum.flash1 * 1.4;
+        bob2Mat.emissiveIntensity = 0.7 + pendulum.flash2 * 1.4;
+
+        // Rotate decorative pivot ring
+        pivotRing.rotation.x += 0.015;
+        pivotRing.rotation.y += 0.022;
+
+        // Update 20 Spheres
+        for (let i = 0; i < NUM_SPHERES; i++) {
+          const s = spheres[i];
+          s.mesh.position.copy(s.pos);
+          s.flash = Math.max(0, s.flash - 0.04);
+          s.mesh.material.emissiveIntensity = 0.45 + s.flash * 1.5;
+        }
+
+        // Update 3D Trails
+        trailBob1.line.visible = simState.showTrails;
+        trailBob2.line.visible = simState.showTrails;
+        for (let i = 0; i < NUM_SPHERES; i++) {
+          sphereTrails[i].line.visible = simState.showTrails;
+        }
+
+        if (simState.showTrails && !simState.paused) {
+          pushTrailPoint(trailBob1, pendulum.p1, simState.trailLength);
+          pushTrailPoint(trailBob2, pendulum.p2, simState.trailLength);
+          const sphereTrailLen = Math.max(12, Math.floor(simState.trailLength * 0.45));
+          for (let i = 0; i < NUM_SPHERES; i++) {
+            pushTrailPoint(sphereTrails[i], spheres[i].pos, sphereTrailLen);
+          }
+        }
+
+        // Update 3D Velocity Vectors
+        velVectorMesh.lines.visible = simState.showVelVectors;
+        if (simState.showVelVectors) {
+          const vScale = 0.16 * simState.vectorScale;
+          setArrowVertices(velVectorMesh.positions, 0, pendulum.p1, pendulum.v1, vScale);
+          setArrowVertices(velVectorMesh.positions, 1, pendulum.p2, pendulum.v2, vScale);
+          for (let i = 0; i < NUM_SPHERES; i++) {
+            setArrowVertices(
+              velVectorMesh.positions,
+              i + 2,
+              spheres[i].pos,
+              spheres[i].vel,
+              vScale
+            );
+          }
+          velVectorMesh.lines.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // Update 3D Force Vectors (Gravity + Centripetal Tension indicator)
+        forceVectorMesh.lines.visible = simState.showForceVectors;
+        if (simState.showForceVectors) {
+          const fScale = 0.035 * simState.vectorScale;
+          setArrowVertices(forceVectorMesh.positions, 0, pendulum.p1, pendulum.f1, fScale);
+          setArrowVertices(forceVectorMesh.positions, 1, pendulum.p2, pendulum.f2, fScale);
+          for (let i = 0; i < NUM_SPHERES; i++) {
+            setArrowVertices(
+              forceVectorMesh.positions,
+              i + 2,
+              spheres[i].pos,
+              spheres[i].force,
+              fScale
+            );
+          }
+          forceVectorMesh.lines.geometry.attributes.position.needsUpdate = true;
+        }
+      }
+
+      // =========================================================================
+      // 11. TELEMETRY & REAL-TIME OSCILLOSCOPE CHART
+      // =========================================================================
+      const elFps = document.getElementById('stat-fps');
+      const elFpsMini = document.getElementById('badge-fps-mini');
+      const elFrameTime = document.getElementById('stat-frametime');
+      const elCollisions = document.getElementById('stat-collisions');
+      const elCollisionsRate = document.getElementById('stat-collisions-rate');
+      const elVmax = document.getElementById('stat-vmax');
+      const elEk = document.getElementById('stat-ek');
+      const elEp = document.getElementById('stat-ep');
+      const elEtot = document.getElementById('stat-etot');
+      const elBarEk = document.getElementById('bar-ek');
+      const elBarEp = document.getElementById('bar-ep');
+      const elPendulumE = document.getElementById('stat-pendulum-e');
+      const elSpheresE = document.getElementById('stat-spheres-e');
+      const elAngles1 = document.getElementById('stat-angles-1');
+      const elAngles2 = document.getElementById('stat-angles-2');
+      const elOmegaMag = document.getElementById('stat-omega-mag');
+
+      const chartCanvas = document.getElementById('energy-chart');
+      const chartCtx = chartCanvas.getContext('2d');
+      const CHART_HISTORY = 110;
+      const historyEk = [];
+      const historyEp = [];
+      const historyEtot = [];
+
+      function resizeEnergyChart() {
+        const rect = chartCanvas.parentElement.getBoundingClientRect();
+        chartCanvas.width = Math.max(180, Math.floor(rect.width));
+        chartCanvas.height = Math.max(50, Math.floor(rect.height));
+      }
+      resizeEnergyChart();
+
+      function updateTelemetry(fps, frameMs) {
+        const yFloor = -localFacePlanes[0].inradius; // Lowest point inside dodecahedron
+        const g = simState.gravity;
+
+        // Pendulum Energy
+        const v1Sq = pendulum.v1.lengthSq();
+        const v2Sq = pendulum.v2.lengthSq();
+        const ekPend = 0.5 * simState.m1 * v1Sq + 0.5 * simState.m2 * v2Sq;
+        const epPend =
+          simState.m1 * g * Math.max(0, pendulum.p1.y - yFloor) +
+          simState.m2 * g * Math.max(0, pendulum.p2.y - yFloor);
+
+        // 20 Spheres Energy
+        let ekSpheres = 0;
+        let epSpheres = 0;
+        let maxSpeedSq = Math.max(v1Sq, v2Sq);
+
+        for (let i = 0; i < NUM_SPHERES; i++) {
+          const s = spheres[i];
+          const vSq = s.vel.lengthSq();
+          if (vSq > maxSpeedSq) maxSpeedSq = vSq;
+          ekSpheres += 0.5 * simState.sphereMass * vSq;
+          epSpheres += simState.sphereMass * g * Math.max(0, s.pos.y - yFloor);
+        }
+
+        const totalEk = ekPend + ekSpheres;
+        const totalEp = epPend + epSpheres;
+        const totalE = totalEk + totalEp;
+
+        elFps.textContent = Math.round(fps);
+        elFpsMini.textContent = Math.round(fps) + ' FPS';
+        elFrameTime.textContent = frameMs.toFixed(1) + ' ms';
+        elCollisions.textContent = simState.totalCollisions;
+        elCollisionsRate.textContent = simState.collisionRate + ' imp/s';
+        elVmax.textContent = Math.sqrt(maxSpeedSq).toFixed(1);
+
+        elEk.textContent = totalEk.toFixed(0) + ' J';
+        elEp.textContent = totalEp.toFixed(0) + ' J';
+        elEtot.textContent = totalE.toFixed(0) + ' J';
+
+        const ekPct = totalE > 1e-3 ? Math.min(100, Math.max(0, (totalEk / totalE) * 100)) : 50;
+        elBarEk.style.width = ekPct.toFixed(1) + '%';
+        elBarEp.style.width = (100 - ekPct).toFixed(1) + '%';
+
+        elPendulumE.textContent = 'Péndulo: ' + (ekPend + epPend).toFixed(0) + ' J';
+        elSpheresE.textContent = '20 Esferas: ' + (ekSpheres + epSpheres).toFixed(0) + ' J';
+
+        // Compute Spherical Angles (theta, phi) of Rod 1 and Rod 2
+        const d1 = tmpDelta.subVectors(pendulum.p1, PIVOT_POS);
+        const th1 = Math.acos( THREE.MathUtils.clamp(-d1.y / simState.l1, -1, 1) );
+        const ph1 = Math.atan2(d1.z, d1.x);
+
+        const d2 = tmpNormal.subVectors(pendulum.p2, pendulum.p1);
+        const th2 = Math.acos( THREE.MathUtils.clamp(-d2.y / simState.l2, -1, 1) );
+        const ph2 = Math.atan2(d2.z, d2.x);
+
+        elAngles1.textContent =
+          Math.round(THREE.MathUtils.radToDeg(th1)) +
+          '°, ' +
+          Math.round(THREE.MathUtils.radToDeg(ph1)) +
+          '°';
+        elAngles2.textContent =
+          Math.round(THREE.MathUtils.radToDeg(th2)) +
+          '°, ' +
+          Math.round(THREE.MathUtils.radToDeg(ph2)) +
+          '°';
+        elOmegaMag.textContent = '|ω| = ' + simState.omega.length().toFixed(2) + ' rad/s';
+
+        // Push oscilloscope history
+        if (!simState.paused) {
+          historyEk.push(totalEk);
+          historyEp.push(totalEp);
+          historyEtot.push(totalE);
+          if (historyEk.length > CHART_HISTORY) {
+            historyEk.shift();
+            historyEp.shift();
+            historyEtot.shift();
+          }
+        }
+        drawEnergyChart();
+      }
+
+      function drawEnergyChart() {
+        const w = chartCanvas.width;
+        const h = chartCanvas.height;
+        chartCtx.clearRect(0, 0, w, h);
+
+        if (historyEtot.length < 2) return;
+        let maxVal = 100;
+        for (let i = 0; i < historyEtot.length; i++) {
+          if (historyEtot[i] > maxVal) maxVal = historyEtot[i];
+        }
+        maxVal *= 1.12;
+
+        function plotSeries(arr, strokeColor, lineWidth) {
+          chartCtx.beginPath();
+          chartCtx.strokeStyle = strokeColor;
+          chartCtx.lineWidth = lineWidth;
+          for (let i = 0; i < arr.length; i++) {
+            const x = (i / (CHART_HISTORY - 1)) * w;
+            const y = h - (arr[i] / maxVal) * (h - 6) - 3;
+            if (i === 0) chartCtx.moveTo(x, y);
+            else chartCtx.lineTo(x, y);
+          }
+          chartCtx.stroke();
+        }
+
+        plotSeries(historyEp, '#ff007f', 1.4);
+        plotSeries(historyEk, '#00f3ff', 1.4);
+        plotSeries(historyEtot, '#00ff9d', 1.8);
+      }
+
+      // =========================================================================
+      // 12. INTERACTIVE RAYCASTER (CLICK SPHERE OR PENDULUM BOB TO IMPULSE)
+      // =========================================================================
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      let pointerDownPos = { x: 0, y: 0 };
+
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        pointerDownPos.x = e.clientX;
+        pointerDownPos.y = e.clientY;
+      });
+
+      renderer.domElement.addEventListener('pointerup', (e) => {
+        const dx = e.clientX - pointerDownPos.x;
+        const dy = e.clientY - pointerDownPos.y;
+        if (dx * dx + dy * dy > 25) return; // Ignore camera drag
+
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+
+        const targetMeshes = [bob1Mesh, bob2Mesh, ...spheres.map((s) => s.mesh)];
+        const intersects = raycaster.intersectObjects(targetMeshes, false);
+
+        if (intersects.length > 0) {
+          const hitMesh = intersects[0].object;
+          const pushDir = raycaster.ray.direction.clone().normalize();
+          pushDir.y += 0.35;
+          pushDir.normalize();
+
+          if (hitMesh === bob1Mesh) {
+            pendulum.v1.addScaledVector(pushDir, 11.0);
+            pendulum.flash1 = 1.0;
+          } else if (hitMesh === bob2Mesh) {
+            pendulum.v2.addScaledVector(pushDir, 13.0);
+            pendulum.flash2 = 1.0;
+          } else {
+            const found = spheres.find((s) => s.mesh === hitMesh);
+            if (found) {
+              found.vel.addScaledVector(pushDir, 14.0);
+              found.flash = 1.0;
+            }
+          }
+        }
+      });
+
+      // =========================================================================
+      // 13. UI CONTROLS & COLLAPSIBLE PANELS WIRING
+      // =========================================================================
+      const panelTelemetry = document.getElementById('panel-telemetry');
+      const panelControls = document.getElementById('panel-controls');
+      const footerBar = document.getElementById('footer-bar');
+
+      let telemetryOpen = true;
+      let controlsOpen = true;
+
+      function setTelemetryOpen(open) {
+        telemetryOpen = open;
+        panelTelemetry.classList.toggle('panel-collapsed-left', !open);
+      }
+
+      function setControlsOpen(open) {
+        controlsOpen = open;
+        panelControls.classList.toggle('panel-collapsed-right', !open);
+      }
+
+      document.getElementById('btn-toggle-telemetry').addEventListener('click', () => {
+        setTelemetryOpen(!telemetryOpen);
+      });
+      document.getElementById('btn-close-telemetry').addEventListener('click', () => {
+        setTelemetryOpen(false);
+      });
+
+      document.getElementById('btn-toggle-controls').addEventListener('click', () => {
+        setControlsOpen(!controlsOpen);
+      });
+      document.getElementById('btn-close-controls').addEventListener('click', () => {
+        setControlsOpen(false);
+      });
+
+      // Minimalist Zen Mode toggle
+      document.getElementById('btn-zen').addEventListener('click', () => {
+        const anyOpen = telemetryOpen || controlsOpen;
+        setTelemetryOpen(!anyOpen);
+        setControlsOpen(!anyOpen);
+        footerBar.style.opacity = anyOpen ? '0' : '1';
+      });
+
+      // Accordions inside Controls Panel
+      document.querySelectorAll('[data-accordion]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-accordion');
+          const content = document.getElementById(targetId);
+          const arrow = document.getElementById('arrow-' + targetId);
+          const isCollapsed = content.classList.toggle('collapsed');
+          if (arrow) arrow.textContent = isCollapsed ? '▸' : '▾';
+        });
+      });
+
+      // Quick Actions: Pause, Chaotic Impulse, Reset
+      const btnPause = document.getElementById('btn-pause');
+      const iconPause = document.getElementById('icon-pause');
+      const labelPause = document.getElementById('label-pause');
+
+      function togglePause() {
+        simState.paused = !simState.paused;
+        iconPause.textContent = simState.paused ? '▶' : '⏸';
+        labelPause.textContent = simState.paused ? 'Reanudar' : 'Pausa';
+      }
+      btnPause.addEventListener('click', togglePause);
+
+      function applyChaoticImpulse() {
+        pendulum.v1.add(
+          new THREE.Vector3(
+            (Math.random() - 0.5) * 18,
+            (Math.random() - 0.2) * 14,
+            (Math.random() - 0.5) * 18
+          )
+        );
+        pendulum.v2.add(
+          new THREE.Vector3(
+            (Math.random() - 0.5) * 22,
+            (Math.random() - 0.2) * 18,
+            (Math.random() - 0.5) * 22
+          )
+        );
+        pendulum.flash1 = 1.0;
+        pendulum.flash2 = 1.0;
+
+        spheres.forEach((s) => {
+          s.vel.add(
+            new THREE.Vector3(
+              (Math.random() - 0.5) * 18,
+              Math.random() * 12,
+              (Math.random() - 0.5) * 18
+            )
+          );
+          s.flash = 1.0;
+        });
+      }
+      document.getElementById('btn-impulse').addEventListener('click', applyChaoticImpulse);
+
+      function resetSimulation() {
+        simState.totalCollisions = 0;
+        historyEk.length = 0;
+        historyEp.length = 0;
+        historyEtot.length = 0;
+        initPendulumState();
+        initSpheresState();
+        clearAllTrails();
+      }
+      document.getElementById('btn-reset').addEventListener('click', resetSimulation);
+
+      // Sliders Wiring
+      function bindSlider(id, valId, unit, decimals, onChange) {
+        const slider = document.getElementById(id);
+        const valSpan = document.getElementById(valId);
+        slider.addEventListener('input', () => {
+          const v = parseFloat(slider.value);
+          valSpan.textContent = v.toFixed(decimals) + unit;
+          onChange(v);
+        });
+      }
+
+      bindSlider('slider-m1', 'val-m1', ' kg', 1, (v) => {
+        simState.m1 = v;
+        updateBobRadii();
+      });
+      bindSlider('slider-m2', 'val-m2', ' kg', 1, (v) => {
+        simState.m2 = v;
+        updateBobRadii();
+      });
+      bindSlider('slider-l1', 'val-l1', ' m', 1, (v) => {
+        simState.l1 = v;
+      });
+      bindSlider('slider-l2', 'val-l2', ' m', 1, (v) => {
+        simState.l2 = v;
+      });
+
+      bindSlider('slider-wx', 'val-wx', ' rad/s', 2, (v) => {
+        simState.omega.x = v;
+      });
+      bindSlider('slider-wy', 'val-wy', ' rad/s', 2, (v) => {
+        simState.omega.y = v;
+      });
+      bindSlider('slider-wz', 'val-wz', ' rad/s', 2, (v) => {
+        simState.omega.z = v;
+      });
+
+      document.getElementById('btn-zero-rot').addEventListener('click', () => {
+        simState.omega.set(0, 0, 0);
+        ['wx', 'wy', 'wz'].forEach((axis) => {
+          document.getElementById('slider-' + axis).value = '0';
+          document.getElementById('val-' + axis).textContent = '0.00 rad/s';
+        });
+      });
+
+      document.getElementById('btn-invert-rot').addEventListener('click', () => {
+        simState.omega.negate();
+        ['x', 'y', 'z'].forEach((axis) => {
+          const v = simState.omega[axis];
+          document.getElementById('slider-w' + axis).value = String(v);
+          document.getElementById('val-w' + axis).textContent = v.toFixed(2) + ' rad/s';
+        });
+      });
+
+      bindSlider('slider-gravity', 'val-gravity', ' m/s²', 2, (v) => {
+        simState.gravity = v;
+      });
+      bindSlider('slider-restitution', 'val-restitution', '', 2, (v) => {
+        simState.restitution = v;
+      });
+      bindSlider('slider-sphere-mass', 'val-sphere-mass', ' kg', 1, (v) => {
+        simState.sphereMass = v;
+        const r = getSphereRadius();
+        spheres.forEach((s) => {
+          s.radius = r;
+          s.mesh.scale.setScalar(r);
+        });
+      });
+
+      bindSlider('slider-trail-len', 'val-trail-len', ' pts', 0, (v) => {
+        simState.trailLength = Math.round(v);
+      });
+      bindSlider('slider-vec-scale', 'val-vec-scale', 'x', 1, (v) => {
+        simState.vectorScale = v;
+      });
+
+      // Visual Toggles (Vectors, Trails, Shadows)
+      function setupToggleButton(btnId, initialState, activeClasses, onToggle) {
+        const btn = document.getElementById(btnId);
+        const dot = btn.querySelector('span:last-child');
+        let state = initialState;
+
+        function renderBtn() {
+          if (state) {
+            btn.className =
+              'py-2 px-2.5 rounded-lg border flex items-center justify-between transition ' +
+              activeClasses.btn;
+            dot.className = 'w-2 h-2 rounded-full ' + activeClasses.dot;
+          } else {
+            btn.className =
+              'py-2 px-2.5 rounded-lg border border-slate-700 bg-slate-900/60 text-slate-400 flex items-center justify-between transition';
+            dot.className = 'w-2 h-2 rounded-full bg-slate-600';
+          }
+        }
+        btn.addEventListener('click', () => {
+          state = !state;
+          renderBtn();
+          onToggle(state);
+        });
+      }
+
+      setupToggleButton(
+        'toggle-vel-vectors',
+        true,
+        {
+          btn: 'border-cyan-400/50 bg-cyan-500/20 text-cyan-200',
+          dot: 'bg-cyan-400 shadow-[0_0_6px_#00f3ff]'
+        },
+        (val) => {
+          simState.showVelVectors = val;
+        }
+      );
+
+      setupToggleButton(
+        'toggle-force-vectors',
+        false,
+        {
+          btn: 'border-amber-400/50 bg-amber-500/20 text-amber-200',
+          dot: 'bg-amber-400 shadow-[0_0_6px_#ffb703]'
+        },
+        (val) => {
+          simState.showForceVectors = val;
+        }
+      );
+
+      setupToggleButton(
+        'toggle-trails',
+        true,
+        {
+          btn: 'border-pink-400/50 bg-pink-500/20 text-pink-200',
+          dot: 'bg-pink-400 shadow-[0_0_6px_#ff007f]'
+        },
+        (val) => {
+          simState.showTrails = val;
+          if (!val) clearAllTrails();
+        }
+      );
+
+      setupToggleButton(
+        'toggle-shadows',
+        true,
+        {
+          btn: 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200',
+          dot: 'bg-emerald-400 shadow-[0_0_6px_#00ff9d]'
+        },
+        (val) => {
+          simState.showShadows = val;
+          renderer.shadowMap.enabled = val;
+          dirLight.castShadow = val;
+          floorMesh.material.needsUpdate = true;
+        }
+      );
+
+      // Camera View Presets
+      document.getElementById('btn-cam-front').addEventListener('click', () => {
+        camera.position.set(0, 3.0, 25.5);
+        controls.target.set(0, -0.3, 0);
+        controls.update();
+      });
+
+      document.getElementById('btn-cam-top').addEventListener('click', () => {
+        camera.position.set(0, 27.5, 0.01);
+        controls.target.set(0, 0, 0);
+        controls.update();
+      });
+
+      const btnCamOrbit = document.getElementById('btn-cam-orbit');
+      btnCamOrbit.addEventListener('click', () => {
+        simState.autoOrbit = !simState.autoOrbit;
+        controls.autoRotate = simState.autoOrbit;
+        controls.autoRotateSpeed = 1.8;
+        btnCamOrbit.classList.toggle('text-cyan-300', simState.autoOrbit);
+        btnCamOrbit.classList.toggle('border-cyan-400/60', simState.autoOrbit);
+      });
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePause();
+        } else if (e.key === 'h' || e.key === 'H') {
+          document.getElementById('btn-zen').click();
+        } else if (e.key === 't' || e.key === 'T') {
+          setTelemetryOpen(!telemetryOpen);
+        } else if (e.key === 'c' || e.key === 'C') {
+          setControlsOpen(!controlsOpen);
+        }
+      });
+
+      // Responsive Resize
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        resizeEnergyChart();
+      });
+
+      // Auto-collapse side panels on narrow mobile viewports initially so the 3D scene shines
+      if (window.innerWidth < 768) {
+        setControlsOpen(false);
+      }
+
+      // =========================================================================
+      // 14. MAIN ANIMATION LOOP & FPS COUNTER
+      // =========================================================================
+      initPendulumState();
+      initSpheresState();
+
+      let lastTime = performance.now();
+      let fpsFrames = 0;
+      let fpsAccum = 0;
+      let currentFps = 60;
+      let smoothedFrameMs = 16.6;
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+
+        const dtMs = now - lastTime;
+        lastTime = now;
+        const dtSec = Math.min(dtMs / 1000, 0.05);
+
+        smoothedFrameMs = smoothedFrameMs * 0.9 + dtMs * 0.1;
+        fpsFrames++;
+        fpsAccum += dtMs;
+        if (fpsAccum >= 1000) {
+          currentFps = (fpsFrames * 1000) / fpsAccum;
+          simState.collisionRate = simState.collisionsThisSecond;
+          simState.collisionsThisSecond = 0;
+          fpsFrames = 0;
+          fpsAccum = 0;
+        }
+
+        if (!simState.paused) {
+          stepPhysics(dtSec);
+        }
+
+        syncSceneVisuals();
+        controls.update();
+        renderer.render(scene, camera);
+
+        // Update HUD every 3rd frame to keep DOM layout ultra-light
+        if (fpsFrames % 3 === 0) {
+          updateTelemetry(currentFps, smoothedFrameMs);
+        }
+      }
+
+      window.onload = () => {
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Montaña rusa de la energía</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#e9eef3;
+  --panel:#ffffff;
+  --ink:#16233a;
+  --ink-soft:#4b5a72;
+  --line:#c9d3df;
+  --track:#25344f;
+  --sky-top:#dfe9f4;
+  --sky-bot:#f5f8fb;
+  --ground:#cfd8e2;
+  --k:#1f6fd1;
+  --ug:#1f9a63;
+  --ue:#8a4fc2;
+  --q:#d2483f;
+  --em:#16233a;
+  --warn-bg:#fde8e6;
+  --warn-ink:#9b2a22;
+  --ok-bg:#e3f4ea;
+  --ok-ink:#17643f;
+  --focus:#f2a516;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0f1622; --panel:#172131; --ink:#e7edf6; --ink-soft:#a9b6c9; --line:#2c3a50;
+    --track:#c9d6ea; --sky-top:#121c2b; --sky-bot:#1a2638; --ground:#26344a;
+    --k:#5aa2ff; --ug:#3fcf8c; --ue:#b98cf0; --q:#ff7a70; --em:#e7edf6;
+    --warn-bg:#3b1d1b; --warn-ink:#ffb3ab; --ok-bg:#16342a; --ok-ink:#8fe0b5;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0f1622; --panel:#172131; --ink:#e7edf6; --ink-soft:#a9b6c9; --line:#2c3a50;
+  --track:#c9d6ea; --sky-top:#121c2b; --sky-bot:#1a2638; --ground:#26344a;
+  --k:#5aa2ff; --ug:#3fcf8c; --ue:#b98cf0; --q:#ff7a70; --em:#e7edf6;
+  --warn-bg:#3b1d1b; --warn-ink:#ffb3ab; --ok-bg:#16342a; --ok-ink:#8fe0b5;
+}
+html,body{height:100%;margin:0}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size:16px; line-height:1.45;
+  font-variant-numeric: tabular-nums;
+}
+main{max-width:1240px;margin:0 auto;padding:18px 18px 28px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;margin-bottom:12px}
+h1{font-size:clamp(1.5rem,2.6vw,2.1rem);margin:0;letter-spacing:-0.01em;line-height:1.1}
+.sub{margin:4px 0 0;color:var(--ink-soft);max-width:62ch}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+button,select{
+  font:inherit;color:var(--ink);background:var(--panel);
+  border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;
+}
+button:hover{border-color:var(--ink-soft)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.stage{
+  position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;
+}
+#scene{display:block;width:100%;height:auto;aspect-ratio: 25 / 10}
+.banner{
+  position:absolute;left:14px;top:12px;max-width:min(520px,80%);
+  padding:8px 12px;border-radius:10px;font-weight:700;font-size:1rem;
+  background:var(--warn-bg);color:var(--warn-ink);display:none;
+}
+.banner.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.transport{position:absolute;right:12px;top:12px;display:flex;gap:8px}
+.transport button{padding:7px 12px}
+.grid{display:grid;grid-template-columns: 300px 1fr 330px;gap:14px;margin-top:14px;align-items:start}
+@media (max-width: 980px){ .grid{grid-template-columns:1fr} }
+@media (max-width: 640px){ #scene{aspect-ratio: 16 / 10} .transport{position:static;padding:10px 12px;justify-content:flex-end;border-top:1.5px solid var(--line)} .banner{position:static;max-width:none;margin:10px 12px 0} .readouts{grid-template-columns:repeat(2,1fr)} }
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.card h2{font-size:1.05rem;margin:0 0 10px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:210px;padding:0 4px;border-bottom:2px solid var(--line);position:relative}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bar .fill{width:100%;border-radius:6px 6px 0 0;height:0;transition:none}
+.barlabels{display:flex;gap:10px;padding:6px 4px 0}
+.barlabels div{flex:1;text-align:center;font-size:0.82rem;line-height:1.2}
+.barlabels b{display:block;font-size:1rem}
+.e0line{position:absolute;left:0;right:0;border-top:2px dashed var(--ink-soft);pointer-events:none}
+.e0tag{position:absolute;right:2px;transform:translateY(-100%);font-size:0.75rem;color:var(--ink-soft)}
+.readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.ro{border:1.5px solid var(--line);border-radius:10px;padding:6px 8px}
+.ro span{display:block;font-size:0.78rem;color:var(--ink-soft)}
+.ro b{font-size:1.15rem}
+#chart{width:100%;height:180px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:0.85rem;color:var(--ink-soft);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.ctrl{margin-bottom:10px}
+.ctrl label{display:flex;justify-content:space-between;font-size:0.92rem}
+.ctrl label b{font-weight:700}
+input[type=range]{width:100%;accent-color:var(--k)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pred{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:0.95rem}
+.pred p{margin:2px 0}
+.small{font-size:0.85rem;color:var(--ink-soft)}
+.check{display:flex;gap:8px;align-items:center;font-size:0.92rem;margin:6px 0}
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Montaña rusa de la energía</h1>
+      <p class="sub">Elige una altura, suelta el carro y mira cómo la energía pasa de potencial a cinética y de vuelta. La zona con roce se queda con una parte; el resorte la devuelve completa.</p>
+    </div>
+    <div class="presets" role="group" aria-label="Escenarios">
+      <button data-preset="1" aria-pressed="true">Ejercicio 1: rizo</button>
+      <button data-preset="2" aria-pressed="false">Ejercicio 2: rizo y roce</button>
+      <button data-preset="3" aria-pressed="false">Ejercicio 3: roce y resorte</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <canvas id="scene" width="1250" height="500" aria-label="Pista de la montaña rusa con el carro"></canvas>
+    <div class="banner" id="banner" role="status" aria-live="polite"></div>
+    <div class="transport">
+      <button id="play">Soltar el carro</button>
+      <button id="reset">Volver a empezar</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="t-bars">
+      <h2 id="t-bars">¿Dónde está la energía ahora?</h2>
+      <div class="bars" id="bars">
+        <div class="e0line" id="e0line"><span class="e0tag">energía inicial</span></div>
+        <div class="bar"><div class="fill" id="bK" style="background:var(--k)"></div></div>
+        <div class="bar"><div class="fill" id="bU" style="background:var(--ug)"></div></div>
+        <div class="bar"><div class="fill" id="bE" style="background:var(--ue)"></div></div>
+        <div class="bar"><div class="fill" id="bQ" style="background:var(--q)"></div></div>
+        <div class="bar" id="stack" style="gap:0">
+          <div class="fill" id="sE" style="background:var(--ue);border-radius:0"></div>
+          <div class="fill" id="sU" style="background:var(--ug);border-radius:0"></div>
+          <div class="fill" id="sK" style="background:var(--k);border-radius:0"></div>
+        </div>
+      </div>
+      <div class="barlabels">
+        <div><b>K</b>cinética</div>
+        <div><b>U<sub>g</sub></b>gravitatoria</div>
+        <div><b>U<sub>e</sub></b>resorte</div>
+        <div><b>Q</b>roce</div>
+        <div><b>E</b>mecánica</div>
+      </div>
+      <p class="small" style="margin:10px 0 0">La línea punteada es la energía con que partió el carro. Sin roce, la columna <b>E</b> nunca baja de ella.</p>
+    </section>
+
+    <section class="card" aria-labelledby="t-chart">
+      <h2 id="t-chart">Energía a lo largo del tiempo</h2>
+      <div class="readouts">
+        <div class="ro"><span>rapidez</span><b id="rv">0</b></div>
+        <div class="ro"><span>altura</span><b id="rz">0</b></div>
+        <div class="ro"><span>normal / peso</span><b id="rn">1</b></div>
+        <div class="ro"><span>N mínima en el rizo / peso</span><b id="rt">—</b></div>
+      </div>
+      <canvas id="chart" width="600" height="180" aria-label="Gráfico de energía en el tiempo"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--k)"></i>K</span>
+        <span><i style="background:var(--ug)"></i>U<sub>g</sub></span>
+        <span><i style="background:var(--ue)"></i>U<sub>e</sub></span>
+        <span><i style="background:var(--em)"></i>E = K + U<sub>g</sub> + U<sub>e</sub></span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="t-ctrl">
+      <h2 id="t-ctrl">Parámetros</h2>
+      <div class="ctrl"><label for="h">Altura inicial h <b id="vh"></b></label><input type="range" id="h" min="5" max="45" step="0.5"></div>
+      <div class="ctrl"><label for="R">Radio del rizo R <b id="vR"></b></label><input type="range" id="R" min="4" max="12" step="0.5"></div>
+      <div class="ctrl"><label for="mu">Coeficiente de roce μ <b id="vmu"></b></label><input type="range" id="mu" min="0" max="1" step="0.05"></div>
+      <div class="ctrl"><label for="L">Largo de la zona con roce L <b id="vL"></b></label><input type="range" id="L" min="0" max="60" step="1"></div>
+      <div class="ctrl" id="kctrl"><label for="k">Constante del resorte k <b id="vk"></b></label><input type="range" id="k" min="50000" max="300000" step="5000"></div>
+      <div class="ctrl"><label for="m">Masa del carro m <b id="vm"></b></label><input type="range" id="m" min="200" max="1000" step="50"></div>
+      <div class="row">
+        <label class="check" for="endsel">Final de la vía</label>
+        <select id="endsel"><option value="rampa">rampa de subida</option><option value="resorte">resorte contra un muro</option></select>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label class="check"><input type="checkbox" id="vec" checked> Mostrar fuerzas</label>
+        <label class="check"><input type="checkbox" id="slow"> Cámara lenta</label>
+      </div>
+      <div class="pred" id="pred"></div>
+      <div class="row" style="margin-top:8px">
+        <button id="tomin">Poner h en el mínimo teórico</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+const g = 9.8;
+
+/* ------------------------------------------------------------------ */
+/*  Estado de parámetros                                               */
+/* ------------------------------------------------------------------ */
+const P = { h:30, R:10, mu:0, L:0, k:120000, m:500, end:"rampa" };
+const PRESETS = {
+  1:{ h:30, R:10, mu:0,   L:0,  k:120000, m:500, end:"rampa" },
+  2:{ h:30, R:10, mu:0.6, L:60, k:120000, m:500, end:"rampa" },
+  3:{ h:35, R:10, mu:0.5, L:10, k:120000, m:500, end:"resorte" }
+};
+let preset = 1;
+
+/* ------------------------------------------------------------------ */
+/*  Construcción de la pista como polilínea parametrizada por s        */
+/* ------------------------------------------------------------------ */
+let T = null; // tabla de la pista
+const DS = 0.02; // m
+
+function buildTrack(){
+  const pts = []; // {x,y}
+  const flags = []; // 0 liso, 1 rugoso
+  const Lr = 32;                       // largo horizontal de la rampa inicial
+  const xLoop = Lr + 14;               // punto de entrada al rizo
+  const xRough0 = xLoop + 14;          // inicio zona con roce
+  const xRough1 = xRough0 + P.L;
+  const xEnd0 = xRough1 + 8;           // donde comienza el final
+  const push = (x,y,f)=>{ pts.push({x,y}); flags.push(f); };
+
+  // 1) rampa inicial: y = h (1 - sen(pi x / (2 Lr))) — siempre cóncava hacia arriba
+  for(let x=0; x<=Lr; x+=0.01){ push(x, P.h*(1-Math.sin(Math.PI*x/(2*Lr))), 0); }
+  // 2) tramo plano hasta el rizo
+  for(let x=Lr; x<=xLoop; x+=0.01) push(x,0,0);
+  // 3) rizo: centro (xLoop, R), recorrido antihorario desde abajo
+  const nL = Math.ceil(2*Math.PI*P.R/0.01);
+  for(let i=1;i<=nL;i++){ const f=2*Math.PI*i/nL; push(xLoop+P.R*Math.sin(f), P.R-P.R*Math.cos(f), 0); }
+  // 4) plano, zona con roce, plano
+  for(let x=xLoop; x<=xRough0; x+=0.01) push(x,0,0);
+  for(let x=xRough0; x<=xRough1; x+=0.01) push(x,0,1);
+  for(let x=xRough1; x<=xEnd0; x+=0.01) push(x,0,0);
+  let wall=null, sContact=null, ell0=6;
+  if(P.end==="rampa"){
+    // 5a) rampa de subida (espejo de la inicial), más alta que h
+    const He = P.h + 8, Le = 26;
+    for(let x=0; x<=Le; x+=0.01){ push(xEnd0+x, He*(1-Math.cos(Math.PI*x/(2*Le))), 0); }
+    // tramo final casi vertical para que nunca se salga
+    const xl = xEnd0+Le; for(let y=He; y<=He+20; y+=0.01) push(xl, y, 0);
+  } else {
+    // 5b) tramo plano hasta el muro con resorte de largo natural ell0
+    const xw = xEnd0 + ell0 + 4;
+    for(let x=xEnd0; x<=xw; x+=0.01) push(x,0,0);
+    wall = xw;
+  }
+  // re-muestreo uniforme en s
+  const S=[0];
+  for(let i=1;i<pts.length;i++){ S.push(S[i-1]+Math.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y)); }
+  const total = S[S.length-1];
+  const N = Math.floor(total/DS)+1;
+  const X=new Float64Array(N), Y=new Float64Array(N), TH=new Float64Array(N), K=new Float64Array(N), F=new Uint8Array(N);
+  let j=0;
+  for(let i=0;i<N;i++){
+    const s=i*DS; while(j<S.length-2 && S[j+1]<s) j++;
+    const u=(s-S[j])/Math.max(1e-9,(S[j+1]-S[j]));
+    X[i]=pts[j].x+u*(pts[j+1].x-pts[j].x); Y[i]=pts[j].y+u*(pts[j+1].y-pts[j].y); F[i]=flags[j];
+  }
+  for(let i=0;i<N;i++){
+    const a=Math.max(0,i-1), b=Math.min(N-1,i+1);
+    TH[i]=Math.atan2(Y[b]-Y[a], X[b]-X[a]);
+  }
+  // desenrollar ángulo para derivar curvatura
+  const U=new Float64Array(N); U[0]=TH[0];
+  for(let i=1;i<N;i++){ let d=TH[i]-TH[i-1]; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; U[i]=U[i-1]+d; }
+  const W=10; // suavizado en ±W muestras
+  for(let i=0;i<N;i++){ const a=Math.max(0,i-W), b=Math.min(N-1,i+W); K[i]=(U[b]-U[a])/((b-a)*DS); }
+  // posición de contacto del resorte (en s) y zona rugosa (en s)
+  let sR0=null,sR1=null;
+  for(let i=0;i<N;i++){ if(F[i]&&sR0===null) sR0=i*DS; if(F[i]) sR1=i*DS; }
+  if(wall!==null){
+    for(let i=N-1;i>=0;i--){ if(X[i] <= wall-ell0 && Y[i]===0){ sContact=i*DS; break; } }
+  }
+  T = { X,Y,TH,K,F,N,total, xLoop, R:P.R, sR0, sR1, wall, ell0, sContact,
+        xRough0, xRough1, sWall: wall!==null ? sContact+ell0 : null };
+}
+
+function look(s){
+  const f = Math.min(Math.max(s/DS,0), T.N-1.0001);
+  const i = Math.floor(f), u=f-i;
+  const lerp=(A)=>A[i]+u*(A[i+1]-A[i]);
+  let th0=T.TH[i], th1=T.TH[i+1]; let d=th1-th0; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI;
+  return { x:lerp(T.X), y:lerp(T.Y), th:th0+u*d, k:lerp(T.K), rough:T.F[Math.round(f)]===1 };
+}
+
+/* ------------------------------------------------------------------ */
+/*  Dinámica                                                           */
+/* ------------------------------------------------------------------ */
+let S; // estado de simulación
+function resetSim(){
+  buildTrack();
+  S = { mode:"pista", s:0.001, v:0, t:0, Q:0, running:false, done:false,
+        x:0, y:P.h, vx:0, vy:0, msg:"", msgOk:false, minNloop:Infinity, trail:[], hist:[] };
+  S.E0 = P.m*g*P.h;
+  hideBanner();
+  updateReadouts(true);
+}
+
+function springX(s){ return (T.sContact!==null && s>T.sContact) ? s-T.sContact : 0; }
+
+function accel(s, v){
+  const L = look(s);
+  let a = -g*Math.sin(L.th);
+  const x = springX(s);
+  if(x>0) a += -P.k*x/P.m;
+  return a;
+}
+function normalOver_m(s,v){ const L=look(s); return g*Math.cos(L.th) + v*v*L.k; }
+
+function stepTrack(dt){
+  const s0=S.s, v0=S.v;
+  const L0 = look(s0);
+  const inRough = L0.rough && P.mu>0;
+  // RK4 sin roce
+  const f=(s,v)=>[v, accel(s,v)];
+  const k1=f(s0,v0), k2=f(s0+0.5*dt*k1[0], v0+0.5*dt*k1[1]), k3=f(s0+0.5*dt*k2[0], v0+0.5*dt*k2[1]), k4=f(s0+dt*k3[0], v0+dt*k3[1]);
+  let s1 = s0 + dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);
+  let v1 = v0 + dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);
+  if(inRough){
+    // roce cinético: tramo plano, N = m g; se aplica como impulso sobre v
+    const Nm = Math.max(0, normalOver_m(s0,v0));
+    const dv = P.mu*Nm*dt;
+    if(Math.abs(v1) <= dv){
+      // se detiene dentro de este paso
+      const d = (v0*v0)/(2*P.mu*Nm||1);
+      S.Q += P.m*P.mu*Nm*Math.abs(d);
+      s1 = s0 + Math.sign(v0)*Math.min(Math.abs(s1-s0), d); v1 = 0;
+      // ¿queda pegado? en plano sí (no hay otra fuerza tangencial)
+      const other = Math.abs(accel(s1,0));
+      if(other <= P.mu*Nm + 1e-6){ S.s=s1; S.v=0; S.done=true; S.running=false;
+        const dist = s1 - T.sR0;
+        showBanner("El carro se detuvo dentro de la zona con roce, a "+fmt(dist,1)+" m de su inicio.", true);
+        return; }
+    } else {
+      v1 -= Math.sign(v1)*dv;
+      S.Q += P.m*P.mu*Nm*Math.abs(0.5*(v0+v1))*dt;
+    }
+  }
+  if(s1<0){ s1=0; v1=Math.abs(v1)*0; }
+  if(s1>T.total-0.05){ s1=T.total-0.05; v1=-Math.abs(v1); }
+  S.s=s1; S.v=v1; S.t+=dt;
+  // normal y desprendimiento
+  const L1 = look(s1);
+  const Nm1 = normalOver_m(s1, v1);
+  const inLoop = Math.abs(L1.x - T.xLoop) <= T.R+0.01 && L1.y > 0.05 && L1.y < 2*T.R+0.05;
+  if(inLoop) S.minNloop = Math.min(S.minNloop, Nm1/g);
+  if(Nm1 < 0){
+    S.mode="vuelo"; S.inside=false; S.x=L1.x; S.y=L1.y; S.vx=v1*Math.cos(L1.th); S.vy=v1*Math.sin(L1.th);
+    const ang = Math.atan2(L1.x-T.xLoop, -(L1.y-T.R)); // ángulo desde abajo
+    const deg = ((ang*180/Math.PI)+360)%360;
+    showBanner("La normal llegó a cero a "+fmt(L1.y,1)+" m de altura: el carro se despega de la vía.", false);
+  }
+}
+
+function stepFlight(dt){
+  S.vy -= g*dt; S.x += S.vx*dt; S.y += S.vy*dt; S.t += dt;
+  const dx=S.x-T.xLoop, dy=S.y-T.R, rr=Math.hypot(dx,dy);
+  if(rr < T.R-0.3) S.inside=true;
+  if(S.inside && rr >= T.R && S.y>0.2){
+    S.done=true; S.running=false;
+    showBanner("El carro se despegó y golpeó la vía por dentro del rizo. Faltó energía: h era menor que el mínimo.", false);
+  }
+  if(S.y<=0){ S.y=0; S.done=true; S.running=false; showBanner("El carro se despegó y cayó al suelo. Faltó energía: h era menor que el mínimo.", false); }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Energías                                                           */
+/* ------------------------------------------------------------------ */
+function energies(){
+  let v,y,xs=0;
+  if(S.mode==="pista"){ const L=look(S.s); v=Math.abs(S.v); y=L.y; xs=springX(S.s); }
+  else { v=Math.hypot(S.vx,S.vy); y=S.y; }
+  const K=0.5*P.m*v*v, Ug=P.m*g*y, Ue=0.5*P.k*xs*xs;
+  return {K,Ug,Ue,Q:S.Q,E:K+Ug+Ue,v,y,xs};
+}
+
+/* ------------------------------------------------------------------ */
+/*  Dibujo                                                             */
+/* ------------------------------------------------------------------ */
+const cv=document.getElementById("scene"), cx=cv.getContext("2d");
+const ch=document.getElementById("chart"), chx=ch.getContext("2d");
+function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+let view={sc:1,ox:0,oy:0,W:1250,H:500};
+
+function fitCanvas(c, ctx, wCSS, hCSS){
+  const dpr=Math.min(2, window.devicePixelRatio||1);
+  c.width=Math.round(wCSS*dpr); c.height=Math.round(hCSS*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+function layout(){
+  const r=cv.getBoundingClientRect(); const W=r.width||1250, H=r.height||W*10/25;
+  fitCanvas(cv,cx,W,H); view.W=W; view.H=H;
+  const r2=ch.getBoundingClientRect(); fitCanvas(ch,chx,r2.width||600,180);
+  // escala para que quepa toda la pista
+  let xmax=0, ymax=0; for(let i=0;i<T.N;i+=20){ xmax=Math.max(xmax,T.X[i]); }
+  ymax = Math.max(P.h, 2*P.R) + 6;
+  const xmin=-3; xmax+=4;
+  view.sc = Math.min((W-20)/(xmax-xmin), (H-50)/(ymax));
+  view.ox = 10 - xmin*view.sc;
+  view.oy = H-30;
+}
+const PX=(x)=>view.ox+x*view.sc, PY=(y)=>view.oy-y*view.sc;
+
+function drawScene(){
+  const W=view.W,H=view.H, sc=view.sc;
+  const grd=cx.createLinearGradient(0,0,0,H); grd.addColorStop(0,css("--sky-top")); grd.addColorStop(1,css("--sky-bot"));
+  cx.fillStyle=grd; cx.fillRect(0,0,W,H);
+  cx.fillStyle=css("--ground"); cx.fillRect(0,PY(0),W,H-PY(0));
+  const ink=css("--ink"), soft=css("--ink-soft");
+  cx.font="600 13px 'Atkinson Hyperlegible', sans-serif";
+
+  // líneas de referencia: altura inicial y mínimo teórico
+  const hm = hMinTheory();
+  cx.setLineDash([6,6]); cx.lineWidth=1.5;
+  cx.strokeStyle=soft; cx.beginPath(); cx.moveTo(PX(-2),PY(P.h)); cx.lineTo(W-10,PY(P.h)); cx.stroke();
+  cx.fillStyle=soft; cx.fillText("h = "+fmt(P.h,1)+" m", PX(3), PY(P.h)-6);
+  cx.strokeStyle=css("--q"); cx.beginPath(); cx.moveTo(PX(-2),PY(hm.v)); cx.lineTo(W-10,PY(hm.v)); cx.stroke();
+  cx.fillStyle=css("--q"); { const tl=hm.lbl+" = "+fmt(hm.v,1)+" m"; const tw=cx.measureText(tl).width; cx.fillText(tl, Math.max(PX(3)+cx.measureText("h = 00,0 m").width+20, W-14-tw), PY(hm.v)-6); }
+  cx.setLineDash([]);
+  cx.fillStyle=soft; cx.fillText("U = 0 (suelo)", PX(-2), PY(0)+18);
+
+  // zona con roce
+  if(T.sR0!==null && P.L>0){
+    const x0=PX(T.xRough0), x1=PX(T.xRough1);
+    cx.save(); cx.fillStyle=css("--q"); cx.globalAlpha=0.18; cx.fillRect(x0,PY(0),x1-x0,10); cx.globalAlpha=1;
+    cx.strokeStyle=css("--q"); cx.lineWidth=1.2; cx.beginPath();
+    for(let x=x0; x<x1; x+=7){ cx.moveTo(x,PY(0)+10); cx.lineTo(x+7,PY(0)); }
+    cx.stroke(); cx.fillStyle=css("--q");
+    cx.fillText("roce: μ = "+fmt(P.mu,2)+", L = "+fmt(P.L,0)+" m", x0, PY(0)+28); cx.restore();
+  }
+  // pista
+  cx.strokeStyle=css("--track"); cx.lineWidth=4; cx.lineJoin="round"; cx.beginPath();
+  cx.moveTo(PX(T.X[0]),PY(T.Y[0])); for(let i=4;i<T.N;i+=4) cx.lineTo(PX(T.X[i]),PY(T.Y[i])); cx.stroke();
+  // soportes de la rampa y del rizo
+  cx.strokeStyle=soft; cx.lineWidth=1; cx.globalAlpha=0.5; cx.beginPath();
+  for(let i=0;i<T.N;i+=Math.round(3/DS)){ if(T.Y[i]>0.5 && !(Math.abs(T.X[i]-T.xLoop)<T.R+0.1 && T.Y[i]<2*T.R+0.1)){ cx.moveTo(PX(T.X[i]),PY(T.Y[i])); cx.lineTo(PX(T.X[i]),PY(0)); } }
+  cx.moveTo(PX(T.xLoop),PY(2*T.R)); cx.lineTo(PX(T.xLoop),PY(0)); cx.stroke(); cx.globalAlpha=1;
+  // muro y resorte
+  if(T.wall!==null){
+    const xs = springX(S.mode==="pista"?S.s:0);
+    const xw=PX(T.wall); cx.fillStyle=css("--track"); cx.fillRect(xw,PY(4),8,4*sc);
+    const xa = T.wall - T.ell0 + xs; // extremo libre
+    drawSpring(PX(xa), xw, PY(1.1), 0.9*sc);
+    cx.fillStyle=soft; { const tl="k = "+fmtInt(P.k)+" N/m"; cx.fillText(tl, xw-cx.measureText(tl).width-6, PY(2.2)-10); }
+  }
+  // estela
+  cx.fillStyle=css("--k");
+  for(let i=0;i<S.trail.length;i++){ const p=S.trail[i]; cx.globalAlpha=0.06+0.5*i/S.trail.length; cx.beginPath(); cx.arc(PX(p[0]),PY(p[1]),2.2,0,7); cx.fill(); }
+  cx.globalAlpha=1;
+  // carro
+  let x,y,th,nx,ny;
+  if(S.mode==="pista"){ const L=look(S.s); x=L.x;y=L.y;th=L.th; }
+  else { x=S.x;y=S.y; th=Math.atan2(S.vy,S.vx); }
+  nx=-Math.sin(th); ny=Math.cos(th);
+  const hc=1.0, wc=3.0; // tamaño del carro (m)
+  const cxp=x+nx*hc*0.6, cyp=y+ny*hc*0.6;
+  cx.save(); cx.translate(PX(cxp),PY(cyp)); cx.rotate(-th);
+  const ww=wc*sc, hh=hc*sc*1.2;
+  cx.fillStyle=css("--k"); roundRect(-ww/2,-hh/2,ww,hh,Math.min(6,hh/2)); cx.fill();
+  cx.fillStyle=css("--panel"); cx.beginPath(); cx.arc(-ww/3, hh/2, Math.max(2.5,0.28*sc),0,7); cx.arc(ww/3, hh/2, Math.max(2.5,0.28*sc),0,7); cx.fill();
+  cx.restore();
+  // fuerzas
+  if(document.getElementById("vec").checked){
+    const fsc = Math.max(3.5*sc, 26); // largo en píxeles de una flecha de 1 mg
+    arrow(PX(cxp),PY(cyp), PX(cxp),PY(cyp-fsc/sc), soft, "mg");
+    if(S.mode==="pista"){
+      const Nm=normalOver_m(S.s,S.v)/g;
+      const Lp=Math.min(Nm,4)*fsc/sc;
+      if(Nm>0.02) arrow(PX(cxp),PY(cyp), PX(cxp+nx*Lp),PY(cyp+ny*Lp), css("--ug"), "N = "+fmt(Nm,2)+" mg");
+    }
+  }
+}
+function drawSpring(xa, xb, y, amp){
+  const n=14; cx.strokeStyle=css("--ue"); cx.lineWidth=2.5; cx.beginPath(); cx.moveTo(xa,y);
+  for(let i=1;i<n;i++){ const x=xa+(xb-xa)*i/n; cx.lineTo(x, y+(i%2?-amp:amp)); } cx.lineTo(xb,y); cx.stroke();
+}
+function roundRect(x,y,w,h,r){ cx.beginPath(); cx.moveTo(x+r,y); cx.arcTo(x+w,y,x+w,y+h,r); cx.arcTo(x+w,y+h,x,y+h,r); cx.arcTo(x,y+h,x,y,r); cx.arcTo(x,y,x+w,y,r); cx.closePath(); }
+function arrow(x0,y0,x1,y1,col,lbl){
+  const a=Math.atan2(y1-y0,x1-x0), L=Math.hypot(x1-x0,y1-y0); if(L<3) return;
+  cx.strokeStyle=col; cx.fillStyle=col; cx.lineWidth=2.5; cx.beginPath(); cx.moveTo(x0,y0); cx.lineTo(x1,y1); cx.stroke();
+  cx.beginPath(); cx.moveTo(x1,y1); cx.lineTo(x1-10*Math.cos(a-0.4),y1-10*Math.sin(a-0.4)); cx.lineTo(x1-10*Math.cos(a+0.4),y1-10*Math.sin(a+0.4)); cx.closePath(); cx.fill();
+  cx.font="700 13px 'Atkinson Hyperlegible', sans-serif"; cx.fillText(lbl, x1+6, y1+4);
+}
+
+function drawChart(){
+  const r=ch.getBoundingClientRect(); const W=r.width, H=180;
+  chx.clearRect(0,0,W,H);
+  const pad=28, E0=S.E0||1, span=20; // s
+  chx.strokeStyle=css("--line"); chx.lineWidth=1; chx.beginPath(); chx.moveTo(pad,8); chx.lineTo(pad,H-20); chx.lineTo(W-6,H-20); chx.stroke();
+  chx.fillStyle=css("--ink-soft"); chx.font="12px 'Atkinson Hyperlegible', sans-serif";
+  chx.fillText("E₀",4,14); chx.fillText("0",12,H-22); chx.fillText("t (últimos "+span+" s)", W-130, H-4);
+  const t1=Math.max(span,S.t), t0=t1-span;
+  const tx=(t)=>pad+(t-t0)/span*(W-pad-8), ey=(e)=>(H-20)-e/E0*(H-32);
+  const series=[["K","--k"],["Ug","--ug"],["Ue","--ue"],["E","--em"]];
+  for(const [key,col] of series){
+    chx.strokeStyle=css(col); chx.lineWidth = key==="E"?2.5:2; chx.beginPath(); let first=true;
+    for(const p of S.hist){ if(p.t<t0) continue; const X=tx(p.t), Y=ey(p[key]); if(first){chx.moveTo(X,Y);first=false;} else chx.lineTo(X,Y); }
+    chx.stroke();
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Interfaz                                                           */
+/* ------------------------------------------------------------------ */
+const $=(id)=>document.getElementById(id);
+function fmt(x,d){ return Number(x).toLocaleString("es-CL",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function fmtInt(x){ return Math.round(x).toLocaleString("es-CL"); }
+function hMinTheory(){
+  if(P.end==="resorte" && P.mu>0 && P.L>0) return {v:2.5*P.R+2*P.mu*P.L, lbl:"mínimo para dos vueltas (5R/2 + 2μL)"};
+  return {v:2.5*P.R, lbl:"mínimo para el rizo (5R/2)"};
+}
+function showBanner(t,ok){ const b=$("banner"); b.textContent=t; b.className="banner"+(ok?" ok":""); b.style.display="block"; S.msg=t; }
+function hideBanner(){ $("banner").style.display="none"; }
+
+function updatePred(){
+  const hm=2.5*P.R;
+  let html="<p><b>Para dar la vuelta:</b> h ≥ 5R/2 = "+fmt(hm,1)+" m.</p>";
+  if(P.mu>0 && P.L>0){
+    const d=P.h/P.mu;
+    if(P.end==="resorte"){
+      html+="<p><b>Para dar dos vueltas:</b> h ≥ 5R/2 + 2μL = "+fmt(hm+2*P.mu*P.L,1)+" m.</p>";
+      const xmax=Math.sqrt(Math.max(0,2*P.m*g*(P.h-P.mu*P.L)/P.k));
+      html+="<p><b>Compresión máxima esperada:</b> "+fmt(xmax,2)+" m.</p>";
+    } else {
+      html+="<p><b>Distancia de frenado:</b> h/μ = "+fmt(d,1)+" m"+(d>P.L?" (más que L: sale de la zona y vuelve)":"")+".</p>";
+    }
+  }
+  html+="<p class='small'>Ninguna de estas fórmulas depende de la masa. Pruébalo moviendo m.</p>";
+  $("pred").innerHTML=html;
+}
+function syncInputs(){
+  $("h").value=P.h; $("R").value=P.R; $("mu").value=P.mu; $("L").value=P.L; $("k").value=P.k; $("m").value=P.m; $("endsel").value=P.end;
+  labels();
+}
+function labels(){
+  $("vh").textContent=fmt(P.h,1)+" m"; $("vR").textContent=fmt(P.R,1)+" m"; $("vmu").textContent=fmt(P.mu,2);
+  $("vL").textContent=fmt(P.L,0)+" m"; $("vk").textContent=fmtInt(P.k)+" N/m"; $("vm").textContent=fmtInt(P.m)+" kg";
+  $("kctrl").style.opacity = P.end==="resorte"?1:0.45;
+  updatePred();
+}
+function applyPreset(n){
+  preset=n; Object.assign(P, PRESETS[n]); syncInputs();
+  document.querySelectorAll("[data-preset]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.preset==String(n)?"true":"false"));
+  resetSim(); layout(); render();
+}
+document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>applyPreset(+b.dataset.preset)));
+for(const id of ["h","R","mu","L","k","m"]){
+  $(id).addEventListener("input",()=>{ P[id]=parseFloat($(id).value); labels(); resetSim(); layout(); render(); setPlay(); });
+}
+$("endsel").addEventListener("change",()=>{ P.end=$("endsel").value; labels(); resetSim(); layout(); render(); setPlay(); });
+$("vec").addEventListener("change",render);
+$("tomin").addEventListener("click",()=>{ P.h=Math.round(hMinTheory().v*10)/10+0.1; P.h=Math.min(45,P.h); syncInputs(); resetSim(); layout(); render(); setPlay(); });
+$("play").addEventListener("click",()=>{ if(S.done){ resetSim(); } S.running=!S.running; setPlay(); });
+$("reset").addEventListener("click",()=>{ resetSim(); render(); setPlay(); });
+function setPlay(){ $("play").textContent = S.running ? "Pausar" : (S.t>0 && !S.done ? "Seguir" : "Soltar el carro"); }
+
+function updateReadouts(force){
+  const e=energies();
+  $("rv").textContent=fmt(e.v,1)+" m/s"; $("rz").textContent=fmt(e.y,1)+" m";
+  $("rt").textContent = isFinite(S.minNloop) ? fmt(S.minNloop,2) : "—";
+  $("rn").textContent = S.mode==="pista" ? fmt(normalOver_m(S.s,S.v)/g,2) : "0 (en el aire)";
+  const E0=S.E0||1, H=$("bars").clientHeight-4;
+  const hpx=(v)=>Math.max(0,Math.min(1.05,v/E0))*H+"px";
+  $("bK").style.height=hpx(e.K); $("bU").style.height=hpx(e.Ug); $("bE").style.height=hpx(e.Ue); $("bQ").style.height=hpx(e.Q);
+  $("sK").style.height=hpx(e.K); $("sU").style.height=hpx(e.Ug); $("sE").style.height=hpx(e.Ue);
+  $("e0line").style.bottom=(H)+"px"; $("e0line").style.top="auto";
+}
+
+function render(){ drawScene(); drawChart(); updateReadouts(); }
+
+let last=null;
+function frame(ts){
+  if(last===null) last=ts;
+  let dtR=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(S.running && !S.done){
+    const speed = $("slow").checked ? 0.3 : 1;
+    let tt=dtR*speed; const h=0.0005;
+    while(tt>0 && !S.done){
+      const d=Math.min(h,tt); tt-=d;
+      if(S.mode==="pista") stepTrack(d); else stepFlight(d);
+    }
+    const e=energies();
+    const p = S.mode==="pista" ? look(S.s) : {x:S.x,y:S.y};
+    S.trail.push([p.x,p.y]); if(S.trail.length>90) S.trail.shift();
+    S.hist.push({t:S.t,K:e.K,Ug:e.Ug,Ue:e.Ue,E:e.E}); if(S.hist.length>3000) S.hist.shift();
+    if(S.done) setPlay();
+    render();
+  }
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener("resize",()=>{ layout(); render(); });
+if(window.matchMedia){ window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",render); }
+
+applyPreset(1);
+setPlay();
+requestAnimationFrame(frame);
+
+// para pruebas automáticas
+window.__sim = { P, get S(){return S;}, resetSim, stepTrack, stepFlight, energies, look, hMinTheory };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase 1 · Logaritmos · Taller SIMCE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1626;
+    --bg-elev:#0F1E36;
+    --panel:#16294A;
+    --panel-2:#1E3A63;
+    --text:#F3F7FC;
+    --text-dim:#9FB3CC;
+    --gold:#F5B942;
+    --teal:#4FD1C5;
+    --coral:#FF6B6B;
+    --violet:#B9A3FF;
+    --green:#7FD8A0;
+    --border:rgba(255,255,255,0.09);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 85% -10%, rgba(79,209,197,0.16), transparent 45%),
+      radial-gradient(circle at 5% 110%, rgba(245,185,66,0.12), transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+  .app{
+    max-width:1100px;
+    margin:0 auto;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    flex:1;
+    padding:18px 20px 14px;
+  }
+  /* header */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:0.95rem;
+    color:var(--text-dim);
+    letter-spacing:0.02em;
+  }
+  .brand .mark{
+    width:30px;height:30px;border-radius:8px;
+    background:linear-gradient(135deg,var(--teal),var(--gold));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;color:#0B1626;font-size:0.85rem;
+  }
+  .phase-pill{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:0.78rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:7px 14px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--panel);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    white-space:nowrap;
+    transition:background .25s,color .25s,border-color .25s;
+  }
+  .phase-pill .dot{width:8px;height:8px;border-radius:50%;background:currentColor;}
+
+  /* progress dots */
+  .progress{
+    display:flex;
+    gap:5px;
+    flex-wrap:wrap;
+  }
+  .progress button{
+    width:16px;height:6px;border-radius:4px;
+    border:none;background:var(--panel-2);
+    cursor:pointer;padding:0;
+    transition:all .25s;
+  }
+  .progress button.active{width:28px;background:var(--gold);}
+  .progress button.done{background:var(--teal);}
+
+  /* deck */
+  .deck{
+    position:relative;
+    flex:1;
+    background:var(--bg-elev);
+    border:1px solid var(--border);
+    border-radius:24px;
+    overflow:hidden;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,0.6);
+  }
+  .slide{
+    display:none;
+    padding:clamp(20px,4vw,44px);
+    height:100%;
+    overflow-y:auto;
+    animation:fadeIn .35s ease;
+  }
+  .slide.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  @media (prefers-reduced-motion: reduce){
+    .slide{animation:none;}
+    *{transition:none !important;}
+  }
+
+  .eyebrow{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:0.8rem;
+    font-weight:600;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--teal);
+    margin-bottom:10px;
+  }
+  h1.slide-title{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(1.6rem,3.4vw,2.5rem);
+    font-weight:700;
+    margin:0 0 6px;
+    line-height:1.15;
+  }
+  .slide-sub{
+    color:var(--text-dim);
+    font-size:clamp(0.95rem,1.4vw,1.1rem);
+    margin:0 0 22px;
+  }
+
+  /* generic panel */
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px 22px;
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+  /* ---- SLIDE 1: enganche ---- */
+  .teacher-note{
+    font-size:0.85rem;
+    color:var(--text-dim);
+    font-style:italic;
+    background:rgba(255,255,255,0.03);
+    border-left:3px solid var(--coral);
+    padding:9px 14px;
+    border-radius:8px;
+    margin:10px 0 20px;
+  }
+  .chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin:14px 0 24px;
+  }
+  .chip{
+    font-family:'Space Grotesk',sans-serif;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px 8px;
+    width:82px;
+    text-align:center;
+    cursor:pointer;
+    user-select:none;
+    transition:transform .15s, background .2s;
+  }
+  .chip:hover{transform:translateY(-3px);}
+  .chip .exp{font-size:0.95rem;color:var(--text-dim);}
+  .chip .val{font-size:1.3rem;font-weight:700;color:var(--gold);margin-top:4px;visibility:hidden;}
+  .chip.revealed{background:linear-gradient(160deg,var(--panel-2),rgba(245,185,66,0.18));}
+  .chip.revealed .val{visibility:visible;}
+
+  .hook-box{
+    background:linear-gradient(135deg,rgba(245,185,66,0.14),rgba(255,107,107,0.08));
+    border:1px solid rgba(245,185,66,0.35);
+    border-radius:var(--radius);
+    padding:22px 24px;
+    margin-top:6px;
+  }
+  .hook-q{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(1.1rem,2vw,1.4rem);
+    font-weight:600;
+    margin:0 0 10px;
+  }
+  .reveal-btn{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:0.9rem;
+    background:var(--gold);
+    color:#1a1200;
+    border:none;
+    padding:9px 16px;
+    border-radius:10px;
+    cursor:pointer;
+  }
+  .hook-answer{
+    margin-top:10px;
+    font-size:1.05rem;
+    display:none;
+    color:var(--text);
+  }
+  .hook-answer.shown{display:block;}
+  .hook-answer b{color:var(--gold);}
+  .closing-line{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:clamp(1.05rem,1.8vw,1.3rem);
+    text-align:center;
+    margin-top:22px;
+    color:var(--teal);
+  }
+
+  /* ---- SLIDES 2/3: contenido ---- */
+  .motiv-card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px 18px;
+  }
+  .motiv-card .m-title{font-family:'Space Grotesk',sans-serif;font-weight:600;color:var(--teal);margin-bottom:4px;}
+  .motiv-card .m-formula{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:700;margin:6px 0;}
+  .motiv-card .m-text{font-size:0.92rem;color:var(--text-dim);}
+
+  .converter{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:18px;
+    margin:26px 0;
+    flex-wrap:wrap;
+  }
+  .conv-box{
+    flex:1;
+    min-width:230px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:22px;
+    text-align:center;
+  }
+  .conv-box .conv-label{font-size:0.78rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px;font-family:'Space Grotesk',sans-serif;}
+  .conv-box .conv-formula{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:700;}
+  .conv-arrow{
+    font-size:2.2rem;
+    color:var(--gold);
+    font-family:'Space Grotesk',sans-serif;
+  }
+  .conv-legend{
+    display:flex;justify-content:center;gap:22px;flex-wrap:wrap;
+    font-size:0.85rem;color:var(--text-dim);margin-top:-8px;margin-bottom:22px;
+  }
+  .conv-legend span b{color:var(--text);}
+
+  .example-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;}
+  .example-card{
+    flex:1;min-width:240px;
+    background:rgba(79,209,197,0.08);
+    border:1px solid rgba(79,209,197,0.3);
+    border-radius:12px;
+    padding:14px 16px;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:1.05rem;
+  }
+  .example-card .tag{font-family:'Inter',sans-serif;font-size:0.75rem;color:var(--teal);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;}
+
+  .key-callout{
+    margin-top:20px;
+    text-align:center;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:1.05rem;
+    color:var(--gold);
+  }
+
+  .division-strip{
+    display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+    margin:16px 0 8px;
+    font-family:'Space Grotesk',sans-serif;
+  }
+  .division-strip .num{
+    background:var(--panel-2);border:1px solid var(--border);border-radius:10px;
+    padding:10px 16px;font-size:1.3rem;font-weight:700;
+  }
+  .division-strip .op{color:var(--text-dim);font-size:0.85rem;}
+
+  .prop-table{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+  .prop-row{
+    display:grid;grid-template-columns:1.2fr 1fr;gap:14px;
+    background:var(--panel);border:1px solid var(--border);border-radius:12px;
+    padding:12px 16px;align-items:center;
+  }
+  @media (max-width:700px){.prop-row{grid-template-columns:1fr;}}
+  .prop-row .formula{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.15rem;color:var(--gold);}
+  .prop-row .ej{font-size:0.88rem;color:var(--text-dim);}
+
+  /* ---- práctica / revisión ---- */
+  .timer-wrap{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--border);border-radius:16px;
+    padding:14px 20px;margin-bottom:22px;
+  }
+  .timer-display{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:clamp(2rem,5vw,2.8rem);
+    color:var(--teal);
+    min-width:120px;
+  }
+  .timer-btn{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.85rem;
+    background:var(--panel-2);color:var(--text);border:1px solid var(--border);
+    padding:9px 14px;border-radius:10px;cursor:pointer;
+  }
+  .timer-btn.primary{background:var(--teal);color:#04211d;border:none;}
+  .timer-label{font-size:0.8rem;color:var(--text-dim);margin-left:auto;font-family:'Space Grotesk',sans-serif;letter-spacing:0.04em;text-transform:uppercase;}
+
+  .q-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media (max-width:900px){.q-grid{grid-template-columns:1fr;}}
+  .q-card{
+    background:var(--panel);border:1px solid var(--border);border-radius:16px;
+    padding:16px 16px 18px;display:flex;flex-direction:column;
+  }
+  .q-num{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--gold);
+    font-size:0.85rem;margin-bottom:6px;display:flex;align-items:center;gap:8px;
+  }
+  .badge-oficial{
+    font-size:0.62rem;font-weight:700;background:rgba(255,107,107,0.18);color:var(--coral);
+    border:1px solid rgba(255,107,107,0.4);padding:2px 7px;border-radius:999px;letter-spacing:0.03em;
+  }
+  .q-statement{font-size:0.98rem;line-height:1.45;margin-bottom:12px;min-height:64px;}
+  .q-options{display:flex;flex-direction:column;gap:7px;}
+  .q-option{
+    font-size:0.92rem;padding:8px 10px;border-radius:8px;
+    background:rgba(255,255,255,0.03);border:1px solid transparent;
+  }
+  .q-option.correct{
+    background:rgba(127,216,160,0.16);border-color:var(--green);color:var(--green);font-weight:600;
+  }
+  .q-explain{
+    margin-top:12px;font-size:0.86rem;color:var(--text-dim);
+    border-top:1px dashed var(--border);padding-top:10px;
+  }
+  .q-explain b{color:var(--text);}
+
+  /* cierre */
+  .recap-row{display:flex;flex-direction:column;gap:12px;margin:18px 0 24px;}
+  .recap-item{
+    display:flex;gap:14px;align-items:flex-start;
+    background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 18px;
+  }
+  .recap-item .num{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;color:#0B1626;
+    background:var(--gold);width:30px;height:30px;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .recap-item .txt b{color:var(--gold);}
+  .exit-ticket{
+    background:linear-gradient(135deg,rgba(185,163,255,0.15),rgba(79,209,197,0.08));
+    border:1px solid rgba(185,163,255,0.35);border-radius:16px;padding:18px 20px;margin-bottom:20px;
+  }
+  .exit-ticket .et-title{font-family:'Space Grotesk',sans-serif;font-weight:600;color:var(--violet);margin-bottom:6px;}
+  .preview-row{display:flex;gap:14px;flex-wrap:wrap;}
+  .preview-card{flex:1;min-width:220px;background:var(--panel-2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;}
+  .preview-card .pc-tag{font-size:0.72rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.05em;font-family:'Space Grotesk',sans-serif;}
+  .preview-card .pc-title{font-family:'Space Grotesk',sans-serif;font-weight:600;margin-top:4px;}
+
+  /* nav */
+  .navbar{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-top:14px;gap:10px;
+  }
+  .nav-btn{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;
+    background:var(--panel);color:var(--text);border:1px solid var(--border);
+    padding:12px 20px;border-radius:12px;cursor:pointer;font-size:0.95rem;
+    display:flex;align-items:center;gap:8px;
+  }
+  .nav-btn:disabled{opacity:0.35;cursor:not-allowed;}
+  .nav-btn.next{background:var(--gold);color:#1a1200;border:none;}
+  .slide-counter{
+    font-family:'Space Grotesk',sans-serif;color:var(--text-dim);font-size:0.85rem;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand"><div class="mark">log</div> Taller SIMCE · 2° medio B</div>
+    <div class="progress" id="progressDots"></div>
+    <div class="phase-pill" id="phasePill"><span class="dot"></span><span id="phaseText">Fase</span></div>
+  </div>
+
+  <div class="deck" id="deck">
+
+    <!-- SLIDE 1 — ENGANCHE -->
+    <section class="slide">
+      <div class="eyebrow">Fase 1 · Enganche lúdico · 10 min</div>
+      <h1 class="slide-title">Clase 1: De la potencia al logaritmo</h1>
+      <p class="slide-sub">Objetivo: transformar expresiones entre forma potencia y forma logarítmica, y aplicar propiedades básicas.</p>
+
+      <div class="panel">
+        <div class="teacher-note">📝 Nota para el profesor: proyecta 1–2 minutos del juego <b>2048</b> y pide que digan en voz alta el número de la ficha más grande que lograron fusionar. Luego continúa con el reto de abajo.</div>
+
+        <p style="font-family:'Space Grotesk',sans-serif;font-weight:600;margin-bottom:4px;">🎮 Reto: la escalera de las potencias de 2</p>
+        <p style="color:var(--text-dim);font-size:0.92rem;margin-top:0;">Toquen cada ficha y digan el resultado en voz alta ANTES de revelarlo.</p>
+
+        <div class="chip-row" id="chipRow"></div>
+
+        <div class="hook-box">
+          <p class="hook-q">¿Qué exponente transforma 2 en 1024?</p>
+          <button class="reveal-btn" onclick="toggleReveal('hookA')">Revelar respuesta</button>
+          <div class="hook-answer" id="hookA">Como 2<sup>10</sup> = 1024, el exponente es <b>10</b>.</div>
+
+          <p class="hook-q" style="margin-top:20px;">¿Y qué exponente transforma 2 en 2000?</p>
+          <button class="reveal-btn" onclick="toggleReveal('hookB')">Revelar respuesta</button>
+          <div class="hook-answer" id="hookB">No es un número entero (2<sup>10</sup>=1024 y 2<sup>11</sup>=2048)... ¡pero ese número <b>existe</b>! Se llama log₂(2000) ≈ 10,97.</div>
+        </div>
+
+        <p class="closing-line">Hoy construimos la herramienta matemática que responde exactamente esa pregunta: el LOGARITMO.</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 — CONTENIDO 1 -->
+    <section class="slide">
+      <div class="eyebrow">Fase 2 · Cápsula de contenido · 15 min (1/2)</div>
+      <h1 class="slide-title">¿Para qué sirve un logaritmo?</h1>
+      <p class="slide-sub">El logaritmo comprime escalas enormes en números manejables — y responde "¿qué exponente necesito?".</p>
+
+      <div class="grid2" style="margin-bottom:26px;">
+        <div class="motiv-card">
+          <div class="m-title">🌎 Escala de Richter</div>
+          <div class="m-formula">M = log₁₀(A / A₀)</div>
+          <div class="m-text">Cada punto extra en la escala representa un movimiento del suelo 10 veces mayor.</div>
+        </div>
+        <div class="motiv-card">
+          <div class="m-title">🧪 Escala de pH</div>
+          <div class="m-formula">pH = −log₁₀[H⁺]</div>
+          <div class="m-text">Convierte concentraciones diminutas en una escala simple de 0 a 14.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p style="font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0 0 4px;">Definición formal</p>
+        <div class="converter">
+          <div class="conv-box">
+            <div class="conv-label">Forma potencia</div>
+            <div class="conv-formula">b<sup>c</sup> = a</div>
+          </div>
+          <div class="conv-arrow">⇄</div>
+          <div class="conv-box">
+            <div class="conv-label">Forma logarítmica</div>
+            <div class="conv-formula">log<sub>b</sub>(a) = c</div>
+          </div>
+        </div>
+        <div class="conv-legend">
+          <span><b>b</b> = base (b&gt;0, b≠1)</span>
+          <span><b>a</b> = argumento (a&gt;0)</span>
+          <span><b>c</b> = exponente / resultado</span>
+        </div>
+
+        <div class="example-row">
+          <div class="example-card"><div class="tag">Ejemplo · potencia → log</div>2³ = 8 &nbsp;⇒&nbsp; log₂(8) = 3</div>
+          <div class="example-card"><div class="tag">Ejemplo · log → potencia</div>log₅(25) = 2 &nbsp;⇒&nbsp; 5² = 25</div>
+        </div>
+
+        <p class="key-callout">🔑 El logaritmo es la PREGUNTA POR EL EXPONENTE.</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 — CONTENIDO 2 -->
+    <section class="slide">
+      <div class="eyebrow">Fase 2 · Cápsula de contenido · 15 min (2/2)</div>
+      <h1 class="slide-title">Propiedades básicas del logaritmo</h1>
+      <p class="slide-sub">Guarda esta tabla: la usaremos en cada ejercicio de hoy.</p>
+
+      <div class="panel" style="margin-bottom:18px;">
+        <p style="font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0 0 4px;">Otra forma de pensarlo: división iterada</p>
+        <p style="color:var(--text-dim);font-size:0.88rem;margin-top:0;">log₂(8): ¿cuántas veces divido 8 por 2 hasta llegar a 1?</p>
+        <div class="division-strip">
+          <div class="num">8</div><div class="op">÷2 →</div>
+          <div class="num">4</div><div class="op">÷2 →</div>
+          <div class="num">2</div><div class="op">÷2 →</div>
+          <div class="num">1</div>
+        </div>
+        <p style="text-align:center;color:var(--gold);font-family:'Space Grotesk',sans-serif;font-weight:600;margin-bottom:0;">3 divisiones → log₂(8) = 3</p>
+      </div>
+
+      <div class="prop-table">
+        <div class="prop-row"><div class="formula">log<sub>b</sub>(b) = 1</div><div class="ej">Ej: log₇(7) = 1</div></div>
+        <div class="prop-row"><div class="formula">log<sub>b</sub>(1) = 0</div><div class="ej">Ej: log₉(1) = 0</div></div>
+        <div class="prop-row"><div class="formula">log<sub>b</sub>(x·y) = log<sub>b</sub>x + log<sub>b</sub>y</div><div class="ej">Producto → suma. Ej: log(2·3) = log2 + log3</div></div>
+        <div class="prop-row"><div class="formula">log<sub>b</sub>(x/y) = log<sub>b</sub>x − log<sub>b</sub>y</div><div class="ej">Cociente → resta. Ej: log₃(20/4) = log₃20 − log₃4</div></div>
+        <div class="prop-row"><div class="formula">log<sub>b</sub>(x<sup>n</sup>) = n·log<sub>b</sub>x</div><div class="ej">Potencia → multiplica al frente. Ej: log₂(x³) = 3log₂x</div></div>
+      </div>
+    </section>
+
+    <!-- PRACTICE SLIDES 4-7 & REVIEW SLIDES 8-11 generated by JS -->
+
+    <!-- SLIDE 12 — CIERRE -->
+    <section class="slide">
+      <div class="eyebrow">Fase 5 · Cierre · 5 min</div>
+      <h1 class="slide-title">Síntesis: lo que aprendimos hoy</h1>
+      <p class="slide-sub">Tres ideas para no olvidar antes de la próxima clase.</p>
+
+      <div class="recap-row">
+        <div class="recap-item"><div class="num">1</div><div class="txt"><b>log<sub>b</sub>(a) = c ⇔ b<sup>c</sup> = a</b> — el logaritmo pregunta por el exponente.</div></div>
+        <div class="recap-item"><div class="num">2</div><div class="txt"><b>log<sub>b</sub>(b) = 1</b> y <b>log<sub>b</sub>(1) = 0</b> — casos base que siempre se cumplen.</div></div>
+        <div class="recap-item"><div class="num">3</div><div class="txt">Producto <b>→ suma</b>, cociente <b>→ resta</b>, potencia <b>→ multiplica al frente</b>.</div></div>
+      </div>
+
+      <div class="exit-ticket">
+        <div class="et-title">🎫 Billete de salida (2 min)</div>
+        <p style="margin:0;font-size:0.92rem;">Antes de salir, cada estudiante escribe en su cuaderno: (1) una transformación potencia↔log de su invención, y (2) una propiedad del logaritmo explicada con sus propias palabras.</p>
+      </div>
+
+      <div class="preview-row">
+        <div class="preview-card"><div class="pc-tag">Próxima clase · Clase 2</div><div class="pc-title">Ejercicios con logaritmos más complejos, combinando propiedades.</div></div>
+        <div class="preview-card"><div class="pc-tag">Clase 3</div><div class="pc-title">Planteo y resolución de problemas en contexto con logaritmos.</div></div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="navbar">
+    <button class="nav-btn" id="prevBtn" onclick="go(-1)">← Anterior</button>
+    <div class="slide-counter" id="slideCounter">1 / 12</div>
+    <button class="nav-btn next" id="nextBtn" onclick="go(1)">Siguiente →</button>
+  </div>
+</div>
+
+<script>
+/* ---------------- DATA: 12 preguntas ---------------- */
+const QUESTIONS = [
+  {n:1, oficial:true, stmt:"Al expresar la igualdad 3⁴ = 81 en forma de logaritmo, se obtiene:",
+   opts:["log₃4 = 81","log₄3 = 81","log₈₁4 = 3","log₃81 = 4"], correct:3,
+   exp:"3⁴=81 → base 3, exponente 4, resultado 81 → <b>log₃81 = 4</b>. El logaritmo 'pregunta' por el exponente usando la base y el resultado."},
+  {n:2, oficial:false, stmt:"Al expresar la igualdad log₅25 = 2 en forma de potencia, se obtiene:",
+   opts:["5²⁵ = 2","2⁵ = 25","25² = 5","5² = 25"], correct:3,
+   exp:"log₅25=2 significa 'el exponente que transforma 5 en 25 es 2' → <b>5² = 25</b>."},
+  {n:3, oficial:false, stmt:"¿Cuál es el valor de log₂8?",
+   opts:["2","3","4","8"], correct:1,
+   exp:"Buscamos el exponente que transforma 2 en 8: 2¹=2, 2²=4, 2³=8 → <b>log₂8 = 3</b>."},
+  {n:4, oficial:true, stmt:"Utilizando las propiedades del logaritmo, calcular: log<sub>b</sub>(b<sup>n</sup>) − log<sub>a</sub>(a²) + log<sub>c</sub>(1) + log<sub>d</sub>(1/d<sup>n</sup>) =",
+   opts:["−2","2n−2","−3","2n−3"], correct:0,
+   exp:"log<sub>b</sub>(b<sup>n</sup>)=n · log<sub>a</sub>(a²)=2 · log<sub>c</sub>(1)=0 · log<sub>d</sub>(1/d<sup>n</sup>)=−n. Sumando: n−2+0−n = <b>−2</b>."},
+  {n:5, oficial:false, stmt:"¿Cuál es el valor de log₇1?",
+   opts:["0","1","7","No existe"], correct:0,
+   exp:"Todo logaritmo de 1 es 0, porque cualquier base elevada a 0 da 1: 7⁰=1 → <b>log₇1 = 0</b>."},
+  {n:6, oficial:false, stmt:"¿Cuál es el valor de log₉9?",
+   opts:["0","1","9","81"], correct:1,
+   exp:"El logaritmo de la propia base siempre es 1, porque b¹=b → 9¹=9 → <b>log₉9 = 1</b>."},
+  {n:7, oficial:false, stmt:"Si log2 ≈ 0,301 y log3 ≈ 0,477, ¿cuál es el valor aproximado de log6?",
+   opts:["0,176","0,301","0,778","0,144"], correct:2,
+   exp:"6 = 2·3, y el logaritmo de un producto es la suma de los logaritmos: log6 = log2 + log3 = 0,301+0,477 = <b>0,778</b>."},
+  {n:8, oficial:false, stmt:"Al escribir log₅x + log₅y como un solo logaritmo, se obtiene:",
+   opts:["log₅(x+y)","log₅(xy)","log₅(x−y)","log₅(x/y)"], correct:1,
+   exp:"Logaritmo de un producto = suma de logaritmos: log₅x + log₅y = <b>log₅(xy)</b>."},
+  {n:9, oficial:false, stmt:"La expresión log₃20 − log₃4 es equivalente a:",
+   opts:["log₃16","log₃24","log₃5","log₃80"], correct:2,
+   exp:"Logaritmo de un cociente = resta de logaritmos: log₃20 − log₃4 = log₃(20/4) = <b>log₃5</b>."},
+  {n:10, oficial:false, stmt:"Al escribir 3·log₂x como un único logaritmo, se obtiene:",
+   opts:["log₂3x","log₂x³","log₂(x+3)","(log₂x)³"], correct:1,
+   exp:"El coeficiente que multiplica al logaritmo se convierte en exponente del argumento: 3·log₂x = <b>log₂(x³)</b>."},
+  {n:11, oficial:false, stmt:"Usando las propiedades del logaritmo, el valor de log₄(16²) es:",
+   opts:["2","4","8","16"], correct:1,
+   exp:"log₄(16²) = 2·log₄16. Como 4²=16, log₄16=2. Entonces 2·2 = <b>4</b>."},
+  {n:12, oficial:true, stmt:"La siguiente expresión: 2log a − ¾log b − 5log z + log10<sup>z</sup>, es equivalente a:",
+   opts:["log[ a² / (⁴√b³ · z⁴) ]","log[ a² / (⁴√b³ · (2z)⁵) ]","log[ ⁴√b³ · z⁴ / a² ]","log[ (a²·10<sup>z</sup>) / (⁴√b³ · z⁵) ]"], correct:3,
+   exp:"2log a=log a² · ¾log b=log ⁴√b³ · 5log z=log z⁵ · log10<sup>z</sup> se mantiene. Combinando (sumas quedan arriba, restas abajo): <b>log[(a²·10<sup>z</sup>)/(⁴√b³·z⁵)]</b>."}
+];
+const BLOCKS = [ [0,1,2], [3,4,5], [6,7,8], [9,10,11] ];
+const LETTERS = ["a","b","c","d"];
+
+function questionCard(q, showAnswer){
+  const badge = q.oficial ? '<span class="badge-oficial">★ SIMCE real</span>' : '';
+  let optsHtml = q.opts.map((o,i)=>{
+    const cls = (showAnswer && i===q.correct) ? "q-option correct" : "q-option";
+    return `<div class="${cls}">${LETTERS[i]}) ${o}</div>`;
+  }).join("");
+  let explain = showAnswer ? `<div class="q-explain">${q.exp}</div>` : "";
+  return `<div class="q-card">
+      <div class="q-num">Pregunta ${q.n} ${badge}</div>
+      <div class="q-statement">${q.stmt}</div>
+      <div class="q-options">${optsHtml}</div>
+      ${explain}
+    </div>`;
+}
+
+function buildPracticeSlide(blockIdx){
+  const idxs = BLOCKS[blockIdx];
+  const cards = idxs.map(i=>questionCard(QUESTIONS[i], false)).join("");
+  return `<section class="slide">
+    <div class="eyebrow">Fase 3 · Práctica SIMCE cronometrada · Bloque ${blockIdx+1} de 4</div>
+    <h1 class="slide-title">Resuelvan en silencio</h1>
+    <p class="slide-sub">Preguntas ${idxs[0]+1} a ${idxs[2]+1} · 2,5 min por pregunta</p>
+    <div class="timer-wrap">
+      <div class="timer-display" id="timerDisp${blockIdx}">07:30</div>
+      <button class="timer-btn primary" onclick="timerStart(${blockIdx})">▶ Iniciar</button>
+      <button class="timer-btn" onclick="timerPause(${blockIdx})">⏸ Pausar</button>
+      <button class="timer-btn" onclick="timerReset(${blockIdx})">↺ Reiniciar</button>
+      <div class="timer-label">7:30 para este bloque</div>
+    </div>
+    <div class="q-grid">${cards}</div>
+  </section>`;
+}
+
+function buildReviewSlide(blockIdx){
+  const idxs = BLOCKS[blockIdx];
+  const cards = idxs.map(i=>questionCard(QUESTIONS[i], true)).join("");
+  return `<section class="slide">
+    <div class="eyebrow">Fase 4 · Revisión y retroalimentación · Bloque ${blockIdx+1} de 4</div>
+    <h1 class="slide-title">Revisemos juntos</h1>
+    <p class="slide-sub">Preguntas ${idxs[0]+1} a ${idxs[2]+1} · alternativa correcta resaltada</p>
+    <div class="q-grid">${cards}</div>
+  </section>`;
+}
+
+/* Insert practice + review slides into deck, in order: P1,P2,P3,P4,R1,R2,R3,R4 right before Cierre */
+const deck = document.getElementById('deck');
+const closingSlide = deck.querySelector('section.slide:last-child');
+let insertHtml = "";
+for(let b=0;b<4;b++) insertHtml += buildPracticeSlide(b);
+for(let b=0;b<4;b++) insertHtml += buildReviewSlide(b);
+closingSlide.insertAdjacentHTML('beforebegin', insertHtml);
+
+/* ---------------- Chips (slide 1) ---------------- */
+const chipRow = document.getElementById('chipRow');
+for(let e=1;e<=10;e++){
+  const val = Math.pow(2,e);
+  const chip = document.createElement('div');
+  chip.className='chip';
+  chip.innerHTML = `<div class="exp">2<sup>${e}</sup></div><div class="val">${val}</div>`;
+  chip.onclick = ()=> chip.classList.toggle('revealed');
+  chipRow.appendChild(chip);
+}
+function toggleReveal(id){ document.getElementById(id).classList.toggle('shown'); }
+
+/* ---------------- Timers ---------------- */
+const timers = {};
+function fmt(s){ const m=Math.floor(s/60); const sec=s%60; return String(m).padStart(2,'0')+":"+String(sec).padStart(2,'0'); }
+function timerStart(idx){
+  if(timers[idx] && timers[idx].running) return;
+  if(!timers[idx]) timers[idx] = {remaining:450, running:false, iv:null};
+  const t = timers[idx];
+  t.running = true;
+  t.iv = setInterval(()=>{
+    if(t.remaining>0){ t.remaining--; }
+    else { clearInterval(t.iv); t.running=false; }
+    const d = document.getElementById('timerDisp'+idx);
+    if(d) d.textContent = fmt(t.remaining);
+  },1000);
+}
+function timerPause(idx){
+  if(timers[idx]){ clearInterval(timers[idx].iv); timers[idx].running=false; }
+}
+function timerReset(idx){
+  if(!timers[idx]) timers[idx] = {remaining:450, running:false, iv:null};
+  clearInterval(timers[idx].iv);
+  timers[idx].remaining = 450;
+  timers[idx].running = false;
+  const d = document.getElementById('timerDisp'+idx);
+  if(d) d.textContent = "07:30";
+}
+
+/* ---------------- Slide navigation ---------------- */
+const slides = Array.from(document.querySelectorAll('#deck .slide'));
+let current = 0;
+
+const PHASES = [
+  {label:"Enganche lúdico", color:"var(--coral)", count:1},
+  {label:"Cápsula de contenido", color:"var(--teal)", count:2},
+  {label:"Práctica SIMCE", color:"var(--gold)", count:4},
+  {label:"Revisión y retro.", color:"var(--violet)", count:4},
+  {label:"Cierre", color:"var(--green)", count:1},
+];
+function phaseForSlide(i){
+  let acc=0;
+  for(const p of PHASES){ acc+=p.count; if(i<acc) return p; }
+  return PHASES[PHASES.length-1];
+}
+
+const progressDots = document.getElementById('progressDots');
+slides.forEach((_,i)=>{
+  const b = document.createElement('button');
+  b.onclick = ()=> showSlide(i);
+  progressDots.appendChild(b);
+});
+
+function showSlide(i){
+  slides[current].classList.remove('active');
+  current = i;
+  slides[current].classList.add('active');
+  document.getElementById('slideCounter').textContent = (current+1)+" / "+slides.length;
+  document.getElementById('prevBtn').disabled = current===0;
+  document.getElementById('nextBtn').disabled = current===slides.length-1;
+
+  Array.from(progressDots.children).forEach((d,idx)=>{
+    d.classList.toggle('active', idx===current);
+    d.classList.toggle('done', idx<current);
+  });
+
+  const phase = phaseForSlide(current);
+  const pill = document.getElementById('phasePill');
+  document.getElementById('phaseText').textContent = phase.label;
+  pill.style.color = phase.color;
+  pill.style.borderColor = phase.color;
+
+  window.scrollTo(0,0);
+}
+function go(dir){
+  const next = current+dir;
+  if(next>=0 && next<slides.length) showSlide(next);
+}
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='ArrowRight') go(1);
+  if(e.key==='ArrowLeft') go(-1);
+});
+
+showSlide(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Explorador trigonométrico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF4F2; --panel:#FAFCFB; --ink:#16212B; --muted:#56646F; --line:#CFDDD9;
+  --grid-minor:rgba(38,128,138,.11); --grid-major:rgba(38,128,138,.28);
+  --sin:#1F4FB5; --cos:#C0312F; --tan:#11774D; --base:#8B97A1; --guide:#6B3FC4;
+  --band:rgba(107,63,196,.06); --chip:#E2ECE9; --focus:#6B3FC4;
+  --sans:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --math:"STIX Two Text", "Cambria Math", Cambria, "Times New Roman", serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#15221D; --panel:#1B2B25; --ink:#E6EEE8; --muted:#9FB2A8; --line:#2E433A;
+    --grid-minor:rgba(214,236,224,.055); --grid-major:rgba(214,236,224,.14);
+    --sin:#86B6FF; --cos:#FF8F85; --tan:#6EDDA6; --base:#71847A; --guide:#C9A6FF;
+    --band:rgba(201,166,255,.07); --chip:#243830; --focus:#C9A6FF;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#15221D; --panel:#1B2B25; --ink:#E6EEE8; --muted:#9FB2A8; --line:#2E433A;
+  --grid-minor:rgba(214,236,224,.055); --grid-major:rgba(214,236,224,.14);
+  --sin:#86B6FF; --cos:#FF8F85; --tan:#6EDDA6; --base:#71847A; --guide:#C9A6FF;
+  --band:rgba(201,166,255,.07); --chip:#243830; --focus:#C9A6FF;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100%}
+.stage{display:flex;flex-direction:column;min-width:0;padding:18px 20px 14px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 28px;margin-bottom:12px}
+h1{font-family:var(--math);font-weight:600;font-size:28px;line-height:1.1;margin:0 0 4px;letter-spacing:.005em}
+.sub{margin:0;color:var(--muted);font-size:14px}
+.sub .m{font-family:var(--math);font-size:16px;color:var(--ink)}
+.formulas{min-height:34px;display:flex;flex-direction:column;gap:4px;font-family:var(--math);font-size:clamp(19px,2.1vw,25px)}
+.fline{border-left:3px solid var(--c);padding-left:10px;white-space:nowrap}
+.fline .fl{color:var(--c)}
+.fline .fn{font-style:normal}
+.pv{color:var(--guide);font-weight:600}
+.empty{font-family:var(--sans);font-size:14px;color:var(--muted)}
+
+.plotwrap{position:relative;flex:1;min-height:320px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper)}
+#plot{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#plot.grabbing{cursor:grabbing}
+#plot.onhandle{cursor:move}
+.tools{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:14px;min-width:34px}
+.tool[aria-pressed="true"]{background:var(--guide);border-color:var(--guide);color:var(--panel)}
+.hint{margin:8px 2px 0;font-size:13px;color:var(--muted)}
+
+.panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px 20px 28px}
+.panel section+section{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+h2{font-size:14.5px;font-weight:700;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed="true"]{background:var(--chip);color:var(--ink);border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+.chip.fn{font-family:var(--math);font-size:17px;padding:4px 14px}
+.chip.fn .sw{width:16px;height:3px;border-radius:2px;background:var(--c);opacity:.35}
+.chip.fn[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.chip.fn[aria-pressed="true"] .sw{opacity:1}
+
+.param{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;column-gap:10px;margin-bottom:10px}
+.param label{display:flex;align-items:baseline;gap:8px}
+.sym{font-family:var(--math);font-style:italic;font-size:22px;color:var(--guide);line-height:1;min-width:14px}
+.desc{color:var(--muted);font-size:13.5px}
+.param output{font-family:var(--math);font-size:17px;text-align:right;grid-column:3;font-variant-numeric:tabular-nums}
+.play{grid-column:4;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:11px;display:grid;place-items:center;padding:0}
+.play[aria-pressed="true"]{background:var(--guide);border-color:var(--guide);color:var(--panel)}
+.param input{grid-column:1/-1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--guide);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--guide);margin-top:-8px}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--guide);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--guide)}
+.prow{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.link{background:none;border:none;color:var(--guide);font-weight:700;font-size:14px;padding:4px 2px}
+
+.circgrid{display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:start}
+#circle{width:140px;height:140px;display:block}
+#readout{font-size:13.5px}
+#readout p{margin:0 0 3px;font-family:var(--math);font-size:15px}
+#readout table{border-collapse:collapse;margin-top:6px;width:100%}
+#readout th,#readout td{padding:2px 4px;text-align:right;font-weight:400}
+#readout thead th{color:var(--muted);font-size:12px}
+#readout tbody th{text-align:left;font-family:var(--math);font-size:15px;color:var(--c)}
+#readout td{font-family:var(--math);font-size:15px;font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+
+#props{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0}
+#props dt{color:var(--muted);font-size:13.5px}
+#props dd{margin:0;font-family:var(--math);font-size:15.5px;text-align:right}
+
+@media (max-width:880px){
+  html,body{height:auto}
+  .app{grid-template-columns:1fr;height:auto}
+  .stage{padding:14px 14px 10px}
+  h1{font-size:24px}
+  .plotwrap{flex:none;height:58vh;min-height:300px}
+  .panel{border-left:none;border-top:1px solid var(--line);overflow:visible;padding:18px 16px 28px}
+  .fline{white-space:normal}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage">
+    <header class="top">
+      <div>
+        <h1>Explorador trigonométrico</h1>
+        <p class="sub">Forma general <span class="m"><i>y</i> = <i>A</i>·<i>f</i>(<i>Bx</i> + <i>C</i>) + <i>D</i></span></p>
+      </div>
+      <div id="formulas" class="formulas" aria-live="polite"></div>
+    </header>
+    <div class="plotwrap">
+      <canvas id="plot" role="img" aria-label="Gráfico interactivo de seno, coseno y tangente"></canvas>
+      <div class="tools">
+        <button id="bTrace" class="tool" aria-pressed="false">▶ Recorrer</button>
+        <button id="bZin" class="tool" aria-label="Acercar">+</button>
+        <button id="bZout" class="tool" aria-label="Alejar">−</button>
+        <button id="bFit" class="tool">Centrar</button>
+      </div>
+    </div>
+    <p class="hint">Arrastra el fondo para desplazarte y usa la rueda o dos dedos para hacer zoom (Shift estira solo el eje x). Arrastra los puntos violeta para cambiar A, B, C y D directamente sobre la curva.</p>
+  </main>
+
+  <aside class="panel">
+    <section>
+      <h2>Funciones</h2>
+      <div class="chips">
+        <button class="chip fn" data-fn="sin" aria-pressed="true" style="--c:var(--sin)"><span class="sw"></span>sen</button>
+        <button class="chip fn" data-fn="cos" aria-pressed="false" style="--c:var(--cos)"><span class="sw"></span>cos</button>
+        <button class="chip fn" data-fn="tan" aria-pressed="false" style="--c:var(--tan)"><span class="sw"></span>tan</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Parámetros</h2>
+      <div class="param"><label for="sA"><span class="sym">A</span><span class="desc">amplitud</span></label><output id="vA"></output><button class="play" data-anim="A" aria-pressed="false" aria-label="Animar A">▶</button><input type="range" id="sA"></div>
+      <div class="param"><label for="sB"><span class="sym">B</span><span class="desc">frecuencia angular</span></label><output id="vB"></output><button class="play" data-anim="B" aria-pressed="false" aria-label="Animar B">▶</button><input type="range" id="sB"></div>
+      <div class="param"><label for="sC"><span class="sym">C</span><span class="desc">fase</span></label><output id="vC"></output><button class="play" data-anim="C" aria-pressed="false" aria-label="Animar C">▶</button><input type="range" id="sC"></div>
+      <div class="param"><label for="sD"><span class="sym">D</span><span class="desc">traslación vertical</span></label><output id="vD"></output><button class="play" data-anim="D" aria-pressed="false" aria-label="Animar D">▶</button><input type="range" id="sD"></div>
+      <div class="prow">
+        <button class="chip" id="bSnap" aria-pressed="false">Valores notables</button>
+        <button class="link" id="bReset">Restablecer</button>
+      </div>
+      <p class="note">Con valores notables, A, B y D avanzan de 0,25 en 0,25 y C en múltiplos de π/12.</p>
+    </section>
+
+    <section>
+      <h2>Mostrar en el gráfico</h2>
+      <div class="chips" id="showChips">
+        <button class="chip" data-show="bounds" aria-pressed="true">Cotas máx. y mín.</button>
+        <button class="chip" data-show="midline" aria-pressed="true">Línea media</button>
+        <button class="chip" data-show="asym" aria-pressed="true">Asíntotas</button>
+        <button class="chip" data-show="limits" aria-pressed="false">Límites laterales</button>
+        <button class="chip" data-show="period" aria-pressed="true">Período</button>
+        <button class="chip" data-show="phase" aria-pressed="false">Desfase</button>
+        <button class="chip" data-show="zeros" aria-pressed="false">Ceros</button>
+        <button class="chip" data-show="base" aria-pressed="false">Función base</button>
+        <button class="chip" data-show="handles" aria-pressed="true">Puntos arrastrables</button>
+        <button class="chip" data-show="trace" aria-pressed="true">Rastreo</button>
+        <button class="chip" data-show="deg" aria-pressed="false">Eje x en grados</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Círculo unitario</h2>
+      <div class="circgrid">
+        <canvas id="circle" aria-label="Círculo unitario con el ángulo del punto rastreado"></canvas>
+        <div id="readout"></div>
+      </div>
+      <p class="note">El ángulo θ corresponde al punto rastreado. Pasa el mouse sobre el gráfico, tócalo o usa Recorrer para moverlo.</p>
+    </section>
+
+    <section>
+      <h2>Propiedades</h2>
+      <dl id="props"></dl>
+    </section>
+  </aside>
+</div>
+
+<script>
+(() => {
+const PI = Math.PI, TAU = 2 * PI, EPS = 1e-9;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const cv = $('#plot'), ctx = cv.getContext('2d');
+const cc = $('#circle'), cctx = cc.getContext('2d');
+
+const S = {
+  p: { A: 1, B: 1, C: 0, D: 0 },
+  fn: { sin: true, cos: false, tan: false },
+  show: { bounds: true, midline: true, asym: true, limits: false, period: true, phase: false, zeros: false, base: false, handles: true, trace: true, deg: false },
+  snap: false,
+  anim: { trace: false, A: false, B: false, C: false, D: false },
+  dir: { A: 1, B: 1, D: 1 },
+  traceX: PI / 4
+};
+const V = { ox: 0, oy: 0, sx: 60, sy: 60 };
+let W = 0, H = 0, dpr = 1, fitted = false, dirty = true;
+let drag = null, hover = null;
+const pointers = new Map();
+
+const RANGE = { A: [-5, 5], B: [-5, 5], C: [-TAU, TAU], D: [-5, 5] };
+const ANIM = { A: [-3, 3, 1.6], B: [0.25, 4, 0.9], C: [0, 0, 1.3], D: [-2.5, 2.5, 1.4] };
+const NAMES = { sin: 'sen', cos: 'cos', tan: 'tan' };
+const LETTER = { sin: 'f', cos: 'g', tan: 'h' };
+const TRIG = { sin: Math.sin, cos: Math.cos, tan: Math.tan };
+const U0 = { sin: PI / 2, cos: 0, tan: PI / 4 };
+const PER = { sin: TAU, cos: TAU, tan: PI };
+const ORDER = ['sin', 'cos', 'tan'];
+const LABEL_FONT = '12px "Atkinson Hyperlegible", system-ui, sans-serif';
+const LABEL_BOLD = '700 12.5px "Atkinson Hyperlegible", system-ui, sans-serif';
+const MATH_FONT = 'italic 15px "STIX Two Text", Cambria, serif';
+
+const col = {};
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  ['paper', 'panel', 'ink', 'muted', 'line', 'grid-minor', 'grid-major', 'sin', 'cos', 'tan', 'base', 'guide', 'band']
+    .forEach(k => col[k] = cs.getPropertyValue('--' + k).trim());
+}
+
+/* ---------- formato ---------- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const minus = s => s.replace(/-/g, '−');
+function num(v, d = 2) { if (Math.abs(v) < 1e-9) v = 0; const f = 10 ** d; return minus(String(Math.round(v * f) / f)).replace('.', ','); }
+function piFrac(v, maxDen = 12) {
+  if (Math.abs(v) < 1e-9) return '0';
+  const r = v / PI;
+  for (const d of [1, 2, 3, 4, 6, 8, 12, 24]) {
+    if (d > maxDen) break;
+    const n = Math.round(r * d);
+    if (n !== 0 && Math.abs(r * d - n) < 1e-6) {
+      const a = Math.abs(n), top = (a === 1 ? '' : a) + 'π';
+      return (n < 0 ? '−' : '') + (d === 1 ? top : top + '/' + d);
+    }
+  }
+  return null;
+}
+const fxShort = v => piFrac(v) ?? num(v);
+function fx(v) { const pf = piFrac(v); if (pf === null || pf === '0') return pf ?? num(v); return pf + ' ≈ ' + num(v); }
+const deg = v => num(v * 180 / PI, 1) + '°';
+
+/* ---------- coordenadas ---------- */
+const x2X = x => W / 2 + (x - V.ox) * V.sx;
+const y2Y = y => H / 2 - (y - V.oy) * V.sy;
+const X2x = X => V.ox + (X - W / 2) / V.sx;
+const Y2y = Y => V.oy - (Y - H / 2) / V.sy;
+
+const primary = () => ORDER.find(f => S.fn[f]);
+const visible = () => ORDER.filter(f => S.fn[f]);
+const val = (f, x, p = S.p) => p.A * TRIG[f](p.B * x + p.C) + p.D;
+const nearest = (base, T, ref) => base + T * Math.round((ref - base) / T);
+
+function clampP() {
+  const p = S.p;
+  for (const k of ['A', 'B', 'D']) p[k] = clamp(p[k], RANGE[k][0], RANGE[k][1]);
+  while (p.C > TAU + 1e-9) p.C -= TAU;
+  while (p.C < -TAU - 1e-9) p.C += TAU;
+}
+function snapP() {
+  if (!S.snap) return;
+  const p = S.p;
+  p.A = Math.round(p.A * 4) / 4; p.D = Math.round(p.D * 4) / 4;
+  let b = Math.round(p.B * 4) / 4; if (b === 0) b = p.B < 0 ? -0.25 : 0.25; p.B = b;
+  p.C = Math.round(p.C / (PI / 12)) * (PI / 12);
+}
+
+/* ciclo de referencia para período, manillas */
+function ampOffset(f) { const T = PER[f] / Math.abs(S.p.B); let o = U0[f] / S.p.B; if (o < 0) o += T; return o; }
+function cycle() {
+  const f = primary(), p = S.p;
+  if (!f || Math.abs(p.B) < EPS) return null;
+  const T = PER[f] / Math.abs(p.B), base = -p.C / p.B;
+  let x0;
+  if (drag && drag.type === 'handle') {
+    if (drag.id === 'per') x0 = drag.x0;
+    else if (drag.id === 'mid') x0 = nearest(base, T, drag.refX);
+    else x0 = nearest(base, T, drag.refX - ampOffset(f));
+  } else x0 = nearest(base, T, V.ox - T / 2);
+  return { f, T, x0 };
+}
+function getHandles() {
+  if (!S.show.handles) return [];
+  const c = cycle(); if (!c) return [];
+  const p = S.p;
+  return [
+    { id: 'amp', x: c.x0 + ampOffset(c.f), y: p.A + p.D, lab: 'A y C', shape: 'circle' },
+    { id: 'mid', x: c.x0, y: p.D, lab: 'D y C', shape: 'square' },
+    { id: 'per', x: c.x0 + c.T, y: p.D, lab: 'B', shape: 'diamond' }
+  ];
+}
+
+/* ---------- dibujo principal ---------- */
+function label(t, x, y, align = 'center', color = col.muted, font = LABEL_FONT) {
+  ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = col.paper;
+  ctx.strokeText(t, x, y); ctx.fillStyle = color; ctx.fillText(t, x, y);
+}
+function pickX(minPx) { const c = [PI / 12, PI / 6, PI / 4, PI / 2, PI, TAU, 4 * PI, 8 * PI, 16 * PI, 32 * PI]; for (const s of c) if (s * V.sx >= minPx) return s; return c[c.length - 1]; }
+function pickY(minPx) {
+  const u = minPx / V.sy, pw = 10 ** Math.floor(Math.log10(u));
+  for (const m of [1, 2, 5, 10]) if (m * pw >= u) return { step: m * pw, m };
+  return { step: 10 * pw, m: 1 };
+}
+function gridLines(step, axis) {
+  ctx.beginPath();
+  if (axis === 'x') {
+    const a = Math.ceil(X2x(0) / step), b = Math.floor(X2x(W) / step);
+    if (b - a > 3000) return;
+    for (let k = a; k <= b; k++) { const X = Math.round(x2X(k * step)) + .5; ctx.moveTo(X, 0); ctx.lineTo(X, H); }
+  } else {
+    const a = Math.ceil(Y2y(H) / step), b = Math.floor(Y2y(0) / step);
+    if (b - a > 3000) return;
+    for (let k = a; k <= b; k++) { const Y = Math.round(y2Y(k * step)) + .5; ctx.moveTo(0, Y); ctx.lineTo(W, Y); }
+  }
+  ctx.stroke();
+}
+function drawGrid() {
+  const xs = pickX(64), { step: ys, m } = pickY(44);
+  ctx.lineWidth = 1; ctx.setLineDash([]);
+  ctx.strokeStyle = col['grid-minor'];
+  const nx = xs * V.sx >= 110 ? 4 : 2, ny = m === 2 ? 4 : 5;
+  if (xs / nx * V.sx > 6) gridLines(xs / nx, 'x');
+  if (ys / ny * V.sy > 6) gridLines(ys / ny, 'y');
+  ctx.strokeStyle = col['grid-major'];
+  gridLines(xs, 'x'); gridLines(ys, 'y');
+  return { xs, ys };
+}
+function drawAxes(g) {
+  const X0 = x2X(0), Y0 = y2Y(0);
+  ctx.strokeStyle = col.ink; ctx.lineWidth = 1.3; ctx.setLineDash([]);
+  ctx.beginPath();
+  if (Y0 >= 0 && Y0 <= H) { ctx.moveTo(0, Y0); ctx.lineTo(W, Y0); }
+  if (X0 >= 0 && X0 <= W) { ctx.moveTo(X0, 0); ctx.lineTo(X0, H); }
+  ctx.stroke();
+  // etiquetas eje x
+  const ly = clamp(Y0 + 15, 14, H - 10);
+  const a = Math.ceil(X2x(0) / g.xs), b = Math.floor(X2x(W) / g.xs);
+  for (let k = a; k <= b && b - a < 400; k++) {
+    if (k === 0) continue;
+    const v = k * g.xs;
+    label(S.show.deg ? deg(v) : (piFrac(v, 24) ?? num(v)), x2X(v), ly);
+  }
+  // etiquetas eje y
+  const dec = Math.max(0, -Math.floor(Math.log10(g.ys) + 1e-9));
+  const leftAxis = X0 < 34, lx = leftAxis ? 6 : clamp(X0 - 6, 30, W - 6);
+  const ya = Math.ceil(Y2y(H) / g.ys), yb = Math.floor(Y2y(0) / g.ys);
+  for (let k = ya; k <= yb && yb - ya < 400; k++) {
+    if (k === 0) continue;
+    label(num(k * g.ys, dec), lx, y2Y(k * g.ys), leftAxis ? 'left' : 'right');
+  }
+  if (X0 > 10 && X0 < W - 10 && Y0 > 10 && Y0 < H - 10) label('0', X0 - 6, Y0 + 13, 'right');
+}
+function hline(y, color, dash, w, text, side) {
+  const Y = y2Y(y); if (Y < -2 || Y > H + 2) return;
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(0, Y); ctx.lineTo(W, Y); ctx.stroke(); ctx.setLineDash([]);
+  if (text) label(text, side === 'left' ? 10 : W - 10, Y - 10, side, color);
+}
+function vline(X, color, dash, w, alpha = 1) {
+  ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(X, 0); ctx.lineTo(X, H); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+}
+function drawCurve(f, p, color, width, dash) {
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath();
+  let pen = false, prev = null;
+  const step = Math.abs(p.B) * 1 / V.sx > 0.4 ? 0.5 : 1;
+  for (let X = -2; X <= W + 2; X += step) {
+    const x = X2x(X), u = p.B * x + p.C;
+    const y = p.A * TRIG[f](u) + p.D;
+    let Y = y2Y(y);
+    if (!isFinite(Y)) { pen = false; continue; }
+    if (f === 'tan') { const br = Math.floor((u - PI / 2) / PI); if (br !== prev) pen = false; prev = br; }
+    Y = clamp(Y, -H * 3, H * 4);
+    if (pen) ctx.lineTo(X, Y); else ctx.moveTo(X, Y);
+    pen = true;
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+}
+function uRange(p) { const u0 = p.B * X2x(0) + p.C, u1 = p.B * X2x(W) + p.C; return [Math.min(u0, u1), Math.max(u0, u1)]; }
+function asymptotes(p) {
+  if (Math.abs(p.B) < EPS) return [];
+  const [lo, hi] = uRange(p), k0 = Math.ceil((lo - PI / 2) / PI), k1 = Math.floor((hi - PI / 2) / PI);
+  if (k1 - k0 > 300) return [];
+  const xs = []; for (let k = k0; k <= k1; k++) xs.push((PI / 2 + k * PI - p.C) / p.B);
+  return xs.sort((a, b) => a - b);
+}
+function zeros(f, p) {
+  if (Math.abs(p.A) < EPS || Math.abs(p.B) < EPS) return [];
+  const r = -p.D / p.A; let bases, per;
+  if (f === 'sin') { if (Math.abs(r) > 1) return []; const a = Math.asin(r); bases = [a, PI - a]; per = TAU; }
+  else if (f === 'cos') { if (Math.abs(r) > 1) return []; const a = Math.acos(r); bases = [a, -a]; per = TAU; }
+  else { bases = [Math.atan(r)]; per = PI; }
+  const [lo, hi] = uRange(p), out = [];
+  for (const b of bases) {
+    const k0 = Math.ceil((lo - b) / per), k1 = Math.floor((hi - b) / per);
+    if (k1 - k0 > 300) return [];
+    for (let k = k0; k <= k1; k++) {
+      const x = (b + k * per - p.C) / p.B;
+      if (!out.some(z => Math.abs(z - x) < 1e-7)) out.push(x);
+    }
+  }
+  return out;
+}
+function arrow(X1, X2, Y, color) {
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.8; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(X1, Y); ctx.lineTo(X2, Y); ctx.stroke();
+  const s = Math.sign(X2 - X1) || 1;
+  ctx.beginPath(); ctx.moveTo(X2, Y); ctx.lineTo(X2 - 8 * s, Y - 4.5); ctx.lineTo(X2 - 8 * s, Y + 4.5); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(X1, Y - 6); ctx.lineTo(X1, Y + 6); ctx.stroke();
+}
+function dot(X, Y, r, fill, stroke, lw = 2.5) {
+  ctx.beginPath(); ctx.arc(X, Y, r, 0, TAU); ctx.fillStyle = fill; ctx.fill();
+  ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke();
+}
+
+function draw() {
+  const p = S.p, vis = visible(), hasSC = S.fn.sin || S.fn.cos, aA = Math.abs(p.A);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = col.paper; ctx.fillRect(0, 0, W, H);
+  const g = drawGrid();
+
+  if (S.show.bounds && hasSC && aA > EPS) {
+    const y1 = y2Y(p.D + aA), y2 = y2Y(p.D - aA);
+    ctx.fillStyle = col.band; ctx.fillRect(0, y1, W, y2 - y1);
+  }
+  drawAxes(g);
+  if (S.show.midline && vis.length) hline(p.D, col.muted, [9, 4, 2, 4], 1.3, 'línea media  y = ' + num(p.D), 'left');
+  if (S.show.bounds && hasSC && aA > EPS) {
+    hline(p.D + aA, col.muted, [5, 4], 1.3, 'máx.  y = ' + num(p.D + aA), 'right');
+    hline(p.D - aA, col.muted, [5, 4], 1.3, 'mín.  y = ' + num(p.D - aA), 'right');
+  }
+
+  // asíntotas y límites
+  if (S.fn.tan && (S.show.asym || S.show.limits)) {
+    const as = asymptotes(p);
+    const gap = as.length > 1 ? Math.abs(x2X(as[1]) - x2X(as[0])) : W;
+    for (const a of as) {
+      const X = x2X(a);
+      if (S.show.asym) vline(X, col.tan, [6, 5], 1.3, .6);
+      if (S.show.limits && gap > 80 && aA > EPS) {
+        const s = Math.sign(p.A) * (p.B > 0 ? 1 : -1);
+        const put = (sign, side) => {
+          const Y = sign > 0 ? 42 : H - 38, tx = sign > 0 ? '↑ +∞' : '↓ −∞';
+          label(tx, X + (side < 0 ? -7 : 7), Y, side < 0 ? 'right' : 'left', col.tan, LABEL_BOLD);
+          label(side < 0 ? 'x → a⁻' : 'x → a⁺', X + (side < 0 ? -7 : 7), Y + (sign > 0 ? 16 : -16), side < 0 ? 'right' : 'left', col.muted);
+        };
+        put(s, -1); put(-s, 1);
+        label('a = ' + (S.show.deg ? deg(a) : fxShort(a)), X, 18, 'center', col.tan, MATH_FONT);
+      }
+    }
+  }
+
+  if (S.show.base) for (const f of vis) drawCurve(f, { A: 1, B: 1, C: 0, D: 0 }, col.base, 1.7, [6, 5]);
+  for (const f of vis) drawCurve(f, p, col[f], 2.8, []);
+
+  // período
+  const c = cycle();
+  if (S.show.period && c) {
+    const X0 = x2X(c.x0), X1 = x2X(c.x0 + c.T);
+    let yb = c.f === 'tan' ? y2Y(p.D) + 40 : y2Y(p.D - aA) + 24;
+    yb = clamp(yb, 26, H - 34);
+    ctx.globalAlpha = .45; ctx.strokeStyle = col.guide; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+    ctx.beginPath(); ctx.moveTo(X0, yb); ctx.lineTo(X0, y2Y(p.D)); ctx.moveTo(X1, yb); ctx.lineTo(X1, y2Y(p.D)); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(X0, yb - 7); ctx.lineTo(X0, yb); ctx.lineTo(X1, yb); ctx.lineTo(X1, yb - 7); ctx.stroke();
+    label('T = ' + (c.f === 'tan' ? 'π' : '2π') + '/|B| = ' + (S.show.deg ? deg(c.T) : fxShort(c.T)), (X0 + X1) / 2, yb + 14, 'center', col.guide, MATH_FONT);
+  }
+
+  // desfase
+  if (S.show.phase && vis.length && Math.abs(p.B) > EPS) {
+    const xs = -p.C / p.B, Y = clamp(y2Y(p.D) - 20, 30, H - 20), X0 = x2X(0), X1 = x2X(xs);
+    if (Math.abs(xs) < 1e-9) label('sin desfase', X0 + 8, Y - 12, 'left', col.guide, MATH_FONT);
+    else {
+      arrow(X0, X1, Y, col.guide);
+      label('desfase −C/B = ' + (S.show.deg ? deg(xs) : fxShort(xs)), (X0 + X1) / 2, Y - 14, 'center', col.guide, MATH_FONT);
+    }
+  }
+
+  // ceros
+  if (S.show.zeros) for (const f of vis) for (const z of zeros(f, p)) dot(x2X(z), y2Y(0), 4.5, col.paper, col[f], 2);
+
+  // rastreo
+  if (S.show.trace && vis.length) {
+    const X = x2X(S.traceX);
+    if (X >= 0 && X <= W) {
+      vline(X, col.ink, [3, 4], 1, .45);
+      label(S.show.deg ? 'x = ' + deg(S.traceX) : 'x = ' + fxShort(S.traceX), X, H - 14, 'center', col.ink);
+      for (const f of vis) {
+        const Y = y2Y(val(f, S.traceX));
+        if (isFinite(Y) && Y > -20 && Y < H + 20) dot(X, Y, 5.5, col[f], col.paper, 2.5);
+      }
+    }
+  }
+
+  // manillas
+  const hs = getHandles();
+  const amp = hs.find(h => h.id === 'amp');
+  if (amp && aA > EPS) {
+    const X = x2X(amp.x);
+    ctx.globalAlpha = .7; ctx.strokeStyle = col.guide; ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(X, y2Y(p.D)); ctx.lineTo(X, y2Y(p.D + p.A)); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    label('A = ' + num(p.A), X - 8, (y2Y(p.D) + y2Y(p.D + p.A)) / 2, 'right', col.guide, MATH_FONT);
+  }
+  for (const h of hs) {
+    const X = x2X(h.x), Y = y2Y(h.y);
+    if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue;
+    const act = hover === h.id || (drag && drag.id === h.id), r = act ? 9 : 7;
+    ctx.fillStyle = col.guide; ctx.strokeStyle = col.paper; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    if (h.shape === 'circle') ctx.arc(X, Y, r, 0, TAU);
+    else if (h.shape === 'square') ctx.rect(X - r * .85, Y - r * .85, r * 1.7, r * 1.7);
+    else { ctx.moveTo(X, Y - r * 1.15); ctx.lineTo(X + r * 1.15, Y); ctx.lineTo(X, Y + r * 1.15); ctx.lineTo(X - r * 1.15, Y); ctx.closePath(); }
+    ctx.fill(); ctx.stroke();
+    label(h.lab, X + 13, Y - 13, 'left', col.guide, act ? LABEL_BOLD : LABEL_FONT);
+  }
+  readout();
+}
+
+/* ---------- círculo unitario ---------- */
+function drawCircle() {
+  const w = cc.clientWidth, h = cc.clientHeight; if (!w) return;
+  if (cc.width !== Math.round(w * dpr)) { cc.width = Math.round(w * dpr); cc.height = Math.round(h * dpr); }
+  const g = cctx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2, R = w * 0.3;
+  const th = S.p.B * S.traceX + S.p.C, c = Math.cos(th), s = Math.sin(th), t = Math.tan(th);
+  const Px = cx + R * c, Py = cy - R * s, on = f => S.fn[f] ? 1 : .18;
+  g.lineCap = 'round';
+  g.strokeStyle = col['grid-major']; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(0, cy); g.lineTo(w, cy); g.moveTo(cx, 0); g.lineTo(cx, h); g.stroke();
+  g.globalAlpha = .6; g.strokeStyle = col.ink; g.lineWidth = 1.3;
+  g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+  g.globalAlpha = on('tan') * .5; g.strokeStyle = col.tan; g.setLineDash([3, 3]);
+  g.beginPath(); g.moveTo(cx + R, 0); g.lineTo(cx + R, h); g.stroke(); g.setLineDash([]);
+  const m = ((th % TAU) + TAU) % TAU;
+  g.globalAlpha = 1; g.strokeStyle = col.guide; g.lineWidth = 1.5;
+  g.beginPath(); g.arc(cx, cy, R * .26, 0, -m, true); g.stroke();
+  if (Math.abs(c) > 1e-6) {
+    const ty = clamp(cy - R * t, -h, 2 * h);
+    g.globalAlpha = on('tan') * .55; g.strokeStyle = col.tan; g.lineWidth = 1.2; g.setLineDash([4, 3]);
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + R, ty); g.stroke(); g.setLineDash([]);
+    g.globalAlpha = on('tan'); g.lineWidth = 3.2;
+    g.beginPath(); g.moveTo(cx + R, cy); g.lineTo(cx + R, ty); g.stroke();
+  }
+  g.globalAlpha = on('cos'); g.strokeStyle = col.cos; g.lineWidth = 3.2;
+  g.beginPath(); g.moveTo(cx, cy); g.lineTo(Px, cy); g.stroke();
+  g.globalAlpha = on('sin'); g.strokeStyle = col.sin;
+  g.beginPath(); g.moveTo(Px, cy); g.lineTo(Px, Py); g.stroke();
+  g.globalAlpha = 1; g.strokeStyle = col.ink; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(cx, cy); g.lineTo(Px, Py); g.stroke();
+  g.beginPath(); g.arc(Px, Py, 4.5, 0, TAU); g.fillStyle = col.guide; g.fill();
+  g.font = 'italic 14px "STIX Two Text", serif'; g.fillStyle = col.guide; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('θ', cx + R * .42 * Math.cos(m / 2), cy - R * .42 * Math.sin(m / 2));
+}
+
+/* ---------- lectura y propiedades ---------- */
+const fmtV = v => (!isFinite(v) || Math.abs(v) > 1e6) ? 'no def.' : num(v, 3);
+function readout() {
+  const { A, B, C, D } = S.p, x = S.traceX, th = B * x + C, vis = visible();
+  let h = `<p><i>x</i> = ${S.show.deg ? deg(x) : fx(x)}</p><p><i>θ</i> = <i>Bx</i> + <i>C</i> = ${fx(th)}</p>`;
+  if (vis.length) {
+    h += '<table><thead><tr><th></th><th>de θ</th><th>en y</th></tr></thead><tbody>';
+    for (const f of vis) {
+      const b = TRIG[f](th);
+      h += `<tr style="--c:var(--${f})"><th>${NAMES[f]}</th><td>${fmtV(b)}</td><td>${fmtV(A * b + D)}</td></tr>`;
+    }
+    h += '</tbody></table>';
+  }
+  $('#readout').innerHTML = h;
+}
+function props() {
+  const { A, B, C, D } = S.p, b = Math.abs(B), hasSC = S.fn.sin || S.fn.cos, rows = [];
+  if (!visible().length) { $('#props').innerHTML = '<dt>Activa una función para ver sus propiedades.</dt><dd></dd>'; return; }
+  const X = v => S.show.deg ? deg(v) : fx(v);
+  if (hasSC) rows.push(['Amplitud |A|', num(Math.abs(A))]);
+  if (hasSC) rows.push(['Período de sen y cos', b < EPS ? 'no definido' : X(TAU / b)]);
+  if (S.fn.tan) rows.push(['Período de tan', b < EPS ? 'no definido' : X(PI / b)]);
+  if (b > EPS) { const ph = -C / B; rows.push(['Desfase −C/B', Math.abs(ph) < 1e-9 ? '0' : X(ph) + (ph < 0 ? ', a la izquierda' : ', a la derecha')]); }
+  rows.push(['Traslación vertical D', num(D) + (D > 0 ? ', hacia arriba' : D < 0 ? ', hacia abajo' : '')]);
+  if (hasSC) rows.push(['Recorrido de sen y cos', `[${num(D - Math.abs(A))}, ${num(D + Math.abs(A))}]`]);
+  if (S.fn.tan) rows.push(['Recorrido de tan', Math.abs(A) < EPS ? `{${num(D)}}` : 'ℝ']);
+  if (hasSC && b > EPS) rows.push(['Ciclos en un intervalo de largo 2π', num(b)]);
+  $('#props').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+}
+function coef(a) {
+  if (Math.abs(a - 1) < 1e-9) return '';
+  if (Math.abs(a + 1) < 1e-9) return '<span class="pv">−</span>';
+  return `<span class="pv">${num(a)}</span>`;
+}
+function formulaHTML(f) {
+  const { A, B, C, D } = S.p;
+  let s = `<span class="fl">${LETTER[f]}(<i>x</i>) =</span> `;
+  if (Math.abs(A) < EPS) return s + `<span class="pv">${num(D)}</span>`;
+  let arg = Math.abs(B) < EPS ? '' : `${coef(B)}<i>x</i>`;
+  if (Math.abs(C) > 1e-9) {
+    const cs = fxShort(Math.abs(C));
+    arg += arg ? ` ${C < 0 ? '−' : '+'} <span class="pv">${cs}</span>` : `<span class="pv">${C < 0 ? '−' : ''}${cs}</span>`;
+  }
+  if (!arg) arg = '<span class="pv">0</span>';
+  s += `${coef(A)}${Math.abs(Math.abs(A) - 1) < 1e-9 ? '' : '\u2009'}<span class="fn">${NAMES[f]}</span>(${arg})`;
+  if (Math.abs(D) > 1e-9) s += ` ${D < 0 ? '−' : '+'} <span class="pv">${num(Math.abs(D))}</span>`;
+  return s;
+}
+const sl = {};
+function sync() {
+  const p = S.p;
+  for (const k of ['A', 'B', 'C', 'D']) sl[k].value = p[k];
+  $('#vA').textContent = num(p.A); $('#vB').textContent = num(p.B); $('#vD').textContent = num(p.D);
+  const pc = piFrac(p.C, 24); $('#vC').textContent = pc === null ? num(p.C) : pc === '0' ? '0' : pc + ' ≈ ' + num(p.C);
+  const vis = visible();
+  $('#formulas').innerHTML = vis.length
+    ? vis.map(f => `<div class="fline" style="--c:var(--${f})">${formulaHTML(f)}</div>`).join('')
+    : '<span class="empty">Activa sen, cos o tan para ver la gráfica.</span>';
+  props();
+  dirty = true;
+}
+
+/* ---------- controles ---------- */
+for (const k of ['A', 'B', 'C', 'D']) {
+  const el = $('#s' + k); sl[k] = el;
+  el.min = RANGE[k][0]; el.max = RANGE[k][1]; el.step = k === 'C' ? String(PI / 48) : '0.05';
+  el.addEventListener('input', () => { stopAnim(k); S.p[k] = parseFloat(el.value); snapP(); clampP(); sync(); });
+}
+function setAnim(k, on) {
+  S.anim[k] = on;
+  const b = $(`.play[data-anim="${k}"]`);
+  if (b) { b.setAttribute('aria-pressed', on); b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', (on ? 'Pausar ' : 'Animar ') + k); }
+}
+function stopAnim(k) { if (S.anim[k]) setAnim(k, false); }
+$$('.play').forEach(b => b.addEventListener('click', () => setAnim(b.dataset.anim, !S.anim[b.dataset.anim])));
+$$('.chip.fn').forEach(b => b.addEventListener('click', () => {
+  const f = b.dataset.fn; S.fn[f] = !S.fn[f]; b.setAttribute('aria-pressed', S.fn[f]); sync();
+}));
+$$('#showChips .chip').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.show; S.show[k] = !S.show[k]; b.setAttribute('aria-pressed', S.show[k]); sync();
+}));
+$('#bSnap').addEventListener('click', e => {
+  S.snap = !S.snap; e.currentTarget.setAttribute('aria-pressed', S.snap);
+  if (S.snap) { snapP(); clampP(); sync(); }
+});
+$('#bReset').addEventListener('click', () => {
+  ['A', 'B', 'C', 'D'].forEach(k => setAnim(k, false));
+  S.p = { A: 1, B: 1, C: 0, D: 0 }; sync();
+});
+const bTrace = $('#bTrace');
+bTrace.addEventListener('click', () => {
+  S.anim.trace = !S.anim.trace;
+  bTrace.setAttribute('aria-pressed', S.anim.trace);
+  bTrace.textContent = S.anim.trace ? '❚❚ Pausar' : '▶ Recorrer';
+  if (S.anim.trace && !S.show.trace) { S.show.trace = true; $('[data-show="trace"]').setAttribute('aria-pressed', 'true'); }
+});
+function zoomAt(X, Y, kx, ky) {
+  const x = X2x(X), y = Y2y(Y);
+  V.sx = clamp(V.sx * kx, 1.5, 6000); V.sy = clamp(V.sy * ky, 1.5, 6000);
+  V.ox = x - (X - W / 2) / V.sx; V.oy = y + (Y - H / 2) / V.sy; dirty = true;
+}
+$('#bZin').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.3, 1.3));
+$('#bZout').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.3, 1 / 1.3));
+function fit() {
+  const small = W < 560;
+  V.sx = W / ((small ? 2.6 : 4.6) * PI);
+  const ext = Math.max(2.2, Math.abs(S.p.A) + Math.abs(S.p.D) + 1.3);
+  V.sy = H / (2 * ext);
+  V.ox = small ? PI / 2 : 0; V.oy = 0; dirty = true;
+}
+$('#bFit').addEventListener('click', fit);
+
+/* ---------- puntero sobre el gráfico ---------- */
+function local(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function hitHandle(x, y, type) {
+  const rad = type === 'touch' ? 26 : 16; let best = null, bd = rad;
+  for (const h of getHandles()) { const d = Math.hypot(x2X(h.x) - x, y2Y(h.y) - y); if (d < bd) { bd = d; best = h; } }
+  return best;
+}
+function applyHandle(X, Y) {
+  const p = S.p, f = primary(); if (!f) return;
+  const x = X2x(X), y = Y2y(Y);
+  drag.refX = x;
+  if (drag.id === 'amp') { p.A = y - p.D; p.C = U0[f] - p.B * (x - (ampOffset(f) - U0[f] / p.B)); }
+  else if (drag.id === 'mid') { p.D = y; p.C = -p.B * x; }
+  else if (drag.id === 'per') {
+    const T = Math.max(x - drag.x0, 0.06), sg = p.B < 0 ? -1 : 1;
+    p.B = sg * clamp(PER[f] / T, 0.05, 5);
+    p.C = -p.B * drag.x0;
+  }
+  snapP(); clampP(); sync();
+}
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  const pt = local(e); pointers.set(e.pointerId, pt);
+  if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    drag = { type: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, m0: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, v0: { ...V } };
+    return;
+  }
+  const h = hitHandle(pt.x, pt.y, e.pointerType);
+  if (h) {
+    ['A', 'B', 'C', 'D'].forEach(stopAnim);
+    const c = cycle();
+    drag = { type: 'handle', id: h.id, refX: h.x, x0: c ? c.x0 : 0 };
+    hover = h.id;
+  } else {
+    drag = { type: 'pan', sx: pt.x, sy: pt.y, ox: V.ox, oy: V.oy, moved: false };
+    cv.classList.add('grabbing');
+  }
+  dirty = true;
+});
+cv.addEventListener('pointermove', e => {
+  const pt = local(e);
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, pt);
+  if (drag && drag.type === 'pinch' && pointers.size >= 2) {
+    const [a, b] = [...pointers.values()], k = Math.hypot(a.x - b.x, a.y - b.y) / drag.d0, m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, v0 = drag.v0;
+    const wx = v0.ox + (drag.m0.x - W / 2) / v0.sx, wy = v0.oy - (drag.m0.y - H / 2) / v0.sy;
+    V.sx = clamp(v0.sx * k, 1.5, 6000); V.sy = clamp(v0.sy * k, 1.5, 6000);
+    V.ox = wx - (m.x - W / 2) / V.sx; V.oy = wy + (m.y - H / 2) / V.sy; dirty = true; return;
+  }
+  if (drag && drag.type === 'pan') {
+    if (Math.hypot(pt.x - drag.sx, pt.y - drag.sy) > 5) drag.moved = true;
+    V.ox = drag.ox - (pt.x - drag.sx) / V.sx; V.oy = drag.oy + (pt.y - drag.sy) / V.sy; dirty = true; return;
+  }
+  if (drag && drag.type === 'handle') { applyHandle(pt.x, pt.y); return; }
+  if (e.pointerType === 'mouse') {
+    const h = hitHandle(pt.x, pt.y, 'mouse'), id = h ? h.id : null;
+    if (id !== hover) { hover = id; dirty = true; }
+    cv.classList.toggle('onhandle', !!h);
+    if (!S.anim.trace) { S.traceX = X2x(pt.x); dirty = true; }
+  }
+});
+function endPointer(e) {
+  const pt = local(e);
+  if (drag && drag.type === 'pan' && !drag.moved && !S.anim.trace) { S.traceX = X2x(pt.x); dirty = true; }
+  pointers.delete(e.pointerId);
+  if (!drag || drag.type !== 'pinch' || pointers.size < 2) {
+    if (drag && drag.type === 'pinch') drag = null;
+    else if (pointers.size === 0) drag = null;
+  }
+  if (e.pointerType !== 'mouse') hover = null;
+  cv.classList.remove('grabbing');
+  dirty = true;
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const pt = local(e), k = Math.exp(-e.deltaY * 0.0015);
+  if (e.shiftKey) zoomAt(pt.x, pt.y, k, 1); else if (e.altKey) zoomAt(pt.x, pt.y, 1, k); else zoomAt(pt.x, pt.y, k, k);
+}, { passive: false });
+
+/* ---------- ciclo de animación ---------- */
+function resize() {
+  const r = cv.getBoundingClientRect(); dpr = window.devicePixelRatio || 1;
+  W = r.width; H = r.height;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  if (!fitted && W > 0) { fit(); fitted = true; }
+  cc.width = 0; dirty = true;
+}
+new ResizeObserver(resize).observe(cv);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); dirty = true; });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = true; });
+
+let last = performance.now();
+function frame(t) {
+  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  let changed = false;
+  for (const k of ['A', 'B', 'D']) if (S.anim[k]) {
+    const [lo, hi, sp] = ANIM[k]; let v = S.p[k] + S.dir[k] * sp * dt;
+    if (v > hi) { v = hi; S.dir[k] = -1; } if (v < lo) { v = lo; S.dir[k] = 1; }
+    S.p[k] = v; changed = true;
+  }
+  if (S.anim.C) { S.p.C += ANIM.C[2] * dt; clampP(); changed = true; }
+  if (changed) sync();
+  if (S.anim.trace && W) {
+    S.traceX += (W / V.sx) / 7 * dt;
+    if (S.traceX > X2x(W) || S.traceX < X2x(0)) S.traceX = X2x(0);
+    dirty = true;
+  }
+  if (dirty && W) { draw(); drawCircle(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+readColors(); sync();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

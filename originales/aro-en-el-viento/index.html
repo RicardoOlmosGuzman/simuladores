@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El aro en el viento: el producto punto como sombra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #E6ECEE;
+    --panel: #F4F7F7;
+    --ink: #1D2A36;
+    --ink-soft: #52606C;
+    --line: #C3CDD2;
+    --air: #6E90A8;
+    --air-strong: #1F4E79;
+    --pos: #D9721A;
+    --neg: #7457BE;
+    --brass: #B58A3C;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121A21; --panel: #1A242D; --ink: #E4EAEE; --ink-soft: #9EABB5; --line: #33424F;
+      --air: #8FB2C8; --air-strong: #CFE6FA; --pos: #F0923F; --neg: #A48BEA; --brass: #D4A955;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121A21; --panel: #1A242D; --ink: #E4EAEE; --ink-soft: #9EABB5; --line: #33424F;
+    --air: #8FB2C8; --air-strong: #CFE6FA; --pos: #F0923F; --neg: #A48BEA; --brass: #D4A955;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: "Alegreya Sans", "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.45; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: 100%; }
+  .stage { position: relative; min-height: 0; touch-action: none; cursor: grab; }
+  .stage:active { cursor: grabbing; }
+  .stage canvas { display: block; width: 100%; height: 100%; }
+  .stage-title { position: absolute; left: 20px; top: 16px; margin: 0; pointer-events: none;
+    font-family: "Alegreya", Georgia, serif; font-weight: 700; font-size: clamp(1.2rem, 2.3vw, 1.85rem); line-height: 1.15; max-width: 20ch; }
+  .stage-title span { display: block; font-weight: 500; font-style: italic; font-size: 0.6em; color: var(--ink-soft); margin-top: 4px; }
+  .hint { position: absolute; left: 20px; bottom: 14px; font-size: 0.82rem; color: var(--ink-soft); pointer-events: none; }
+  .legend { position: absolute; right: 16px; bottom: 12px; font-size: 0.85rem; pointer-events: none;
+    background: color-mix(in srgb, var(--panel) 78%, transparent); padding: 9px 11px; border-radius: 6px; display: grid; gap: 4px; }
+  .legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+  .legend .dotline { background: repeating-linear-gradient(90deg, var(--air) 0 3px, transparent 3px 6px); height: 4px; }
+  .err { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 20px; color: var(--ink-soft); }
+
+  .panel { background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; padding: 20px 22px 30px; }
+  .panel h2 { font-family: "Alegreya", Georgia, serif; font-size: 1.12rem; margin: 22px 0 8px; }
+  .panel h2:first-child { margin-top: 0; }
+  .panel p { margin: 0 0 10px; color: var(--ink-soft); max-width: 60ch; }
+  .panel p strong { color: var(--ink); }
+  .eq { font-family: "Alegreya", Georgia, serif; font-size: 1.08rem; color: var(--ink); text-align: center; margin: 8px 0 12px; }
+
+  .bar { height: 12px; border-radius: 3px; margin: 10px 0 2px;
+    background: linear-gradient(90deg, var(--neg), color-mix(in srgb, var(--bg) 82%, var(--ink-soft)), var(--pos)); }
+  .barkey { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--ink-soft); margin-bottom: 8px; }
+
+  .meter { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 12px; }
+  .meter .label { color: var(--ink-soft); font-size: 0.92rem; }
+  .meter .val { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.05rem; text-align: right; }
+  .meter .big { font-size: 1.7rem; font-family: "Alegreya", Georgia, serif; }
+  #spark { width: 100%; height: 88px; display: block; margin: 10px 0 4px; border-radius: 6px; background: var(--bg); }
+  .sparkkey { font-size: 0.8rem; color: var(--ink-soft); }
+
+  .ctl { margin: 12px 0; }
+  .ctl label { display: flex; justify-content: space-between; font-size: 0.95rem; margin-bottom: 4px; }
+  .ctl output { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+  input[type=range] { width: 100%; accent-color: var(--brass); }
+  .toggles { display: grid; gap: 6px; margin-top: 6px; }
+  .toggles label { display: flex; gap: 8px; align-items: flex-start; font-size: 0.95rem; }
+  input[type=checkbox] { accent-color: var(--brass); width: 17px; height: 17px; margin-top: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  button { font: inherit; font-size: 0.92rem; padding: 7px 12px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  button:hover { border-color: var(--brass); }
+  button[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: #fff; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  button.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  .fieldnote { font-size: 0.9rem; color: var(--ink-soft); margin-top: 8px; }
+  .probe { font-family: "Alegreya", Georgia, serif; font-size: 0.98rem; background: var(--bg); padding: 8px 10px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 820px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: 58vh auto; height: auto; }
+    body { height: auto; }
+    .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+    .legend { font-size: 0.76rem; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage">
+    <h1 class="stage-title">El aro en el viento<span>la superficie se pinta con v·n̂ en cada punto</span></h1>
+    <div class="legend" aria-hidden="true">
+      <div><i class="dotline"></i>corrientes de aire</div>
+      <div><i style="background:var(--pos)"></i>la superficie recibe aire a favor de n̂</div>
+      <div><i style="background:var(--neg)"></i>la superficie recibe aire en contra</div>
+      <div><i style="background:var(--brass)"></i>aro y su normal n̂</div>
+    </div>
+    <div class="hint" id="hint">Arrastra para girar la vista · rueda o pellizco para acercar</div>
+    <div class="err" id="err">No se pudo cargar el motor 3D. Revisa tu conexión y vuelve a abrir la página.</div>
+  </div>
+
+  <aside class="panel">
+    <h2>Lo que mide el aro</h2>
+    <p>Las corrientes punteadas son trayectorias del aire: cada punto es dónde estuvo una porción de aire hace un instante. En cada lugar del aro solo cuenta <strong>cuánto de esa velocidad atraviesa la superficie</strong>, es decir la sombra de <strong>v</strong> sobre la normal <strong>n̂</strong>.</p>
+    <div class="eq">v<sub>n</sub> = v · n̂ = v cos γ</div>
+    <p>Ese número se pinta sobre la tela del aro: naranjo donde el aire entra a favor de n̂, violeta donde va en contra, casi incoloro donde el aire resbala sin cruzar.</p>
+    <div class="bar"></div>
+    <div class="barkey"><span>v·n̂ negativo</span><span>0</span><span>positivo</span></div>
+
+    <div class="meter" aria-live="polite">
+      <span class="label">Promedio sobre el aro, ahora</span><span class="val big" id="mNow">0,00</span>
+      <span class="label">Promedio acumulado en el tiempo</span><span class="val" id="mAvg">0,00</span>
+      <span class="label">Aporte del viento uniforme V₀ x̂·n̂</span><span class="val" id="mTheo">0,00</span>
+      <span class="label">Caudal que cruza el aro (A = 7,07 m²)</span><span class="val" id="mQ">0,00</span>
+    </div>
+    <canvas id="spark" aria-label="Historial del promedio de v·n̂ sobre el aro"></canvas>
+    <div class="sparkkey">Línea delgada: promedio instantáneo. Línea gruesa: promedio acumulado. Unidades: m/s.</div>
+
+    <h2>El punto de ejemplo</h2>
+    <div class="probe" id="probe">—</div>
+
+    <h2>Qué aire sopla</h2>
+    <div class="row" id="presets">
+      <button type="button" data-field="viento" aria-pressed="true">Viento turbulento</button>
+      <button type="button" data-field="remolino" aria-pressed="false">Remolino</button>
+      <button type="button" data-field="fuente" aria-pressed="false">Fuente y sumidero</button>
+      <button type="button" data-field="silla" aria-pressed="false">Punto silla</button>
+    </div>
+    <p class="fieldnote" id="fieldnote"></p>
+    <div class="ctl"><label for="v0">Viento medio V₀ (en x̂) <output id="oV0"></output></label><input type="range" id="v0" min="0" max="4" step="0.1" value="1.5"></div>
+    <div class="ctl"><label for="turb">Turbulencia <output id="oTurb"></output></label><input type="range" id="turb" min="0" max="4" step="0.1" value="1.6"></div>
+    <div class="ctl"><label for="dens">Cuántas corrientes se dibujan <output id="oDens"></output></label><input type="range" id="dens" min="15" max="100" step="5" value="70"></div>
+
+    <h2>Orientación del aro</h2>
+    <div class="ctl"><label for="theta">Inclinación θ de n̂ desde ẑ <output id="oTheta"></output></label><input type="range" id="theta" min="0" max="180" value="60"></div>
+    <div class="ctl"><label for="phi">Giro φ de n̂ alrededor de ẑ <output id="oPhi"></output></label><input type="range" id="phi" min="0" max="360" value="25"></div>
+    <div class="row">
+      <button type="button" data-preset="frente">De frente al viento</button>
+      <button type="button" data-preset="canto">De canto</button>
+      <button type="button" data-preset="espalda">De espaldas</button>
+    </div>
+
+    <h2>Dónde está el aro</h2>
+    <p>El aire no es el mismo en todas partes: mueve el aro y mira cómo cambia el mapa de colores.</p>
+    <div class="ctl"><label for="px">Posición en x̂ <output id="oPx"></output></label><input type="range" id="px" min="-2.2" max="2.2" step="0.1" value="0"></div>
+    <div class="ctl"><label for="py">Posición en ŷ <output id="oPy"></output></label><input type="range" id="py" min="-2.2" max="2.2" step="0.1" value="0"></div>
+    <div class="ctl"><label for="pz">Posición en ẑ <output id="oPz"></output></label><input type="range" id="pz" min="-2.2" max="2.2" step="0.1" value="0"></div>
+    <div class="toggles">
+      <label><input type="checkbox" id="moveMode"> Arrastrar el aro en la escena (en vez de girar la vista)</label>
+      <label><input type="checkbox" id="sweep"> Barrido automático por el espacio</label>
+    </div>
+    <div class="row"><button type="button" id="center">Volver al centro</button></div>
+
+    <h2>Qué mostrar</h2>
+    <div class="toggles">
+      <label><input type="checkbox" id="showMap" checked> Mapa de v·n̂ sobre la tela del aro</label>
+      <label><input type="checkbox" id="showFlow" checked> Corrientes de aire</label>
+      <label><input type="checkbox" id="showProbe" checked> Punto de ejemplo con su vector y su sombra</label>
+      <label><input type="checkbox" id="showGrid"> Rejilla de vectores medidos (18 puntos)</label>
+    </div>
+    <div class="row">
+      <button type="button" class="primary" id="play">Pausar</button>
+      <button type="button" id="reset">Reiniciar promedio</button>
+    </div>
+    <p class="fieldnote" id="motionNote" hidden>La animación está detenida: las corrientes se ven congeladas. Pulsa «Reanudar» para que el aire vuelva a moverse.</p>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  if (typeof THREE === "undefined") { document.getElementById("err").style.display = "grid"; return; }
+
+  const $ = (id) => document.getElementById(id);
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const fmt = (x, d = 2) => (Math.abs(x) < 0.005 ? 0 : x).toFixed(d).replace(".", ",").replace(/^-/, "−");
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+  const R = 1.5, BOX = 3.0, AREA = Math.PI * R * R;
+  const S = {
+    theta: 60, phi: 25, V0: 1.5, turb: 1.6, px: 0, py: 0, pz: 0,
+    fieldName: "viento", move: false, sweep: false, sweepT: 0, dragging: false,
+    playing: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    t: 0, sum: 0, count: 0, hist: [], histAvg: []
+  };
+
+  const NOTES = {
+    viento: "Viento medio en x̂ más remolinos que aparecen y se deshacen. La tendencia a través del aro existe aunque cada corriente vaya para su lado.",
+    remolino: "El aire gira alrededor del eje ẑ sin acercarse ni alejarse del centro. Con el aro tendido (θ = 0°) casi nada lo cruza, aunque el aire nunca se detenga.",
+    fuente: "Sale aire por la izquierda y se sume por la derecha. Rodea una de las dos con el aro y el mapa se pinta de un solo color: eso es divergencia.",
+    silla: "El aire llega por un eje y se va por el otro. Según dónde pongas el aro, el mismo campo le entrega flujo positivo, negativo o nulo."
+  };
+
+  // ---------- campo de velocidades ----------
+  function field(x, y, z, t, out) {
+    const T = S.turb;
+    let vx = S.V0, vy = 0, vz = 0;
+    if (S.fieldName === "viento") {
+      const w1 = 1.0 / (1 + 0.5 * ((x - 1.2 * Math.sin(0.3 * t)) ** 2 + (z - 0.8) ** 2));
+      vx += 0.9 * w1 * (z - 0.8); vz += -0.9 * w1 * (x - 1.2 * Math.sin(0.3 * t));
+      const w2 = 1.0 / (1 + 0.5 * ((x + 1.4) ** 2 + (y + 1.0 * Math.cos(0.25 * t)) ** 2));
+      vx += -0.8 * w2 * (y + 1.0 * Math.cos(0.25 * t)); vy += 0.8 * w2 * (x + 1.4);
+    } else if (S.fieldName === "remolino") {
+      const r2 = x * x + y * y, g = 2.2 / (1 + r2 / 0.9);
+      vx += -g * y; vy += g * x; vz += 0.45 * Math.exp(-r2 / 2.5);
+    } else if (S.fieldName === "fuente") {
+      const k = 3.2;
+      let dx = x + 1.3, dy = y, dz = z, d = Math.pow(dx * dx + dy * dy + dz * dz + 0.35, 1.5);
+      vx += k * dx / d; vy += k * dy / d; vz += k * dz / d;
+      dx = x - 1.3; d = Math.pow(dx * dx + dy * dy + dz * dz + 0.35, 1.5);
+      vx -= k * dx / d; vy -= k * dy / d; vz -= k * dz / d;
+    } else if (S.fieldName === "silla") {
+      vx += 0.85 * x; vy -= 0.85 * y; vz += 0.15 * Math.sin(0.5 * t);
+    }
+    // turbulencia: modos que se cancelan al promediar en el tiempo
+    vx += T * (0.5 * Math.sin(1.3 * y + 0.9 * t) + 0.3 * Math.cos(0.8 * z - 1.1 * t + 1.7) + 0.2 * Math.sin(2.1 * z + 1.7 * t));
+    vy += T * (0.5 * Math.sin(1.1 * z + 0.7 * t + 2.0) + 0.3 * Math.cos(1.5 * x - 0.8 * t) + 0.2 * Math.sin(2.3 * x - 1.3 * t + 0.5));
+    vz += T * (0.5 * Math.sin(1.2 * x + 1.0 * t + 4.0) + 0.3 * Math.cos(0.9 * y + 1.2 * t + 3.0) + 0.2 * Math.sin(1.9 * y + 1.5 * t + 1.1));
+    out.x = vx; out.y = vy; out.z = vz; return out;
+  }
+
+  // ---------- escena ----------
+  const stage = $("stage");
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  stage.appendChild(renderer.domElement);
+  renderer.domElement.addEventListener("webglcontextlost", e => { e.preventDefault(); $("err").style.display = "grid"; });
+  renderer.domElement.addEventListener("webglcontextrestored", () => { $("err").style.display = "none"; });
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  camera.up.set(0, 0, 1);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.6); sun.position.set(4, -3, 6); scene.add(sun);
+
+  const col = {};
+  const KEYS = ["--ink", "--ink-soft", "--air", "--air-strong", "--pos", "--neg", "--brass", "--bg"];
+  function readColors() { KEYS.forEach(k => col[k] = new THREE.Color(css(k))); }
+  readColors();
+
+  function label(text, size) {
+    const c = document.createElement("canvas"); c.width = 128; c.height = 128;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
+    sp.userData.draw = () => {
+      const g = c.getContext("2d"); g.clearRect(0, 0, 128, 128);
+      g.fillStyle = css("--ink"); g.font = "italic 700 76px Alegreya, Georgia, serif";
+      g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 64, 68);
+      sp.material.map.needsUpdate = true;
+    };
+    sp.userData.draw(); sp.scale.set(size, size, size); return sp;
+  }
+  const labels = [];
+  const axes = new THREE.Group(); scene.add(axes);
+  [["x̂", [1, 0, 0]], ["ŷ", [0, 1, 0]], ["ẑ", [0, 0, 1]]].forEach(([tx, d]) => {
+    const dir = new THREE.Vector3(...d), origin = new THREE.Vector3(-2.7, -2.7, -1.8);
+    axes.add(new THREE.ArrowHelper(dir, origin, 0.8, 0x8a97a1, 0.14, 0.08));
+    const l = label(tx, 0.28); l.position.copy(origin.clone().add(dir.clone().multiplyScalar(1.02))); axes.add(l); labels.push(l);
+  });
+
+  // ---------- el aro y su tela ----------
+  const ring = new THREE.Group(); scene.add(ring);
+  const torusMat = new THREE.MeshStandardMaterial({ color: col["--brass"], metalness: 0.5, roughness: 0.35 });
+  ring.add(new THREE.Mesh(new THREE.TorusGeometry(R, 0.04, 14, 90), torusMat));
+  const nArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(), 1.1, col["--brass"].getHex(), 0.2, 0.11);
+  ring.add(nArrow);
+  const nLabel = label("n̂", 0.32); nLabel.position.set(0, 0, 1.35); ring.add(nLabel); labels.push(nLabel);
+
+  // malla polar: sirve de mapa de color y de grilla de medición
+  const NR = 9, NS = 36, NV = 1 + NR * NS;
+  const meshPos = new Float32Array(NV * 3), meshCol = new Float32Array(NV * 3);
+  const gridU = new Float32Array(NV), gridV = new Float32Array(NV), gridW = new Float32Array(NV);
+  gridU[0] = 0; gridV[0] = 0; gridW[0] = 0.25;
+  for (let ri = 1; ri <= NR; ri++) for (let si = 0; si < NS; si++) {
+    const i = 1 + (ri - 1) * NS + si, r = R * ri / NR, a = 2 * Math.PI * si / NS;
+    gridU[i] = r * Math.cos(a); gridV[i] = r * Math.sin(a); gridW[i] = r;
+    meshPos[i * 3] = gridU[i]; meshPos[i * 3 + 1] = gridV[i];
+  }
+  const idx = [];
+  for (let si = 0; si < NS; si++) idx.push(0, 1 + si, 1 + (si + 1) % NS);
+  for (let ri = 1; ri < NR; ri++) for (let si = 0; si < NS; si++) {
+    const a = 1 + (ri - 1) * NS + si, b = 1 + (ri - 1) * NS + (si + 1) % NS,
+          c = 1 + ri * NS + si, d = 1 + ri * NS + (si + 1) % NS;
+    idx.push(a, c, d, a, d, b);
+  }
+  const clothGeo = new THREE.BufferGeometry();
+  clothGeo.setAttribute("position", new THREE.BufferAttribute(meshPos, 3));
+  clothGeo.setAttribute("color", new THREE.BufferAttribute(meshCol, 3));
+  clothGeo.setIndex(idx);
+  const cloth = new THREE.Mesh(clothGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.92 }));
+  ring.add(cloth);
+
+  // vectores medidos (opcionales) y punto de ejemplo
+  const arrowIdx = [];
+  for (let ri = 3; ri <= NR; ri += 3) for (let si = 0; si < NS; si += 6) arrowIdx.push(1 + (ri - 1) * NS + si);
+  const PROBE = 1 + (6 - 1) * NS + 3;
+  const up = new THREE.Vector3(0, 0, 1);
+  const arrows = arrowIdx.map(() => {
+    const v = new THREE.ArrowHelper(up, new THREE.Vector3(), 0.4, col["--air-strong"].getHex(), 0.1, 0.06);
+    const sdw = new THREE.ArrowHelper(up, new THREE.Vector3(), 0.4, col["--pos"].getHex(), 0.1, 0.06);
+    scene.add(v); scene.add(sdw); return { v, sdw };
+  });
+  const probe = {
+    v: new THREE.ArrowHelper(up, new THREE.Vector3(), 0.6, col["--air-strong"].getHex(), 0.14, 0.09),
+    sdw: new THREE.ArrowHelper(up, new THREE.Vector3(), 0.6, col["--pos"].getHex(), 0.14, 0.09),
+    dot: new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshBasicMaterial({ color: col["--ink"] })),
+    drop: new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
+      new THREE.LineDashedMaterial({ color: col["--ink-soft"], dashSize: 0.07, gapSize: 0.05 }))
+  };
+  Object.values(probe).forEach(o => scene.add(o));
+
+  // ---------- corrientes: partículas con estela punteada ----------
+  const NP = 1100, TR = 14;
+  const pPos = new Float32Array(NP * 3), pLife = new Float32Array(NP);
+  const dotPos = new Float32Array(NP * TR * 3), dotCol = new Float32Array(NP * TR * 3);
+  const rnd = () => (Math.random() * 2 - 1) * BOX;
+  function spawn(i, fresh) {
+    const k = i * 3;
+    pPos[k] = rnd(); pPos[k + 1] = rnd(); pPos[k + 2] = rnd();
+    pLife[i] = fresh ? 2 + Math.random() * 7 : Math.random() * 8;
+    for (let s = 0; s < TR; s++) {
+      const m = (i * TR + s) * 3;
+      dotPos[m] = pPos[k]; dotPos[m + 1] = pPos[k + 1]; dotPos[m + 2] = pPos[k + 2];
+    }
+  }
+  for (let i = 0; i < NP; i++) spawn(i, false);
+  const flowGeo = new THREE.BufferGeometry();
+  flowGeo.setAttribute("position", new THREE.BufferAttribute(dotPos, 3));
+  flowGeo.setAttribute("color", new THREE.BufferAttribute(dotCol, 3));
+  const flow = new THREE.Points(flowGeo, new THREE.PointsMaterial({ size: 0.075, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false }));
+  flow.frustumCulled = false; cloth.frustumCulled = false;
+  scene.add(flow);
+  let head = 0;
+
+  // ---------- geometría del aro ----------
+  const n = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+  const ref = new THREE.Vector3();
+  function updateRing() {
+    const th = S.theta * Math.PI / 180, ph = S.phi * Math.PI / 180;
+    n.set(Math.sin(th) * Math.cos(ph), Math.sin(th) * Math.sin(ph), Math.cos(th));
+    ref.set(0, 0, 1); if (Math.abs(n.z) > 0.95) ref.set(1, 0, 0);
+    e1.crossVectors(ref, n).normalize(); e2.crossVectors(n, e1).normalize();
+    ring.quaternion.setFromUnitVectors(up, n);
+    ring.position.set(S.px, S.py, S.pz);
+    $("oTheta").textContent = S.theta + "°"; $("oPhi").textContent = S.phi + "°";
+    $("oPx").textContent = fmt(S.px, 1) + " m"; $("oPy").textContent = fmt(S.py, 1) + " m"; $("oPz").textContent = fmt(S.pz, 1) + " m";
+    $("mTheo").textContent = fmt(S.V0 * n.x) + " m/s";
+  }
+
+  // ---------- medición y mapa de color ----------
+  const v = new THREE.Vector3(), tmp = { x: 0, y: 0, z: 0 }, wp = new THREE.Vector3(), dirv = new THREE.Vector3();
+  const cMap = new THREE.Color(), cNeutral = new THREE.Color();
+  function setArrow(arrow, origin, vec, len) {
+    if (len < 0.02) { arrow.visible = false; return; }
+    arrow.visible = true; arrow.position.copy(origin);
+    dirv.copy(vec).normalize(); arrow.setDirection(dirv);
+    arrow.setLength(len, Math.min(0.14, len * 0.4), Math.min(0.085, len * 0.25));
+  }
+  const sgn = x => (x < 0 ? "− " + fmt(-x) : "+ " + fmt(x));
+  const par = x => (x < 0 ? "(" + fmt(x) + ")" : fmt(x));
+  const vnAt = new Float32Array(NV);
+
+  function measure() {
+    const scale = Math.max(0.8, S.V0 + S.turb * 0.9 + (S.fieldName === "viento" ? 0.6 : 1.6));
+    cNeutral.copy(col["--bg"]).lerp(col["--ink-soft"], 0.22);
+    let acc = 0, wsum = 0;
+    for (let i = 0; i < NV; i++) {
+      wp.copy(ring.position).addScaledVector(e1, gridU[i]).addScaledVector(e2, gridV[i]);
+      field(wp.x, wp.y, wp.z, S.t, tmp); v.set(tmp.x, tmp.y, tmp.z);
+      const vn = v.dot(n); vnAt[i] = vn;
+      acc += vn * gridW[i]; wsum += gridW[i];
+      const f = clamp(Math.abs(vn) / scale, 0, 1);
+      cMap.copy(cNeutral).lerp(vn >= 0 ? col["--pos"] : col["--neg"], Math.pow(f, 0.75));
+      meshCol[i * 3] = cMap.r; meshCol[i * 3 + 1] = cMap.g; meshCol[i * 3 + 2] = cMap.b;
+    }
+    clothGeo.attributes.color.needsUpdate = true;
+
+    const showGrid = $("showGrid").checked;
+    arrows.forEach((a, j) => {
+      if (!showGrid) { a.v.visible = a.sdw.visible = false; return; }
+      const i = arrowIdx[j];
+      wp.copy(ring.position).addScaledVector(e1, gridU[i]).addScaledVector(e2, gridV[i]);
+      field(wp.x, wp.y, wp.z, S.t, tmp); v.set(tmp.x, tmp.y, tmp.z);
+      const vn = v.dot(n);
+      setArrow(a.v, wp, v, v.length() * 0.3);
+      setArrow(a.sdw, wp, dirv.copy(n).multiplyScalar(Math.sign(vn) || 1), Math.abs(vn) * 0.3);
+      a.sdw.setColor(vn >= 0 ? col["--pos"] : col["--neg"]);
+    });
+
+    const onP = $("showProbe").checked;
+    probe.v.visible = probe.sdw.visible = probe.dot.visible = probe.drop.visible = onP;
+    if (onP) {
+      wp.copy(ring.position).addScaledVector(e1, gridU[PROBE]).addScaledVector(e2, gridV[PROBE]);
+      field(wp.x, wp.y, wp.z, S.t, tmp); v.set(tmp.x, tmp.y, tmp.z);
+      const vn = v.dot(n), sp = v.length(), SC = 0.34;
+      setArrow(probe.v, wp, v, sp * SC);
+      setArrow(probe.sdw, wp, dirv.copy(n).multiplyScalar(Math.sign(vn) || 1), Math.abs(vn) * SC);
+      probe.sdw.setColor(vn >= 0 ? col["--pos"] : col["--neg"]);
+      probe.dot.position.copy(wp);
+      probe.drop.geometry.setFromPoints([wp.clone().addScaledVector(v, SC), wp.clone().addScaledVector(n, vn * SC)]);
+      probe.drop.computeLineDistances();
+      const gam = sp > 1e-6 ? Math.acos(clamp(vn / sp, -1, 1)) * 180 / Math.PI : 0;
+      $("probe").innerHTML =
+        "v = " + fmt(v.x) + " x̂ " + sgn(v.y) + " ŷ " + sgn(v.z) + " ẑ m/s<br>" +
+        "n̂ = " + fmt(n.x) + " x̂ " + sgn(n.y) + " ŷ " + sgn(n.z) + " ẑ<br>" +
+        "v · n̂ = " + fmt(v.x) + "·" + par(n.x) + " + " + par(v.y) + "·" + par(n.y) + " + " + par(v.z) + "·" + par(n.z) +
+        " = <strong>" + fmt(vn) + " m/s</strong><br>" +
+        "v = " + fmt(sp) + " m/s, γ = " + fmt(gam, 0) + "°, y lo que resbala: " + fmt(Math.sqrt(Math.max(0, sp * sp - vn * vn))) + " m/s";
+    }
+    return acc / wsum;
+  }
+
+  // ---------- corrientes ----------
+  const fp = new THREE.Vector3(), fmid = { x: 0, y: 0, z: 0 }, cDot = new THREE.Color(), cBg = new THREE.Color();
+  function stepFlow(dt) {
+    if (!flow.visible) return;
+    const shown = Math.round(NP * parseFloat($("dens").value) / 100);
+    cBg.copy(col["--bg"]);
+    if (dt > 0) head = (head + 1) % TR;
+    for (let i = 0; i < NP; i++) {
+      const k = i * 3;
+      if (i >= shown) { for (let s = 0; s < TR; s++) { const m = (i * TR + s) * 3; dotCol[m] = cBg.r; dotCol[m + 1] = cBg.g; dotCol[m + 2] = cBg.b; } continue; }
+      if (dt > 0) {
+        // paso del medio (Runge-Kutta de segundo orden): sigue mejor los remolinos
+        field(pPos[k], pPos[k + 1], pPos[k + 2], S.t, tmp);
+        const h = dt * 0.55;
+        fp.set(pPos[k] + tmp.x * h * 0.5, pPos[k + 1] + tmp.y * h * 0.5, pPos[k + 2] + tmp.z * h * 0.5);
+        field(fp.x, fp.y, fp.z, S.t + dt * 0.5, fmid);
+        pPos[k] += fmid.x * h; pPos[k + 1] += fmid.y * h; pPos[k + 2] += fmid.z * h;
+        pLife[i] -= dt;
+        if (pLife[i] < 0 || Math.abs(pPos[k]) > BOX || Math.abs(pPos[k + 1]) > BOX || Math.abs(pPos[k + 2]) > BOX) spawn(i, true);
+        const m = (i * TR + head) * 3;
+        dotPos[m] = pPos[k]; dotPos[m + 1] = pPos[k + 1]; dotPos[m + 2] = pPos[k + 2];
+      }
+      // color: la cabeza brilla, la estela se apaga hacia el fondo
+      for (let s = 0; s < TR; s++) {
+        const age = (head - s + TR) % TR, f = age / (TR - 1), m = (i * TR + s) * 3;
+        const dxc = dotPos[m] - camera.position.x, dyc = dotPos[m + 1] - camera.position.y, dzc = dotPos[m + 2] - camera.position.z;
+        const depth = clamp((Math.sqrt(dxc * dxc + dyc * dyc + dzc * dzc) - (cam.r - 3)) / 7, 0, 0.55);
+        cDot.copy(col["--air"]).lerp(col["--air-strong"], age === 0 ? 0.65 : 0.1);
+        cDot.lerp(cBg, clamp(0.05 + 0.72 * f * f + depth * 0.4, 0, 0.9));
+        dotCol[m] = cDot.r; dotCol[m + 1] = cDot.g; dotCol[m + 2] = cDot.b;
+      }
+    }
+    flowGeo.attributes.position.needsUpdate = true; flowGeo.attributes.color.needsUpdate = true;
+  }
+
+  function warmUp(n) { for (let i = 0; i < (n || TR); i++) stepFlow(0.08); }
+
+  // ---------- cámara ----------
+  const cam = { az: -0.4, el: 0.36, r: 8.6 };
+  function placeCamera() {
+    camera.position.set(cam.r * Math.cos(cam.el) * Math.cos(cam.az), cam.r * Math.cos(cam.el) * Math.sin(cam.az), cam.r * Math.sin(cam.el));
+    camera.lookAt(0, 0, 0);
+  }
+  const ptrs = new Map(); let pinch0 = 0, r0 = 0;
+  const camRight = new THREE.Vector3(), camUp = new THREE.Vector3(), camFwd = new THREE.Vector3();
+  function dragRing(dx, dy) {
+    const k = 2 * cam.r * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, stage.clientHeight);
+    camera.getWorldDirection(camFwd);
+    camRight.copy(camFwd).cross(camera.up).normalize();
+    camUp.crossVectors(camRight, camFwd).normalize();
+    S.px = clamp(S.px + (camRight.x * dx - camUp.x * dy) * k, -2.2, 2.2);
+    S.py = clamp(S.py + (camRight.y * dx - camUp.y * dy) * k, -2.2, 2.2);
+    S.pz = clamp(S.pz + (camRight.z * dx - camUp.z * dy) * k, -2.2, 2.2);
+    syncPos(); updateRing(); resetAvg(); measure(); drawSpark(); if (!S.playing) render();
+  }
+  function syncPos() { $("px").value = S.px.toFixed(1); $("py").value = S.py.toFixed(1); $("pz").value = S.pz.toFixed(1); }
+  stage.addEventListener("pointerdown", e => {
+    stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); r0 = cam.r; }
+  });
+  stage.addEventListener("pointermove", e => {
+    if (!ptrs.has(e.pointerId)) return;
+    const p = ptrs.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (ptrs.size === 1 && S.move) dragRing(dx, dy);
+    else if (ptrs.size === 1) { cam.az -= dx * 0.008; cam.el = clamp(cam.el + dy * 0.008, -1.45, 1.45); placeCamera(); if (!S.playing) render(); }
+    else if (ptrs.size === 2 && pinch0) {
+      const [a, b] = [...ptrs.values()];
+      cam.r = clamp(r0 * pinch0 / Math.hypot(a.x - b.x, a.y - b.y), 5, 22); placeCamera(); if (!S.playing) render();
+    }
+  });
+  const upPtr = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; };
+  stage.addEventListener("pointerup", upPtr); stage.addEventListener("pointercancel", upPtr);
+  stage.addEventListener("wheel", e => {
+    e.preventDefault(); cam.r = clamp(cam.r * (1 + Math.sign(e.deltaY) * 0.08), 5, 22); placeCamera(); if (!S.playing) render();
+  }, { passive: false });
+
+  function resize() {
+    const w = stage.clientWidth || window.innerWidth, h = stage.clientHeight || Math.round(window.innerHeight * 0.6);
+    renderer.setSize(w, h, false); camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix();
+    if (w < 500) cam.r = Math.max(cam.r, 10.5);
+    placeCamera(); sizeSpark(); if (!S.playing) render();
+  }
+  new ResizeObserver(resize).observe(stage);
+
+  // ---------- historial ----------
+  const spark = $("spark"), sg = spark.getContext("2d");
+  function sizeSpark() { const r = Math.min(window.devicePixelRatio || 1, 2); spark.width = spark.clientWidth * r; spark.height = spark.clientHeight * r; drawSpark(); }
+  function drawSpark() {
+    const w = spark.width, h = spark.height; sg.clearRect(0, 0, w, h);
+    let lim = 1; S.hist.forEach(a => lim = Math.max(lim, Math.abs(a))); lim *= 1.1;
+    const y = val => h / 2 - (val / lim) * (h / 2 - 6);
+    sg.strokeStyle = css("--line"); sg.lineWidth = 1; sg.beginPath(); sg.moveTo(0, h / 2); sg.lineTo(w, h / 2); sg.stroke();
+    const N = 300, dx = w / (N - 1);
+    const line = (arr, color, lw) => {
+      sg.strokeStyle = color; sg.lineWidth = lw; sg.beginPath();
+      arr.forEach((a, i) => { const X = (N - arr.length + i) * dx; i ? sg.lineTo(X, y(a)) : sg.moveTo(X, y(a)); }); sg.stroke();
+    };
+    const dpr = window.devicePixelRatio || 1;
+    line(S.hist, css("--air"), 1.2 * dpr);
+    line(S.histAvg, css("--pos"), 2.6 * dpr);
+  }
+  function resetAvg() { S.sum = 0; S.count = 0; S.hist = []; S.histAvg = []; }
+
+  // ---------- bucle ----------
+  let last = performance.now(), frame = 0;
+  function render() { renderer.render(scene, camera); }
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (S.playing) {
+      S.t += dt;
+      if (S.sweep) {
+        S.sweepT += dt * 0.35;
+        S.px = 1.6 * Math.sin(S.sweepT * 0.7); S.py = 1.9 * Math.sin(S.sweepT); S.pz = 1.1 * Math.sin(S.sweepT * 1.3 + 1);
+        syncPos(); updateRing();
+      }
+      stepFlow(dt);
+      const m = measure();
+      S.sum += m; S.count++;
+      S.hist.push(m); S.histAvg.push(S.sum / S.count);
+      if (S.hist.length > 300) { S.hist.shift(); S.histAvg.shift(); }
+      if (++frame % 3 === 0) {
+        $("mNow").textContent = fmt(m) + " m/s"; $("mAvg").textContent = fmt(S.sum / S.count) + " m/s";
+        $("mQ").textContent = fmt(m * AREA) + " m³/s"; drawSpark();
+      }
+    }
+    render(); requestAnimationFrame(loop);
+  }
+
+  // ---------- controles ----------
+  function refresh(reseed) {
+    updateRing(); resetAvg(); measure();
+    if (reseed) warmUp(); else stepFlow(0);
+    drawSpark(); if (!S.playing) render();
+  }
+  function bindRange(id, key, out, unit, dec) {
+    const el = $(id);
+    const upd = () => { S[key] = parseFloat(el.value); if (out) $(out).textContent = fmt(S[key], dec === undefined ? 1 : dec) + unit; refresh(); };
+    el.addEventListener("input", upd); return upd;
+  }
+  bindRange("theta", "theta", null, ""); bindRange("phi", "phi", null, "");
+  bindRange("v0", "V0", "oV0", " m/s")(); bindRange("turb", "turb", "oTurb", "")();
+  ["px", "py", "pz"].forEach(id => $(id).addEventListener("input", () => {
+    S[id] = parseFloat($(id).value);
+    if ($("sweep").checked) { $("sweep").checked = false; S.sweep = false; }
+    refresh();
+  }));
+  $("center").addEventListener("click", () => { S.px = S.py = S.pz = 0; $("sweep").checked = false; S.sweep = false; syncPos(); refresh(); });
+  document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
+    const p = { frente: [90, 0], canto: [0, 0], espalda: [90, 180] }[b.dataset.preset];
+    $("theta").value = p[0]; $("phi").value = p[1]; S.theta = p[0]; S.phi = p[1]; refresh();
+  }));
+  const presetBtns = document.querySelectorAll("[data-field]");
+  presetBtns.forEach(b => b.addEventListener("click", () => {
+    S.fieldName = b.dataset.field;
+    presetBtns.forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+    $("fieldnote").textContent = NOTES[S.fieldName];
+    for (let i = 0; i < NP; i++) spawn(i, false);
+    refresh(true);
+  }));
+  $("fieldnote").textContent = NOTES.viento;
+  const dens = $("dens");
+  const densUpd = () => { $("oDens").textContent = dens.value + " %"; stepFlow(0); if (!S.playing) render(); };
+  dens.addEventListener("input", densUpd); densUpd();
+  ["showMap", "showFlow", "showProbe", "showGrid"].forEach(id => $(id).addEventListener("change", () => {
+    cloth.visible = $("showMap").checked; flow.visible = $("showFlow").checked;
+    measure(); stepFlow(0); if (!S.playing) render();
+  }));
+  $("moveMode").addEventListener("change", e => {
+    S.move = e.target.checked; stage.style.cursor = S.move ? "move" : "grab";
+    $("hint").textContent = S.move ? "Arrastra para mover el aro · rueda o pellizco para acercar" : "Arrastra para girar la vista · rueda o pellizco para acercar";
+  });
+  $("sweep").addEventListener("change", e => {
+    S.sweep = e.target.checked;
+    if (S.sweep) {
+      S.move = false; $("moveMode").checked = false; stage.style.cursor = "grab";
+      if (!S.playing) { S.playing = true; syncPlay(); $("motionNote").hidden = true; last = performance.now(); }
+    }
+    resetAvg();
+  });
+  const playBtn = $("play");
+  const syncPlay = () => { playBtn.textContent = S.playing ? "Pausar" : "Reanudar"; };
+  playBtn.addEventListener("click", () => {
+    S.playing = !S.playing; syncPlay();
+    if (!S.playing) { warmUp(2); render(); }
+    $("motionNote").hidden = S.playing;
+  });
+  $("reset").addEventListener("click", () => { resetAvg(); drawSpark(); });
+  syncPlay(); $("motionNote").hidden = S.playing;
+
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    readColors(); torusMat.color.copy(col["--brass"]); nArrow.setColor(col["--brass"]);
+    probe.v.setColor(col["--air-strong"]); probe.dot.material.color.copy(col["--ink"]);
+    arrows.forEach(a => a.v.setColor(col["--air-strong"]));
+    labels.forEach(l => l.userData.draw());
+    measure(); stepFlow(0); drawSpark();
+  });
+
+  updateRing(); resize(); measure();
+  warmUp();   // estelas ya formadas en el primer cuadro
+  render(); requestAnimationFrame(loop);
+  // si el contenedor tarda en tener tamaño, reintenta una vez
+  setTimeout(() => { resize(); stepFlow(0); render(); }, 600);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cubo de Rubik 5×5×5 — Resolviéndose</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background: radial-gradient(circle at 50% 30%, #1c2736 0%, #0b1018 55%, #05070b 100%);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #e9eff7;
+    -webkit-user-select: none; user-select: none;
+  }
+  canvas { display: block; position: fixed; inset: 0; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+
+  .hud { position: fixed; pointer-events: none; }
+  #title {
+    top: 22px; left: 24px;
+    font-size: 14px; letter-spacing: .16em; text-transform: uppercase;
+    font-weight: 600; color: #93a9c0;
+  }
+  #title span { color: #fff; }
+  #status {
+    bottom: 26px; left: 24px;
+    font-size: 14px; font-variant-numeric: tabular-nums;
+    background: rgba(12,18,26,.66);
+    border: 1px solid rgba(140,170,200,.18);
+    padding: 9px 16px; border-radius: 999px;
+    backdrop-filter: blur(8px);
+    transition: color .3s;
+  }
+  #panel {
+    position: fixed; bottom: 26px; right: 24px;
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(12,18,26,.66);
+    border: 1px solid rgba(140,170,200,.18);
+    padding: 10px 16px; border-radius: 999px;
+    backdrop-filter: blur(8px);
+    font-size: 13px; color: #93a9c0;
+  }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 120px; height: 4px; border-radius: 2px;
+    background: rgba(160,190,220,.28); outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+    background: #6fb3ff; cursor: pointer; box-shadow: 0 0 10px rgba(111,179,255,.75);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 14px; height: 14px; border: none; border-radius: 50%;
+    background: #6fb3ff; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div id="title" class="hud">Cubo de Rubik <span>5×5×5</span></div>
+  <div id="status" class="hud">Preparando…</div>
+  <div id="panel"><span>Velocidad</span><input id="speed" type="range" min="0.5" max="3" step="0.1" value="1" /></div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================
+   CONFIGURACIÓN
+   ============================================================ */
+const SIZE = 5;
+const N = (SIZE - 1) / 2;         // 2  → capas en -2..2
+const CUBIE_SIZE = 0.94;          // separación entre piezas
+const RADIUS = 11.5;              // distancia de cámara
+
+const AXIS_VECS = {
+  x: new THREE.Vector3(1, 0, 0),
+  y: new THREE.Vector3(0, 1, 0),
+  z: new THREE.Vector3(0, 0, 1)
+};
+
+/* Orden de caras de BoxGeometry: +x, -x, +y, -y, +z, -z */
+const FACE_COLORS = [
+  0xC4123A, // derecha  – rojo
+  0xFF6A00, // izquierda – naranja
+  0xF5F5F5, // arriba   – blanco
+  0xFFD500, // abajo    – amarillo
+  0x00A651, // frente   – verde
+  0x0057C2  // atrás    – azul
+];
+const INNER_COLOR = 0x0d1015;
+
+/* ============================================================
+   RENDERER / ESCENA / CÁMARA
+   ============================================================ */
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
+
+/* Iluminación */
+scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+const key = new THREE.DirectionalLight(0xffffff, 1.15); key.position.set(6, 10, 8);
+const fill = new THREE.DirectionalLight(0xbcd6ff, 0.55); fill.position.set(-8, 4, -6);
+const rim = new THREE.DirectionalLight(0xffffff, 0.4);  rim.position.set(2, -9, 3);
+scene.add(key, fill, rim);
+
+/* ============================================================
+   CONSTRUCCIÓN DEL CUBO (geometría con colores por vértice)
+   ============================================================ */
+const cubeGroup = new THREE.Group();
+scene.add(cubeGroup);
+
+const cubieMaterial = new THREE.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.42,
+  metalness: 0.08
+});
+
+const innerColor = new THREE.Color(INNER_COLOR);
+const faceColors = FACE_COLORS.map(hex => new THREE.Color(hex));
+
+function buildCubieGeometry(colors) {
+  const g = new THREE.BoxGeometry(CUBIE_SIZE, CUBIE_SIZE, CUBIE_SIZE);
+  const count = g.attributes.position.count;          // 24 vértices (4 por cara)
+  const arr = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const c = colors[Math.floor(i / 4)];
+    arr[i * 3]     = c.r;
+    arr[i * 3 + 1] = c.g;
+    arr[i * 3 + 2] = c.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+  return g;
+}
+
+const cubies = [];
+
+for (let x = -N; x <= N; x++) {
+  for (let y = -N; y <= N; y++) {
+    for (let z = -N; z <= N; z++) {
+      const colors = [
+        x ===  N ? faceColors[0] : innerColor,
+        x === -N ? faceColors[1] : innerColor,
+        y ===  N ? faceColors[2] : innerColor,
+        y === -N ? faceColors[3] : innerColor,
+        z ===  N ? faceColors[4] : innerColor,
+        z === -N ? faceColors[5] : innerColor
+      ];
+      const mesh = new THREE.Mesh(buildCubieGeometry(colors), cubieMaterial);
+      mesh.position.set(x, y, z);
+      cubeGroup.add(mesh);
+      cubies.push(mesh);
+    }
+  }
+}
+
+/* ============================================================
+   MOTOR DE GIROS
+   ============================================================ */
+const _q = new THREE.Quaternion();
+const _m = new THREE.Matrix4();
+
+function snapCubie(c) {
+  c.position.set(
+    Math.round(c.position.x),
+    Math.round(c.position.y),
+    Math.round(c.position.z)
+  );
+  _m.makeRotationFromQuaternion(c.quaternion);
+  const e = _m.elements;
+  for (let i = 0; i < 16; i++) e[i] = Math.round(e[i]);
+  c.quaternion.setFromRotationMatrix(_m);
+}
+
+/* Giro instantáneo (para generar la posición aleatoria inicial) */
+function applyMoveInstant(move) {
+  const axis = AXIS_VECS[move.axis];
+  const angle = move.dir * Math.PI / 2;
+  _q.setFromAxisAngle(axis, angle);
+  for (const c of cubies) {
+    if (Math.round(c.position[move.axis]) !== move.layer) continue;
+    c.position.applyAxisAngle(axis, angle);
+    c.quaternion.premultiply(_q);
+    snapCubie(c);
+  }
+}
+
+/* Giro animado → devuelve una Promesa */
+let activeMove = null;
+
+function startMove(move, duration) {
+  return new Promise(resolve => {
+    const axis = AXIS_VECS[move.axis];
+    const affected = [];
+    for (const c of cubies) {
+      if (Math.round(c.position[move.axis]) === move.layer) {
+        affected.push({ c, p0: c.position.clone(), q0: c.quaternion.clone() });
+      }
+    }
+    activeMove = {
+      axis,
+      angle: move.dir * Math.PI / 2,
+      affected,
+      duration: Math.max(0.05, duration),
+      elapsed: 0,
+      resolve
+    };
+  });
+}
+
+const easeInOut = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+function updateActiveMove(dt) {
+  if (!activeMove) return;
+  const a = activeMove;
+  a.elapsed += dt;
+  const t = Math.min(1, a.elapsed / a.duration);
+  const ang = a.angle * easeInOut(t);
+
+  _q.setFromAxisAngle(a.axis, ang);
+  for (const it of a.affected) {
+    it.c.position.copy(it.p0).applyAxisAngle(a.axis, ang);
+    it.c.quaternion.copy(_q).multiply(it.q0);
+  }
+
+  if (t >= 1) {
+    // Fijar estado exacto y reencajar en la rejilla
+    _q.setFromAxisAngle(a.axis, a.angle);
+    for (const it of a.affected) {
+      it.c.position.copy(it.p0).applyAxisAngle(a.axis, a.angle);
+      it.c.quaternion.copy(_q).multiply(it.q0);
+      snapCubie(it.c);
+    }
+    activeMove = null;
+    a.resolve();
+  }
+}
+
+/* ============================================================
+   CÁMARA ORBITAL
+   ============================================================ */
+let theta = 0.72, phi = 1.12;
+let targetTheta = theta, targetPhi = phi;
+let dragging = false, lastX = 0, lastY = 0;
+
+const canvas = renderer.domElement;
+
+canvas.addEventListener('pointerdown', e => {
+  dragging = true;
+  lastX = e.clientX; lastY = e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  targetTheta -= dx * 0.008;
+  targetPhi = Math.max(0.35, Math.min(Math.PI - 0.35, targetPhi - dy * 0.008));
+});
+const endDrag = () => { dragging = false; };
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+function updateCamera(dt) {
+  if (!dragging) targetTheta += dt * 0.13;
+  const k = Math.min(1, dt * 8);
+  theta += (targetTheta - theta) * k;
+  phi   += (targetPhi - phi) * k;
+
+  camera.position.set(
+    RADIUS * Math.sin(phi) * Math.sin(theta),
+    RADIUS * Math.cos(phi),
+    RADIUS * Math.sin(phi) * Math.cos(theta)
+  );
+  camera.lookAt(0, 0, 0);
+}
+
+/* ============================================================
+   BUCLE DE RESOLUCIÓN
+   ============================================================ */
+const statusEl = document.getElementById('status');
+const speedEl = document.getElementById('speed');
+let speed = parseFloat(speedEl.value);
+speedEl.addEventListener('input', () => { speed = parseFloat(speedEl.value); });
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const setStatus = txt => { statusEl.textContent = txt; };
+
+const SCRAMBLE_LENGTH = 26;
+
+function makeScramble(n) {
+  const moves = [];
+  let lastAxis = null;
+  for (let i = 0; i < n; i++) {
+    let axis;
+    do { axis = ['x', 'y', 'z'][(Math.random() * 3) | 0]; } while (axis === lastAxis);
+    lastAxis = axis;
+    moves.push({
+      axis,
+      layer: ((Math.random() * SIZE) | 0) - N,   // -2 … 2
+      dir: Math.random() < 0.5 ? 1 : -1
+    });
+  }
+  return moves;
+}
+
+async function solveLoop() {
+  /* 1ª vuelta: aparece ya desordenado (instantáneo, antes del primer frame) */
+  let scramble = makeScramble(SCRAMBLE_LENGTH);
+  scramble.forEach(applyMoveInstant);
+
+  setStatus('Posición aleatoria lista');
+  await sleep(750);
+
+  while (true) {
+    /* ---- RESOLVER: se invierte la secuencia ---- */
+    const total = scramble.length;
+    for (let i = total - 1; i >= 0; i--) {
+      const m = scramble[i];
+      setStatus(`Resolviendo…  ${total - i} / ${total}`);
+      await startMove({ axis: m.axis, layer: m.layer, dir: -m.dir }, 0.26 / speed);
+    }
+
+    setStatus('¡Resuelto!  ✓');
+    await sleep(1500);
+
+    /* ---- NUEVO DESORDEN (animado) ---- */
+    scramble = makeScramble(SCRAMBLE_LENGTH);
+    setStatus('Mezclando…');
+    for (const m of scramble) {
+      await startMove(m, 0.09 / speed);
+    }
+    await sleep(350);
+  }
+}
+
+/* ============================================================
+   BUCLE DE RENDER
+   ============================================================ */
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  updateActiveMove(dt);
+  updateCamera(dt);
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+/* Arranque: el desorden se aplica antes del primer render */
+solveLoop();
+animate();
+</script>
+</body>
+</html>

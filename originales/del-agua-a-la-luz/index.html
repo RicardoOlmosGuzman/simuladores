@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Del agua a la luz: una y dos rendijas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF3F4; --surface:#FFFFFF; --ink:#13232C; --muted:#4E6470; --line:#C9D6DB;
+  --water-deep:#0F4C63; --water-mid:#2D86A3; --water-crest:#CFEFF7;
+  --reinforce:#1F7A4D; --cancel:#B23A32; --accent:#0F4C63; --btn-ink:#FFFFFF;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D171D; --surface:#14222A; --ink:#E4EEF2; --muted:#9DB3BD; --line:#2A3D47;
+    --water-deep:#06303F; --water-mid:#1F7491; --water-crest:#BDE9F4;
+    --reinforce:#5CC98F; --cancel:#F07A70; --accent:#7CC8E0; --btn-ink:#0D171D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D171D; --surface:#14222A; --ink:#E4EEF2; --muted:#9DB3BD; --line:#2A3D47;
+  --water-deep:#06303F; --water-mid:#1F7491; --water-crest:#BDE9F4;
+  --reinforce:#5CC98F; --cancel:#F07A70; --accent:#7CC8E0; --btn-ink:#0D171D;
+  color-scheme: dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 20px 36px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:14px}
+h1{font-size:clamp(26px,3.2vw,40px);line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{margin:6px 0 0;color:var(--muted);font-size:18px;max-width:62ch}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps button{font:inherit;font-size:17px;border:2px solid var(--accent);background:transparent;color:var(--ink);padding:9px 16px;border-radius:999px;cursor:pointer}
+.steps button[aria-pressed="true"]{background:var(--accent);color:var(--btn-ink);font-weight:700}
+.steps button:focus-visible,.ctrl button:focus-visible,.reveal:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel h2{font-size:22px;margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.panel h2 small{font-size:15px;font-weight:400;color:var(--muted)}
+.stage{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:320/220;background:#000;cursor:crosshair}
+.stage canvas{width:100%;height:100%;display:block}
+.front{border-radius:8px;overflow:hidden;height:56px;background:#000;position:relative}
+.front canvas{width:100%;height:100%;display:block}
+.cap{font-size:14px;color:var(--muted);margin:-4px 0 0}
+.text{font-size:18px;margin:0;max-width:60ch}
+.veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,8,10,.86);color:#F3F6F7;text-align:center;padding:16px}
+.veil p{margin:0;font-size:20px;max-width:30ch}
+.reveal{font:inherit;font-size:18px;font-weight:700;background:#F2B33D;color:#1A1205;border:0;border-radius:999px;padding:10px 20px;cursor:pointer}
+.probe{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.probe canvas{width:100%;height:96px;display:block;background:transparent}
+.verdict{font-weight:700;font-size:18px;min-width:9ch}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.ctrl label{display:flex;align-items:center;gap:8px;font-size:16px}
+.ctrl input[type=range]{width:180px;accent-color:var(--accent)}
+.ctrl button{font:inherit;font-size:16px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer}
+.ctrl button[aria-pressed="true"]{border-color:var(--accent);font-weight:700}
+.sw{display:flex;gap:6px}
+.dot{width:16px;height:16px;border-radius:50%;display:inline-block;vertical-align:-2px;margin-right:4px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+@media (prefers-reduced-motion: reduce){ .steps button{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Del agua a la luz: una y dos rendijas</h1>
+      <p class="sub">Mira primero lo que hacen las ondas en el agua y después compáralo con lo que hace la luz.</p>
+    </div>
+    <nav class="steps" aria-label="Pasos">
+      <button data-step="1" aria-pressed="true">1. Una fuente</button>
+      <button data-step="2" aria-pressed="false">2. Dos fuentes</button>
+      <button data-step="3" aria-pressed="false">3. ¿Y si fueran bolitas?</button>
+    </nav>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="t-agua">
+      <h2 id="t-agua"><span id="aguaTitle">Agua: una gota</span><small>vista desde arriba</small></h2>
+      <div class="stage" id="aguaStage"><canvas id="agua" width="640" height="440" aria-label="Simulación de ondas en el agua"></canvas></div>
+      <p class="cap">Toca el agua para poner un marcador y ver qué ondas llegan a ese punto.</p>
+      <div class="probe">
+        <div class="verdict" id="verdict">—</div>
+        <canvas id="probe" width="600" height="160" aria-label="Ondas que llegan al marcador"></canvas>
+      </div>
+      <div class="legend"><span style="--c:#2D86A3">onda de la gota A</span><span style="--c:#E39B2D">onda de la gota B</span><span style="--c:var(--ink)">las dos juntas</span></div>
+      <p class="text" id="aguaText"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="t-luz">
+      <h2 id="t-luz"><span id="luzTitle">Luz: una rendija</span><small>vista desde arriba</small></h2>
+      <div class="stage" id="luzStage">
+        <canvas id="luz" width="640" height="440" aria-label="Simulación de luz pasando por rendijas"></canvas>
+        <div class="veil" id="veil"><p id="veilQ">¿Qué crees que se verá en la pantalla?</p><button class="reveal" id="reveal">Encender la luz</button></div>
+      </div>
+      <p class="cap">La pantalla vista de frente:</p>
+      <div class="front"><canvas id="front" width="900" height="80" aria-label="Pantalla vista de frente"></canvas></div>
+      <p class="text" id="luzText"></p>
+    </section>
+  </div>
+
+  <div class="ctrl">
+    <button id="pause" aria-pressed="false">Pausar</button>
+    <label>Distancia entre las fuentes <input type="range" id="sep" min="3" max="8" step="0.5" value="5"></label>
+    <span>Color de la luz:</span>
+    <div class="sw" role="group" aria-label="Color de la luz">
+      <button data-col="red" aria-pressed="false"><span class="dot" style="background:#FF3B2F"></span>Rojo</button>
+      <button data-col="green" aria-pressed="true"><span class="dot" style="background:#3CD35A"></span>Verde</button>
+      <button data-col="violet" aria-pressed="false"><span class="dot" style="background:#8F5BFF"></span>Violeta</button>
+    </div>
+    <button id="showWaves" aria-pressed="true">Mostrar las ondas de luz</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const W = 320, H = 220, LAM = 16, SRC_X = 28, SCREEN_X = 304;
+  const state = { step: 1, sep: 5, col: 'green', paused: false, showWaves: true, revealed: false, t: 0, start: 0, probe: { x: 200, y: 110 } };
+  const COLORS = { red: { f: 1.25, rgb: [255, 70, 50] }, green: { f: 1.0, rgb: [70, 225, 100] }, violet: { f: 0.8, rgb: [160, 110, 255] } };
+  const TEXT = {
+    1: {
+      aguaT: 'Agua: una gota', luzT: 'Luz: una rendija',
+      agua: 'Una gota cae en el agua: las ondas se abren en círculos y llegan a toda la orilla.',
+      luz: 'La luz pasa por una ranura muy fina y, al otro lado, se abre: alumbra una zona ancha de la pantalla. La ranura se comporta como una nueva fuente de ondas.',
+      q: 'Una sola ranura muy fina. ¿Qué crees que se verá en la pantalla?'
+    },
+    2: {
+      aguaT: 'Agua: dos gotas', luzT: 'Luz: dos rendijas',
+      agua: 'Dos gotas caen al mismo ritmo. Donde se juntan cresta con cresta, la ola crece. Donde se juntan cresta con valle, se anulan: aparecen líneas de agua quieta.',
+      luz: 'Con dos ranuras pasa lo mismo: franjas claras donde las ondas se refuerzan y franjas oscuras donde se anulan. Esto es la interferencia que estudió Thomas Young.',
+      q: 'Ahora hay dos ranuras. ¿Verás dos franjas de luz o algo distinto?'
+    },
+    3: {
+      aguaT: 'Agua: dos gotas', luzT: 'Luz: si fuera una lluvia de bolitas',
+      agua: 'En el agua las líneas quietas aparecen porque son ondas. Las bolitas no pueden anularse entre sí.',
+      luz: 'Si la luz fueran bolitas que viajan en línea recta, solo habría dos franjas, justo frente a las ranuras. Lo observado son muchas franjas (línea punteada): en este experimento, la luz se comporta como una onda.',
+      q: 'Si la luz fuera una lluvia de bolitas, ¿cuántas franjas habría?'
+    }
+  };
+
+  const $ = id => document.getElementById(id);
+  const cA = $('agua'), cL = $('luz'), cF = $('front'), cP = $('probe');
+  const xA = cA.getContext('2d'), xL = cL.getContext('2d'), xF = cF.getContext('2d'), xP = cP.getContext('2d');
+  const offA = document.createElement('canvas'); offA.width = W; offA.height = H; const oA = offA.getContext('2d');
+  const offL = document.createElement('canvas'); offL.width = W; offL.height = H; const oL = offL.getContext('2d');
+  const imgA = oA.createImageData(W, H), imgL = oL.createImageData(W, H);
+
+  let waterSrc = [], lightSrc = [], fieldA = null, fieldL = null;
+  let particles = [], hits = new Float32Array(H);
+
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function hex(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  let pal = {};
+  function readPalette() { pal = { deep: hex(css('--water-deep')), mid: hex(css('--water-mid')), crest: hex(css('--water-crest')), ink: css('--ink'), muted: css('--muted'), line: css('--line'), reinforce: css('--reinforce'), cancel: css('--cancel') }; }
+
+  function slitY() { const d = state.sep * LAM; return state.step === 1 ? [H / 2] : [H / 2 - d / 2, H / 2 + d / 2]; }
+
+  // Precompute amplitude/phase arrays for a set of point sources
+  function build(sources, lam) {
+    const k = 2 * Math.PI / lam, n = W * H;
+    const S = new Float32Array(n), C = new Float32Array(n), R = sources.map(() => new Float32Array(n)), Si = sources.map(() => new Float32Array(n)), Ci = sources.map(() => new Float32Array(n));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      sources.forEach((s, j) => {
+        const r = Math.hypot(x - s.x, y - s.y), a = s.w / Math.sqrt(1 + r / lam);
+        R[j][i] = r; Si[j][i] = a * Math.sin(k * r); Ci[j][i] = a * Math.cos(k * r);
+        S[i] += Si[j][i]; C[i] += Ci[j][i];
+      });
+    }
+    return { S, C, R, Si, Ci, k, lam, sources };
+  }
+
+  function rebuild() {
+    const ys = slitY();
+    waterSrc = ys.map(y => ({ x: SRC_X, y, w: 1 }));
+    const lamL = LAM * COLORS[state.col].f;
+    // a rendija real tiene ancho: 3 sub-fuentes por ranura
+    lightSrc = [];
+    ys.forEach(y => { for (let o = -1; o <= 1; o++) lightSrc.push({ x: SRC_X, y: y + o * lamL * 0.35, w: 1 / 3 }); });
+    fieldA = build(waterSrc, LAM);
+    fieldL = build(lightSrc, lamL);
+    state.start = state.t; particles = []; hits = new Float32Array(H);
+  }
+
+  // Envelope (time-averaged amplitude) at a given point
+  function envelopeAt(field, x, y) {
+    const i = (y | 0) * W + (x | 0); return Math.hypot(field.S[i], field.C[i]);
+  }
+
+  function drawWater(t) {
+    const f = fieldA, n = W * H, d = imgA.data, om = 2 * Math.PI / 1.4, ct = Math.cos(om * t), st = Math.sin(om * t);
+    const front = (t - state.start) * 70; // px por segundo
+    for (let i = 0; i < n; i++) {
+      let h = 0;
+      for (let j = 0; j < f.sources.length; j++) if (f.R[j][i] < front) h += f.Si[j][i] * ct - f.Ci[j][i] * st;
+      let v = Math.max(-1, Math.min(1, h * 2.2));
+      let c0, c1, u;
+      if (v < 0) { c0 = pal.mid; c1 = pal.deep; u = -v; } else { c0 = pal.mid; c1 = pal.crest; u = v; }
+      d[i * 4] = c0[0] + (c1[0] - c0[0]) * u; d[i * 4 + 1] = c0[1] + (c1[1] - c0[1]) * u; d[i * 4 + 2] = c0[2] + (c1[2] - c0[2]) * u; d[i * 4 + 3] = 255;
+    }
+    oA.putImageData(imgA, 0, 0);
+    xA.imageSmoothingEnabled = true; xA.drawImage(offA, 0, 0, cA.width, cA.height);
+    const sx = cA.width / W, sy = cA.height / H;
+    // gotas
+    f.sources.forEach((s, j) => {
+      xA.fillStyle = '#FFFFFF'; xA.strokeStyle = 'rgba(0,0,0,.5)'; xA.lineWidth = 2;
+      xA.beginPath(); xA.arc(s.x * sx, s.y * sy, 9, 0, 7); xA.fill(); xA.stroke();
+      xA.fillStyle = '#13232C'; xA.font = 'bold 13px Atkinson Hyperlegible, sans-serif'; xA.textAlign = 'center'; xA.textBaseline = 'middle';
+      xA.fillText(f.sources.length > 1 ? (j ? 'B' : 'A') : 'A', s.x * sx, s.y * sy + 1);
+    });
+    // orilla: altura máxima de las olas
+    xA.fillStyle = 'rgba(255,255,255,.88)'; xA.fillRect(cA.width - 64, 0, 64, cA.height);
+    xA.strokeStyle = '#0F4C63'; xA.lineWidth = 3; xA.beginPath();
+    for (let y = 0; y < H; y++) { const e = envelopeAt(f, W - 2, y), px = cA.width - 60 + Math.min(56, e * 120); y ? xA.lineTo(px, y * sy) : xA.moveTo(px, y * sy); }
+    xA.stroke();
+    xA.save(); xA.translate(cA.width - 70, cA.height / 2); xA.rotate(-Math.PI / 2);
+    xA.fillStyle = 'rgba(255,255,255,.95)'; xA.font = '15px Atkinson Hyperlegible, sans-serif'; xA.textAlign = 'center'; xA.fillText('orilla: altura de las olas', 0, 0); xA.restore();
+    // marcador
+    const p = state.probe;
+    xA.strokeStyle = '#FFFFFF'; xA.lineWidth = 3; xA.beginPath(); xA.arc(p.x * sx, p.y * sy, 11, 0, 7); xA.stroke();
+    xA.strokeStyle = '#13232C'; xA.lineWidth = 1.5; xA.beginPath(); xA.arc(p.x * sx, p.y * sy, 11, 0, 7); xA.stroke();
+  }
+
+  function lightRGB() { return COLORS[state.col].rgb; }
+
+  function drawLight(t) {
+    const f = fieldL, n = W * H, d = imgL.data, rgb = lightRGB(), om = 2 * Math.PI / 1.4, ct = Math.cos(om * t), st = Math.sin(om * t);
+    const lamL = f.lam, kk = 2 * Math.PI / lamL;
+    for (let i = 0; i < n; i++) {
+      const x = i % W; let b = 0;
+      if (state.revealed && state.step !== 3) {
+        if (x < SRC_X) { // onda plana que llega a la barrera
+          const h = Math.sin(kk * x - om * t); b = state.showWaves ? Math.max(0, h) ** 6 * 0.35 : 0.04;
+        } else if (state.showWaves) {
+          const h = f.S[i] * ct - f.C[i] * st; const v = Math.max(0, h * 2.4); b = Math.min(1, v) ** 3 * 0.55;
+        }
+      }
+      d[i * 4] = rgb[0] * b; d[i * 4 + 1] = rgb[1] * b; d[i * 4 + 2] = rgb[2] * b; d[i * 4 + 3] = 255;
+    }
+    oL.putImageData(imgL, 0, 0);
+    xL.imageSmoothingEnabled = true; xL.drawImage(offL, 0, 0, cL.width, cL.height);
+    const sx = cL.width / W, sy = cL.height / H;
+    // barrera con rendijas
+    const ys = slitY(), gap = 7;
+    xL.fillStyle = '#9AA7AD';
+    let y0 = 0; ys.forEach(y => { xL.fillRect((SRC_X - 2) * sx, y0 * sy, 4 * sx, (y - gap / 2 - y0) * sy); y0 = y + gap / 2; });
+    xL.fillRect((SRC_X - 2) * sx, y0 * sy, 4 * sx, (H - y0) * sy);
+    // pantalla
+    xL.fillStyle = '#2A3338'; xL.fillRect(SCREEN_X * sx, 0, (W - SCREEN_X) * sx, cL.height);
+    if (state.revealed) {
+      const prof = screenProfile();
+      for (let y = 0; y < H; y++) { const b = prof[y]; xL.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.min(1, b)})`; xL.fillRect(SCREEN_X * sx, y * sy, (W - SCREEN_X) * sx, sy + 1); }
+      if (state.step === 3) { drawParticles(sx, sy); drawObservedOutline(sx, sy); }
+    }
+    xL.fillStyle = 'rgba(255,255,255,.85)'; xL.font = '15px Atkinson Hyperlegible, sans-serif'; xL.textAlign = 'right';
+    xL.fillText('pantalla', SCREEN_X * sx - 8, 20);
+  }
+
+  function waveProfile() {
+    const out = new Float32Array(H); let m = 0;
+    for (let y = 0; y < H; y++) { const e = envelopeAt(fieldL, SCREEN_X, y); out[y] = e * e; m = Math.max(m, out[y]); }
+    for (let y = 0; y < H; y++) out[y] /= m; return out;
+  }
+  function screenProfile() {
+    if (state.step !== 3) return waveProfile();
+    const out = new Float32Array(H); let m = 0;
+    for (let y = 0; y < H; y++) { let s = 0; for (let k = -2; k <= 2; k++) { const yy = y + k; if (yy >= 0 && yy < H) s += hits[yy]; } out[y] = s; m = Math.max(m, s); }
+    if (m > 0) for (let y = 0; y < H; y++) out[y] /= m; return out;
+  }
+
+  function drawObservedOutline(sx, sy) {
+    const prof = waveProfile();
+    xL.setLineDash([5, 5]); xL.strokeStyle = 'rgba(255,255,255,.9)'; xL.lineWidth = 2; xL.beginPath();
+    for (let y = 0; y < H; y++) { const px = (SCREEN_X - 2) * sx - prof[y] * 70; y ? xL.lineTo(px, y * sy) : xL.moveTo(px, y * sy); }
+    xL.stroke(); xL.setLineDash([]);
+  }
+
+  function stepParticles(dt) {
+    if (!state.revealed || state.step !== 3) return;
+    for (let k = 0; k < 6; k++) particles.push({ x: 0, y: Math.random() * H, alive: true });
+    const ys = slitY(), gap = 7;
+    particles.forEach(p => {
+      if (!p.alive) return;
+      const nx = p.x + 220 * dt;
+      if (p.x < SRC_X && nx >= SRC_X) { if (!ys.some(y => Math.abs(p.y - y) < gap / 2)) p.alive = false; }
+      p.x = nx;
+      if (p.x >= SCREEN_X) { p.alive = false; hits[Math.max(0, Math.min(H - 1, Math.round(p.y + (Math.random() - .5) * 3)))] += 1; }
+    });
+    particles = particles.filter(p => p.alive).slice(-900);
+  }
+  function drawParticles(sx, sy) {
+    xL.fillStyle = '#FFFFFF';
+    particles.forEach(p => { xL.beginPath(); xL.arc(p.x * sx, p.y * sy, 2.4, 0, 7); xL.fill(); });
+  }
+
+  function drawFront() {
+    const rgb = lightRGB(), w = cF.width, h = cF.height;
+    xF.fillStyle = '#000'; xF.fillRect(0, 0, w, h);
+    if (!state.revealed) return;
+    const prof = screenProfile();
+    for (let y = 0; y < H; y++) { const x0 = y / H * w; xF.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.min(1, prof[y] * 1.1)})`; xF.fillRect(x0, 0, w / H + 1, h); }
+  }
+
+  function drawProbe(t) {
+    const w = cP.width, h = cP.height, f = fieldA, p = state.probe, i = (p.y | 0) * W + (p.x | 0), om = 2 * Math.PI / 1.4;
+    xP.clearRect(0, 0, w, h);
+    const rows = f.sources.length > 1 ? [['A', '#2D86A3'], ['B', '#E39B2D'], ['sum', pal.ink]] : [['A', '#2D86A3'], ['sum', pal.ink]];
+    const amps = f.sources.map((s, j) => ({ a: Math.hypot(f.Si[j][i], f.Ci[j][i]), ph: Math.atan2(f.Si[j][i], f.Ci[j][i]) }));
+    const rowH = h / rows.length, scale = rowH * 0.42 / 0.45;
+    xP.lineWidth = 3;
+    rows.forEach(([key, col], r) => {
+      const cy = rowH * (r + .5);
+      xP.strokeStyle = pal.line; xP.lineWidth = 1; xP.beginPath(); xP.moveTo(0, cy); xP.lineTo(w, cy); xP.stroke();
+      xP.strokeStyle = col; xP.lineWidth = key === 'sum' ? 4 : 3; xP.beginPath();
+      for (let x = 0; x <= w; x += 3) {
+        const tt = t - (w - x) / w * 2.8; let v = 0;
+        const use = key === 'sum' ? amps : [amps[key === 'A' ? 0 : 1]];
+        use.forEach(a => { v += a.a * Math.sin(a.ph - om * tt); });
+        const yy = cy - v * scale; x ? xP.lineTo(x, yy) : xP.moveTo(x, yy);
+      }
+      xP.stroke();
+    });
+    // veredicto
+    const v = $('verdict');
+    if (f.sources.length < 2) { v.textContent = 'Una sola onda'; v.style.color = pal.ink; return; }
+    const sum = Math.hypot(f.S[i], f.C[i]), one = (amps[0].a + amps[1].a) / 2;
+    if (sum > 1.6 * one) { v.textContent = 'Se refuerzan'; v.style.color = pal.reinforce; }
+    else if (sum < 0.45 * one) { v.textContent = 'Se anulan'; v.style.color = pal.cancel; }
+    else { v.textContent = 'A medias'; v.style.color = pal.muted; }
+  }
+
+  function setText() {
+    const T = TEXT[state.step];
+    $('aguaTitle').textContent = T.aguaT; $('luzTitle').textContent = T.luzT;
+    $('aguaText').textContent = T.agua; $('luzText').textContent = state.revealed ? T.luz : 'Antes de encender la luz, conversen su predicción.';
+    $('veilQ').textContent = T.q; $('veil').style.display = state.revealed ? 'none' : 'flex';
+    $('showWaves').disabled = state.step === 3;
+  }
+
+  function setStep(s) {
+    state.step = s; state.revealed = false;
+    document.querySelectorAll('.steps button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.step === s)));
+    if (s >= 2) { // marcador sobre una línea quieta si existe
+      state.probe = { x: 200, y: 110 };
+    }
+    rebuild();
+    if (s >= 2) placeProbeOnNode();
+    setText();
+  }
+  function placeProbeOnNode() {
+    let best = null, bv = 1e9; const x = 200;
+    for (let y = 112; y < H - 10; y++) { const e = envelopeAt(fieldA, x, y); if (e < bv) { bv = e; best = y; } }
+    state.probe = { x, y: best || 110 };
+  }
+
+  // eventos
+  document.querySelectorAll('.steps button').forEach(b => b.addEventListener('click', () => setStep(+b.dataset.step)));
+  $('reveal').addEventListener('click', () => { state.revealed = true; hits = new Float32Array(H); particles = []; setText(); });
+  $('pause').addEventListener('click', e => { state.paused = !state.paused; e.currentTarget.textContent = state.paused ? 'Continuar' : 'Pausar'; e.currentTarget.setAttribute('aria-pressed', String(state.paused)); });
+  $('sep').addEventListener('input', e => { state.sep = +e.target.value; const r = state.revealed; rebuild(); if (state.step >= 2) placeProbeOnNode(); state.revealed = r; });
+  document.querySelectorAll('[data-col]').forEach(b => b.addEventListener('click', () => {
+    state.col = b.dataset.col; document.querySelectorAll('[data-col]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    const r = state.revealed; rebuild(); state.revealed = r;
+  }));
+  $('showWaves').addEventListener('click', e => { state.showWaves = !state.showWaves; e.currentTarget.setAttribute('aria-pressed', String(state.showWaves)); });
+  $('aguaStage').addEventListener('pointerdown', e => {
+    const r = cA.getBoundingClientRect(); state.probe = { x: Math.max(SRC_X + 4, Math.min(W - 24, (e.clientX - r.left) / r.width * W)), y: Math.max(1, Math.min(H - 2, (e.clientY - r.top) / r.height * H)) };
+  });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readPalette);
+  new MutationObserver(readPalette).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  readPalette(); setStep(1);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!state.paused) { state.t += reduce ? dt * 0.5 : dt; stepParticles(dt); }
+    drawWater(state.t); drawLight(state.t); drawFront(); drawProbe(state.t);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

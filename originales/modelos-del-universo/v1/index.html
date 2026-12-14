@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modelos del Universo - Animaciones Educativas</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-color: #38bdf8;
+            --secondary-color: #94a3b8;
+            --earth-color: #3b82f6;
+            --sun-color: #eab308;
+            --moon-color: #cbd5e1;
+            --mars-color: #ef4444;
+            --orbit-color: rgba(255, 255, 255, 0.15);
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            font-size: 2.2rem;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+        header p {
+            color: var(--secondary-color);
+            font-size: 1.1rem;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            color: #f1f5f9;
+        }
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .canvas-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            background: #090d16;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 15px;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            width: 100%;
+            justify-content: center;
+        }
+        button {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #2563eb;
+        }
+        button.secondary {
+            background-color: #475569;
+        }
+        button.secondary:hover {
+            background-color: #334155;
+        }
+        .description {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: #cbd5e1;
+            background: rgba(0,0,0,0.2);
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+        }
+        .description ul {
+            margin-left: 18px;
+            margin-top: 5px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--secondary-color);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Modelos Históricos del Universo</h1>
+        <p>Visualizaciones interactivas para clases de Física — Movimiento de los astros</p>
+    </header>
+
+    <div class="container">
+        <!-- 1. PTOLEMAEO -->
+        <div class="card">
+            <h2>Modelo de Ptolomeo</h2>
+            <div class="subtitle">Geocéntrico (~150 d.C. - Almagesto)</div>
+            <div class="canvas-container">
+                <canvas id="ptolemyCanvas" width="320" height="320"></canvas>
+            </div>
+            <div class="controls">
+                <button id="ptolemyBtn">Pausar</button>
+                <button class="secondary" id="ptolemyReset">Reiniciar</button>
+            </div>
+            <div class="description">
+                <strong>Características:</strong>
+                <ul>
+                    <li><strong>Tierra:</strong> Inmóvil en el centro exacto.</li>
+                    <li><strong>Órbitas:</strong> La Luna, el Sol y las estrellas giran en círculos (deferentes) alrededor de la Tierra.</li>
+                    <li><strong>Epiciclos:</strong> Los planetas (como Marte) giran en un círculo menor (epiciclo) cuyo centro se desplaza por el deferente, explicando los retrocesos.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 2. COPÉRNICO -->
+        <div class="card">
+            <h2>Modelo de Copérnico</h2>
+            <div class="subtitle">Heliocéntrico (1543 - De revolutionibus)</div>
+            <div class="canvas-container">
+                <canvas id="copernicusCanvas" width="320" height="320"></canvas>
+            </div>
+            <div class="controls">
+                <button id="copernicusBtn">Pausar</button>
+                <button class="secondary" id="copernicusReset">Reiniciar</button>
+            </div>
+            <div class="description">
+                <strong>Características:</strong>
+                <ul>
+                    <li><strong>Sol:</strong> Inmóvil en el centro del sistema.</li>
+                    <li><strong>Tierra:</strong> Un planeta más que gira sobre su eje y orbita alrededor del Sol.</li>
+                    <li><strong>Luna:</strong> Orbita exclusivamente alrededor de la Tierra.</li>
+                    <li><strong>Planetas:</strong> Orbitan en círculos alrededor del Sol; los más cercanos se mueven más rápido.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 3. BRAHE -->
+        <div class="card">
+            <h2>Modelo de Brahe</h2>
+            <div class="subtitle">Geo-Heliocéntrico Tychónico (1588)</div>
+            <div class="canvas-container">
+                <canvas id="braheCanvas" width="320" height="320"></canvas>
+            </div>
+            <div class="controls">
+                <button id="braheBtn">Pausar</button>
+                <button class="secondary" id="braheReset">Reiniciar</button>
+            </div>
+            <div class="description">
+                <strong>Características:</strong>
+                <ul>
+                    <li><strong>Tierra:</strong> En el centro, inmóvil. La Luna y el Sol giran alrededor de ella.</li>
+                    <li><strong>Planetas (Mercurio, Venus, Marte...):</strong> Giran alrededor del Sol.</li>
+                    <li><strong>Sistema Híbrido:</strong> El Sol arrastra consigo a los planetas en su órbita anual alrededor de la Tierra estática.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Colegio Bicentenario Particular Nº1 de Ñuñoa | Material didáctico para Física
+    </footer>
+
+    <script>
+        // --- 1. PTOLEMY ANIMATION ---
+        const pCanvas = document.getElementById('ptolemyCanvas');
+        const pCtx = pCanvas.getContext('2d');
+        let pRunning = true;
+        let pAngle = 0;
+        let pAngleEpi = 0;
+
+        function drawPtolemy() {
+            pCtx.clearRect(0, 0, 320, 320);
+            const cx = 160, cy = 160;
+
+            // Deferent orbit for Mars
+            pCtx.strokeStyle = 'rgba(255,255,255,0.15)';
+            pCtx.lineWidth = 1;
+            pCtx.beginPath(); pCtx.arc(cx, cy, 100, 0, Math.PI * 2); pCtx.stroke();
+
+            // Moon orbit
+            pCtx.beginPath(); pCtx.arc(cx, cy, 40, 0, Math.PI * 2); pCtx.stroke();
+
+            // Sun orbit
+            pCtx.beginPath(); pCtx.arc(cx, cy, 70, 0, Math.PI * 2); pCtx.stroke();
+
+            // Earth (center)
+            pCtx.fillStyle = '#3b82f6';
+            pCtx.beginPath(); pCtx.arc(cx, cy, 10, 0, Math.PI * 2); pCtx.fill();
+            pCtx.fillStyle = '#fff';
+            pCtx.font = '10px sans-serif';
+            pCtx.fillText('Tierra', cx - 14, cy + 22);
+
+            // Moon
+            let moonX = cx + Math.cos(pAngle * 2) * 40;
+            let moonY = cy + Math.sin(pAngle * 2) * 40;
+            pCtx.fillStyle = '#cbd5e1';
+            pCtx.beginPath(); pCtx.arc(moonX, moonY, 5, 0, Math.PI * 2); pCtx.fill();
+
+            // Sun
+            let sunX = cx + Math.cos(pAngle * 0.8) * 70;
+            let sunY = cy + Math.sin(pAngle * 0.8) * 70;
+            pCtx.fillStyle = '#eab308';
+            pCtx.beginPath(); pCtx.arc(sunX, sunY, 8, 0, Math.PI * 2); pCtx.fill();
+
+            // Mars Epicenter on deferent
+            let epiCenterX = cx + Math.cos(pAngle) * 100;
+            let epiCenterY = cy + Math.sin(pAngle) * 100;
+
+            // Epicycle orbit
+            pCtx.strokeStyle = 'rgba(239, 68, 68, 0.3)';
+            pCtx.beginPath(); pCtx.arc(epiCenterX, epiCenterY, 25, 0, Math.PI * 2); pCtx.stroke();
+
+            // Mars on epicycle
+            let marsX = epiCenterX + Math.cos(pAngleEpi) * 25;
+            let marsY = epiCenterY + Math.sin(pAngleEpi) * 25;
+            pCtx.fillStyle = '#ef4444';
+            pCtx.beginPath(); pCtx.arc(marsX, marsY, 6, 0, Math.PI * 2); pCtx.fill();
+            pCtx.fillStyle = '#f8fafc';
+            pCtx.fillText('Marte', marsX + 8, marsY - 4);
+
+            if (pRunning) {
+                pAngle += 0.01;
+                pAngleEpi += 0.04;
+            }
+            requestAnimationFrame(drawPtolemy);
+        }
+        drawPtolemy();
+
+        // --- 2. COPERNICUS ANIMATION ---
+        const cCanvas = document.getElementById('copernicusCanvas');
+        const cCtx = cCanvas.getContext('2d');
+        let cRunning = true;
+        let cAngle = 0;
+
+        function drawCopernicus() {
+            cCtx.clearRect(0, 0, 320, 320);
+            const cx = 160, cy = 160;
+
+            // Orbits
+            const radii = [45, 80, 115, 145];
+            radii.forEach(r => {
+                cCtx.strokeStyle = 'rgba(255,255,255,0.15)';
+                cCtx.lineWidth = 1;
+                cCtx.beginPath(); cCtx.arc(cx, cy, r, 0, Math.PI * 2); cCtx.stroke();
+            });
+
+            // Sun (center)
+            cCtx.fillStyle = '#eab308';
+            cCtx.beginPath(); cCtx.arc(cx, cy, 14, 0, Math.PI * 2); cCtx.fill();
+            cCtx.fillStyle = '#fff';
+            cCtx.font = '10px sans-serif';
+            cCtx.fillText('Sol', cx - 10, cy + 26);
+
+            // Mercury (r=45)
+            let mercX = cx + Math.cos(cAngle * 2.5) * 45;
+            let mercY = cy + Math.sin(cAngle * 2.5) * 45;
+            cCtx.fillStyle = '#94a3b8';
+            cCtx.beginPath(); cCtx.arc(mercX, mercY, 4, 0, Math.PI * 2); cCtx.fill();
+
+            // Earth (r=80)
+            let earthX = cx + Math.cos(cAngle) * 80;
+            let earthY = cy + Math.sin(cAngle) * 80;
+            cCtx.fillStyle = '#3b82f6';
+            cCtx.beginPath(); cCtx.arc(earthX, earthY, 8, 0, Math.PI * 2); cCtx.fill();
+            cCtx.fillStyle = '#fff';
+            cCtx.fillText('Tierra', earthX - 12, earthY - 12);
+
+            // Moon around Earth
+            let moonX = earthX + Math.cos(cAngle * 8) * 18;
+            let moonY = earthY + Math.sin(cAngle * 8) * 18;
+            cCtx.fillStyle = '#cbd5e1';
+            cCtx.beginPath(); cCtx.arc(moonX, moonY, 3, 0, Math.PI * 2); cCtx.fill();
+
+            // Mars (r=115)
+            let marsX = cx + Math.cos(cAngle * 0.53) * 115;
+            let marsY = cy + Math.sin(cAngle * 0.53) * 115;
+            cCtx.fillStyle = '#ef4444';
+            cCtx.beginPath(); cCtx.arc(marsX, marsY, 6, 0, Math.PI * 2); cCtx.fill();
+            cCtx.fillStyle = '#fff';
+            cCtx.fillText('Marte', marsX + 8, marsY - 4);
+
+            // Saturn (r=145)
+            let satX = cx + Math.cos(cAngle * 0.2) * 145;
+            let satY = cy + Math.sin(cAngle * 0.2) * 145;
+            cCtx.fillStyle = '#d97706';
+            cCtx.beginPath(); cCtx.arc(satX, satY, 7, 0, Math.PI * 2); cCtx.fill();
+
+            if (cRunning) {
+                cAngle += 0.015;
+            }
+            requestAnimationFrame(drawCopernicus);
+        }
+        drawCopernicus();
+
+        // --- 3. BRAHE ANIMATION ---
+        const bCanvas = document.getElementById('braheCanvas');
+        const bCtx = bCanvas.getContext('2d');
+        let bRunning = true;
+        let bAngle = 0;
+
+        function drawBrahe() {
+            bCtx.clearRect(0, 0, 320, 320);
+            const cx = 160, cy = 160;
+
+            // Earth orbit around Sun (Sun's orbit around Earth radius = 70)
+            bCtx.strokeStyle = 'rgba(255,255,255,0.15)';
+            bCtx.beginPath(); bCtx.arc(cx, cy, 70, 0, Math.PI * 2); bCtx.stroke();
+
+            // Earth (center)
+            bCtx.fillStyle = '#3b82f6';
+            bCtx.beginPath(); bCtx.arc(cx, cy, 10, 0, Math.PI * 2); bCtx.fill();
+            bCtx.fillStyle = '#fff';
+            bCtx.font = '10px sans-serif';
+            bCtx.fillText('Tierra (centro)', cx - 25, cy + 24);
+
+            // Moon orbit around Earth
+            bCtx.beginPath(); bCtx.arc(cx, cy, 30, 0, Math.PI * 2); bCtx.stroke();
+            let moonX = cx + Math.cos(bAngle * 3) * 30;
+            let moonY = cy + Math.sin(bAngle * 3) * 30;
+            bCtx.fillStyle = '#cbd5e1';
+            bCtx.beginPath(); bCtx.arc(moonX, moonY, 4, 0, Math.PI * 2); bCtx.fill();
+
+            // Sun position (orbits Earth at radius 70)
+            let sunX = cx + Math.cos(bAngle) * 70;
+            let sunY = cy + Math.sin(bAngle) * 70;
+
+            // Planets orbit around the moving Sun
+            // Venus orbit around Sun (radius 35)
+            bCtx.strokeStyle = 'rgba(234, 179, 8, 0.25)';
+            bCtx.beginPath(); bCtx.arc(sunX, sunY, 35, 0, Math.PI * 2); bCtx.stroke();
+
+            // Mars orbit around Sun (radius 55)
+            bCtx.strokeStyle = 'rgba(239, 68, 68, 0.25)';
+            bCtx.beginPath(); bCtx.arc(sunX, sunY, 55, 0, Math.PI * 2); bCtx.stroke();
+
+            // Venus on its orbit around Sun
+            let venusX = sunX + Math.cos(bAngle * 2.2) * 35;
+            let venusY = sunY + Math.sin(bAngle * 2.2) * 35;
+            bCtx.fillStyle = '#a855f7';
+            bCtx.beginPath(); bCtx.arc(venusX, venusY, 5, 0, Math.PI * 2); bCtx.fill();
+
+            // Mars on its orbit around Sun
+            let marsX = sunX + Math.cos(bAngle * 1.2) * 55;
+            let marsY = sunY + Math.sin(bAngle * 1.2) * 55;
+            bCtx.fillStyle = '#ef4444';
+            bCtx.beginPath(); bCtx.arc(marsX, marsY, 6, 0, Math.PI * 2); bCtx.fill();
+            bCtx.fillStyle = '#fff';
+            bCtx.fillText('Marte', marsX + 8, marsY - 4);
+
+            // Draw Sun
+            bCtx.fillStyle = '#eab308';
+            bCtx.beginPath(); bCtx.arc(sunX, sunY, 10, 0, Math.PI * 2); bCtx.fill();
+            bCtx.fillStyle = '#fff';
+            bCtx.fillText('Sol', sunX - 8, sunY - 14);
+
+            if (bRunning) {
+                bAngle += 0.012;
+            }
+            requestAnimationFrame(drawBrahe);
+        }
+        drawBrahe();
+
+        // --- BUTTON CONTROLS ---
+        function setupControls(btnId, resetId, getStateFn, setStateFn, resetFn) {
+            const btn = document.getElementById(btnId);
+            const reset = document.getElementById(resetId);
+            btn.addEventListener('click', () => {
+                let running = getStateFn();
+                setStateFn(!running);
+                btn.textContent = !running ? 'Pausar' : 'Reanudar';
+                btn.style.backgroundColor = !running ? '#3b82f6' : '#10b981';
+            });
+            reset.addEventListener('click', () => {
+                resetFn();
+            });
+        }
+
+        setupControls('ptolemyBtn', 'ptolemyReset', () => pRunning, (v) => pRunning = v, () => { pAngle = 0; pAngleEpi = 0; });
+        setupControls('copernicusBtn', 'copernicusReset', () => cRunning, (v) => cRunning = v, () => { cAngle = 0; });
+        setupControls('braheBtn', 'braheReset', () => bRunning, (v) => bRunning = v, () => { bAngle = 0; });
+
+    </script>
+</body>
+</html>

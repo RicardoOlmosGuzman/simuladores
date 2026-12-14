@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Del cañón a la órbita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7FAFC; --grid:#DCE8EF; --ink:#1B2A4E; --soft:#55648A; --marker:#D62839; --on-marker:#FFFFFF;
+  --ok:#1E7F55; --hl:#FFE066; --panel:#FFFFFF; --rule:#C6D4DE; --earth:#D2E7DF; --chip:#EEF4F7;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1C2925; --grid:#26362F; --ink:#EDF3EC; --soft:#A9BAB0; --marker:#FF6B78; --on-marker:#1C2925;
+    --ok:#6CD3A0; --hl:#F2D45C; --panel:#22312C; --rule:#3B5048; --earth:#2D4A43; --chip:#2A3A34;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#1C2925; --grid:#26362F; --ink:#EDF3EC; --soft:#A9BAB0; --marker:#FF6B78; --on-marker:#1C2925;
+  --ok:#6CD3A0; --hl:#F2D45C; --panel:#22312C; --rule:#3B5048; --earth:#2D4A43; --chip:#2A3A34;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none !important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; color:var(--ink);
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+  font-family:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  font-size:clamp(17px,1.35vw,22px); line-height:1.45;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+.hand{font-family:"Kalam","Comic Sans MS",cursive}
+
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:14px clamp(14px,3vw,40px)}
+header h1{font-family:"Kalam",cursive;font-weight:700;font-size:clamp(26px,2.6vw,40px);margin:0;line-height:1}
+nav{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.tab{font:inherit;font-size:.9em;font-weight:700;border:2px solid var(--ink);background:var(--panel);color:var(--ink);padding:5px 14px;border-radius:999px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--panel)}
+.tab .n{font-family:"Kalam",cursive;margin-right:6px}
+#themeBtn{font-weight:400}
+
+main{padding:0 clamp(14px,3vw,40px) 150px}
+.stage-head h2{font-family:"Kalam",cursive;font-weight:700;font-size:clamp(30px,3vw,48px);margin:.1em 0 0;line-height:1.05}
+.stage-head p{margin:.3em 0 1em;max-width:46em;color:var(--soft)}
+
+.intro,.close-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:20px;align-items:start}
+@media (max-width:920px){.intro,.close-grid,.board{grid-template-columns:1fr}}
+
+.hookwrap{position:relative}
+.hook{font-family:"Kalam",cursive;font-weight:700;font-size:clamp(46px,6.4vw,104px);line-height:.98;margin:.25em 0 .25em;max-width:9em;position:relative;z-index:1}
+.hookarc{position:absolute;right:0;top:-6px;width:min(42%,340px);height:auto;z-index:0}
+.lede{max-width:34em;font-size:1.12em;margin:0 0 1.2em}
+h3{margin:.6em 0 .3em;font-size:1.1em}
+
+.panel{background:var(--panel);border:2px solid var(--ink);border-radius:14px;padding:16px 18px}
+.votes .vote{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1.5px dashed var(--rule)}
+.vl{font-family:"Kalam",cursive;font-weight:700;font-size:1.6em;width:1.3em;text-align:center;color:var(--marker)}
+.vt{flex:1}
+.vc{font-family:"Kalam",cursive;font-size:1.8em;min-width:1.4em;text-align:center}
+.before{color:var(--soft);font-size:.85em;white-space:nowrap}
+.pts{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline;margin:.6em 0 1em}
+.pts dt{font-family:"Kalam",cursive;font-weight:700;font-size:2em;color:var(--marker);line-height:1}
+.pts dd{margin:0}
+
+.canvas-wrap{background:var(--panel);border:2px solid var(--ink);border-radius:14px;overflow:hidden;position:relative}
+canvas{display:block;width:100%}
+.speed-tag{position:absolute;top:10px;right:12px;background:var(--panel);border:1.5px solid var(--ink);border-radius:999px;padding:2px 12px;font-size:.8em}
+.result{font-size:clamp(28px,2.6vw,42px);margin:.35em 0 .2em;min-height:1.3em;line-height:1.15}
+.result.hit span{background:var(--hl);color:#1B2A4E;padding:0 .25em;border-radius:6px}
+.result.miss{color:var(--marker)}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+.stats span{display:block;color:var(--soft);font-size:.85em}
+.stats b{font-size:1.35em}
+
+.controls{display:flex;flex-direction:column;gap:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:.88em;padding:5px 10px;border-radius:8px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.muted{color:var(--soft)}
+.target-info{margin:0;font-weight:700}
+select{font:inherit;padding:4px 8px;border-radius:8px;border:2px solid var(--ink);background:var(--panel);color:var(--ink)}
+.ctl{display:grid;grid-template-columns:1fr auto;align-items:end;gap:2px 10px}
+.ctl > span{font-weight:700}
+.ctl input{grid-column:1/-1;width:100%;height:30px;accent-color:var(--marker)}
+.big{font-family:"Kalam",cursive;font-weight:700;font-size:clamp(30px,2.8vw,46px);line-height:1;color:var(--marker)}
+.big2{font-size:1.4em;font-weight:700}
+.check{display:flex;align-items:center;gap:8px}
+.check input{width:20px;height:20px;accent-color:var(--marker)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:inherit;font-weight:700;padding:9px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--marker);color:var(--on-marker);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.ghost{background:var(--panel);color:var(--ink)}
+.btn.wide{width:100%}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.presets button{font:inherit;font-family:"Kalam",cursive;font-size:1.1em;min-width:2.4em;padding:2px 8px;border-radius:8px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.answer{border:2px solid var(--ok);border-radius:10px;padding:10px 14px}
+.answer p{margin:.2em 0}
+details.profe{border-top:2px dashed var(--rule);padding-top:10px;font-size:.88em}
+details.profe summary{cursor:pointer;font-weight:700}
+details.profe ul{padding-left:1.1em;margin:.5em 0}
+details.profe li{margin:.35em 0}
+
+details.q{border:2px solid var(--ink);border-radius:12px;padding:12px 16px;margin-bottom:12px;background:var(--panel)}
+details.q summary{font-weight:700;font-size:1.12em;cursor:pointer}
+details.q p{font-size:1.08em;margin:.6em 0 .2em;max-width:40em}
+#winnerText{min-height:1.3em;margin:.4em 0 0}
+
+footer.scores{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:2px solid var(--ink);
+  padding:10px clamp(10px,2vw,28px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center}
+#teams{display:flex;gap:10px;overflow-x:auto;flex:1;padding:2px}
+.team{display:flex;align-items:center;gap:6px;border:2px solid var(--rule);border-radius:12px;padding:5px 8px;background:var(--chip);flex:0 0 auto;cursor:pointer}
+.team.active{border-color:var(--marker);box-shadow:0 0 0 2px var(--marker)}
+.tname{width:7em;font:inherit;font-size:.9em;font-weight:700;background:transparent;border:none;color:var(--ink);padding:2px}
+.tscore{font-family:"Kalam",cursive;font-weight:700;font-size:1.7em;min-width:1.4em;text-align:center;line-height:1}
+.mini{width:32px;height:32px;border-radius:8px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);font-weight:700;font-size:17px;cursor:pointer;line-height:1;padding:0}
+.score-tools{display:flex;gap:6px;flex:0 0 auto;flex-wrap:wrap;max-width:300px;justify-content:flex-end}
+.score-tools button{font:inherit;font-size:.78em;padding:4px 10px;border-radius:8px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+@media (max-width:700px){.score-tools{max-width:130px}}
+@media (prefers-reduced-motion: reduce){.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Del cañón a la órbita</h1>
+  <nav aria-label="Etapas de la actividad">
+    <button class="tab" data-tab="inicio" aria-selected="true"><span class="n">1</span>La pregunta</button>
+    <button class="tab" data-tab="m1" aria-selected="false"><span class="n">2</span>Dar en el blanco</button>
+    <button class="tab" data-tab="m2" aria-selected="false"><span class="n">3</span>El cañón de Newton</button>
+    <button class="tab" data-tab="cierre" aria-selected="false"><span class="n">4</span>Cierre</button>
+  </nav>
+  <button class="tab" id="themeBtn" type="button">Modo pizarrón</button>
+</header>
+
+<main>
+  <!-- 1. Pregunta gancho -->
+  <section class="stage" id="inicio">
+    <div class="intro">
+      <div class="hookwrap">
+        <svg class="hookarc" viewBox="0 0 340 200" aria-hidden="true">
+          <path d="M10 190 Q 120 -10 250 70 Q 320 115 300 160" fill="none" stroke="var(--marker)" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round"/>
+          <circle cx="300" cy="160" r="22" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/>
+          <circle cx="292" cy="152" r="4" fill="none" stroke="var(--ink)" stroke-width="2"/>
+          <circle cx="309" cy="168" r="5" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        </svg>
+        <h2 class="hook">¿Por qué la Luna no se cae?</h2>
+        <p class="lede">La Tierra atrae todo lo que tiene cerca: una pelota, una manzana, a nosotros. La Luna lleva miles de millones de años ahí arriba. ¿Por qué no se nos viene encima?</p>
+        <h3>Votación a mano alzada</h3>
+        <div id="votes-ini" class="votes"></div>
+      </div>
+      <aside class="panel">
+        <h3>Cómo se juega</h3>
+        <p>Formen equipos. Los nombres se cambian en la barra de abajo.</p>
+        <p>En cada ronda, cada equipo tiene un lanzamiento y dice su predicción en voz alta antes de lanzar.</p>
+        <dl class="pts">
+          <dt>3</dt><dd>dar en el blanco</dd>
+          <dt>1</dt><dd>quedar más cerca que nadie en la ronda, sin acertar</dd>
+          <dt>3</dt><dd>en el cañón de Newton, la apuesta más cercana</dd>
+        </dl>
+        <button class="btn" data-go="m1" type="button">Empezar la misión 1</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 2. Lanzamiento parabólico -->
+  <section class="stage" id="m1" hidden>
+    <div class="stage-head">
+      <h2>Dar en el blanco</h2>
+      <p>Sin aire, solo gravedad. Elijan ángulo y rapidez para que la bala caiga en la bandera.</p>
+    </div>
+    <div class="board">
+      <div>
+        <div class="canvas-wrap">
+          <canvas id="cv1" role="img" aria-label="Simulación de un lanzamiento de proyectil hacia un blanco"></canvas>
+          <div class="speed-tag" id="ff1" hidden></div>
+        </div>
+        <p id="r1" class="result hand" aria-live="polite">Digan su predicción y lancen.</p>
+        <div class="stats">
+          <div><span>Alcance</span><b id="s1a">—</b></div>
+          <div><span>Altura máxima</span><b id="s1h">—</b></div>
+          <div><span>Tiempo de vuelo</span><b id="s1t">—</b></div>
+        </div>
+      </div>
+      <div class="panel controls">
+        <div class="seg" role="group" aria-label="Tipo de ronda">
+          <button type="button" data-mode="libre" aria-pressed="true">Libre</button>
+          <button type="button" data-mode="fija" aria-pressed="false">Rapidez fija</button>
+          <button type="button" data-mode="muro" aria-pressed="false">Con muro</button>
+          <button type="button" data-mode="misterio" aria-pressed="false">Planeta misterioso</button>
+        </div>
+        <div class="row" id="planetRow">
+          <label for="planet"><b>Planeta</b></label>
+          <select id="planet">
+            <option value="tierra">Tierra</option>
+            <option value="luna">Luna</option>
+            <option value="marte">Marte</option>
+            <option value="jupiter">Júpiter</option>
+          </select>
+          <span id="gval" class="muted"></span>
+        </div>
+        <div id="mysteryRow" hidden>
+          <p class="hand big2" id="mysteryLabel" style="margin:0 0 6px">Planeta: ???</p>
+          <div class="row">
+            <button class="btn ghost" id="reveal1" type="button">Revelar planeta</button>
+            <label class="check"><input type="checkbox" id="compare1"> Comparar con la Tierra</label>
+          </div>
+        </div>
+        <p class="target-info" id="tinfo"></p>
+        <label class="ctl"><span>Ángulo</span><output id="oAng" class="big">45°</output>
+          <input type="range" id="ang" min="5" max="85" step="1" value="45"></label>
+        <label class="ctl"><span>Rapidez</span><output id="oVel" class="big">20 m/s</output>
+          <input type="range" id="vel" min="5" max="40" step="1" value="20"></label>
+        <div class="actions">
+          <button class="btn" id="fire1" type="button">Lanzar</button>
+          <button class="btn ghost" id="new1" type="button">Nuevo blanco</button>
+          <button class="btn ghost" id="clr1" type="button">Borrar trayectorias</button>
+        </div>
+        <details class="profe">
+          <summary>Para el profe</summary>
+          <ul>
+            <li>Libre: antes de cada lanzamiento el equipo dice ángulo y rapidez. Después de un intento fallido, pregunten qué cambiarían y por qué.</li>
+            <li>Rapidez fija: cuando un equipo acierte, desafíen al siguiente a acertar con otro ángulo. Aparecen dos ángulos que suman 90°.</li>
+            <li>Con muro: hay que subir más. ¿Basta con aumentar el ángulo o también hay que cambiar la rapidez?</li>
+            <li>Planeta misterioso: antes de revelar, cada equipo apuesta el planeta y lo justifica con lo que vio (¿tardó más en caer?). Júpiter no tiene suelo, imaginen una plataforma a la altura de sus nubes.</li>
+            <li>La barra espaciadora también lanza.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Cañón de Newton -->
+  <section class="stage" id="m2" hidden>
+    <div class="stage-head">
+      <h2>El cañón de Newton</h2>
+      <p>Una montaña imaginaria de 500 km, más alta que el aire. ¿Con qué rapidez hay que disparar para que la bala dé la vuelta completa a la Tierra sin caer nunca?</p>
+    </div>
+    <div class="board">
+      <div>
+        <div class="canvas-wrap">
+          <canvas id="cv2" role="img" aria-label="Simulación del cañón de Newton disparando desde una montaña sobre la Tierra"></canvas>
+          <div class="speed-tag" id="ff2" hidden></div>
+        </div>
+        <p id="r2" class="result hand" aria-live="polite">Cada equipo anota su apuesta antes del primer disparo.</p>
+        <div class="stats">
+          <div><span>Recorrido sobre la superficie</span><b id="s2d">—</b></div>
+          <div><span>Tiempo de vuelo</span><b id="s2t">—</b></div>
+          <div><span>Rapidez en km/h</span><b id="s2k">—</b></div>
+        </div>
+      </div>
+      <div class="panel controls">
+        <label class="ctl"><span>Rapidez del disparo</span><output id="oV2" class="big">3,0 km/s</output>
+          <input type="range" id="v2" min="0.5" max="12" step="0.1" value="3"></label>
+        <div class="presets" role="group" aria-label="Rapideces de prueba en km/s">
+          <button type="button" data-v="1">1</button><button type="button" data-v="3">3</button>
+          <button type="button" data-v="5">5</button><button type="button" data-v="7">7</button>
+          <button type="button" data-v="9">9</button><button type="button" data-v="11">11</button>
+        </div>
+        <div class="actions">
+          <button class="btn" id="fire2" type="button">Disparar</button>
+          <button class="btn ghost" id="clr2" type="button">Borrar disparos</button>
+        </div>
+        <button class="btn ghost wide" id="reveal2" type="button">Mostrar la respuesta</button>
+        <div id="ans2" class="answer" hidden>
+          <p><b>Para no chocar nunca:</b> desde unos 7,5 km/s (cerca de 27.000 km/h).</p>
+          <p><b>Órbita casi circular:</b> unos 7,6 km/s.</p>
+          <p><b>Para escapar de la Tierra:</b> unos 10,8 km/s.</p>
+        </div>
+        <details class="profe">
+          <summary>Para el profe</summary>
+          <ul>
+            <li>Partan con 1, 3 y 5 km/s: la bala cae cada vez más lejos y se empieza a notar que el suelo se curva.</li>
+            <li>Pregunta clave: ¿qué pasaría si la Tierra se curvara bajo la bala tan rápido como la bala cae?</li>
+            <li>La Estación Espacial Internacional orbita a unos 400 km de altura a cerca de 7,7 km/s y da una vuelta cada hora y media.</li>
+            <li>Si preguntan por el aire: Newton imaginó la montaña por encima de la atmósfera, por eso aquí no hay roce.</li>
+            <li>Prueben 10,7 km/s: la órbita es enorme y aparece la órbita de la Luna como referencia. Sobre unos 10,8 km/s la bala escapa.</li>
+            <li>Newton propuso este experimento mental en su <i>Tratado del sistema del mundo</i> (publicado en 1728).</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Cierre -->
+  <section class="stage" id="cierre" hidden>
+    <div class="stage-head">
+      <h2>Entonces, ¿por qué la Luna no se cae?</h2>
+      <p>Respondan primero en equipo. Después abran cada pregunta para ver la idea clave.</p>
+    </div>
+    <div class="close-grid">
+      <div>
+        <details class="q"><summary>Con la misma rapidez, ¿cuántos ángulos distintos daban en el mismo blanco?</summary>
+          <p>Dos, y siempre suman 90° (por ejemplo, 30° y 60°). Uno sube poco y llega rápido, el otro sube mucho y tarda más. Con 45° se llega lo más lejos posible.</p></details>
+        <details class="q"><summary>¿Cómo descubrieron en qué planeta estaban?</summary>
+          <p>Con menos gravedad la bala tarda más en caer, así que pasa más tiempo en el aire y llega más lejos con el mismo disparo. La forma sigue siendo una parábola, solo cambia su tamaño.</p></details>
+        <details class="q"><summary>¿Por qué la bala más rápida nunca tocó el suelo?</summary>
+          <p>Sí estaba cayendo todo el tiempo. Pero avanzaba tan rápido de lado que, mientras caía, la superficie curva de la Tierra se iba alejando debajo de ella. Caer y avanzar a la vez sin chocar nunca: eso es una órbita.</p></details>
+        <details class="q"><summary>¿Y la Luna?</summary>
+          <p>La Luna está cayendo hacia la Tierra ahora mismo, igual que la bala del cañón. Newton se dio cuenta de que la misma gravedad que hace caer una manzana mantiene a la Luna en su órbita. Como está tan lejos (unos 384.000 km), allí la gravedad es mucho más débil y le basta avanzar a cerca de 1 km/s.</p></details>
+      </div>
+      <aside class="panel">
+        <h3>Votemos de nuevo</h3>
+        <div id="votes-fin" class="votes"></div>
+        <p style="margin-top:14px"><button class="btn" id="winner" type="button">Ver equipo ganador</button></p>
+        <p id="winnerText" class="hand big2" aria-live="polite"></p>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="scores" aria-label="Puntajes de los equipos">
+  <div id="teams"></div>
+  <div class="score-tools">
+    <button type="button" id="nextTurn">Siguiente turno</button>
+    <button type="button" id="addTeam">+ equipo</button>
+    <button type="button" id="delTeam">− equipo</button>
+    <button type="button" id="resetScores">Puntajes a cero</button>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=(x,d=1)=>Number(x).toLocaleString('es-CL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtG=g=>Number(g).toLocaleString('es-CL',{maximumFractionDigits:2});
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const store={
+  get(k,d){try{const v=localStorage.getItem('cdo-'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('cdo-'+k,JSON.stringify(v))}catch(e){}}
+};
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x)));const n=x/p;return (n<1.5?1:n<3.5?2:n<7.5?5:10)*p;}
+function colors(){return{panel:cssv('--panel'),grid:cssv('--grid'),ink:cssv('--ink'),soft:cssv('--soft'),marker:cssv('--marker'),ok:cssv('--ok'),hl:cssv('--hl'),rule:cssv('--rule'),earth:cssv('--earth')};}
+function fmtTime(s){ if(s<7200) return fmt(s/60,0)+' min'; if(s<172800) return fmt(s/3600,1)+' h'; return fmt(s/86400,1)+' días'; }
+
+/* ---------- Tema ---------- */
+const savedTheme=store.get('theme',null);
+if(savedTheme) document.documentElement.dataset.theme=savedTheme;
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':mq.matches;}
+function themeLabel(){$('#themeBtn').textContent=isDark()?'Modo cuaderno':'Modo pizarrón';}
+function redrawAll(){M1.draw();M2.draw();}
+$('#themeBtn').addEventListener('click',()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;store.set('theme',t);themeLabel();redrawAll();});
+if(mq.addEventListener) mq.addEventListener('change',()=>{themeLabel();redrawAll();});
+themeLabel();
+
+/* ---------- Pestañas ---------- */
+let current='inicio';
+function showTab(id){
+  current=id;
+  $$('.tab[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));
+  $$('.stage').forEach(s=>s.hidden=s.id!==id);
+  if(id==='m1') M1.resize();
+  if(id==='m2') M2.resize();
+  window.scrollTo(0,0);
+}
+$$('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go)));
+
+/* ---------- Votaciones ---------- */
+const OPTS=[
+  ['A','La Luna no pesa nada, flota en el espacio.'],
+  ['B','La gravedad de la Tierra no alcanza a llegar tan lejos.'],
+  ['C','La Luna sí está cayendo, pero nunca choca con la Tierra.'],
+  ['D','Algo la sostiene o la empuja hacia afuera.']
+];
+let votes=store.get('votes',{ini:[0,0,0,0],fin:[0,0,0,0]});
+function renderVotes(){
+  ['ini','fin'].forEach(w=>{
+    const box=document.getElementById('votes-'+w); box.innerHTML='';
+    OPTS.forEach(([L,txt],i)=>{
+      const row=document.createElement('div'); row.className='vote';
+      row.innerHTML=`<span class="vl">${L}</span><span class="vt">${txt}${w==='fin'?`<br><span class="before">al inicio: ${votes.ini[i]}</span>`:''}</span>
+        <button class="mini" type="button" data-w="${w}" data-i="${i}" data-d="-1" aria-label="Restar un voto a ${L}">−</button>
+        <span class="vc">${votes[w][i]}</span>
+        <button class="mini" type="button" data-w="${w}" data-i="${i}" data-d="1" aria-label="Sumar un voto a ${L}">+</button>`;
+      box.appendChild(row);
+    });
+  });
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-w]'); if(!b) return;
+  const w=b.dataset.w,i=+b.dataset.i;
+  votes[w][i]=Math.max(0,votes[w][i]+(+b.dataset.d));
+  store.set('votes',votes); renderVotes();
+});
+renderVotes();
+
+/* ---------- Equipos ---------- */
+let teams=store.get('teams',null)||Array.from({length:6},(_,i)=>({name:'Equipo '+(i+1),score:0}));
+let active=-1;
+const saveTeams=()=>store.set('teams',teams);
+function renderTeams(){
+  const box=$('#teams'); box.innerHTML='';
+  teams.forEach((t,i)=>{
+    const el=document.createElement('div');
+    el.className='team'+(i===active?' active':''); el.dataset.i=i;
+    el.innerHTML=`<input class="tname" aria-label="Nombre del equipo ${i+1}">
+      <button class="mini" type="button" data-t="${i}" data-d="-1" aria-label="Restar un punto">−</button>
+      <span class="tscore">${t.score}</span>
+      <button class="mini" type="button" data-t="${i}" data-d="1" aria-label="Sumar un punto">+</button>`;
+    el.querySelector('input').value=t.name;
+    box.appendChild(el);
+  });
+}
+$('#teams').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-t]');
+  if(b){const i=+b.dataset.t;teams[i].score=Math.max(0,teams[i].score+(+b.dataset.d));saveTeams();renderTeams();return;}
+  if(e.target.closest('input')) return;
+  const chip=e.target.closest('.team');
+  if(chip){const i=+chip.dataset.i;active=active===i?-1:i;renderTeams();}
+});
+$('#teams').addEventListener('input',e=>{
+  if(!e.target.classList.contains('tname')) return;
+  teams[+e.target.closest('.team').dataset.i].name=e.target.value; saveTeams();
+});
+$('#nextTurn').addEventListener('click',()=>{active=(active+1)%teams.length;renderTeams();});
+$('#addTeam').addEventListener('click',()=>{teams.push({name:'Equipo '+(teams.length+1),score:0});saveTeams();renderTeams();});
+$('#delTeam').addEventListener('click',()=>{if(teams.length>1){teams.pop();if(active>=teams.length)active=-1;saveTeams();renderTeams();}});
+$('#resetScores').addEventListener('click',()=>{if(confirm('¿Dejar todos los puntajes en cero?')){teams.forEach(t=>t.score=0);saveTeams();renderTeams();}});
+$('#winner').addEventListener('click',()=>{
+  const max=Math.max(...teams.map(t=>t.score));
+  const w=teams.filter(t=>t.score===max).map(t=>t.name||'Sin nombre');
+  let txt;
+  if(max===0) txt='Todavía nadie suma puntos.';
+  else if(w.length===1) txt=`Gana ${w[0]} con ${max} puntos`;
+  else txt=`Empate entre ${w.slice(0,-1).join(', ')} y ${w[w.length-1]} con ${max} puntos`;
+  $('#winnerText').textContent=txt;
+});
+renderTeams();
+
+/* ---------- Misión 1: lanzamiento parabólico ---------- */
+const M1=(function(){
+  const cv=$('#cv1'),ctx=cv.getContext('2d'),wrap=cv.parentElement;
+  const PL={tierra:{n:'la Tierra',g:9.8},luna:{n:'la Luna',g:1.62},marte:{n:'Marte',g:3.71},jupiter:{n:'Júpiter',g:24.79}};
+  const VMAX=40;
+  const st={mode:'libre',planet:'tierra',mystery:'tierra',revealed:false,fixedV:20,target:60,tol:2,wall:null,shots:[],anim:null,W:100,compare:false};
+  const mL=62,mR=22,mT=20,mB=40;
+  let W=0,H=0,dpr=1,k=1;
+  const ang=$('#ang'),vel=$('#vel');
+  const gNow=()=>PL[st.mode==='misterio'?st.mystery:st.planet].g;
+  const tx=x=>mL+x*k, ty=y=>H-mB-y*k;
+
+  function resize(){
+    const w=wrap.clientWidth; if(!w) return;
+    const h=Math.round(Math.max(280,Math.min(w*0.47,window.innerHeight*0.6)));
+    dpr=window.devicePixelRatio||1;
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.height=h+'px';
+    W=w;H=h; fit(); draw();
+  }
+  function sim(v,deg,g,useWall){
+    const th=deg*Math.PI/180,vx=v*Math.cos(th),vy=v*Math.sin(th);
+    let T=2*vy/g,blocked=false;
+    if(useWall&&st.wall){
+      const tw=st.wall.x/vx;
+      if(tw<T){const yw=vy*tw-0.5*g*tw*tw; if(yw<st.wall.h){blocked=true;T=tw;}}
+    }
+    return {v,deg,vx,vy,g,T,land:vx*T,ymax:vy*vy/(2*g),blocked};
+  }
+  const ghostOf=s=>sim(s.v,s.deg,9.8,false);
+  function fit(){
+    const uw=W-mL-mR,uh=H-mT-mB; if(uw<=0||uh<=0) return;
+    let w=Math.max(st.target*1.4,20),hh=0;
+    const list=st.shots.slice(); if(st.anim) list.push(st.anim.s);
+    if(st.mode==='misterio'&&st.compare){list.slice().forEach(s=>list.push(ghostOf(s)));}
+    for(const s of list){w=Math.max(w,s.land*1.08);hh=Math.max(hh,s.ymax*1.12);}
+    if(st.wall) hh=Math.max(hh,st.wall.h*1.4);
+    w=Math.max(w,hh*uw/uh);
+    st.W=w; k=uw/w;
+  }
+  function path(s,tEnd){
+    ctx.beginPath();
+    const N=100;
+    for(let i=0;i<=N;i++){
+      const t=tEnd*i/N,x=s.vx*t,y=s.vy*t-0.5*s.g*t*t;
+      i?ctx.lineTo(tx(x),ty(y)):ctx.moveTo(tx(x),ty(y));
+    }
+    ctx.stroke();
+  }
+  function endPoint(s){const y=s.vy*s.T-0.5*s.g*s.T*s.T;return [tx(s.land),ty(Math.max(0,y))];}
+  function draw(){
+    if(!W) return;
+    const C=colors();
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle=C.panel; ctx.fillRect(0,0,W,H);
+    // cuadrícula y escalas
+    const step=niceStep(st.W/7), hvis=(H-mT-mB)/k;
+    ctx.lineWidth=1; ctx.strokeStyle=C.grid; ctx.fillStyle=C.soft;
+    ctx.font='14px "Atkinson Hyperlegible", sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    for(let x=0;tx(x)<=W-mR+1;x+=step){
+      const X=tx(x); ctx.beginPath(); ctx.moveTo(X,mT); ctx.lineTo(X,H-mB); ctx.stroke();
+      ctx.fillText(fmt(x,0)+' m',X,H-mB+9);
+    }
+    ctx.textAlign='right'; ctx.textBaseline='middle';
+    for(let y=step;y<=hvis;y+=step){
+      const Y=ty(y); ctx.beginPath(); ctx.moveTo(mL,Y); ctx.lineTo(W-mR,Y); ctx.stroke();
+      ctx.fillText(fmt(y,0)+' m',mL-8,Y);
+    }
+    const g0=ty(0);
+    // blanco
+    ctx.fillStyle=C.hl; const tl=Math.max(st.tol*k,4);
+    ctx.fillRect(tx(st.target)-tl,g0-6,2*tl,12);
+    // suelo
+    ctx.strokeStyle=C.ink; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,g0); ctx.lineTo(W,g0); ctx.stroke();
+    const tX=tx(st.target);
+    ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(tX,g0); ctx.lineTo(tX,g0-48); ctx.stroke();
+    ctx.fillStyle=C.marker; ctx.beginPath(); ctx.moveTo(tX,g0-48); ctx.lineTo(tX+28,g0-40); ctx.lineTo(tX,g0-32); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // muro
+    if(st.wall){
+      const x1=tx(st.wall.x)-5,y1=ty(st.wall.h),hgt=g0-y1;
+      ctx.fillStyle=C.rule; ctx.fillRect(x1,y1,10,hgt);
+      ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.strokeRect(x1,y1,10,hgt);
+    }
+    // comparación con la Tierra
+    if(st.mode==='misterio'&&st.compare){
+      ctx.setLineDash([3,6]); ctx.strokeStyle=C.ok; ctx.lineWidth=2;
+      st.shots.forEach(s=>{const gs=ghostOf(s);path(gs,gs.T);});
+      ctx.setLineDash([]);
+      const last=st.shots[st.shots.length-1];
+      if(last){const gs=ghostOf(last);ctx.fillStyle=C.ok;ctx.font='700 18px Kalam, cursive';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('en la Tierra',tx(gs.land/2),ty(gs.ymax)-6);}
+    }
+    // lanzamientos anteriores
+    ctx.setLineDash([9,7]); ctx.strokeStyle=C.soft; ctx.lineWidth=2.5;
+    st.shots.forEach(s=>path(s,s.T));
+    ctx.setLineDash([]);
+    ctx.font='700 19px Kalam, cursive'; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillStyle=C.soft;
+    st.shots.forEach(s=>{const [X,Y]=endPoint(s);ctx.beginPath();ctx.arc(X,Y,4,0,Math.PI*2);ctx.fill();ctx.fillText(String(s.n),X,Y-8);});
+    // cañón
+    const th=(+ang.value)*Math.PI/180,cx=tx(0),cy=g0-7;
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(-th); ctx.fillStyle=C.ink; ctx.fillRect(0,-6,40,12); ctx.restore();
+    ctx.beginPath(); ctx.arc(cx,cy,12,0,Math.PI*2); ctx.fillStyle=C.panel; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle=C.ink; ctx.stroke();
+    // lanzamiento en curso
+    if(st.anim){
+      const s=st.anim.s,t=st.anim.t;
+      ctx.strokeStyle=C.marker; ctx.lineWidth=3.5; path(s,t);
+      const x=s.vx*t,y=s.vy*t-0.5*s.g*t*t;
+      ctx.beginPath(); ctx.arc(tx(x),ty(y),8,0,Math.PI*2); ctx.fillStyle=C.marker; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=C.ink; ctx.stroke();
+    }
+  }
+  function syncUI(){
+    $$('.seg [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===st.mode)));
+    $('#planetRow').hidden=st.mode==='misterio';
+    $('#mysteryRow').hidden=st.mode!=='misterio';
+    $('#gval').textContent='g = '+fmtG(PL[st.planet].g)+' m/s²';
+    vel.disabled=st.mode==='fija';
+    if(st.mode==='fija') vel.value=st.fixedV;
+    $('#oAng').textContent=ang.value+'°';
+    $('#oVel').textContent=vel.value+' m/s';
+    let info='Blanco a '+fmt(st.target,1)+' m.';
+    if(st.mode==='fija') info+=' Rapidez fija de '+st.fixedV+' m/s: solo pueden elegir el ángulo.';
+    if(st.wall) info+=' Muro de '+fmt(st.wall.h,1)+' m de alto a '+fmt(st.wall.x,1)+' m.';
+    $('#tinfo').textContent=info;
+    $('#mysteryLabel').textContent=st.revealed?('Era '+PL[st.mystery].n+' (g = '+fmtG(PL[st.mystery].g)+' m/s²)'):'Planeta: ???';
+  }
+  function clearResult(msg){
+    const r=$('#r1'); r.className='result hand'; r.textContent=msg;
+    ['#s1a','#s1h','#s1t'].forEach(id=>$(id).textContent='—');
+    $('#ff1').hidden=true;
+  }
+  function newTarget(){
+    st.shots=[]; st.wall=null; st.revealed=false; st.anim=null;
+    if(st.mode==='misterio'){const keys=Object.keys(PL);let m;do{m=keys[Math.floor(Math.random()*keys.length)];}while(keys.length>1&&m===st.mystery&&Math.random()<0.7);st.mystery=m;}
+    const G=gNow(),Rmax=VMAX*VMAX/G;
+    let t;
+    if(st.mode==='fija'){
+      st.fixedV=Math.max(5,Math.min(40,Math.round(rnd(16,26)*Math.sqrt(G/9.8))));
+      t=(st.fixedV*st.fixedV/G)*rnd(0.5,0.85);
+    }else if(st.mode==='muro'){
+      t=Rmax*rnd(0.3,0.5);
+      st.wall={x:t*rnd(0.45,0.6),h:t*rnd(0.2,0.33)};
+    }else if(st.mode==='misterio'){
+      t=Math.min(rnd(35,80),Rmax*rnd(0.4,0.7));
+    }else{
+      t=Rmax*rnd(0.25,0.65);
+    }
+    st.target=Math.round(t*2)/2;
+    st.tol=Math.max(1,st.target*0.035);
+    syncUI(); fit(); draw();
+    clearResult(st.mode==='misterio'?'¿En qué planeta estamos? Lancen y observen.':'Digan su predicción y lancen.');
+  }
+  function result(s){
+    const r=$('#r1'); let msg,ok=false;
+    if(s.blocked) msg='¡Chocó con el muro!';
+    else{
+      const d=s.land-st.target;
+      if(Math.abs(d)<=st.tol){msg='¡En el blanco!';ok=true;}
+      else if(d>0) msg='Se pasó por '+fmt(d,1)+' m';
+      else msg='Le faltaron '+fmt(-d,1)+' m';
+    }
+    r.className='result hand '+(ok?'hit':'miss');
+    r.innerHTML=''; const sp=document.createElement('span'); sp.textContent=msg; r.appendChild(sp);
+    $('#s1a').textContent=s.blocked?'—':fmt(s.land,1)+' m';
+    $('#s1h').textContent=s.blocked?'—':fmt(s.ymax,1)+' m';
+    $('#s1t').textContent=fmt(s.T,1)+' s';
+  }
+  function loop(now){
+    const a=st.anim; if(!a) return;
+    const p=Math.min(1,(now-a.t0)/1000/a.dur);
+    a.t=p*a.s.T; draw();
+    if(p<1) requestAnimationFrame(loop);
+    else{st.shots.push(a.s);st.anim=null;fit();draw();result(a.s);}
+  }
+  function launch(){
+    if(st.anim||!W) return;
+    const v=st.mode==='fija'?st.fixedV:+vel.value;
+    const s=sim(v,+ang.value,gNow(),true); s.n=st.shots.length+1;
+    const dur=Math.min(s.T,3.2);
+    st.anim={s,t:0,t0:performance.now(),dur};
+    fit();
+    const sp=s.T/dur,tag=$('#ff1');
+    if(sp>1.3){tag.textContent='Cámara rápida ×'+fmt(sp,0);tag.hidden=false;}else tag.hidden=true;
+    const r=$('#r1'); r.className='result hand'; r.textContent='…';
+    requestAnimationFrame(loop);
+  }
+  // eventos
+  $$('.seg [data-mode]').forEach(b=>b.addEventListener('click',()=>{st.mode=b.dataset.mode;newTarget();}));
+  $('#planet').addEventListener('change',e=>{st.planet=e.target.value;newTarget();});
+  ang.addEventListener('input',()=>{syncUI();draw();});
+  vel.addEventListener('input',syncUI);
+  $('#fire1').addEventListener('click',launch);
+  $('#new1').addEventListener('click',newTarget);
+  $('#clr1').addEventListener('click',()=>{st.shots=[];fit();draw();});
+  $('#reveal1').addEventListener('click',()=>{st.revealed=true;syncUI();});
+  $('#compare1').addEventListener('change',e=>{st.compare=e.target.checked;fit();draw();});
+  if(window.ResizeObserver) new ResizeObserver(()=>resize()).observe(wrap);
+  newTarget();
+  return {resize,draw,launch};
+})();
+
+/* ---------- Misión 2: cañón de Newton ---------- */
+const M2=(function(){
+  const cv=$('#cv2'),ctx=cv.getContext('2d'),wrap=cv.parentElement;
+  const GM=3.986e14,R=6.371e6,HM=5e5,r0=R+HM,RL=3.844e8,RMOON=1.737e6;
+  const st={shots:[],anim:null,extent:1.45*R};
+  let W=0,H=0,dpr=1;
+  const vin=$('#v2');
+  function resize(){
+    const w=wrap.clientWidth; if(!w) return;
+    const h=Math.round(Math.max(300,Math.min(w*0.66,window.innerHeight*0.66)));
+    dpr=window.devicePixelRatio||1;
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.height=h+'px';
+    W=w;H=h; draw();
+  }
+  function acc(x,y){const r2=x*x+y*y,r=Math.sqrt(r2),f=-GM/(r2*r);return [f*x,f*y];}
+  function syncUI(){
+    const v=+vin.value;
+    $('#oV2').textContent=fmt(v,1)+' km/s';
+    $('#s2k').textContent=fmt(v*3600,0)+' km/h';
+  }
+  function draw(){
+    if(!W) return;
+    const C=colors();
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle=C.panel; ctx.fillRect(0,0,W,H);
+    const cx=W/2,cy=H/2,k=(Math.min(W,H)/2-18)/st.extent;
+    const X=x=>cx+x*k,Y=y=>cy-y*k;
+    // órbita de la Luna como referencia
+    if(st.extent>30*R){
+      ctx.setLineDash([2,7]); ctx.strokeStyle=C.soft; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.arc(cx,cy,RL*k,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+      const ma=2.4,mx=X(RL*Math.cos(ma)),my=Y(RL*Math.sin(ma));
+      ctx.beginPath(); ctx.arc(mx,my,Math.max(4,RMOON*k),0,Math.PI*2); ctx.fillStyle=C.panel; ctx.fill(); ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.stroke();
+      ctx.fillStyle=C.soft; ctx.font='700 18px Kalam, cursive'; ctx.textAlign='left'; ctx.textBaseline='middle';
+      ctx.fillText('Luna',mx+10,my);
+    }
+    // Tierra
+    ctx.beginPath(); ctx.arc(cx,cy,R*k,0,Math.PI*2); ctx.fillStyle=C.earth; ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle=C.ink; ctx.stroke();
+    // montaña y cañón
+    const a0=0.05;
+    ctx.beginPath();
+    ctx.moveTo(X(R*Math.cos(Math.PI/2+a0)),Y(R*Math.sin(Math.PI/2+a0)));
+    ctx.lineTo(X(0),Y(r0));
+    ctx.lineTo(X(R*Math.cos(Math.PI/2-a0)),Y(R*Math.sin(Math.PI/2-a0)));
+    ctx.fillStyle=C.rule; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=C.ink; ctx.stroke();
+    ctx.fillStyle=C.ink; ctx.fillRect(X(0)-3,Y(r0)-8,17,6);
+    // trayectorias
+    function trail(s,cur){
+      ctx.beginPath();
+      s.pts.forEach((p,i)=>{i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]));});
+      if(cur) ctx.lineTo(X(s.x),Y(s.y));
+      ctx.stroke();
+    }
+    ctx.setLineDash([9,7]); ctx.strokeStyle=C.soft; ctx.lineWidth=2.2;
+    st.shots.forEach(s=>trail(s,false));
+    ctx.setLineDash([]);
+    ctx.font='700 18px Kalam, cursive'; ctx.fillStyle=C.soft; ctx.textBaseline='middle';
+    st.shots.forEach(s=>{
+      const p=s.outcome==='orbita'?s.pts[Math.floor(s.pts.length/2)]:s.pts[s.pts.length-1];
+      const r=Math.hypot(p[0],p[1])||1,ux=p[0]/r,uy=p[1]/r;
+      let lx=X(p[0])+ux*16,ly=Y(p[1])-uy*16;
+      lx=Math.min(Math.max(lx,40),W-40); ly=Math.min(Math.max(ly,14),H-14);
+      ctx.textAlign=ux>=0?'left':'right';
+      ctx.fillText(fmt(s.v/1000,1)+' km/s',lx,ly);
+    });
+    if(st.anim){
+      const s=st.anim.s;
+      ctx.strokeStyle=C.marker; ctx.lineWidth=3.2; trail(s,true);
+      ctx.beginPath(); ctx.arc(X(s.x),Y(s.y),7,0,Math.PI*2); ctx.fillStyle=C.marker; ctx.fill(); ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.stroke();
+    }
+    // barra de escala
+    const len=niceStep(st.extent/3),px=len*k,bx=18,by=H-22;
+    ctx.strokeStyle=C.ink; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(bx+px,by); ctx.moveTo(bx,by-6); ctx.lineTo(bx,by+6); ctx.moveTo(bx+px,by-6); ctx.lineTo(bx+px,by+6); ctx.stroke();
+    ctx.fillStyle=C.ink; ctx.font='14px "Atkinson Hyperlegible", sans-serif'; ctx.textAlign='left'; ctx.textBaseline='bottom';
+    ctx.fillText(fmt(len/1000,0)+' km',bx,by-8);
+  }
+  function stepN(s,simDt){
+    const n=Math.max(1,Math.ceil(simDt/4)),dt=simDt/n;
+    for(let i=0;i<n;i++){
+      s.vx+=0.5*s.ax*dt; s.vy+=0.5*s.ay*dt;
+      s.x+=s.vx*dt; s.y+=s.vy*dt;
+      const a=acc(s.x,s.y); s.ax=a[0]; s.ay=a[1];
+      s.vx+=0.5*s.ax*dt; s.vy+=0.5*s.ay*dt;
+      s.t+=dt;
+      const an=Math.atan2(s.y,s.x); let d=an-s.last;
+      if(d>Math.PI) d-=2*Math.PI; if(d<-Math.PI) d+=2*Math.PI;
+      s.swept-=d; s.last=an;
+      const r=Math.hypot(s.x,s.y);
+      const lp=s.pts[s.pts.length-1];
+      if(Math.hypot(s.x-lp[0],s.y-lp[1])>s.thr) s.pts.push([s.x,s.y]);
+      if(r<=R){const f=R/r;s.x*=f;s.y*=f;s.pts.push([s.x,s.y]);s.outcome='cae';return;}
+      if(s.swept>=2*Math.PI){s.x=0;s.y=r0;s.pts.push([0,r0]);s.outcome='orbita';return;}
+      if(s.E>=0&&r>st.extent*1.05){s.outcome='escapa';return;}
+      if(s.t>3e6){s.outcome='orbita';return;}
+    }
+  }
+  function result(s){
+    const r2=$('#r2'); let msg,ok=false;
+    if(s.outcome==='cae'){msg='Cayó a '+fmt(R*s.swept/1000,0)+' km del cañón';}
+    else if(s.outcome==='orbita'){msg='¡Dio la vuelta completa a la Tierra!';ok=true;}
+    else{msg='¡Escapó! Ya no vuelve a caer';ok=true;}
+    r2.className='result hand '+(ok?'hit':'miss');
+    r2.innerHTML=''; const sp=document.createElement('span'); sp.textContent=msg; r2.appendChild(sp);
+    $('#s2d').textContent=s.outcome==='cae'?fmt(R*s.swept/1000,0)+' km':(s.outcome==='orbita'?fmt(2*Math.PI*R/1000,0)+' km (una vuelta)':'—');
+    $('#s2t').textContent=s.outcome==='escapa'?'no vuelve':fmtTime(s.t);
+  }
+  function loop(now){
+    const a=st.anim; if(!a) return;
+    const fs=Math.min(0.05,Math.max(0,(now-a.prev)/1000)); a.prev=now;
+    stepN(a.s,a.s.ts*fs);
+    draw();
+    if(a.s.outcome){st.shots.push(a.s);st.anim=null;draw();result(a.s);}
+    else requestAnimationFrame(loop);
+  }
+  function launch(){
+    if(st.anim||!W) return;
+    const v=(+vin.value)*1000,E=v*v/2-GM/r0;
+    let need,ts;
+    if(E<0){
+      const a=-GM/(2*E),T=2*Math.PI*Math.sqrt(a*a*a/GM),apo=Math.max(r0,2*a-r0);
+      need=Math.max(1.45*R,apo*1.12); ts=Math.max(150,T/7);
+    }else{
+      need=Math.max(st.extent,4*R); ts=Math.max(1500,need/v/5);
+    }
+    st.extent=Math.max(st.extent,need);
+    const a0=acc(0,r0);
+    const s={v,x:0,y:r0,vx:v,vy:0,ax:a0[0],ay:a0[1],t:0,swept:0,last:Math.PI/2,pts:[[0,r0]],E,ts,outcome:null,thr:st.extent/600};
+    st.anim={s,prev:performance.now()};
+    const tag=$('#ff2'); tag.textContent='Cámara rápida: 1 s = '+fmtTime(ts); tag.hidden=false;
+    const r2=$('#r2'); r2.className='result hand'; r2.textContent='…';
+    $('#s2d').textContent='—'; $('#s2t').textContent='—';
+    requestAnimationFrame(loop);
+  }
+  vin.addEventListener('input',syncUI);
+  $$('.presets [data-v]').forEach(b=>b.addEventListener('click',()=>{vin.value=b.dataset.v;syncUI();}));
+  $('#fire2').addEventListener('click',launch);
+  $('#clr2').addEventListener('click',()=>{if(st.anim)return;st.shots=[];st.extent=1.45*R;$('#ff2').hidden=true;draw();});
+  $('#reveal2').addEventListener('click',()=>{const a=$('#ans2');a.hidden=!a.hidden;$('#reveal2').textContent=a.hidden?'Mostrar la respuesta':'Ocultar la respuesta';});
+  if(window.ResizeObserver) new ResizeObserver(()=>resize()).observe(wrap);
+  syncUI();
+  return {resize,draw,launch};
+})();
+
+/* ---------- Teclado y fuentes ---------- */
+document.addEventListener('keydown',e=>{
+  if(e.code!=='Space') return;
+  if(e.target.closest('input.tname, textarea, select, button, summary')) return;
+  if(current==='m1'){e.preventDefault();M1.launch();}
+  else if(current==='m2'){e.preventDefault();M2.launch();}
+});
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(redrawAll);
+window.addEventListener('resize',()=>{if(current==='m1')M1.resize();if(current==='m2')M2.resize();});
+})();
+</script>
+</body>
+</html>

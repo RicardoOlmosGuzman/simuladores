@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animación: superficie de un cilindro</title>
+<style>
+  :root { color-scheme: light; --ink:#10284f; --blue:#9ecbff; --pale:#e8f3ff; --accent:#3478cf; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background:#f7fbff; color:var(--ink); }
+  main { max-width:1000px; margin:auto; padding:18px; }
+  h1 { text-align:center; font-size:clamp(1.35rem,3vw,2rem); margin:8px 0 4px; }
+  p { text-align:center; margin:0 0 12px; color:#36516f; }
+  .stage { background:white; border:1px solid #d6e7fa; border-radius:18px; box-shadow:0 8px 28px #17365d12; overflow:hidden; }
+  svg { display:block; width:100%; height:auto; }
+  .label { font-size:18px; fill:var(--ink); font-weight:600; }
+  .small { font-size:15px; fill:#36516f; }
+  .measure { stroke:var(--ink); stroke-width:2.5; fill:none; stroke-linecap:round; }
+  .part { fill:var(--blue); stroke:var(--ink); stroke-width:3; }
+  .top { fill:#c7e2ff; stroke:var(--ink); stroke-width:3; }
+  .dashed { stroke-dasharray:7 7; }
+  /* The sequence loops: cylinder -> separate pieces -> net -> hold -> cylinder. */
+  .whole { transform-origin:220px 250px; animation: whole 8s infinite; }
+  .side { transform-origin:500px 250px; animation: side 8s infinite; }
+  .topcap { transform-origin:500px 250px; animation: topcap 8s infinite; }
+  .bottomcap { transform-origin:500px 250px; animation: bottomcap 8s infinite; }
+  .net { opacity:0; animation: net 8s infinite; }
+  .stage-label { opacity:0; animation: labels 8s infinite; }
+  @keyframes whole {
+    0%,12% { opacity:1; transform:translateX(0) scale(1); }
+    22%,78% { opacity:0; transform:translateX(-35px) scale(.92); }
+    90%,100% { opacity:1; transform:translateX(0) scale(1); }
+  }
+  @keyframes side {
+    0%,15% { transform:translate(0,0) scaleX(.22); opacity:0; }
+    28% { transform:translate(0,0) scaleX(.22); opacity:1; }
+    48%,78% { transform:translate(0,0) scaleX(1); opacity:1; }
+    90%,100% { transform:translate(0,0) scaleX(.22); opacity:0; }
+  }
+  @keyframes topcap {
+    0%,15% { transform:translate(0,0); opacity:0; }
+    28% { transform:translate(0,-8px); opacity:1; }
+    48%,78% { transform:translate(0,-94px); opacity:1; }
+    90%,100% { transform:translate(0,0); opacity:0; }
+  }
+  @keyframes bottomcap {
+    0%,15% { transform:translate(0,0); opacity:0; }
+    28% { transform:translate(0,8px); opacity:1; }
+    48%,78% { transform:translate(0,94px); opacity:1; }
+    90%,100% { transform:translate(0,0); opacity:0; }
+  }
+  @keyframes net {
+    0%,25% { opacity:0; }
+    38%,78% { opacity:1; }
+    90%,100% { opacity:0; }
+  }
+  @keyframes labels {
+    0%,34% { opacity:0; }
+    44%,78% { opacity:1; }
+    90%,100% { opacity:0; }
+  }
+  .controls { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; padding:14px; }
+  button { border:0; border-radius:999px; padding:10px 18px; font-size:1rem; font-weight:650; cursor:pointer; background:#1f5fae; color:white; }
+  button.secondary { background:#e5f0ff; color:var(--ink); border:1px solid #c5dcf7; }
+  button:focus-visible { outline:3px solid #f5b942; outline-offset:3px; }
+  .explain { text-align:center; padding:0 14px 16px; min-height:44px; font-size:1rem; }
+  .formula { display:inline-block; background:#edf6ff; border-radius:10px; padding:7px 12px; margin-top:5px; font-weight:700; }
+  .paused * { animation-play-state:paused !important; }
+  @media (prefers-reduced-motion: reduce) { .whole,.side,.topcap,.bottomcap,.net,.stage-label { animation-duration:20s; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>¿De qué está hecha la superficie de un cilindro?</h1>
+  <p>Observa cómo el cilindro se desarma y forma su desarrollo plano.</p>
+  <section class="stage" id="stage">
+    <svg viewBox="0 0 900 480" role="img" aria-label="Animación de un cilindro que se separa en dos círculos y un rectángulo">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 Z" fill="#10284f"/></marker>
+        <linearGradient id="cylshade" x1="0" x2="1"><stop offset="0" stop-color="#80baff"/><stop offset=".22" stop-color="#b6d9ff"/><stop offset=".78" stop-color="#a5d0ff"/><stop offset="1" stop-color="#6eabf0"/></linearGradient>
+      </defs>
+      <!-- Original cylinder -->
+      <g class="whole">
+        <path d="M100 160 C100 110 300 110 300 160 L300 330 C300 380 100 380 100 330 Z" fill="url(#cylshade)" stroke="#10284f" stroke-width="3"/>
+        <ellipse cx="200" cy="160" rx="100" ry="42" class="top"/>
+        <path d="M100 330 C100 280 300 280 300 330" fill="none" stroke="#10284f" stroke-width="2.5" stroke-dasharray="8 7" opacity=".65"/>
+        <path d="M100 160 L100 330 M300 160 L300 330" stroke="#10284f" stroke-width="3" fill="none"/>
+        <path d="M200 160 L282 160" class="measure dashed"/>
+        <circle cx="200" cy="160" r="4" fill="#10284f"/>
+        <text x="236" y="148" class="label">r</text>
+        <path d="M68 166 L68 326" class="measure" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+        <text x="48" y="250" class="label">h</text>
+        <text x="200" y="425" text-anchor="middle" class="label">Cilindro</text>
+      </g>
+      <!-- Unfolded side rectangle -->
+      <g class="side">
+        <rect x="390" y="165" width="220" height="170" rx="2" fill="url(#cylshade)" stroke="#10284f" stroke-width="3"/>
+        <path d="M390 165 L390 335 M610 165 L610 335" stroke="#10284f" stroke-width="2" stroke-dasharray="6 6" opacity=".5"/>
+      </g>
+      <!-- Two circular bases -->
+      <g class="topcap">
+        <circle cx="500" cy="160" r="48" class="top"/>
+        <path d="M500 160 L542 160" class="measure dashed"/>
+        <circle cx="500" cy="160" r="3.5" fill="#10284f"/>
+        <text x="518" y="150" class="label">r</text>
+      </g>
+      <g class="bottomcap">
+        <circle cx="500" cy="340" r="48" class="top"/>
+        <path d="M500 340 L542 340" class="measure dashed"/>
+        <circle cx="500" cy="340" r="3.5" fill="#10284f"/>
+        <text x="518" y="330" class="label">r</text>
+      </g>
+      <!-- Dimension labels and net annotations -->
+      <g class="net">
+        <path d="M355 166 L355 334" class="measure" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+        <text x="338" y="254" class="label">h</text>
+        <path d="M392 365 L608 365" class="measure" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+        <text x="500" y="393" text-anchor="middle" class="label">2πr</text>
+        <text x="500" y="128" text-anchor="middle" class="small">Base superior</text>
+        <text x="500" y="415" text-anchor="middle" class="small">Base inferior</text>
+        <path d="M655 250 L700 250" class="measure" marker-end="url(#arrow)"/>
+        <text x="716" y="239" class="label">Rectángulo</text>
+        <text x="716" y="263" class="small">superficie lateral</text>
+      </g>
+      <g class="stage-label">
+        <rect x="245" y="22" width="410" height="42" rx="21" fill="#e5f1ff"/>
+        <text x="450" y="49" text-anchor="middle" class="label">El cilindro se despliega…</text>
+      </g>
+    </svg>
+    <div class="explain" id="explain">Primero vemos el cilindro completo: tiene dos bases circulares y una superficie lateral curva.</div>
+    <div class="controls">
+      <button id="restart">↻ Volver a empezar</button>
+      <button class="secondary" id="toggle" aria-pressed="false">Ⅱ Pausar</button>
+    </div>
+  </section>
+  <p class="formula">Superficie total = 2 círculos + 1 rectángulo</p>
+</main>
+<script>
+  const stage = document.getElementById('stage');
+  const toggle = document.getElementById('toggle');
+  const explain = document.getElementById('explain');
+  let paused = false, timer;
+  const captions = [
+    [0, 'Primero vemos el cilindro completo: tiene dos bases circulares y una superficie lateral curva.'],
+    [1900, 'Las dos bases circulares se separan de la superficie lateral.'],
+    [3300, 'La superficie lateral se abre y se convierte en un rectángulo.'],
+    [4200, '¡El desarrollo plano está listo! Dos círculos y un rectángulo.'],
+    [6500, 'El rectángulo mide h de alto y 2πr de largo: el largo es la circunferencia de la base.']
+  ];
+  function runCaptions() {
+    clearInterval(timer);
+    const start = performance.now();
+    timer = setInterval(() => {
+      if (paused) return;
+      const t = (performance.now() - start) % 8000;
+      let msg = captions[0][1];
+      for (const [time, text] of captions) if (t >= time) msg = text;
+      explain.textContent = msg;
+    }, 150);
+  }
+  toggle.addEventListener('click', () => {
+    paused = !paused;
+    stage.classList.toggle('paused', paused);
+    toggle.textContent = paused ? '▶ Reanudar' : 'Ⅱ Pausar';
+    toggle.setAttribute('aria-pressed', String(paused));
+  });
+  document.getElementById('restart').addEventListener('click', () => {
+    stage.classList.remove('paused');
+    paused = false;
+    toggle.textContent = 'Ⅱ Pausar';
+    toggle.setAttribute('aria-pressed', 'false');
+    stage.querySelectorAll('svg').forEach(svg => {
+      svg.style.animation = 'none';
+      void svg.offsetWidth;
+      svg.style.animation = '';
+    });
+    stage.querySelectorAll('.whole,.side,.topcap,.bottomcap,.net,.stage-label').forEach(el => {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    });
+    runCaptions();
+  });
+  runCaptions();
+</script>
+</body>
+</html>

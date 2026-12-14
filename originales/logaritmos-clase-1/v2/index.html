@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase 1 · Logaritmos · Taller SIMCE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --bg-soft:#EAF4FC;
+    --panel:#F5FAFE;
+    --panel-border:#D3E6F5;
+    --ink:#132B45;
+    --ink-soft:#4C6B87;
+    --blue:#1863DC;
+    --blue-soft:#E4EFFD;
+    --orange:#E8792B;
+    --orange-soft:#FDECDC;
+    --green:#159A56;
+    --green-soft:#E1F6EA;
+    --red:#D9433F;
+    --red-soft:#FBE4E2;
+    --purple:#7A4FE0;
+    --purple-soft:#EDE6FD;
+    --gold:#C98A00;
+    --gold-soft:#FBF0D8;
+    --radius:20px;
+    --shadow:0 18px 40px -24px rgba(19,43,69,0.28);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg-soft);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+  .app{
+    max-width:1180px;
+    margin:0 auto;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    flex:1;
+    padding:16px 18px 14px;
+  }
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    margin-bottom:12px;flex-wrap:wrap;
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.92rem;color:var(--ink-soft);
+  }
+  .brand .mark{
+    width:30px;height:30px;border-radius:9px;
+    background:linear-gradient(135deg,var(--blue),var(--purple));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;color:#fff;font-size:0.82rem;
+  }
+  .phase-pill{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.75rem;letter-spacing:0.05em;text-transform:uppercase;
+    padding:7px 14px;border-radius:999px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);
+    display:flex;align-items:center;gap:8px;white-space:nowrap;
+  }
+  .phase-pill .dot{width:8px;height:8px;border-radius:50%;background:currentColor;}
+  .progress{display:flex;gap:5px;flex-wrap:wrap;max-width:340px;}
+  .progress button{width:13px;height:6px;border-radius:4px;border:none;background:#C9DDF2;cursor:pointer;padding:0;}
+  .progress button.active{width:24px;background:var(--blue);}
+  .progress button.done{background:var(--green);}
+
+  .deck{
+    position:relative;flex:1;background:var(--bg);
+    border:1px solid var(--panel-border);border-radius:26px;overflow:hidden;box-shadow:var(--shadow);
+  }
+  .slide{display:none;padding:clamp(22px,4vw,52px);height:100%;overflow-y:auto;}
+  .slide.active{display:flex;flex-direction:column;}
+  .slide.center{justify-content:center;align-items:center;text-align:center;}
+
+  .eyebrow{
+    font-family:'Space Grotesk',sans-serif;font-size:0.78rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--blue);margin-bottom:10px;
+  }
+  h1.slide-title{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0 0 8px;line-height:1.12;
+    font-size:clamp(1.6rem,3.6vw,2.7rem);
+  }
+  .slide-sub{color:var(--ink-soft);font-size:clamp(1rem,1.6vw,1.2rem);margin:0 0 22px;}
+
+  .navbar{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:10px;}
+  .nav-btn{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;background:#fff;color:var(--ink);
+    border:1.5px solid var(--panel-border);padding:12px 20px;border-radius:12px;cursor:pointer;font-size:0.95rem;
+  }
+  .nav-btn:disabled{opacity:0.35;cursor:not-allowed;}
+  .nav-btn.next{background:var(--blue);color:#fff;border:none;}
+  .slide-counter{font-family:'Space Grotesk',sans-serif;color:var(--ink-soft);font-size:0.85rem;}
+
+  /* ---------- reusable bits ---------- */
+  .big-center{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(1.8rem,4.2vw,3rem);line-height:1.25;}
+  .tag{
+    display:inline-block;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.72rem;
+    text-transform:uppercase;letter-spacing:0.05em;padding:4px 11px;border-radius:999px;
+  }
+  .tag.blue{background:var(--blue-soft);color:var(--blue);}
+  .tag.orange{background:var(--orange-soft);color:var(--orange);}
+  .tag.green{background:var(--green-soft);color:var(--green);}
+  .tag.red{background:var(--red-soft);color:var(--red);}
+  .tag.purple{background:var(--purple-soft);color:var(--purple);}
+  .tag.gold{background:var(--gold-soft);color:var(--gold);}
+
+  .reveal-btn{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.95rem;
+    background:var(--blue);color:#fff;border:none;padding:13px 22px;border-radius:12px;cursor:pointer;
+  }
+  .reveal-btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue);}
+
+  /* --- slide 1 portada --- */
+  .cover-icon{
+    width:84px;height:84px;border-radius:22px;margin-bottom:18px;
+    background:linear-gradient(135deg,var(--blue),var(--purple));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;color:#fff;font-size:2.1rem;
+  }
+
+  /* --- hook slides --- */
+  .hook-answer{
+    margin-top:18px;font-family:'Space Grotesk',sans-serif;font-size:clamp(1.3rem,3vw,1.9rem);font-weight:700;
+    color:var(--blue);display:none;
+  }
+  .hook-answer.shown{display:block;}
+  .hook-answer small{display:block;font-family:'Inter',sans-serif;font-weight:400;font-size:0.95rem;color:var(--ink-soft);margin-top:8px;}
+
+  /* --- earthquake chart --- */
+  .quake-chart{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,20px);height:230px;margin:10px 0 6px;width:100%;}
+  .quake-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1;max-width:150px;}
+  .quake-bar{
+    width:100%;border-radius:10px 10px 0 0;background:linear-gradient(180deg,var(--orange),var(--red));
+    display:flex;align-items:flex-start;justify-content:center;padding-top:6px;
+  }
+  .quake-bar span{font-family:'Space Grotesk',sans-serif;font-weight:700;color:#fff;font-size:0.95rem;}
+  .quake-label{margin-top:8px;font-size:0.74rem;text-align:center;color:var(--ink-soft);line-height:1.25;min-height:44px;}
+  .quake-energy{margin-top:4px;font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--red);font-size:0.85rem;}
+
+  /* --- mercalli table --- */
+  .mercalli-table{width:100%;border-collapse:collapse;font-size:0.95rem;}
+  .mercalli-table th{
+    font-family:'Space Grotesk',sans-serif;text-align:left;padding:10px 14px;background:var(--blue-soft);color:var(--blue);
+    font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;
+  }
+  .mercalli-table th:first-child{border-radius:10px 0 0 10px;}
+  .mercalli-table th:last-child{border-radius:0 10px 10px 0;}
+  .mercalli-table td{padding:12px 14px;border-bottom:1px solid var(--panel-border);}
+  .mercalli-table tr:last-child td{border-bottom:none;}
+
+  /* --- ph scale --- */
+  .ph-bar{
+    position:relative;height:34px;border-radius:17px;margin:50px 10px 30px;
+    background:linear-gradient(90deg,#D9433F 0%,#E8792B 20%,#F2C94C 38%,#159A56 50%,#3EA0E0 65%,#5A5FE0 82%,#7A4FE0 100%);
+  }
+  .ph-pin{position:absolute;top:-46px;transform:translateX(-50%);text-align:center;width:90px;}
+  .ph-pin .dot{width:14px;height:14px;border-radius:50%;background:var(--ink);margin:0 auto 4px;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--ink);position:relative;top:60px;}
+  .ph-pin .lbl{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.8rem;}
+  .ph-pin .val{font-size:0.72rem;color:var(--ink-soft);}
+  .ph-scale-nums{display:flex;justify-content:space-between;padding:0 10px;font-size:0.75rem;color:var(--ink-soft);font-family:'Space Grotesk',sans-serif;}
+
+  /* --- converter --- */
+  .converter{display:flex;align-items:center;justify-content:center;gap:22px;margin:30px 0;flex-wrap:wrap;width:100%;}
+  .conv-box{
+    flex:1;min-width:230px;max-width:340px;background:var(--panel);border:1.5px solid var(--panel-border);
+    border-radius:18px;padding:26px;text-align:center;
+  }
+  .conv-box .conv-label{font-size:0.76rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:12px;font-family:'Space Grotesk',sans-serif;}
+  .conv-box .conv-formula{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;color:var(--ink);}
+  .conv-arrow{font-size:2.4rem;color:var(--orange);font-family:'Space Grotesk',sans-serif;}
+  .conv-legend{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;font-size:0.88rem;color:var(--ink-soft);}
+  .conv-legend b{color:var(--ink);}
+
+  .example-big{
+    font-family:'Space Grotesk',sans-serif;font-size:clamp(1.5rem,3.4vw,2.3rem);font-weight:700;
+    background:var(--panel);border:1.5px solid var(--panel-border);border-radius:20px;padding:34px 26px;
+    display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;width:100%;
+  }
+  .example-big .arrow{color:var(--orange);font-size:2rem;}
+
+  /* --- division iterada --- */
+  .division-strip{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px 0;}
+  .division-strip .num{
+    background:var(--panel);border:1.5px solid var(--panel-border);border-radius:14px;
+    padding:16px 22px;font-size:1.6rem;font-weight:700;font-family:'Space Grotesk',sans-serif;color:var(--ink);
+  }
+  .division-strip .op{color:var(--ink-soft);font-size:0.85rem;font-family:'Space Grotesk',sans-serif;}
+
+  /* --- property slide --- */
+  .prop-formula-box{
+    background:var(--panel);border:2px solid var(--blue);border-radius:20px;padding:32px;text-align:center;margin-bottom:20px;width:100%;
+  }
+  .prop-formula-box .f{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(1.7rem,3.6vw,2.4rem);color:var(--blue);}
+  .prop-reveal-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:18px;}
+  .prop-block{
+    display:none;background:var(--panel);border:1.5px solid var(--panel-border);border-radius:16px;
+    padding:18px 20px;width:100%;margin-bottom:12px;font-size:1.02rem;line-height:1.5;
+  }
+  .prop-block.shown{display:block;}
+  .prop-block .lbl{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;}
+  .prop-block.demo .lbl{color:var(--orange);}
+  .prop-block.example .lbl{color:var(--green);}
+
+  /* --- resumen propiedades --- */
+  .prop-table{display:flex;flex-direction:column;gap:10px;width:100%;}
+  .prop-row{
+    display:grid;grid-template-columns:1.1fr 1fr;gap:14px;background:var(--panel);border:1.5px solid var(--panel-border);
+    border-radius:14px;padding:14px 18px;align-items:center;
+  }
+  @media (max-width:700px){.prop-row{grid-template-columns:1fr;}}
+  .prop-row .formula{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.15rem;color:var(--blue);}
+  .prop-row .ej{font-size:0.88rem;color:var(--ink-soft);}
+
+  /* --- equipos / scoreboard --- */
+  .team-setup{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:100%;margin-top:10px;}
+  @media (max-width:760px){.team-setup{grid-template-columns:1fr 1fr;}}
+  .team-card{border-radius:18px;padding:22px 14px;text-align:center;font-family:'Space Grotesk',sans-serif;font-weight:700;color:#fff;font-size:1.05rem;}
+  .team-card.t-red{background:var(--red);} .team-card.t-blue{background:var(--blue);}
+  .team-card.t-green{background:var(--green);} .team-card.t-gold{background:var(--gold);}
+
+  #scoreboard{
+    display:none;align-items:center;background:#fff;border:1.5px solid var(--panel-border);
+    border-radius:14px;box-shadow:var(--shadow);padding:7px 10px;gap:8px;
+  }
+  #scoreboard.show{display:flex;}
+  .score-item{display:flex;align-items:center;gap:6px;}
+  .score-item .name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.68rem;padding:3px 7px;border-radius:7px;color:#fff;white-space:nowrap;}
+  .score-item .name.t-red{background:var(--red);} .score-item .name.t-blue{background:var(--blue);}
+  .score-item .name.t-green{background:var(--green);} .score-item .name.t-gold{background:var(--gold);}
+  .score-item .val{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.95rem;min-width:14px;text-align:center;}
+  .score-item button{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;border:none;background:var(--panel);color:var(--ink);
+    width:22px;height:22px;border-radius:6px;cursor:pointer;font-size:0.82rem;line-height:1;
+  }
+
+  /* --- practice/review --- */
+  .timer-wrap{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--panel);border:1.5px solid var(--panel-border);
+    border-radius:16px;padding:14px 20px;margin-bottom:20px;width:100%;
+  }
+  .timer-display{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(2rem,5vw,2.6rem);color:var(--blue);min-width:120px;}
+  .timer-btn{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.85rem;background:#fff;color:var(--ink);
+    border:1.5px solid var(--panel-border);padding:9px 14px;border-radius:10px;cursor:pointer;
+  }
+  .timer-btn.primary{background:var(--green);color:#fff;border:none;}
+  .timer-label{font-size:0.82rem;color:var(--ink-soft);margin-left:auto;font-family:'Space Grotesk',sans-serif;}
+
+  .q-stack{display:flex;flex-direction:column;gap:14px;width:100%;}
+  .q-card{background:var(--panel);border:1.5px solid var(--panel-border);border-radius:18px;padding:18px 22px;}
+  .q-num{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--blue);font-size:0.95rem;margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+  .badge-oficial{font-size:0.66rem;font-weight:700;background:var(--red-soft);color:var(--red);border:1px solid var(--red);padding:2px 8px;border-radius:999px;}
+  .q-statement{font-size:1.12rem;line-height:1.5;margin-bottom:14px;font-weight:500;}
+  .q-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  @media (max-width:640px){.q-options{grid-template-columns:1fr;}}
+  .q-option{font-size:1.02rem;padding:10px 14px;border-radius:10px;background:#fff;border:1.5px solid var(--panel-border);}
+  .q-option.correct{background:var(--green-soft);border-color:var(--green);color:var(--green);font-weight:700;}
+  .q-explain{margin-top:14px;font-size:0.96rem;color:var(--ink-soft);border-top:1.5px dashed var(--panel-border);padding-top:12px;}
+  .q-explain b{color:var(--ink);}
+
+  /* --- cierre --- */
+  .recap-row{display:flex;flex-direction:column;gap:12px;margin:10px 0 24px;width:100%;}
+  .recap-item{display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1.5px solid var(--panel-border);border-radius:16px;padding:16px 20px;}
+  .recap-item .num{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;color:#fff;background:var(--blue);
+    width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .recap-item .txt{font-size:1.08rem;}
+  .recap-item .txt b{color:var(--blue);}
+  .exit-ticket{background:var(--purple-soft);border:1.5px solid var(--purple);border-radius:18px;padding:20px 22px;margin-bottom:20px;width:100%;}
+  .exit-ticket .et-title{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--purple);margin-bottom:8px;font-size:1.05rem;}
+  .preview-row{display:flex;gap:16px;flex-wrap:wrap;width:100%;}
+  .preview-card{flex:1;min-width:220px;background:var(--panel);border:1.5px solid var(--panel-border);border-radius:16px;padding:16px 18px;}
+  .preview-card .pc-tag{font-size:0.74rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.05em;font-family:'Space Grotesk',sans-serif;}
+  .preview-card .pc-title{font-family:'Space Grotesk',sans-serif;font-weight:600;margin-top:5px;font-size:1.05rem;}
+
+  .teacher-note{
+    font-size:0.85rem;color:var(--ink-soft);font-style:italic;background:var(--gold-soft);
+    border-left:4px solid var(--gold);padding:10px 14px;border-radius:10px;margin-bottom:16px;width:100%;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand"><div class="mark">log</div> Taller SIMCE · 2° medio B</div>
+    <div class="progress" id="progressDots"></div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div id="scoreboard">
+        <div class="score-item"><div class="name t-red">Rojo</div><div class="val" id="scoreRed">0</div><button onclick="addScore('Red')">+1</button></div>
+        <div class="score-item"><div class="name t-blue">Azul</div><div class="val" id="scoreBlue">0</div><button onclick="addScore('Blue')">+1</button></div>
+        <div class="score-item"><div class="name t-green">Verde</div><div class="val" id="scoreGreen">0</div><button onclick="addScore('Green')">+1</button></div>
+        <div class="score-item"><div class="name t-gold">Amar.</div><div class="val" id="scoreGold">0</div><button onclick="addScore('Gold')">+1</button></div>
+      </div>
+      <div class="phase-pill" id="phasePill"><span class="dot"></span><span id="phaseText">Fase</span></div>
+    </div>
+  </div>
+
+  <div class="deck" id="deck">
+
+    <!-- 1: PORTADA -->
+    <section class="slide center">
+      <div class="cover-icon">log</div>
+      <div class="eyebrow">Taller SIMCE · Matemática · 2° medio B</div>
+      <h1 class="slide-title">Clase 1<br>De la potencia al logaritmo</h1>
+      <p class="slide-sub">Hoy aprenderemos a movernos entre una potencia y un logaritmo, y usaremos sus propiedades básicas.</p>
+    </section>
+
+    <!-- 2: HOOK 1 -->
+    <section class="slide center">
+      <div class="eyebrow">Fase 1 · Enganche · 10 min</div>
+      <p class="big-center">¿Qué exponente transforma<br>2 en 1024?</p>
+      <button class="reveal-btn" onclick="toggleReveal('hookA')">Revelar</button>
+      <div class="hook-answer" id="hookA">2¹⁰ = 1024 → el exponente es <u>10</u></div>
+    </section>
+
+    <!-- 3: HOOK 2 -->
+    <section class="slide center">
+      <div class="eyebrow">Fase 1 · Enganche · 10 min</div>
+      <p class="big-center">¿Y qué exponente transforma<br>2 en 2000?</p>
+      <button class="reveal-btn" onclick="toggleReveal('hookB')">Revelar</button>
+      <div class="hook-answer" id="hookB">No es un número entero...<br>¡pero SÍ existe!
+        <small>Se llama log₂(2000) ≈ 10,97 — y hoy aprenderemos qué es.</small>
+      </div>
+    </section>
+
+    <!-- 4: TRANSICION CONTENIDO -->
+    <section class="slide center">
+      <div class="eyebrow">Fase 2 · Cápsula de contenido · 15 min</div>
+      <h1 class="slide-title">¿Para qué sirve<br>un logaritmo?</h1>
+      <p class="slide-sub">Dos escalas que usamos todos los días — y que son logarítmicas.</p>
+    </section>
+
+    <!-- 5: RICHTER INTRO -->
+    <section class="slide center">
+      <div class="eyebrow">🌎 Escala de Richter</div>
+      <div class="conv-box" style="max-width:480px;">
+        <div class="conv-label">Fórmula</div>
+        <div class="conv-formula">M = log₁₀(A / A₀)</div>
+      </div>
+      <p class="big-center" style="margin-top:26px;font-size:clamp(1.2rem,2.6vw,1.6rem);">Cada punto extra = 10 veces más movimiento del suelo</p>
+    </section>
+
+    <!-- 6: RICHTER CHART -->
+    <section class="slide">
+      <div class="eyebrow">🌎 Escala de Richter · terremotos reales</div>
+      <h1 class="slide-title" style="font-size:clamp(1.3rem,2.6vw,1.8rem);">Magnitudes parecidas... ¿energías parecidas?</h1>
+      <div class="quake-chart" id="quakeChart"></div>
+      <p class="slide-sub" style="text-align:center;margin-top:10px;">Las barras de magnitud son parecidas, pero la energía liberada cambia por miles de veces. <b>Por eso la escala es logarítmica.</b></p>
+    </section>
+
+    <!-- 7: RICHTER vs MERCALLI -->
+    <section class="slide">
+      <div class="eyebrow">🌎 Magnitud vs. lo que se siente</div>
+      <h1 class="slide-title" style="font-size:clamp(1.3rem,2.6vw,1.8rem);">A mayor magnitud, MUCHO mayor daño</h1>
+      <table class="mercalli-table">
+        <tr><th>Magnitud</th><th>Intensidad percibida</th><th>Qué ocurre cerca del epicentro</th></tr>
+        <tr><td>&lt; 4</td><td>Muy débil</td><td>Casi no se siente</td></tr>
+        <tr><td>5</td><td>Moderada</td><td>Se siente, objetos se mueven</td></tr>
+        <tr><td>6</td><td>Fuerte</td><td>Daños leves a moderados</td></tr>
+        <tr><td>7</td><td>Muy fuerte</td><td>Daño severo en edificios</td></tr>
+        <tr><td>8+</td><td>Extrema</td><td>Destrucción cerca del epicentro</td></tr>
+      </table>
+      <p class="slide-sub" style="margin-top:14px;">*Valores aproximados: también dependen de la distancia y el tipo de suelo.</p>
+    </section>
+
+    <!-- 8: PH INTRO -->
+    <section class="slide center">
+      <div class="eyebrow">🧪 Escala de pH</div>
+      <div class="conv-box" style="max-width:480px;">
+        <div class="conv-label">Fórmula</div>
+        <div class="conv-formula">pH = −log₁₀[H⁺]</div>
+      </div>
+      <p class="big-center" style="margin-top:26px;font-size:clamp(1.2rem,2.6vw,1.6rem);">Cada unidad = 10 veces más (o menos) ácido</p>
+    </section>
+
+    <!-- 9: PH SCALE VISUAL -->
+    <section class="slide">
+      <div class="eyebrow">🧪 Escala de pH · en la vida diaria</div>
+      <h1 class="slide-title" style="font-size:clamp(1.3rem,2.6vw,1.8rem);">De ácido a básico</h1>
+      <div style="width:100%;margin-top:30px;">
+        <div class="ph-bar" id="phBar"></div>
+        <div class="ph-scale-nums"><span>0 · ácido</span><span>7 · neutro</span><span>14 · básico</span></div>
+      </div>
+    </section>
+
+    <!-- 10: SINTESIS MOTIVACION -->
+    <section class="slide center">
+      <p class="big-center">El logaritmo comprime<br>números gigantes<br>en una escala simple.</p>
+      <p class="slide-sub" style="margin-top:18px;">Ahora veamos cómo funciona matemáticamente 👇</p>
+    </section>
+
+    <!-- 11: DEFINICION -->
+    <section class="slide center">
+      <div class="eyebrow">Definición</div>
+      <div class="converter">
+        <div class="conv-box">
+          <div class="conv-label">Forma potencia</div>
+          <div class="conv-formula">b<sup>c</sup> = a</div>
+        </div>
+        <div class="conv-arrow">⇄</div>
+        <div class="conv-box">
+          <div class="conv-label">Forma logarítmica</div>
+          <div class="conv-formula">log<sub>b</sub>(a) = c</div>
+        </div>
+      </div>
+      <div class="conv-legend">
+        <span><b>b</b> = base</span><span><b>a</b> = argumento</span><span><b>c</b> = exponente</span>
+      </div>
+    </section>
+
+    <!-- 12: EJEMPLO potencia->log -->
+    <section class="slide center">
+      <div class="eyebrow">Ejemplo · potencia → logaritmo</div>
+      <div class="example-big">2³ = 8 <span class="arrow">⇒</span> log₂(8) = 3</div>
+    </section>
+
+    <!-- 13: EJEMPLO log->potencia -->
+    <section class="slide center">
+      <div class="eyebrow">Ejemplo · logaritmo → potencia</div>
+      <div class="example-big">log₅(25) = 2 <span class="arrow">⇒</span> 5² = 25</div>
+    </section>
+
+    <!-- 14: DIVISION ITERADA -->
+    <section class="slide center">
+      <div class="eyebrow">Otra forma de pensarlo</div>
+      <p class="slide-sub">log₂(8): ¿cuántas veces divido 8 por 2 hasta llegar a 1?</p>
+      <div class="division-strip">
+        <div class="num">8</div><div class="op">÷2 →</div>
+        <div class="num">4</div><div class="op">÷2 →</div>
+        <div class="num">2</div><div class="op">÷2 →</div>
+        <div class="num">1</div>
+      </div>
+      <p class="big-center" style="color:var(--blue);margin-top:10px;">3 divisiones → log₂(8) = 3</p>
+    </section>
+
+    <!-- 15-19: PROPIEDADES (generadas por JS, insertadas antes del resumen) -->
+    <!-- 20: RESUMEN PROPIEDADES -->
+    <section class="slide" id="resumenPropiedades">
+      <div class="eyebrow">Resumen · guárdala para la práctica</div>
+      <h1 class="slide-title" style="font-size:clamp(1.3rem,2.6vw,1.8rem);">Las 5 propiedades básicas</h1>
+      <div class="prop-table">
+        <div class="prop-row"><div class="formula">log<sub>b</sub>(b) = 1</div><div class="ej">log₇(7) = 1</div></div>
+        <div class="prop-row"><div class="formula">log<sub>b</sub>(1) = 0</div><div class="ej">log₉(1) = 0</div></div>
+        <div class="prop-row"><div class="formula">log<sub>b</sub>(x·y) = log<sub>b</sub>x + log<sub>b</sub>y</div><div class="ej">Producto → suma</div></div>
+        <div class="prop-row"><div class="formula">log<sub>b</sub>(x/y) = log<sub>b</sub>x − log<sub>b</sub>y</div><div class="ej">Cociente → resta</div></div>
+        <div class="prop-row"><div class="formula">log<sub>b</sub>(x<sup>n</sup>) = n·log<sub>b</sub>x</div><div class="ej">Potencia → multiplica al frente</div></div>
+      </div>
+    </section>
+
+    <!-- 21: FORMEN EQUIPOS -->
+    <section class="slide center" id="formenEquipos">
+      <div class="eyebrow">Fase 3 · Práctica en equipos · ~55 min</div>
+      <h1 class="slide-title">Formen 4 equipos</h1>
+      <p class="slide-sub">En cada ronda: resuelven 3 preguntas conversando en su equipo. Luego corregimos juntos y suman puntos.</p>
+      <div class="team-setup">
+        <div class="team-card t-red">Equipo Rojo</div>
+        <div class="team-card t-blue">Equipo Azul</div>
+        <div class="team-card t-green">Equipo Verde</div>
+        <div class="team-card t-gold">Equipo Amarillo</div>
+      </div>
+    </section>
+
+    <!-- PRACTICE/REVIEW ROUNDS 22-29 generated by JS, insertadas antes del cierre -->
+
+    <!-- 30: CIERRE SINTESIS -->
+    <section class="slide" id="cierreSintesis">
+      <div class="eyebrow">Fase 4 · Cierre · 5 min</div>
+      <h1 class="slide-title" style="font-size:clamp(1.4rem,3vw,2rem);">Lo que aprendimos hoy</h1>
+      <div class="recap-row">
+        <div class="recap-item"><div class="num">1</div><div class="txt"><b>log<sub>b</sub>(a) = c ⇔ b<sup>c</sup> = a</b> — el logaritmo pregunta por el exponente.</div></div>
+        <div class="recap-item"><div class="num">2</div><div class="txt"><b>log<sub>b</sub>(b) = 1</b> y <b>log<sub>b</sub>(1) = 0</b> — casos base.</div></div>
+        <div class="recap-item"><div class="num">3</div><div class="txt">Producto <b>→ suma</b>, cociente <b>→ resta</b>, potencia <b>→ multiplica al frente</b>.</div></div>
+      </div>
+    </section>
+
+    <!-- 31: BILLETE DE SALIDA + PREVIEW -->
+    <section class="slide">
+      <div class="eyebrow">Antes de salir</div>
+      <div class="exit-ticket">
+        <div class="et-title">🎫 Billete de salida</div>
+        <p style="margin:0;font-size:1rem;">En tu cuaderno escribe: (1) una transformación potencia↔log inventada por ti, y (2) una propiedad explicada con tus palabras.</p>
+      </div>
+      <div class="preview-row">
+        <div class="preview-card"><div class="pc-tag">Próxima clase · Clase 2</div><div class="pc-title">Ejercicios de logaritmo más complejos.</div></div>
+        <div class="preview-card"><div class="pc-tag">Clase 3</div><div class="pc-title">Planteo y resolución de problemas en contexto.</div></div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="navbar">
+    <button class="nav-btn" id="prevBtn" onclick="go(-1)">← Anterior</button>
+    <div class="slide-counter" id="slideCounter">1 / 1</div>
+    <button class="nav-btn next" id="nextBtn" onclick="go(1)">Siguiente →</button>
+  </div>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const QUAKES = [
+  {place:"Valdivia, Chile · 1960", mag:9.5, h:100, energy:"≈177.800×", note:"El terremoto más grande jamás registrado"},
+  {place:"Tohoku, Japón · 2011", mag:9.0, h:88, energy:"≈31.600×", note:"Provocó un tsunami devastador"},
+  {place:"Kamchatka, Rusia · 2025", mag:8.8, h:83, energy:"≈15.800×", note:"El más grande desde 2011"},
+  {place:"Maule, Chile · 2010", mag:8.8, h:83, energy:"≈15.800×", note:"Uno de los mayores en Chile"},
+  {place:"Illapel, Chile · 2015", mag:8.3, h:71, energy:"≈2.800×", note:"Región de Coquimbo"},
+  {place:"Réplica Kamchatka · 2025", mag:6.0, h:15, energy:"1× (referencia)", note:"Apenas se sintió"}
+];
+
+const PH_POINTS = [
+  {label:"Limón", val:2, pos:14},
+  {label:"Café", val:5, pos:36},
+  {label:"Agua", val:7, pos:50},
+  {label:"Jabón", val:9, pos:64},
+  {label:"Amoníaco", val:11, pos:79},
+  {label:"Destapador", val:13, pos:93}
+];
+
+const PROPERTIES = [
+  {formula:"log<sub>b</sub>(b) = 1", demo:"Pregunta: ¿a qué exponente elevo <b>b</b> para obtener <b>b</b>? A exponente 1, porque b¹ = b.",
+   example:"log₇(7) = 1 &nbsp;·&nbsp; log₁₀(10) = 1 &nbsp;·&nbsp; log<sub>x</sub>(x) = 1, siempre."},
+  {formula:"log<sub>b</sub>(1) = 0", demo:"Pregunta: ¿a qué exponente elevo <b>b</b> para obtener <b>1</b>? A exponente 0, porque b⁰ = 1 (cualquier base).",
+   example:"log₉(1) = 0 &nbsp;·&nbsp; log₅(1) = 0 &nbsp;·&nbsp; log<sub>x</sub>(1) = 0, siempre."},
+  {formula:"log<sub>b</sub>(x·y) = log<sub>b</sub>x + log<sub>b</sub>y", demo:"Al multiplicar potencias de igual base, los exponentes se SUMAN. El logaritmo es un exponente, así que también se suma.",
+   example:"log(2·3) = log(2) + log(3) &nbsp;·&nbsp; log₅(xy) = log₅x + log₅y"},
+  {formula:"log<sub>b</sub>(x/y) = log<sub>b</sub>x − log<sub>b</sub>y", demo:"Al dividir potencias de igual base, los exponentes se RESTAN. Por eso los logaritmos también se restan.",
+   example:"log₃(20/4) = log₃20 − log₃4 &nbsp;·&nbsp; log(100/10) = log100 − log10"},
+  {formula:"log<sub>b</sub>(x<sup>n</sup>) = n·log<sub>b</sub>x", demo:"xⁿ es x multiplicado n veces por sí mismo, así que su logaritmo se suma n veces: n·log<sub>b</sub>(x).",
+   example:"log₂(x³) = 3·log₂(x) &nbsp;·&nbsp; log(10²) = 2·log(10)"}
+];
+
+const QUESTIONS = [
+  {n:1, oficial:true, stmt:"Al expresar la igualdad 3⁴ = 81 en forma de logaritmo, se obtiene:",
+   opts:["log₃4 = 81","log₄3 = 81","log₈₁4 = 3","log₃81 = 4"], correct:3,
+   exp:"3⁴=81 → base 3, exponente 4, resultado 81 → <b>log₃81 = 4</b>."},
+  {n:2, oficial:false, stmt:"Al expresar log₅25 = 2 en forma de potencia, se obtiene:",
+   opts:["5²⁵ = 2","2⁵ = 25","25² = 5","5² = 25"], correct:3,
+   exp:"log₅25=2 → el exponente que transforma 5 en 25 es 2 → <b>5² = 25</b>."},
+  {n:3, oficial:false, stmt:"¿Cuál es el valor de log₂8?",
+   opts:["2","3","4","8"], correct:1,
+   exp:"2¹=2, 2²=4, 2³=8 → <b>log₂8 = 3</b>."},
+  {n:4, oficial:true, stmt:"Calcular: log<sub>b</sub>(b<sup>n</sup>) − log<sub>a</sub>(a²) + log<sub>c</sub>(1) + log<sub>d</sub>(1/d<sup>n</sup>) =",
+   opts:["−2","2n−2","−3","2n−3"], correct:0,
+   exp:"n − 2 + 0 − n = <b>−2</b>."},
+  {n:5, oficial:false, stmt:"¿Cuál es el valor de log₇1?",
+   opts:["0","1","7","No existe"], correct:0,
+   exp:"Todo logaritmo de 1 es 0: 7⁰=1 → <b>log₇1 = 0</b>."},
+  {n:6, oficial:false, stmt:"¿Cuál es el valor de log₉9?",
+   opts:["0","1","9","81"], correct:1,
+   exp:"El logaritmo de la propia base es 1: 9¹=9 → <b>log₉9 = 1</b>."},
+  {n:7, oficial:false, stmt:"Si log2 ≈ 0,301 y log3 ≈ 0,477, ¿cuál es el valor aproximado de log6?",
+   opts:["0,176","0,301","0,778","0,144"], correct:2,
+   exp:"6=2·3 → log6 = log2+log3 = 0,301+0,477 = <b>0,778</b>."},
+  {n:8, oficial:false, stmt:"Al escribir log₅x + log₅y como un solo logaritmo, se obtiene:",
+   opts:["log₅(x+y)","log₅(xy)","log₅(x−y)","log₅(x/y)"], correct:1,
+   exp:"Producto = suma de logaritmos → <b>log₅(xy)</b>."},
+  {n:9, oficial:false, stmt:"La expresión log₃20 − log₃4 es equivalente a:",
+   opts:["log₃16","log₃24","log₃5","log₃80"], correct:2,
+   exp:"Cociente = resta de logaritmos → log₃(20/4) = <b>log₃5</b>."},
+  {n:10, oficial:false, stmt:"Al escribir 3·log₂x como un único logaritmo, se obtiene:",
+   opts:["log₂3x","log₂x³","log₂(x+3)","(log₂x)³"], correct:1,
+   exp:"El coeficiente pasa a ser exponente del argumento → <b>log₂(x³)</b>."},
+  {n:11, oficial:false, stmt:"Usando las propiedades del logaritmo, log₄(16²) es:",
+   opts:["2","4","8","16"], correct:1,
+   exp:"log₄(16²)=2·log₄16. Como 4²=16, log₄16=2 → 2·2 = <b>4</b>."},
+  {n:12, oficial:true, stmt:"2log a − ¾log b − 5log z + log10<sup>z</sup>, es equivalente a:",
+   opts:["log[ a² / (⁴√b³ · z⁴) ]","log[ a² / (⁴√b³ · (2z)⁵) ]","log[ ⁴√b³ · z⁴ / a² ]","log[ (a²·10<sup>z</sup>) / (⁴√b³ · z⁵) ]"], correct:3,
+   exp:"Se combinan los 4 términos en un solo logaritmo → <b>log[(a²·10<sup>z</sup>)/(⁴√b³·z⁵)]</b>."}
+];
+const BLOCKS = [[0,1,2],[3,4,5],[6,7,8],[9,10,11]];
+const LETTERS = ["a","b","c","d"];
+
+/* ================= BUILD: earthquake chart ================= */
+const quakeChart = document.getElementById('quakeChart');
+QUAKES.forEach(q=>{
+  const col = document.createElement('div');
+  col.className = 'quake-col';
+  col.innerHTML = `
+    <div class="quake-energy">${q.energy}</div>
+    <div class="quake-bar" style="height:${q.h}%"><span>M${q.mag}</span></div>
+    <div class="quake-label"><b>${q.place}</b><br>${q.note}</div>`;
+  quakeChart.appendChild(col);
+});
+
+/* ================= BUILD: pH bar ================= */
+const phBar = document.getElementById('phBar');
+PH_POINTS.forEach(p=>{
+  const pin = document.createElement('div');
+  pin.className='ph-pin';
+  pin.style.left = p.pos+'%';
+  pin.innerHTML = `<div class="lbl">${p.label}</div><div class="val">pH ${p.val}</div><div class="dot"></div>`;
+  phBar.appendChild(pin);
+});
+
+/* ================= BUILD: property slides ================= */
+function buildPropertySlide(p, idx){
+  return `<section class="slide">
+    <div class="eyebrow">Propiedad ${idx+1} de 5</div>
+    <div class="prop-formula-box"><div class="f">${p.formula}</div></div>
+    <div class="prop-reveal-row">
+      <button class="reveal-btn ghost" onclick="togglePropBlock(this,'demo${idx}')">¿Por qué es así? 🔍</button>
+      <button class="reveal-btn ghost" onclick="togglePropBlock(this,'ex${idx}')">Ver ejemplo ✏️</button>
+    </div>
+    <div class="prop-block demo" id="demo${idx}"><div class="lbl">Demostración</div>${p.demo}</div>
+    <div class="prop-block example" id="ex${idx}"><div class="lbl">Ejemplo</div>${p.example}</div>
+  </section>`;
+}
+function togglePropBlock(btn, id){
+  document.getElementById(id).classList.toggle('shown');
+}
+
+/* ================= BUILD: question card ================= */
+function questionCard(q, showAnswer){
+  const badge = q.oficial ? '<span class="badge-oficial">★ SIMCE real</span>' : '';
+  let optsHtml = q.opts.map((o,i)=>{
+    const cls = (showAnswer && i===q.correct) ? "q-option correct" : "q-option";
+    return `<div class="${cls}">${LETTERS[i]}) ${o}</div>`;
+  }).join("");
+  let explain = showAnswer ? `<div class="q-explain">${q.exp}</div>` : "";
+  return `<div class="q-card">
+      <div class="q-num">Pregunta ${q.n} ${badge}</div>
+      <div class="q-statement">${q.stmt}</div>
+      <div class="q-options">${optsHtml}</div>
+      ${explain}
+    </div>`;
+}
+function buildRoundWork(blockIdx){
+  const idxs = BLOCKS[blockIdx];
+  const cards = idxs.map(i=>questionCard(QUESTIONS[i], false)).join("");
+  return `<section class="slide score-slide">
+    <div class="eyebrow">Ronda ${blockIdx+1} de 4 · Trabajo en equipo</div>
+    <h1 class="slide-title" style="font-size:clamp(1.3rem,2.6vw,1.8rem);">Conversen y resuelvan juntos</h1>
+    <div class="timer-wrap">
+      <div class="timer-display" id="timerDisp${blockIdx}">07:00</div>
+      <button class="timer-btn primary" onclick="timerStart(${blockIdx})">▶ Iniciar</button>
+      <button class="timer-btn" onclick="timerPause(${blockIdx})">⏸ Pausar</button>
+      <button class="timer-btn" onclick="timerReset(${blockIdx})">↺ Reiniciar</button>
+      <div class="timer-label">7 min · no es necesario el silencio total</div>
+    </div>
+    <div class="q-stack">${cards}</div>
+  </section>`;
+}
+function buildRoundReview(blockIdx){
+  const idxs = BLOCKS[blockIdx];
+  const cards = idxs.map(i=>questionCard(QUESTIONS[i], true)).join("");
+  return `<section class="slide score-slide">
+    <div class="eyebrow">Ronda ${blockIdx+1} de 4 · Corrección</div>
+    <h1 class="slide-title" style="font-size:clamp(1.3rem,2.6vw,1.8rem);">¿Qué equipos acertaron?</h1>
+    <div class="q-stack">${cards}</div>
+  </section>`;
+}
+
+/* ================= ASSEMBLE DECK ================= */
+// Insert the 5 property slides right before the "resumen de propiedades" slide
+const resumenSlide = document.getElementById('resumenPropiedades');
+let propsHtml = "";
+PROPERTIES.forEach((p,idx)=>{ propsHtml += buildPropertySlide(p, idx); });
+resumenSlide.insertAdjacentHTML('beforebegin', propsHtml);
+
+// Insert the 4 rounds (work + review) right before the "cierre" slide
+const cierreSlide = document.getElementById('cierreSintesis');
+let roundsHtml = "";
+for(let b=0;b<4;b++){
+  roundsHtml += buildRoundWork(b);
+  roundsHtml += buildRoundReview(b);
+}
+cierreSlide.insertAdjacentHTML('beforebegin', roundsHtml);
+
+/* ================= Scoreboard ================= */
+const scores = {Red:0, Blue:0, Green:0, Gold:0};
+function addScore(team){
+  scores[team]++;
+  document.getElementById('score'+team).textContent = scores[team];
+}
+
+/* ================= Reveal helpers ================= */
+function toggleReveal(id){ document.getElementById(id).classList.toggle('shown'); }
+
+/* ================= Timers ================= */
+const timers = {};
+function fmt(s){ const m=Math.floor(s/60); const sec=s%60; return String(m).padStart(2,'0')+":"+String(sec).padStart(2,'0'); }
+function timerStart(idx){
+  if(!timers[idx]) timers[idx] = {remaining:420, running:false, iv:null};
+  const t = timers[idx];
+  if(t.running) return;
+  t.running = true;
+  t.iv = setInterval(()=>{
+    if(t.remaining>0){ t.remaining--; }
+    else { clearInterval(t.iv); t.running=false; }
+    const d = document.getElementById('timerDisp'+idx);
+    if(d) d.textContent = fmt(t.remaining);
+  },1000);
+}
+function timerPause(idx){
+  if(timers[idx]){ clearInterval(timers[idx].iv); timers[idx].running=false; }
+}
+function timerReset(idx){
+  if(!timers[idx]) timers[idx] = {remaining:420, running:false, iv:null};
+  clearInterval(timers[idx].iv);
+  timers[idx].remaining = 420;
+  timers[idx].running = false;
+  const d = document.getElementById('timerDisp'+idx);
+  if(d) d.textContent = "07:00";
+}
+
+/* ================= Slide navigation ================= */
+const slides = Array.from(document.querySelectorAll('#deck .slide'));
+let current = 0;
+
+const PHASES = [
+  {label:"Enganche lúdico", count:3},
+  {label:"Cápsula de contenido", count:17},
+  {label:"Práctica en equipos", count:9},
+  {label:"Cierre", count:2},
+];
+function phaseForSlide(i){
+  let acc=0;
+  for(const p of PHASES){ acc+=p.count; if(i<acc) return p; }
+  return PHASES[PHASES.length-1];
+}
+// Slides that should show the floating scoreboard: from "Formen equipos" through the last round-review
+const scoreStart = slides.indexOf(document.getElementById('formenEquipos'));
+const scoreEnd = slides.indexOf(document.getElementById('cierreSintesis')) - 1;
+
+const progressDots = document.getElementById('progressDots');
+slides.forEach((_,i)=>{
+  const b = document.createElement('button');
+  b.onclick = ()=> showSlide(i);
+  progressDots.appendChild(b);
+});
+
+function showSlide(i){
+  slides[current].classList.remove('active');
+  current = i;
+  slides[current].classList.add('active');
+  document.getElementById('slideCounter').textContent = (current+1)+" / "+slides.length;
+  document.getElementById('prevBtn').disabled = current===0;
+  document.getElementById('nextBtn').disabled = current===slides.length-1;
+
+  Array.from(progressDots.children).forEach((d,idx)=>{
+    d.classList.toggle('active', idx===current);
+    d.classList.toggle('done', idx<current);
+  });
+
+  const phase = phaseForSlide(current);
+  document.getElementById('phaseText').textContent = phase.label;
+
+  document.getElementById('scoreboard').classList.toggle('show', current>=scoreStart && current<=scoreEnd);
+
+  window.scrollTo(0,0);
+}
+function go(dir){
+  const next = current+dir;
+  if(next>=0 && next<slides.length) showSlide(next);
+}
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='ArrowRight') go(1);
+  if(e.key==='ArrowLeft') go(-1);
+});
+
+showSlide(0);
+</script>
+</body>
+</html>

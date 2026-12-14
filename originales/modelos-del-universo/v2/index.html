@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tres modelos del universo · Animaciones para clases</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #080e19;
+    --panel: #101a2a;
+    --panel2: #0b1422;
+    --line: #26364e;
+    --text: #f2f6fc;
+    --muted: #a7b5ca;
+    --cyan: #65d9e8;
+    --gold: #ffd071;
+    --coral: #ff887d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse at 50% -20%, #1b3150 0%, var(--bg) 58%);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.45;
+  }
+  .page { max-width: 1600px; margin: 0 auto; padding: 28px clamp(14px, 2.5vw, 38px) 28px; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+  .eyebrow { color: var(--cyan); text-transform: uppercase; letter-spacing: .17em; font-size: .72rem; font-weight: 800; margin: 0 0 8px; }
+  h1 { margin: 0; font-size: clamp(1.8rem, 3.1vw, 3.15rem); line-height: 1.05; letter-spacing: -.04em; }
+  .intro { max-width: 760px; color: var(--muted); margin: 12px 0 0; font-size: clamp(.95rem, 1.2vw, 1.08rem); }
+  .schematic { flex: 0 0 auto; border: 1px solid #31415a; color: #cad7e9; padding: 9px 12px; border-radius: 999px; font-size: .76rem; background: #0d1726b8; white-space: nowrap; }
+  .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; padding: 12px 14px; margin: 22px 0 20px; border: 1px solid #293950; background: #0c1523d9; border-radius: 16px; }
+  button { font: inherit; cursor: pointer; border: 1px solid #405774; color: var(--text); background: #18273a; border-radius: 10px; padding: 9px 13px; font-weight: 700; transition: background .15s, transform .15s; }
+  button:hover { background: #223751; }
+  button:active { transform: translateY(1px); }
+  button.primary { background: #d4f7fb; border-color: #d4f7fb; color: #09202b; }
+  button.primary:hover { background: #a9edf4; }
+  .speed-control { display: flex; align-items: center; gap: 9px; color: #d2deed; font-size: .88rem; }
+  input[type="range"] { width: 135px; accent-color: var(--cyan); cursor: pointer; }
+  output { color: var(--cyan); font-weight: 800; min-width: 2.2rem; }
+  .check { display: inline-flex; align-items: center; gap: 8px; color: #d2deed; font-size: .88rem; cursor: pointer; }
+  input[type="checkbox"] { accent-color: var(--cyan); width: 16px; height: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+  .card { min-width: 0; background: linear-gradient(180deg, #111d2e 0%, #0d1725 100%); border: 1px solid #293950; border-radius: 20px; overflow: hidden; box-shadow: 0 18px 42px #00000026; }
+  .card-head { padding: 17px 18px 10px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .number { color: #7188a5; font-size: .7rem; letter-spacing: .12em; font-weight: 800; display: block; margin-bottom: 3px; }
+  h2 { margin: 0; font-size: clamp(1.2rem, 1.7vw, 1.55rem); letter-spacing: -.025em; }
+  .date { color: #a4b4ca; font-size: .76rem; margin-top: 4px; }
+  .model-tag { font-size: .67rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; border-radius: 7px; padding: 6px 8px; white-space: nowrap; margin-top: 4px; }
+  .pt .model-tag { color: #ffd98b; background: #49381e70; border: 1px solid #78603a; }
+  .br .model-tag { color: #9be9f0; background: #173c4770; border: 1px solid #2f6975; }
+  .co .model-tag { color: #c1b3ff; background: #30275170; border: 1px solid #5d4d91; }
+  .stage { margin: 0 10px; border-radius: 13px; overflow: hidden; background: #07101d; border: 1px solid #26364e; }
+  .stage svg { width: 100%; height: auto; display: block; aspect-ratio: 440 / 300; }
+  .motion-label { padding: 10px 17px 2px; color: #d9e5f5; font-size: .84rem; min-height: 48px; }
+  .motion-label strong { color: #fff; }
+  .legend { padding: 8px 17px 0; display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; font-size: .71rem; border: 1px solid #2b3d54; border-radius: 999px; color: #c4d2e5; background: #101c2c; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+  .concept { margin: 13px 17px 17px; padding-top: 11px; border-top: 1px solid #293950; color: #aebed2; font-size: .83rem; }
+  .concept b { color: #eaf3ff; }
+  .bottom-note { margin-top: 20px; padding: 15px 17px; border: 1px solid #293950; background: #0d1725c7; border-radius: 14px; display: flex; gap: 12px; align-items: flex-start; color: #b7c6d9; font-size: .89rem; }
+  .bottom-note .bulb { font-size: 1.1rem; line-height: 1.2; }
+  .bottom-note strong { color: #eff7ff; }
+  footer { margin-top: 18px; color: #7f91aa; display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; font-size: .76rem; }
+  .status { margin-left: auto; color: #8ea1ba; font-size: .8rem; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } .card { max-width: 760px; width: 100%; margin: 0 auto; } .card-head { padding-left: 20px; padding-right: 20px; } .motion-label, .legend { padding-left: 20px; padding-right: 20px; } .concept { margin-left: 20px; margin-right: 20px; } }
+  @media (max-width: 680px) { .page { padding: 20px 12px; } header { align-items: flex-start; flex-direction: column; gap: 12px; } .toolbar { gap: 12px; } .status { width: 100%; margin-left: 0; } .speed-control { width: 100%; } input[type="range"] { flex: 1; max-width: 250px; } .model-tag { display: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <p class="eyebrow">Física · modelos del cielo</p>
+      <h1>Tres maneras de explicar el universo</h1>
+      <p class="intro">Observa qué queda quieto, qué se mueve y cómo se explica el recorrido de los planetas en los modelos de Ptolomeo, Brahe y Copérnico.</p>
+    </div>
+    <div class="schematic">Animación conceptual · no a escala</div>
+  </header>
+
+  <section class="toolbar" aria-label="Controles de animación">
+    <button type="button" id="playPause" class="primary" aria-pressed="false">Ⅱ Pausar</button>
+    <button type="button" id="reset">↺ Reiniciar</button>
+    <label class="speed-control" for="speed">Velocidad <input id="speed" type="range" min="0.25" max="2.5" step="0.25" value="1"><output id="speedValue" for="speed">1×</output></label>
+    <label class="check"><input id="showTrails" type="checkbox" checked> Mostrar estelas</label>
+    <span class="status" id="status" aria-live="polite">Animaciones en marcha</span>
+  </section>
+
+  <main class="grid">
+    <article class="card pt">
+      <div class="card-head">
+        <div><span class="number">MODELO 01</span><h2>Ptolomeo</h2><div class="date">Almagesto · cerca del año 150</div></div>
+        <span class="model-tag">Geocéntrico</span>
+      </div>
+      <div class="stage"><svg id="svg-pt" viewBox="0 0 440 300" role="img" aria-label="La Tierra permanece en el centro; el Sol y la Luna giran alrededor de ella y Marte se mueve sobre un epiciclo cuyo centro recorre un deferente."></svg></div>
+      <div class="motion-label"><strong>La Tierra está quieta en el centro.</strong> El planeta recorre un círculo pequeño que se desplaza sobre otro círculo mayor.</div>
+      <div class="legend">
+        <span class="pill"><i class="dot" style="background:#7fc9ff"></i>Tierra</span><span class="pill"><i class="dot" style="background:#d5dce8"></i>Luna</span><span class="pill"><i class="dot" style="background:#ffd071"></i>Sol</span><span class="pill"><i class="dot" style="background:#ff756c"></i>Marte (epiciclo)</span>
+      </div>
+      <p class="concept"><b>Idea clave:</b> deferente + epiciclo. La esfera de las estrellas también gira alrededor de la Tierra.</p>
+    </article>
+
+    <article class="card br">
+      <div class="card-head">
+        <div><span class="number">MODELO 02</span><h2>Brahe</h2><div class="date">Modelo de Tycho Brahe · 1588</div></div>
+        <span class="model-tag">Geoheliocéntrico</span>
+      </div>
+      <div class="stage"><svg id="svg-br" viewBox="0 0 440 300" role="img" aria-label="La Tierra está fija en el centro; la Luna y el Sol giran alrededor de la Tierra, mientras los demás planetas giran alrededor del Sol en movimiento."></svg></div>
+      <div class="motion-label"><strong>La Tierra sigue inmóvil.</strong> El Sol gira alrededor de ella y los demás planetas giran alrededor del Sol.</div>
+      <div class="legend">
+        <span class="pill"><i class="dot" style="background:#7fc9ff"></i>Tierra</span><span class="pill"><i class="dot" style="background:#d5dce8"></i>Luna</span><span class="pill"><i class="dot" style="background:#ffd071"></i>Sol</span><span class="pill"><i class="dot" style="background:#ff756c"></i>Planetas</span>
+      </div>
+      <p class="concept"><b>Idea clave:</b> el Sol transporta a los planetas en su recorrido alrededor de una Tierra inmóvil.</p>
+    </article>
+
+    <article class="card co">
+      <div class="card-head">
+        <div><span class="number">MODELO 03</span><h2>Copérnico</h2><div class="date">De revolutionibus · 1543</div></div>
+        <span class="model-tag">Heliocéntrico</span>
+      </div>
+      <div class="stage"><svg id="svg-co" viewBox="0 0 440 300" role="img" aria-label="El Sol permanece en el centro; Mercurio, Venus, Tierra, Marte, Júpiter y Saturno orbitan alrededor del Sol, y la Luna orbita alrededor de la Tierra."></svg></div>
+      <div class="motion-label"><strong>El Sol está en el centro.</strong> La Tierra gira sobre sí misma y orbita el Sol; la Luna orbita la Tierra.</div>
+      <div class="legend">
+        <span class="pill"><i class="dot" style="background:#ffd071"></i>Sol</span><span class="pill"><i class="dot" style="background:#aeb9c8"></i>Mercurio</span><span class="pill"><i class="dot" style="background:#f7b85f"></i>Venus</span><span class="pill"><i class="dot" style="background:#7fc9ff"></i>Tierra + Luna</span><span class="pill"><i class="dot" style="background:#ff756c"></i>Marte</span><span class="pill"><i class="dot" style="background:#d8b18b"></i>Júpiter</span><span class="pill"><i class="dot" style="background:#d9cc91"></i>Saturno</span>
+      </div>
+      <p class="concept"><b>Idea clave:</b> los planetas orbitan el Sol; los más cercanos se mueven más rápido. Copérnico también conservó epiciclos pequeños para ajustar sus predicciones.</p>
+    </article>
+  </main>
+
+  <aside class="bottom-note"><span class="bulb">✦</span><div><strong>Pregunta para la clase:</strong> ¿Qué objeto está en el centro de cada modelo? ¿En cuál el Sol se mueve alrededor de la Tierra y en cuál la Tierra se mueve alrededor del Sol?</div></aside>
+  <footer><span>Basado en las “Tarjetas de modelos — Clase 2” adjuntas.</span><span>Las distancias, tamaños y velocidades son esquemáticos; no representan proporciones reales.</span></footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const CX = 220, CY = 150;
+  const COLORS = { sun: '#ffd071', moon: '#d5dce8', earth: '#7fc9ff', mercury: '#aeb9c8', venus: '#f7b85f', mars: '#ff756c', jupiter: '#d8b18b', saturn: '#d9cc91', orbit: '#526984', stars: '#a8c2e8' };
+  let running = true;
+  let speed = 1;
+  let showTrails = true;
+  let simTime = 0;
+  let lastFrame = null;
+  let frameCount = 0;
+  const trails = { pt: [], br: [], co: [] };
+
+  function el(tag, attrs = {}, parent) {
+    const node = document.createElementNS(NS, tag);
+    for (const [key, val] of Object.entries(attrs)) node.setAttribute(key, String(val));
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  function circle(parent, x, y, r, attrs = {}) { return el('circle', { cx: x, cy: y, r, ...attrs }, parent); }
+  function body(parent, id, r, fill, extra = '') {
+    const g = el('g', { id, class: 'body ' + extra }, parent);
+    circle(g, 0, 0, r, { fill, stroke: '#f5fbff', 'stroke-opacity': '.62', 'stroke-width': '.8' });
+    circle(g, -r * .28, -r * .3, Math.max(1, r * .25), { fill: '#ffffff', 'fill-opacity': '.27' });
+    return g;
+  }
+  function base(svg, prefix, starMotion = false) {
+    svg.innerHTML = `
+      <defs>
+        <radialGradient id="${prefix}-sunGrad"><stop offset="0" stop-color="#fff6ce"/><stop offset=".58" stop-color="#ffd071"/><stop offset="1" stop-color="#f39b3d"/></radialGradient>
+        <radialGradient id="${prefix}-earthGrad" cx="30%" cy="25%"><stop offset="0" stop-color="#b9f2ff"/><stop offset=".46" stop-color="#53b8ed"/><stop offset="1" stop-color="#2367b1"/></radialGradient>
+        <radialGradient id="${prefix}-moonGrad" cx="30%" cy="25%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a5b4c7"/></radialGradient>
+        <filter id="${prefix}-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <rect width="440" height="300" fill="#07101d"/>
+      <g opacity=".3" stroke="#14243a" stroke-width="1"><path d="M0 75H440 M0 150H440 M0 225H440 M73 0V300 M146 0V300 M220 0V300 M293 0V300 M366 0V300"/></g>
+      <g id="${prefix}-bgstars" fill="#91b9e8" opacity=".45">
+        <circle cx="25" cy="35" r="1"/><circle cx="72" cy="240" r="1.2"/><circle cx="115" cy="46" r=".8"/><circle cx="161" cy="273" r="1"/><circle cx="277" cy="27" r=".9"/><circle cx="385" cy="51" r="1.2"/><circle cx="411" cy="236" r=".8"/><circle cx="350" cy="277" r="1"/><circle cx="33" cy="175" r=".8"/><circle cx="405" cy="113" r="1"/><circle cx="308" cy="265" r=".8"/><circle cx="122" cy="122" r=".65"/>
+      </g>
+      <circle cx="${CX}" cy="${CY}" r="133" fill="none" stroke="#7c94b6" stroke-opacity=".45" stroke-width="1" stroke-dasharray="2 7"/>
+      <text x="220" y="12" text-anchor="middle" fill="#93a8c3" font-size="8.5" letter-spacing="1.2">ESFERA DE LAS ESTRELLAS${starMotion ? '' : ' · INMÓVIL'}</text>
+      <g id="${prefix}-starDots" fill="#d1e6ff"></g>
+      <g id="${prefix}-orbits" fill="none" stroke="${COLORS.orbit}" stroke-width="1.1" stroke-opacity=".68"></g>
+      <g id="${prefix}-trails" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".8"></g>
+      <g id="${prefix}-bodies"></g>
+    `;
+  }
+  function orbit(parent, r, opts = {}) {
+    return circle(parent, CX, CY, r, { fill: 'none', stroke: opts.stroke || COLORS.orbit, 'stroke-width': opts.width || 1.1, 'stroke-opacity': opts.opacity || .72, 'stroke-dasharray': opts.dash || 'none' });
+  }
+  function localOrbit(parent, x, y, r, attrs = {}) {
+    return circle(parent, x, y, r, { fill: 'none', stroke: COLORS.orbit, 'stroke-width': .9, 'stroke-opacity': .62, ...attrs });
+  }
+  function move(g, x, y, angle) {
+    g.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})${angle == null ? '' : ` rotate(${angle.toFixed(2)})`}`);
+  }
+  function makeStars(group, count = 8, radius = 133) {
+    const nodes = [];
+    for (let i = 0; i < count; i++) {
+      const a = 2 * Math.PI * i / count;
+      const r = radius - (i % 3) * 3;
+      nodes.push({ node: circle(group, CX + r * Math.cos(a), CY + r * Math.sin(a), i % 3 === 0 ? 1.5 : 1, { opacity: i % 2 ? .68 : .95 }), a, r });
+    }
+    return nodes;
+  }
+  function setXY(g, x, y) { g.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`); }
+  function pos(r, a, cx = CX, cy = CY) { return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) }; }
+  function setTrail(id, pts, color) {
+    const p = document.getElementById(id);
+    p.setAttribute('stroke', color);
+    if (!showTrails || pts.length < 2) { p.setAttribute('d', ''); return; }
+    p.setAttribute('d', pts.map((q, i) => `${i ? 'L' : 'M'}${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' '));
+  }
+
+  // Ptolomeo: Earth fixed; Sun and Moon orbit Earth; Mars circles on a moving epicycle.
+  const ptSvg = document.getElementById('svg-pt'); base(ptSvg, 'pt', true);
+  const ptOrbits = document.getElementById('pt-orbits');
+  orbit(ptOrbits, 28, { opacity: .38 }); orbit(ptOrbits, 51, { stroke: COLORS.sun, opacity: .55 });
+  orbit(ptOrbits, 82, { stroke: COLORS.mars, opacity: .65, dash: '4 4' });
+  const ptBodies = document.getElementById('pt-bodies');
+  const ptEarth = body(ptBodies, 'pt-earth', 11, 'url(#pt-earthGrad)');
+  const ptMoon = body(ptBodies, 'pt-moon', 4, 'url(#pt-moonGrad)');
+  const ptSun = body(ptBodies, 'pt-sun', 6, 'url(#pt-sunGrad)');
+  const ptEpicycle = circle(ptBodies, 0, 0, 18, { id: 'pt-epicycle', fill: 'none', stroke: COLORS.mars, 'stroke-width': 1.2, 'stroke-opacity': .7, 'stroke-dasharray': '3 3' });
+  const ptMars = body(ptBodies, 'pt-mars', 5, COLORS.mars);
+  const ptStarDots = makeStars(document.getElementById('pt-starDots'), 9, 132);
+  const ptEarthLabel = el('text', { x: CX + 12, y: CY + 14, fill: '#b7dfff', 'font-size': 9 }, ptBodies); ptEarthLabel.textContent = 'Tierra';
+
+  // Brahe: Earth fixed; Sun circles Earth; planets orbit the moving Sun.
+  const brSvg = document.getElementById('svg-br'); base(brSvg, 'br', false);
+  const brOrbits = document.getElementById('br-orbits');
+  orbit(brOrbits, 27, { opacity: .36 }); orbit(brOrbits, 54, { stroke: COLORS.sun, opacity: .55, dash: '4 4' });
+  const brBodies = document.getElementById('br-bodies');
+  const brEarth = body(brBodies, 'br-earth', 11, 'url(#br-earthGrad)');
+  const brMoon = body(brBodies, 'br-moon', 4, 'url(#br-moonGrad)');
+  const brSunOrbit = circle(brBodies, CX, CY, 54, { fill: 'none', stroke: COLORS.sun, 'stroke-opacity': '.55', 'stroke-width': '1.1', 'stroke-dasharray': '4 4' });
+  const brSun = body(brBodies, 'br-sun', 6.5, 'url(#br-sunGrad)');
+  const brMovingOrbits = el('g', { id: 'br-moving-orbits' }, brBodies);
+  const brPlanetBodies = {};
+  const brPlanetSpecs = [
+    { name: 'Mercurio', key: 'mercury', r: 16, w: 1.17, size: 3.0 },
+    { name: 'Venus', key: 'venus', r: 27, w: .88, size: 3.8 },
+    { name: 'Marte', key: 'mars', r: 40, w: .59, size: 4.2 },
+    { name: 'Júpiter', key: 'jupiter', r: 52, w: .34, size: 5.1 },
+    { name: 'Saturno', key: 'saturn', r: 63, w: .25, size: 4.8 }
+  ];
+  brPlanetSpecs.forEach(s => {
+    localOrbit(brMovingOrbits, 0, 0, s.r, { stroke: COLORS[s.key], 'stroke-opacity': '.35', 'stroke-dasharray': '3 4' });
+    const g = body(brBodies, 'br-' + s.key, s.size, COLORS[s.key]); brPlanetBodies[s.key] = g;
+  });
+  const brStarDots = makeStars(document.getElementById('br-starDots'), 9, 132);
+  const brEarthLabel = el('text', { x: CX + 12, y: CY + 14, fill: '#b7dfff', 'font-size': 9 }, brBodies); brEarthLabel.textContent = 'Tierra';
+
+  // Copernicus: Sun fixed; six planets orbit it; the Moon orbits Earth.
+  const coSvg = document.getElementById('svg-co'); base(coSvg, 'co', false);
+  const coOrbits = document.getElementById('co-orbits');
+  const coSun = body(document.getElementById('co-bodies'), 'co-sun', 8, 'url(#co-sunGrad)');
+  const coBodies = document.getElementById('co-bodies');
+  const coSpecs = [
+    { name: 'Mercurio', key: 'mercury', r: 22, w: 1.55, size: 2.7, a: .55 },
+    { name: 'Venus', key: 'venus', r: 39, w: 1.08, size: 3.7, a: 2.6 },
+    { name: 'Tierra', key: 'earth', r: 57, w: .78, size: 5.1, a: 4.5 },
+    { name: 'Marte', key: 'mars', r: 77, w: .61, size: 4.1, a: 1.7 },
+    { name: 'Júpiter', key: 'jupiter', r: 99, w: .28, size: 5.1, a: 3.2 },
+    { name: 'Saturno', key: 'saturn', r: 121, w: .19, size: 4.8, a: 5.4 }
+  ];
+  coSpecs.forEach(s => orbit(coOrbits, s.r, { stroke: COLORS[s.key], opacity: .42 }));
+  // Replace the initial solar body with a clean solar group in the correct layer order.
+  const coBodiesActual = coBodies;
+  const coPlanets = {};
+  coSpecs.forEach(s => {
+    const g = body(coBodiesActual, 'co-' + s.key, s.size, s.key === 'earth' ? 'url(#co-earthGrad)' : COLORS[s.key]);
+    coPlanets[s.key] = g;
+  });
+  const coMoonOrbit = circle(coBodiesActual, 0, 0, 13, { id: 'co-moon-orbit', fill: 'none', stroke: COLORS.moon, 'stroke-opacity': '.8', 'stroke-width': '.8', 'stroke-dasharray': '2 2' });
+  const coMoon = body(coBodiesActual, 'co-moon', 2.4, 'url(#co-moonGrad)');
+  // A slim rotating meridian makes Earth's daily rotation visible.
+  const coMeridian = el('line', { id: 'co-meridian', x1: -0.5, y1: -4.1, x2: 0.5, y2: 4.1, stroke: '#e4f8ff', 'stroke-width': 1.1, 'stroke-linecap': 'round' }, coPlanets.earth);
+  const coEarthLabel = el('text', { id: 'co-earth-label', x: 0, y: 0, fill: '#c2e8ff', 'font-size': 8.5 }, coBodiesActual); coEarthLabel.textContent = 'Tierra';
+  const coSunLabel = el('text', { x: CX + 10, y: CY + 15, fill: '#ffe0a0', 'font-size': 9 }, coBodiesActual); coSunLabel.textContent = 'Sol';
+  const coStarDots = makeStars(document.getElementById('co-starDots'), 9, 132);
+
+  function pushTrail(key, p) {
+    trails[key].push({ x: p.x, y: p.y });
+    if (trails[key].length > 100) trails[key].shift();
+  }
+  function clearTrails() { trails.pt = []; trails.br = []; trails.co = []; }
+  function animate() {
+    const pt = simTime;
+    // Ptolemy
+    const ptMoonP = pos(28, pt * .96);
+    const ptSunP = pos(51, pt * .29 + .65);
+    const epCenter = pos(82, pt * .31 + 1.2);
+    const marsAngle = -pt * .92 + .8;
+    const ptMarsP = { x: epCenter.x + 18 * Math.cos(marsAngle), y: epCenter.y + 18 * Math.sin(marsAngle) };
+    setXY(ptEarth, CX, CY); setXY(ptMoon, ptMoonP.x, ptMoonP.y); setXY(ptSun, ptSunP.x, ptSunP.y);
+    setXY(ptEpicycle, epCenter.x, epCenter.y); setXY(ptMars, ptMarsP.x, ptMarsP.y);
+    ptStarDots.forEach(s => { const p = pos(s.r, s.a + pt * .045); s.node.setAttribute('cx', p.x); s.node.setAttribute('cy', p.y); });
+    pushTrail('pt', ptMarsP); setTrail('pt-trail', trails.pt, COLORS.mars);
+
+    // Tycho Brahe
+    const brMoonP = pos(27, pt * .98 + 1.2);
+    const sunP = pos(54, pt * .245 - .35);
+    setXY(brEarth, CX, CY); setXY(brMoon, brMoonP.x, brMoonP.y); setXY(brSun, sunP.x, sunP.y);
+    brMovingOrbits.setAttribute('transform', `translate(${sunP.x.toFixed(2)} ${sunP.y.toFixed(2)})`);
+    let brMarsP = sunP;
+    brPlanetSpecs.forEach(s => {
+      const ang = pt * s.w + ({ mercury: .4, venus: 2.3, mars: 1.25, jupiter: 2.8, saturn: 4.6 }[s.key]);
+      const p = pos(s.r, ang, sunP.x, sunP.y);
+      setXY(brPlanetBodies[s.key], p.x, p.y);
+      if (s.key === 'mars') brMarsP = p;
+    });
+    pushTrail('br', brMarsP); setTrail('br-trail', trails.br, COLORS.mars);
+
+    // Copernicus
+    let coMarsP = { x: CX, y: CY };
+    let earthP = { x: CX, y: CY };
+    coSpecs.forEach(s => {
+      const ang = pt * s.w + s.a;
+      const p = pos(s.r, ang);
+      if (s.key === 'earth') earthP = p;
+      if (s.key === 'mars') coMarsP = p;
+      move(coPlanets[s.key], p.x, p.y, s.key === 'earth' ? pt * 130 : null);
+    });
+    const moonP = pos(13, pt * 2.25, earthP.x, earthP.y);
+    setXY(coMoonOrbit, earthP.x, earthP.y); setXY(coMoon, moonP.x, moonP.y);
+    coEarthLabel.setAttribute('x', earthP.x + 8); coEarthLabel.setAttribute('y', earthP.y + 12);
+    pushTrail('co', coMarsP); setTrail('co-trail', trails.co, COLORS.mars);
+  }
+
+  // Add the three trail paths on top of the orbit lines but behind bodies.
+  const ptTrail = el('path', { id: 'pt-trail', fill: 'none', stroke: COLORS.mars, 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: .8 }, document.getElementById('pt-trails'));
+  const brTrail = el('path', { id: 'br-trail', fill: 'none', stroke: COLORS.mars, 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: .8 }, document.getElementById('br-trails'));
+  const coTrail = el('path', { id: 'co-trail', fill: 'none', stroke: COLORS.mars, 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: .8 }, document.getElementById('co-trails'));
+  // Sun on the Copernican model is positioned at the fixed center.
+  setXY(coSun, CX, CY);
+  coSun.setAttribute('filter', 'url(#co-glow)');
+
+  // Reorder trails to render above orbit lines and below planets.
+  [ptTrail, brTrail, coTrail].forEach(path => path.parentNode.appendChild(path));
+  function frame(now) {
+    if (lastFrame !== null && running) {
+      const dt = Math.min(50, now - lastFrame);
+      simTime += dt * 0.00055 * speed;
+      frameCount++;
+      if (frameCount % 2 === 0) animate();
+    }
+    lastFrame = now;
+    requestAnimationFrame(frame);
+  }
+  function renderReset() { simTime = 0; clearTrails(); animate(); }
+
+  const playPause = document.getElementById('playPause');
+  const status = document.getElementById('status');
+  playPause.addEventListener('click', () => {
+    running = !running;
+    playPause.textContent = running ? 'Ⅱ Pausar' : '▶ Continuar';
+    playPause.setAttribute('aria-pressed', String(!running));
+    status.textContent = running ? 'Animaciones en marcha' : 'Animaciones en pausa';
+  });
+  document.getElementById('reset').addEventListener('click', () => { renderReset(); status.textContent = 'Posiciones reiniciadas'; });
+  const speedSlider = document.getElementById('speed');
+  speedSlider.addEventListener('input', () => {
+    speed = Number(speedSlider.value);
+    document.getElementById('speedValue').textContent = `${speed.toLocaleString('es-CL', { maximumFractionDigits: 2 })}×`;
+  });
+  document.getElementById('showTrails').addEventListener('change', event => {
+    showTrails = event.target.checked;
+    if (!showTrails) clearTrails();
+    animate();
+    status.textContent = showTrails ? 'Estelas activadas' : 'Estelas ocultas';
+  });
+
+  renderReset();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¿Por qué funciona? Relaciones en la circunferencia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,800;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f3f7; --card:#ffffff; --ink:#1f1a24; --muted:#6a6372; --line:#2a2430; --circle:#3b3542;
+  --soft:#e6e0ea; --track:#efebf2;
+  --acc:#a3106f; --acc-soft:rgba(163,16,111,.13); --on-acc:#ffffff;
+  --acc2:#0b7a85; --acc2-soft:rgba(11,122,133,.15);
+  --acc3:#c97700; --acc3-soft:rgba(201,119,0,.20);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141117; --card:#1d1921; --ink:#f2edf5; --muted:#a79fae; --line:#e8e2ec; --circle:#cbc3d1;
+    --soft:#352f3b; --track:#26212a;
+    --acc:#ff5cbf; --acc-soft:rgba(255,92,191,.20); --on-acc:#2a0619;
+    --acc2:#3cc8d2; --acc2-soft:rgba(60,200,210,.20);
+    --acc3:#ffb547; --acc3-soft:rgba(255,181,71,.24);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141117; --card:#1d1921; --ink:#f2edf5; --muted:#a79fae; --line:#e8e2ec; --circle:#cbc3d1;
+  --soft:#352f3b; --track:#26212a;
+  --acc:#ff5cbf; --acc-soft:rgba(255,92,191,.20); --on-acc:#2a0619;
+  --acc2:#3cc8d2; --acc2-soft:rgba(60,200,210,.20);
+  --acc3:#ffb547; --acc3-soft:rgba(255,181,71,.24);
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1140px;margin:0 auto;padding:22px 16px 56px}
+
+header{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-bottom:6px}
+.mark{width:54px;height:54px}
+.mark circle{fill:none;stroke:var(--acc);stroke-width:2.4}
+.mark line{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.mark .d{fill:var(--acc)}
+h1{font-size:clamp(1.55rem,4.6vw,2.4rem);line-height:1.08;margin:0;font-weight:800;letter-spacing:-.015em}
+.sub{margin:.25em 0 0;color:var(--muted);font-size:clamp(.95rem,2.4vw,1.05rem)}
+.lede{max-width:62ch;margin:14px 0 0;color:var(--ink)}
+
+nav{margin:22px 0 18px;display:grid;gap:10px}
+.group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.glabel{flex:none;width:86px;font-size:.85rem;color:var(--muted);font-weight:600}
+.chip{flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--soft);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px 6px 7px;font:inherit;font-size:.92rem;cursor:pointer}
+.chip .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--track);font-size:.78rem;font-weight:600}
+.chip[aria-current="true"]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.chip[aria-current="true"] .n{background:var(--on-acc);color:var(--acc)}
+button:focus-visible,.chip:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+
+.stage{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:840px){
+  .stage{grid-template-columns:1fr}
+  .glabel{width:100%}
+  .fig{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;box-shadow:0 10px 24px -18px rgba(0,0,0,.45)}
+  .fig svg{max-height:46vh;margin:0 auto}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+  .steptext{min-height:0}
+}
+.panel{background:var(--card);border:1px solid var(--soft);border-radius:20px}
+.fig{padding:10px 10px 14px}
+.fig svg{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
+.hint{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);padding:6px 8px 0}
+.hint i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--acc-soft)}
+.hint button{margin-left:auto;white-space:nowrap}
+
+.side{padding:20px 20px 18px;display:flex;flex-direction:column;gap:14px}
+.which{color:var(--muted);font-size:.9rem;font-weight:500}
+h2{margin:0;font-size:1.45rem;line-height:1.15;font-weight:800}
+.formula{font-size:clamp(1.45rem,4vw,1.9rem);font-weight:500;padding:16px 14px;border-radius:14px;background:var(--track);text-align:center;line-height:1.3}
+.arc{position:relative;display:inline-block;padding-top:.14em}
+.arc::before{content:"";position:absolute;left:6%;right:6%;top:-.06em;height:.34em;border:1.7px solid currentColor;border-bottom:none;border-radius:50% 50% 0 0/100% 100% 0 0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2}
+.frac>span:first-child{padding:.18em .25em .06em;border-bottom:1.7px solid currentColor}
+.frac>span:last-child{padding-top:.04em}
+.c1{color:var(--acc)} .c2{color:var(--acc2)} .c3{color:var(--acc3)}
+
+.stephead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stepnum{font-weight:600;font-size:.95rem}
+.dots{display:flex;gap:6px}
+.dots button{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--soft);background:var(--card);color:var(--muted);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;padding:0}
+.dots button.done{border-color:var(--acc);color:var(--acc)}
+.dots button[aria-current="true"]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.steptext{margin:0;font-size:1.06rem;min-height:7.5em}
+.steptext b{font-weight:600}
+.note{display:block;margin-top:.55em;font-size:.94rem;color:var(--muted)}
+.btns{display:flex;gap:10px}
+.btn{flex:1;font:inherit;font-weight:600;font-size:1rem;padding:11px 14px;border-radius:12px;border:1.5px solid var(--soft);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.btn:disabled{opacity:.4;cursor:default}
+.ghostbtn{font:inherit;font-size:.85rem;border:1px solid var(--soft);background:transparent;color:var(--muted);border-radius:999px;padding:4px 12px;cursor:pointer}
+
+.live{border-top:1px solid var(--soft);padding-top:12px}
+.livehead{font-size:.88rem;color:var(--muted);margin:0 0 8px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;gap:8px;align-items:baseline;background:var(--track);border-radius:10px;padding:6px 10px;font-size:.95rem}
+.pill b{font-weight:600}
+.pill.c1 b{color:var(--acc)} .pill.c2 b{color:var(--acc2)} .pill.c3 b{color:var(--acc3)}
+.check{margin:10px 0 0;font-weight:600;color:var(--acc2)}
+
+footer{margin-top:28px;color:var(--muted);font-size:.88rem;max-width:70ch}
+
+/* figura */
+svg text{font-family:"Fira Sans",system-ui,sans-serif}
+.circ{fill:none;stroke:var(--circle);stroke-width:1.7}
+.ln{stroke:var(--line);stroke-width:2;stroke-linecap:round;fill:none}
+.thin{stroke-width:1.4}
+.aux{stroke:var(--muted);stroke-width:1.7;stroke-dasharray:6 5;stroke-linecap:round;fill:none}
+.s1{stroke:var(--acc);stroke-width:3.6;stroke-linecap:round}
+.s2{stroke:var(--acc2);stroke-width:3.6;stroke-linecap:round}
+.x{stroke-width:7}
+.a1,.a2,.a3{fill:none;stroke-width:6.5;stroke-linecap:round}
+.a1{stroke:var(--acc)} .a2{stroke:var(--acc2)} .a3{stroke:var(--acc3)}
+.dim{opacity:.28}
+.t0{fill:var(--acc3-soft)} .t1{fill:var(--acc-soft)} .t2{fill:var(--acc2-soft)}
+.m1{fill:var(--acc-soft);stroke:var(--acc);stroke-width:1.6}
+.m2{fill:var(--acc2-soft);stroke:var(--acc2);stroke-width:1.6}
+.m3{fill:var(--acc3-soft);stroke:var(--acc3);stroke-width:1.6}
+.faint{opacity:.55}
+.ghost{fill:var(--acc-soft);stroke:var(--acc);stroke-width:2;stroke-dasharray:5 4}
+line.ghost{stroke:var(--muted);fill:none}
+.rt{fill:none;stroke:var(--ink);stroke-width:1.5}
+.dot{fill:var(--ink)}
+.lb,.lbs,.lb1,.lb2,.lb3,.al{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.lb{font-size:17px;font-style:italic;font-weight:500;fill:var(--ink)}
+.lbs{font-size:13px;fill:var(--muted);font-style:italic}
+.lb1,.lb2,.lb3{font-size:14px;font-weight:600}
+.lb1{fill:var(--acc)} .lb2{fill:var(--acc2)} .lb3{fill:var(--acc3)}
+.al{font-size:13px;font-weight:600;fill:var(--ink)}
+.halo{fill:var(--acc-soft)}
+.knob{fill:var(--acc);stroke:var(--card);stroke-width:2.5}
+.hit{fill:transparent;cursor:grab;touch-action:none}
+svg.dragging .hit{cursor:grabbing}
+.new{animation:pop .55s ease backwards}
+@keyframes pop{from{opacity:0}}
+@media (prefers-reduced-motion: reduce){.new{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="mark" viewBox="0 0 54 54" aria-hidden="true">
+      <circle cx="27" cy="27" r="22"/>
+      <line x1="10" y1="40" x2="44" y2="14"/><line x1="10" y1="40" x2="47" y2="31"/>
+      <circle class="d" cx="10" cy="40" r="3.4" style="stroke:none"/>
+    </svg>
+    <div>
+      <h1>¿Por qué funciona?</h1>
+      <p class="sub">Relaciones métricas en la circunferencia, demostradas a la vista</p>
+    </div>
+  </header>
+  <p class="lede">Elige una relación, mueve los puntos de color y avanza paso a paso. Cada paso agrega una sola idea al dibujo, y los números de abajo se recalculan con tu figura para que veas que la igualdad se cumple siempre.</p>
+
+  <nav id="nav" aria-label="Relaciones"></nav>
+
+  <main class="stage">
+    <section class="panel fig" aria-label="Figura interactiva">
+      <svg id="svg" viewBox="0 0 420 380" role="img" aria-label="Figura de la demostración"><g id="scene"></g></svg>
+      <div class="hint"><i></i><span>Arrastra los puntos de color</span><button class="ghostbtn" id="reset" type="button">Reiniciar figura</button></div>
+    </section>
+
+    <section class="panel side">
+      <div>
+        <div class="which" id="which"></div>
+        <h2 id="title"></h2>
+      </div>
+      <div class="formula" id="formula"></div>
+      <div class="stephead">
+        <span class="stepnum" id="stepnum"></span>
+        <div class="dots" id="dots"></div>
+      </div>
+      <p class="steptext" id="steptext" aria-live="polite"></p>
+      <div class="btns">
+        <button class="btn" id="prev" type="button">Anterior</button>
+        <button class="btn primary" id="next" type="button">Siguiente</button>
+      </div>
+      <div class="live">
+        <p class="livehead" id="livehead">Con tu figura</p>
+        <div id="live"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Basado en la guía M2-MM17 «Relaciones métricas en la circunferencia». Las longitudes se miden tomando el radio como 5 cm; los ángulos y arcos, en grados.</footer>
+</div>
+
+<script>
+/* ---------- geometría ---------- */
+const DEG=Math.PI/180;
+const norm=a=>((a%360)+360)%360;
+const ccw=(a,b)=>norm(b-a);
+const sd=(a,b)=>{const d=norm(b-a);return d>180?d-360:d;};
+const ctr=c=>({x:c.cx,y:c.cy});
+const pt=(c,a)=>({x:c.cx+c.r*Math.cos(a*DEG),y:c.cy-c.r*Math.sin(a*DEG)});
+const add=(p,a,r)=>({x:p.x+r*Math.cos(a*DEG),y:p.y-r*Math.sin(a*DEG)});
+const dirAng=(p,q)=>norm(Math.atan2(p.y-q.y,q.x-p.x)/DEG);
+const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+const angAt=(c,p)=>dirAng(ctr(c),p);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function angleBetween(V,P1,P2){let d=Math.abs(dirAng(V,P1)-dirAng(V,P2));if(d>180)d=360-d;return d;}
+function bis(V,P1,P2){let a=dirAng(V,P1),b=dirAng(V,P2),d=ccw(a,b);if(d>180){const t=a;a=b;b=t;d=360-d;}return a+d/2;}
+function inter(p1,p2,p3,p4){const d=(p1.x-p2.x)*(p3.y-p4.y)-(p1.y-p2.y)*(p3.x-p4.x);if(Math.abs(d)<1e-9)return null;const a=p1.x*p2.y-p1.y*p2.x,b=p3.x*p4.y-p3.y*p4.x;return {x:(a*(p3.x-p4.x)-(p1.x-p2.x)*b)/d,y:(a*(p3.y-p4.y)-(p1.y-p2.y)*b)/d};}
+function lineCircle(c,P,Q){const dx=Q.x-P.x,dy=Q.y-P.y,fx=P.x-c.cx,fy=P.y-c.cy;const A=dx*dx+dy*dy,B=2*(fx*dx+fy*dy),C=fx*fx+fy*fy-c.r*c.r;const disc=B*B-4*A*C;if(disc<0)return [];const s=Math.sqrt(disc);return [(-B-s)/(2*A),(-B+s)/(2*A)].map(t=>({x:P.x+t*dx,y:P.y+t*dy,t}));}
+function arcAvoid(a,b,c){return ccw(a,c)<ccw(a,b)?[b,a]:[a,b];}
+function along(P,Q,len){const d=dist(P,Q)||1;return {x:P.x+(Q.x-P.x)/d*len,y:P.y+(Q.y-P.y)/d*len};}
+function orderOK(arr,gap){let sum=0;for(let i=0;i<arr.length;i++){const d=ccw(arr[i],arr[(i+1)%arr.length]);if(d<gap)return false;sum+=d;}return Math.abs(sum-360)<1e-6;}
+const inB=(p,m=16)=>!!p&&p.x>=m&&p.x<=420-m&&p.y>=m&&p.y<=380-m;
+
+/* ---------- formato ---------- */
+const fd=x=>{const r=Math.round(x*10)/10;return (Number.isInteger(r)?String(r):r.toFixed(1).replace('.',','))+'°';};
+const fl=x=>x.toFixed(2).replace('.',',');
+const fp=x=>x.toFixed(1).replace('.',',');
+const pct=x=>String(Math.round(x/360*1000)/10).replace('.',',')+' %';
+const cm=(c,px)=>px*5/c.r;
+
+/* ---------- dibujo ---------- */
+let step=0,ANIM=false;
+const nw=n=>(ANIM&&step===n)?' new':'';
+const f=n=>String(Math.round(n*10)/10);
+const L=(p,q,cls='ln')=>`<line class="${cls}" x1="${f(p.x)}" y1="${f(p.y)}" x2="${f(q.x)}" y2="${f(q.y)}"/>`;
+const PG=(ps,cls)=>`<polygon class="${cls}" points="${ps.map(p=>f(p.x)+','+f(p.y)).join(' ')}"/>`;
+const CIR=(c,cls='circ')=>`<circle class="${cls}" cx="${c.cx}" cy="${c.cy}" r="${c.r}"/>`;
+function arcD(c,a,b,r){r=r||c.r;const d=ccw(a,b),s=add(ctr(c),a,r),e=add(ctr(c),b,r);return `M${f(s.x)} ${f(s.y)}A${r} ${r} 0 ${d>180?1:0} 0 ${f(e.x)} ${f(e.y)}`;}
+const ARC=(c,a,b,cls,r)=>`<path class="${cls}" d="${arcD(c,a,b,r)}"/>`;
+const TXT=(p,t,cls='lb')=>`<text class="${cls}" x="${f(p.x)}" y="${f(p.y)}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+function ARCLBL(c,a,b,t,cls,off){const m=a+ccw(a,b)/2;return TXT(add(ctr(c),m,c.r+(off||24)),t,cls);}
+const LOUT=(c,p,t,off=18)=>TXT(add(p,angAt(c,p),off),t);
+const LAWAY=(p,from,t,off=17)=>TXT(add(p,dirAng(from,p),off),t);
+const DOT=(p,cls='dot')=>`<circle class="${cls}" cx="${f(p.x)}" cy="${f(p.y)}" r="3.8"/>`;
+const HANDLE=(p,n)=>`<g><circle class="halo" cx="${f(p.x)}" cy="${f(p.y)}" r="13"/><circle class="knob" cx="${f(p.x)}" cy="${f(p.y)}" r="7"/><circle class="hit" data-pt="${n}" cx="${f(p.x)}" cy="${f(p.y)}" r="22"/></g>`;
+function ANG(V,P1,P2,rad,cls,label,lcls){let a=dirAng(V,P1),b=dirAng(V,P2),d=ccw(a,b);if(d>180){const t=a;a=b;b=t;d=360-d;}const s=add(V,a,rad),e=add(V,b,rad);let o=`<path class="${cls}" d="M${f(V.x)} ${f(V.y)}L${f(s.x)} ${f(s.y)}A${rad} ${rad} 0 0 0 ${f(e.x)} ${f(e.y)}Z"/>`;if(label)o+=TXT(add(V,a+d/2,rad+13),label,lcls||'al');return o;}
+function RT(V,P1,P2,s=11){const u=along(V,P1,s),w=along(V,P2,s),q={x:u.x+w.x-V.x,y:u.y+w.y-V.y};return `<polyline class="rt" points="${f(u.x)},${f(u.y)} ${f(q.x)},${f(q.y)} ${f(w.x)},${f(w.y)}"/>`;}
+const LIVE=(items,check)=>`<div class="pills">${items.map(([k,v,cl])=>`<span class="pill ${cl||''}"><span>${k}</span><b>${v}</b></span>`).join('')}</div>${check?`<p class="check">${check}</p>`:''}`;
+const A_=t=>`<span class="arc">${t}</span>`;
+const FR=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+
+/* ---------- relaciones ---------- */
+const TH=[];
+
+/* 1. Ángulo del centro */
+TH.push({id:'centro',grp:'Ángulos',short:'Del centro',title:'Ángulo del centro',
+formula:`∢AOB = <span class="c1">${A_('AB')}</span>`,
+c:{cx:210,cy:192,r:125},
+init:()=>({A:15,B:135}),circ:['A','B'],
+valid:s=>{const d=ccw(s.A,s.B);return d>=15&&d<=180;},
+geo(s){const c=this.c;return {c,O:ctr(c),A:pt(c,s.A),B:pt(c,s.B),x:ccw(s.A,s.B)};},
+draw(g,k){const {c,O,A,B,x,s}=g;let o=CIR(c);
+  if(k>=3){o+=ARC(c,s.B,s.A,'a2'+nw(3));o+=ARCLBL(c,s.B,s.A,fd(360-x),'lb2',26);}
+  if(k>=1){o+=ARC(c,s.A,s.B,'a1'+nw(1));o+=ARCLBL(c,s.A,s.B,k>=2?fd(x):'arco AB','lb1',26);}
+  o+=ANG(O,A,B,32,'m3',k>=2?fd(x):'');
+  o+=L(O,A,k===0?'s2':'ln')+L(O,B,k===0?'s2':'ln');
+  o+=DOT(O)+TXT(add(O,bis(O,A,B)+180,18),'O');
+  o+=LOUT(c,A,'A')+LOUT(c,B,'B')+HANDLE(A,'A')+HANDLE(B,'B');return o;},
+steps:[
+  g=>`El <b>ángulo del centro</b> tiene su vértice justo en el centro <i>O</i>, y sus dos lados son radios: <b class="c2">OA</b> y <b class="c2">OB</b>.`,
+  g=>`Los lados del ángulo “recortan” un trozo de la circunferencia: el <b class="c1">arco AB</b>. Es el trozo que queda dentro de la abertura del ángulo.`,
+  g=>`Una vuelta completa alrededor de <i>O</i> mide 360° y recorre toda la circunferencia. Tu ángulo mide ${fd(g.x)}: es el ${pct(g.x)} de una vuelta, y su arco es justo el ${pct(g.x)} de la circunferencia. Por eso el arco se mide con los mismos grados: <b>∢AOB = arco AB = ${fd(g.x)}</b>.`,
+  g=>`Lo que sobra de la circunferencia es el <b class="c2">arco BA</b>: 360° − ${fd(g.x)} = ${fd(360-g.x)}. Así se resuelve el ejemplo de la guía.`
+],
+live:g=>LIVE([['∢AOB',fd(g.x),'c3'],['arco AB',fd(g.x),'c1'],['arco BA',fd(360-g.x),'c2']],'✓ ∢AOB = arco AB')
+});
+
+/* 2. Ángulo inscrito */
+TH.push({id:'inscrito',grp:'Ángulos',short:'Inscrito',title:'Ángulo inscrito',
+formula:`∢ACB = ${FR(`<span class="c1">${A_('AB')}</span>`,'2')}`,
+c:{cx:210,cy:192,r:125},
+init:()=>({A:125,B:235,C:0}),circ:['A','B','C'],
+valid:s=>orderOK([s.A,s.B,s.C],14),
+geo(s){const c=this.c,O=ctr(c),A=pt(c,s.A),B=pt(c,s.B),C=pt(c,s.C),dA=norm(s.C+180),D=pt(c,dA);
+  const arc=ccw(s.A,s.B);return {c,O,A,B,C,D,dA,arc,ang:angleBetween(C,A,B),x:angleBetween(C,A,D),y:angleBetween(C,D,B),inside:ccw(s.A,dA)<=arc};},
+draw(g,k){const {c,O,A,B,C,D,dA,arc,ang,s}=g;let o=CIR(c);
+  if(k===4){const [a1,b1]=arcAvoid(s.A,dA,s.C),[a2,b2]=arcAvoid(dA,s.B,s.C);
+    o+=ARC(c,s.A,s.B,'a1 dim');o+=ARC(c,a1,b1,'a3'+nw(4),c.r+10)+ARC(c,a2,b2,'a2'+nw(4),c.r+19);
+    o+=ARCLBL(c,a1,b1,'2x','lb3',32)+ARCLBL(c,a2,b2,'2y','lb2',36);}
+  else{o+=ARC(c,s.A,s.B,'a1'+(k===5?nw(5):''));const mid=s.A+arc/2;const lt=(k>=1&&k<=5&&Math.abs(sd(mid,dA))<22)?s.A+arc*0.2:mid;o+=TXT(add(ctr(c),lt,c.r+26),fd(arc),'lb1');}
+  if(k>=2&&k<=5)o+=PG([O,C,A],'t1'+nw(2));
+  if(k>=4&&k<=5)o+=PG([O,C,B],'t2'+nw(4));
+  o+=L(C,A)+L(C,B);
+  if(k>=1&&k<=5){o+=L(C,D,'aux'+nw(1))+DOT(D)+LOUT(c,D,'D');}
+  if(k>=2&&k<=5)o+=L(O,A,'ln thin');
+  if(k>=4&&k<=5)o+=L(O,B,'ln thin');
+  if(k===0||k===6)o+=ANG(C,A,B,36,'m1',fd(ang));
+  if(k>=1&&k<=5){o+=ANG(C,A,D,30,'m3','x')+ANG(C,D,B,44,'m2','y');}
+  if(k>=2&&k<=5)o+=ANG(A,O,C,26,'m3','x');
+  if(k>=3&&k<=5)o+=ANG(O,A,D,22,'m3'+nw(3),'2x');
+  if(k>=4&&k<=5){o+=ANG(B,O,C,26,'m2','y')+ANG(O,D,B,34,'m2','2y');}
+  if(k===6){const span=ccw(s.B,s.A);[0.2,0.8].forEach(t=>{const ga=norm(s.B+span*t);if(Math.abs(sd(ga,s.C))<14)return;const G=pt(c,ga);o+=L(G,A,'ghost')+L(G,B,'ghost')+ANG(G,A,B,24,'m1 faint new','')+DOT(G,'dot faint');});}
+  o+=DOT(O)+TXT({x:O.x-12,y:O.y+15},'O');
+  o+=LOUT(c,A,'A')+LOUT(c,B,'B')+LOUT(c,C,'C')+HANDLE(A,'A')+HANDLE(B,'B')+HANDLE(C,'C');return o;},
+steps:[
+  g=>`∢ACB tiene su vértice <i>C</i> sobre la circunferencia y sus lados son cuerdas. “Mira” el <b class="c1">arco AB</b>, el que queda frente a C. Veamos por qué mide justo la mitad de ese arco.`,
+  g=>`Truco: trazamos el diámetro que parte en <i>C</i>, pasa por <i>O</i> y llega a <i>D</i>. El ángulo queda partido en dos: <b class="c3">x</b> y <b class="c2">y</b>.`+(g.inside?'':`<span class="note">En tu figura, O quedó fuera del ángulo: ahí ∢ACB es la diferencia entre x e y. La idea es la misma, pero restando.</span>`),
+  g=>`<i>OC</i> y <i>OA</i> son radios, así que miden lo mismo: el triángulo <i>OCA</i> es <b>isósceles</b>. En un isósceles los ángulos de la base son iguales, entonces ∢OAC también mide <b class="c3">x</b> (${fd(g.x)}).`,
+  g=>`Mira ∢AOD: queda por fuera del triángulo OCA. Un ángulo exterior de un triángulo mide lo mismo que los dos interiores que no lo tocan: <b class="c3">∢AOD = x + x = 2x</b>.<span class="note">¿Por qué? ∢AOD + ∢AOC = 180°, y también x + x + ∢AOC = 180°. Lo que le falta a ∢AOC para 180° es lo mismo en ambos casos.</span>`,
+  g=>`∢AOD es un ángulo del centro, así que el <b class="c3">arco AD mide 2x</b>. Con el triángulo isósceles OCB pasa exactamente lo mismo: el <b class="c2">arco DB mide 2y</b>.`,
+  g=>(g.inside?`Juntamos los dos trozos: arco AB = 2x + 2y = 2·(x + y) = 2·∢ACB.`:`Ahora los trozos se restan: arco AB = 2x − 2y (o al revés) = 2·∢ACB.`)+` Despejando: <b>∢ACB = arco AB / 2</b>. Con tu figura: ${fd(g.arc)} / 2 = ${fd(g.arc/2)}.`,
+  g=>`Arrastra <i>C</i>: mientras mire el mismo arco AB, el ángulo no cambia (los ángulos punteados también miden ${fd(g.ang)}). Caso especial: si AB es media circunferencia (180°), todo ángulo inscrito que lo mira mide 90°.`
+],
+live:g=>LIVE([['∢ACB',fd(g.ang),'c1'],['arco AB',fd(g.arc)],['arco AB / 2',fd(g.arc/2)]],'✓ ∢ACB = arco AB / 2')
+});
+
+/* 3. Ángulo semiinscrito */
+TH.push({id:'semiinscrito',grp:'Ángulos',short:'Semiinscrito',title:'Ángulo semiinscrito',
+formula:`α = ${FR(`<span class="c1">${A_('TA')}</span>`,'2')}`,
+c:{cx:210,cy:182,r:122},
+init:()=>({T:250,A:350}),circ:['T','A'],
+valid:s=>{const d=ccw(s.T,s.A);return d>=20&&d<=176;},
+geo(s){const c=this.c,O=ctr(c),T=pt(c,s.T),A=pt(c,s.A),Rt=add(T,s.T+90,175),Lt=add(T,s.T-90,175);const arc=ccw(s.T,s.A);return {c,O,T,A,Rt,Lt,arc,al:angleBetween(T,Rt,A)};},
+draw(g,k){const {c,O,T,A,Rt,Lt,arc,al,s}=g;let o=CIR(c);
+  o+=ARC(c,s.T,s.A,'a1'+(k===4?nw(4):''));o+=ARCLBL(c,s.T,s.A,k>=4?'2α = '+fd(arc):fd(arc),'lb1',28);
+  o+=L(Lt,Rt);o+=TXT(add(add(T,s.T-90,128),s.T,16),'tangente','lbs');
+  if(k>=2&&k<=4)o+=PG([O,T,A],'t2'+nw(2));
+  o+=L(T,A);
+  if(k>=1&&k<=4){o+=L(O,T,'ln thin'+nw(1))+RT(T,O,Rt);}
+  if(k>=2&&k<=4)o+=L(O,A,'ln thin');
+  o+=ANG(T,Rt,A,44,'m1',k>=4?fd(al):'α','lb1');
+  if(k>=1&&k<=4)o+=ANG(T,A,O,32,'m2'+nw(1),k===1?'90°−α':'');
+  if(k>=2&&k<=4)o+=ANG(A,O,T,26,'m2'+nw(2),'90°−α');
+  if(k>=3&&k<=4)o+=ANG(O,T,A,26,'m3'+nw(3),'2α');
+  if(k===5){const G=pt(c,norm(s.T-62));o+=L(G,T,'ghost')+L(G,A,'ghost')+ANG(G,T,A,24,'m1 faint new','')+DOT(G,'dot faint')+LOUT(c,G,'C',16);}
+  o+=DOT(O)+TXT({x:O.x-12,y:O.y-14},'O');
+  o+=LOUT(c,T,'T')+LOUT(c,A,'A')+HANDLE(T,'T')+HANDLE(A,'A');return o;},
+steps:[
+  g=>`<b class="c1">α</b> está formado por la <b>tangente</b> (la recta que solo toca la circunferencia en <i>T</i>) y la cuerda <i>TA</i>. α “mira” el <b class="c1">arco TA</b>.`,
+  g=>`El radio <i>OT</i> es perpendicular a la tangente: forman 90° (está demostrado en “Tangente y radio”). Entonces el trozo entre el radio y la cuerda mide <b class="c2">∢OTA = 90° − α</b>.`,
+  g=>`<i>OT</i> y <i>OA</i> son radios, así que el triángulo <i>OTA</i> es isósceles: sus ángulos de la base son iguales. Por eso también <b class="c2">∢OAT = 90° − α</b>.`,
+  g=>`Los tres ángulos del triángulo suman 180°: ∢TOA = 180° − 2·(90° − α) = 180° − 180° + 2α = <b class="c3">2α</b>.`,
+  g=>`∢TOA es un ángulo del centro, así que el <b class="c1">arco TA mide 2α</b>. Despejando: <b>α = arco TA / 2</b>. Con tu figura: ${fd(g.arc)} / 2 = ${fd(g.arc/2)}.`,
+  g=>`Otra forma de verlo: el semiinscrito es un ángulo inscrito llevado al límite. Imagina el vértice <i>C</i> de un inscrito que mira el arco TA y deslízalo hacia <i>T</i>: la cuerda CT se va acostando hasta convertirse en la tangente, y el ángulo nunca cambia.`
+],
+live:g=>LIVE([['α',fd(g.al),'c1'],['arco TA',fd(g.arc)],['arco TA / 2',fd(g.arc/2)]],'✓ α = arco TA / 2')
+});
+
+/* 4. Ángulo interior */
+TH.push({id:'interior',grp:'Ángulos',short:'Interior',title:'Ángulo interior',
+formula:`∢APB = ${FR(`<span class="c1">${A_('AB')}</span> + <span class="c2">${A_('CD')}</span>`,'2')}`,
+c:{cx:210,cy:190,r:125},
+init:()=>({A:115,B:195,C:295,D:10}),circ:['A','B','C','D'],
+valid:s=>orderOK([s.A,s.B,s.C,s.D],14),
+geo(s){const c=this.c,A=pt(c,s.A),B=pt(c,s.B),C=pt(c,s.C),D=pt(c,s.D),P=inter(A,C,B,D);return {c,A,B,C,D,P,ab:ccw(s.A,s.B),cd:ccw(s.C,s.D),ang:angleBetween(P,A,B)};},
+draw(g,k){const {c,A,B,C,D,P,ab,cd,ang,s}=g;let o=CIR(c);
+  o+=ARC(c,s.A,s.B,'a1')+ARC(c,s.C,s.D,'a2')+ARCLBL(c,s.A,s.B,fd(ab),'lb1',26)+ARCLBL(c,s.C,s.D,fd(cd),'lb2',26);
+  if(k>=1&&k<=4)o+=PG([P,B,C],'t0'+nw(1));
+  o+=L(A,C)+L(B,D);
+  if(k>=1)o+=L(B,C,'aux'+nw(1));
+  if(k===0)o+=ANG(P,C,D,22,'m3 faint','');
+  o+=ANG(P,A,B,26,'m3'+(k===4?nw(4):''),(k===0||k===4)?fd(ang):'');
+  if(k>=2)o+=ANG(C,A,B,34,'m1'+nw(2),'AB/2','lb1');
+  if(k>=3)o+=ANG(B,D,C,34,'m2'+nw(3),'CD/2','lb2');
+  o+=DOT(P)+TXT(add(P,bis(P,B,C),17),'P');
+  o+=LOUT(c,A,'A')+LOUT(c,B,'B')+LOUT(c,C,'C')+LOUT(c,D,'D');
+  o+=HANDLE(A,'A')+HANDLE(B,'B')+HANDLE(C,'C')+HANDLE(D,'D');return o;},
+steps:[
+  g=>`El vértice <i>P</i> está dentro del círculo, donde se cruzan las cuerdas <i>AC</i> y <i>BD</i>. ∢APB mira el <b class="c1">arco AB</b>, y su opuesto por el vértice, ∢CPD, mira el <b class="c2">arco CD</b>.`,
+  g=>`Trazamos la cuerda <i>BC</i>. Se forma el triángulo <i>PBC</i>, donde vamos a trabajar.`,
+  g=>`∢ACB (en <i>C</i>) es un ángulo inscrito que mira el <b class="c1">arco AB</b>: mide ${fd(g.ab)} / 2 = ${fd(g.ab/2)}.`,
+  g=>`∢DBC (en <i>B</i>) es un ángulo inscrito que mira el <b class="c2">arco CD</b>: mide ${fd(g.cd)} / 2 = ${fd(g.cd/2)}.`,
+  g=>`∢APB queda por fuera del triángulo PBC: es su ángulo exterior, y mide la suma de los dos interiores que no lo tocan. <b>∢APB = AB/2 + CD/2 = (AB + CD) / 2</b> = ${fd(g.ab/2)} + ${fd(g.cd/2)} = ${fd(g.ang)}.`
+],
+live:g=>LIVE([['∢APB',fd(g.ang),'c3'],['arco AB',fd(g.ab),'c1'],['arco CD',fd(g.cd),'c2'],['(AB + CD) / 2',fd((g.ab+g.cd)/2)]],'✓ ∢APB = (arco AB + arco CD) / 2')
+});
+
+/* 5. Ángulo exterior */
+TH.push({id:'exterior',grp:'Ángulos',short:'Exterior',title:'Ángulo exterior',
+formula:`∢APB = ${FR(`<span class="c1">${A_('AB')}</span> − <span class="c2">${A_('CD')}</span>`,'2')}`,
+c:{cx:160,cy:190,r:112},
+init:()=>({A:100,B:260,C:330,D:30}),circ:['A','B','C','D'],
+valid(s){if(!orderOK([s.A,s.B,s.C,s.D],12))return false;if(ccw(s.A,s.B)-ccw(s.C,s.D)<20)return false;const g=this.geo(s);return inB(g.P);},
+geo(s){const c=this.c,A=pt(c,s.A),B=pt(c,s.B),C=pt(c,s.C),D=pt(c,s.D),P=inter(A,D,B,C);return {c,O:ctr(c),A,B,C,D,P,ab:ccw(s.A,s.B),cd:ccw(s.C,s.D),ang:P?angleBetween(P,A,B):0};},
+draw(g,k){const {c,O,A,B,C,D,P,ab,cd,ang,s}=g;let o=CIR(c);
+  o+=ARC(c,s.A,s.B,'a1')+ARC(c,s.C,s.D,'a2')+ARCLBL(c,s.A,s.B,fd(ab),'lb1',26)+ARCLBL(c,s.C,s.D,fd(cd),'lb2',-24);
+  if(k>=1&&k<=4)o+=PG([P,A,C],'t0'+nw(1));
+  o+=L(P,A)+L(P,B);
+  if(k>=1)o+=L(A,C,'aux'+nw(1));
+  o+=ANG(P,A,B,34,'m3'+(k===4?nw(4):''),(k===0||k===4)?fd(ang):'');
+  if(k>=2)o+=ANG(C,A,B,26,'m1'+nw(2),'AB/2','lb1');
+  if(k>=3)o+=ANG(A,D,C,46,'m2'+nw(3),'CD/2','lb2');
+  o+=DOT(P)+LAWAY(P,O,'P');
+  o+=LOUT(c,A,'A')+LOUT(c,B,'B')+LOUT(c,C,'C',16)+LOUT(c,D,'D',16);
+  o+=HANDLE(A,'A')+HANDLE(B,'B')+HANDLE(C,'C')+HANDLE(D,'D');return o;},
+steps:[
+  g=>`El vértice <i>P</i> está fuera del círculo y sus lados son secantes. Dentro del ángulo quedan dos arcos: el lejano, <b class="c1">arco AB</b>, y el cercano, <b class="c2">arco CD</b>.`,
+  g=>`Trazamos la cuerda <i>AC</i>. Se forma el triángulo <i>PAC</i>.`,
+  g=>`∢ACB (en <i>C</i>) es un ángulo inscrito que mira el <b class="c1">arco AB</b>: mide ${fd(g.ab)} / 2 = ${fd(g.ab/2)}.`,
+  g=>`∢DAC (en <i>A</i>) es un ángulo inscrito que mira el <b class="c2">arco CD</b>: mide ${fd(g.cd)} / 2 = ${fd(g.cd/2)}.`,
+  g=>`∢ACB es un ángulo exterior del triángulo PAC, así que es la suma de los dos interiores lejanos: ∢ACB = ∢P + ∢DAC. Despejamos ∢P: <b>∢P = AB/2 − CD/2 = (AB − CD) / 2</b> = ${fd(g.ab/2)} − ${fd(g.cd/2)} = ${fd(g.ang)}.`
+],
+live:g=>LIVE([['∢APB',fd(g.ang),'c3'],['arco AB',fd(g.ab),'c1'],['arco CD',fd(g.cd),'c2'],['(AB − CD) / 2',fd((g.ab-g.cd)/2)]],'✓ ∢APB = (arco AB − arco CD) / 2')
+});
+
+/* 6. Tangente y radio */
+TH.push({id:'tangente',grp:'Tangentes',short:'Tangente y radio',title:'Tangente y radio',
+formula:`<span class="c2">OT</span> ⟂ tangente`,
+c:{cx:195,cy:168,r:112},
+init:()=>({T:300,q:110}),circ:['T'],
+valid(s){return Math.abs(s.q)>=16&&inB(this.geo(s).Q,12);},
+drag(s,n,p){if(n==='T')return {...s,T:Math.round(angAt(this.c,p))};const T=pt(this.c,s.T),u=(s.T+90)*DEG,ux=Math.cos(u),uy=-Math.sin(u);return {...s,q:Math.round((p.x-T.x)*ux+(p.y-T.y)*uy)};},
+geo(s){const c=this.c,O=ctr(c),T=pt(c,s.T),Q=add(T,s.T+90,s.q);const E=along(O,Q,c.r);return {c,O,T,Q,E,OQ:dist(O,Q)};},
+draw(g,k){const {c,O,T,Q,E,s}=g;let o=CIR(c);
+  o+=L(add(T,s.T+90,-260),add(T,s.T+90,260));
+  o+=TXT(add(add(T,s.T+90,s.q>0?-120:120),s.T+180,14),'tangente','lbs');
+  if(k>=1){o+=L(O,E,'s2 thin'+nw(1))+L(E,Q,'s1'+nw(1));}
+  o+=L(O,T,'s2');
+  if(k>=2)o+=RT(T,O,add(T,s.T+90,40));
+  o+=DOT(O)+TXT(add(O,s.T+180,17),'O');
+  o+=LOUT(c,T,'T');
+  if(k>=1)o+=LAWAY(Q,O,'Q')+HANDLE(Q,'Q');
+  o+=HANDLE(T,'T');return o;},
+steps:[
+  g=>`La tangente toca la circunferencia en un solo punto, <i>T</i>. Todos sus demás puntos quedan afuera del círculo.`,
+  g=>`Toma cualquier otro punto <i>Q</i> de la tangente (arrástralo por la recta). El segmento <i>OQ</i> es un <b class="c2">radio</b> más un <b class="c1">pedazo extra</b> que queda afuera. Por eso <b>OQ &gt; OT</b>: ${fl(cm(g.c,g.OQ))} cm &gt; 5,00 cm.`,
+  g=>`Entonces <i>OT</i> es el camino más corto desde <i>O</i> hasta la tangente. Y el camino más corto desde un punto a una recta es siempre el perpendicular. Conclusión: <b>OT ⟂ tangente</b>, forman 90°.`,
+  g=>`Para los problemas: cada vez que veas una tangente, dibuja el radio al punto de tangencia. Te regala un ángulo recto, y muchas veces un Pitágoras.`
+],
+live:g=>LIVE([['OT',fl(5)+' cm','c2'],['OQ',fl(cm(g.c,g.OQ))+' cm','c1'],['∢ entre OT y la tangente','90°']],'✓ OQ es siempre mayor que OT')
+});
+
+/* 7. Dos tangentes desde un punto */
+TH.push({id:'dos-tangentes',grp:'Tangentes',short:'Dos tangentes',title:'Dos tangentes desde un punto',
+formula:`<span class="c1">PA</span> = <span class="c1">PB</span>`,
+c:{cx:165,cy:190,r:105},
+init:()=>({P:{x:362,y:205}}),free:['P'],
+valid(s){return inB(s.P)&&dist(ctr(this.c),s.P)>=this.c.r*1.3;},
+geo(s){const c=this.c,O=ctr(c),P=s.P,d=dist(O,P),phi=dirAng(O,P),be=Math.acos(c.r/d)/DEG;const A=pt(c,phi+be),B=pt(c,phi-be);return {c,O,P,A,B,phi,d,PA:dist(P,A),PB:dist(P,B)};},
+draw(g,k){const {c,O,P,A,B,phi}=g;let o=CIR(c);
+  if(k>=2&&k<=3)o+=PG([O,A,P],'t1'+nw(2))+PG([O,B,P],'t2'+nw(2));
+  if(k===4){o+=PG([P,A,B],'t0 new')+L(add(O,phi,-c.r-40),P,'aux new')+L(A,B,'ln thin');o+=ANG(A,P,B,24,'m3 new','')+ANG(B,A,P,24,'m3 new','');}
+  o+=L(P,A,'s1')+L(P,B,'s1');
+  if(k>=1){o+=L(O,A,'ln thin'+nw(1))+L(O,B,'ln thin'+nw(1))+RT(A,O,P)+RT(B,O,P);}
+  if(k>=2&&k<=3)o+=L(O,P,'aux'+nw(2));
+  o+=DOT(O)+TXT(add(O,phi+180,17),'O')+DOT(A)+DOT(B)+LOUT(c,A,'A')+LOUT(c,B,'B');
+  o+=LAWAY(P,O,'P',19)+HANDLE(P,'P');return o;},
+steps:[
+  g=>`Desde el punto exterior <i>P</i> trazamos las dos tangentes, que tocan la circunferencia en <i>A</i> y <i>B</i>. ¿Por qué <b class="c1">PA</b> y <b class="c1">PB</b> miden lo mismo?`,
+  g=>`Dibujamos los radios <i>OA</i> y <i>OB</i>. Cada radio es perpendicular a su tangente, así que aparecen dos ángulos rectos.`,
+  g=>`Unimos <i>O</i> con <i>P</i>. Quedan dos triángulos rectángulos, <b class="c1">OAP</b> y <b class="c2">OBP</b>, que comparten la hipotenusa <i>OP</i>.`,
+  g=>`Pitágoras en cada uno: PA² = OP² − OA² y PB² = OP² − OB². Como OA = OB (son radios), los lados derechos son iguales. Entonces PA² = PB², y por lo tanto <b>PA = PB</b>.`,
+  g=>`Dicho en imagen: la figura es simétrica respecto de la recta <i>OP</i>, como un espejo. Por eso el triángulo PAB es isósceles y ∢PAB = ∢PBA, justo lo que se usa en el ejemplo de la guía.`
+],
+live:g=>LIVE([['PA',fl(cm(g.c,g.PA))+' cm','c1'],['PB',fl(cm(g.c,g.PB))+' cm','c1'],['OP',fl(cm(g.c,g.d))+' cm']],'✓ PA = PB')
+});
+
+/* 8. Teorema de las cuerdas */
+TH.push({id:'cuerdas',grp:'Segmentos',short:'Cuerdas',title:'Teorema de las cuerdas',
+formula:`<span class="c1">PA · PD</span> = <span class="c2">PC · PB</span>`,
+c:{cx:210,cy:188,r:125},
+init:()=>({A:100,C:150,D:240,B:330}),circ:['A','C','D','B'],
+valid:s=>orderOK([s.A,s.C,s.D,s.B],14),
+geo(s){const c=this.c,A=pt(c,s.A),B=pt(c,s.B),C=pt(c,s.C),D=pt(c,s.D),P=inter(A,D,C,B);return {c,A,B,C,D,P,PA:dist(P,A),PB:dist(P,B),PC:dist(P,C),PD:dist(P,D),ins:angleBetween(A,D,C),vp:angleBetween(P,A,C)};},
+draw(g,k){const {c,A,B,C,D,P,PA,PC,s}=g;let o=CIR(c);const seg=(k===0||k===5);
+  if(k>=2&&k<=4)o+=ARC(c,s.C,s.D,'a3'+nw(2))+ARCLBL(c,s.C,s.D,'arco CD','lb3',24);
+  if(k>=1&&k<=4)o+=PG([P,A,C],'t1'+nw(1))+PG([P,B,D],'t2'+nw(1));
+  if(k>=1)o+=L(A,C,'ln thin'+nw(1))+L(B,D,'ln thin'+nw(1));
+  if(seg)o+=L(P,A,'s1')+L(P,D,'s1')+L(P,C,'s2')+L(P,B,'s2');else o+=L(A,D)+L(C,B);
+  if(k>=2&&k<=4)o+=ANG(A,D,C,30,'m3'+nw(2),'')+ANG(B,C,D,30,'m3'+nw(2),'');
+  if(k>=3&&k<=4)o+=ANG(P,A,C,20,'m2'+nw(3),'')+ANG(P,B,D,20,'m2'+nw(3),'');
+  if(k===4)o+=PG([P,along(P,B,PA),along(P,D,PC)],'ghost new');
+  o+=DOT(P)+TXT(add(P,bis(P,B,A),17),'P');
+  o+=LOUT(c,A,'A')+LOUT(c,B,'B')+LOUT(c,C,'C')+LOUT(c,D,'D');
+  o+=HANDLE(A,'A')+HANDLE(B,'B')+HANDLE(C,'C')+HANDLE(D,'D');return o;},
+steps:[
+  g=>`Las cuerdas <i>AD</i> y <i>CB</i> se cortan en <i>P</i>, y cada una queda partida en dos trozos: <b class="c1">PA y PD</b> en una, <b class="c2">PC y PB</b> en la otra.`,
+  g=>`Unimos <i>A</i> con <i>C</i> y <i>B</i> con <i>D</i>. Aparecen dos triángulos: <b class="c1">PAC</b> y <b class="c2">PBD</b>.`,
+  g=>`∢CAD (en <i>A</i>) y ∢CBD (en <i>B</i>) son ángulos inscritos que miran el mismo <b class="c3">arco CD</b>, así que son iguales: ambos miden ${fd(g.ins)}.`,
+  g=>`∢APC y ∢BPD son opuestos por el vértice: también son iguales (${fd(g.vp)}). Y si dos ángulos coinciden, el tercero también, porque en ambos triángulos suman 180°.`,
+  g=>`Mismos ángulos significa misma forma: los triángulos son <b>semejantes</b>, uno es una ampliación del otro. La copia punteada de PAC encaja en la esquina del otro triángulo con su lado paralelo a BD. Por eso sus lados guardan la misma razón: <b>PA / PB = PC / PD</b> (${fl(g.PA/g.PB)} = ${fl(g.PC/g.PD)}).`,
+  g=>`Multiplicamos cruzado y llegamos al teorema: <b><span class="c1">PA · PD</span> = <span class="c2">PC · PB</span></b>.`
+],
+live:g=>{const u=x=>cm(g.c,x);return LIVE([['PA · PD',`${fl(u(g.PA))} · ${fl(u(g.PD))} ≈ ${fp(u(g.PA)*u(g.PD))}`,'c1'],['PC · PB',`${fl(u(g.PC))} · ${fl(u(g.PB))} ≈ ${fp(u(g.PC)*u(g.PB))}`,'c2']],'✓ Los dos productos coinciden');}
+});
+
+/* 9. Teorema de las secantes */
+TH.push({id:'secantes',grp:'Segmentos',short:'Secantes',title:'Teorema de las secantes',
+formula:`<span class="c1">PA · PC</span> = <span class="c2">PB · PD</span>`,
+c:{cx:160,cy:195,r:112},
+init:()=>({A:115,B:295,D:325,C:25}),circ:['A','B','D','C'],
+valid(s){if(!orderOK([s.A,s.B,s.D,s.C],12))return false;if(ccw(s.A,s.B)-ccw(s.D,s.C)<20)return false;return inB(this.geo(s).P);},
+geo(s){const c=this.c,A=pt(c,s.A),B=pt(c,s.B),C=pt(c,s.C),D=pt(c,s.D),P=inter(A,C,B,D);if(!P)return {c,A,B,C,D,P:{x:-999,y:-999}};return {c,O:ctr(c),A,B,C,D,P,PA:dist(P,A),PB:dist(P,B),PC:dist(P,C),PD:dist(P,D),ins:angleBetween(A,C,D),ap:angleBetween(P,A,B)};},
+draw(g,k){const {c,O,A,B,C,D,P,PA,PD,s}=g;let o=CIR(c);const seg=(k===0||k===5);
+  if(k>=2&&k<=4)o+=ARC(c,s.D,s.C,'a3'+nw(2))+ARCLBL(c,s.D,s.C,'arco CD','lb3',24);
+  if(k>=1&&k<=4)o+=PG([P,A,D],'t1'+nw(1))+PG([P,B,C],'t2'+nw(1));
+  if(k>=1)o+=L(A,D,'ln thin'+nw(1))+L(B,C,'ln thin'+nw(1));
+  if(seg)o+=L(P,A,'s1')+L(P,C,'s1 x')+L(P,B,'s2')+L(P,D,'s2 x');else o+=L(P,A)+L(P,B);
+  if(k>=2&&k<=4)o+=ANG(A,C,D,34,'m3'+nw(2),'')+ANG(B,D,C,34,'m3'+nw(2),'');
+  if(k>=3&&k<=4)o+=ANG(P,A,B,30,'m2'+nw(3),'');
+  if(k===4)o+=PG([P,along(P,B,PA),along(P,C,PD)],'ghost new');
+  o+=DOT(P)+LAWAY(P,O,'P');
+  o+=LOUT(c,A,'A')+LOUT(c,B,'B')+LOUT(c,C,'C',16)+LOUT(c,D,'D',16);
+  o+=HANDLE(A,'A')+HANDLE(B,'B')+HANDLE(C,'C')+HANDLE(D,'D');return o;},
+steps:[
+  g=>`Desde <i>P</i> salen dos secantes. Cada una tiene un tramo exterior (de P al primer corte) y un tramo total (de P al segundo corte): <b class="c1">PC y PA</b> en una, <b class="c2">PD y PB</b> en la otra. El tramo exterior se ve más grueso.`,
+  g=>`Unimos <i>A</i> con <i>D</i> y <i>B</i> con <i>C</i>. Aparecen los triángulos <b class="c1">PAD</b> y <b class="c2">PBC</b>. Ojo, se cruzan entre ellos.`,
+  g=>`∢CAD (en <i>A</i>) y ∢CBD (en <i>B</i>) son ángulos inscritos que miran el mismo <b class="c3">arco CD</b>, así que son iguales: ambos miden ${fd(g.ins)}.`,
+  g=>`Además, los dos triángulos comparten el ángulo en <i>P</i> (${fd(g.ap)}). Con dos ángulos iguales, el tercero también lo es.`,
+  g=>`Mismos ángulos significa misma forma: los triángulos son <b>semejantes</b>. La copia punteada de PAD encaja en la esquina de PBC con su lado paralelo a BC. Razones iguales: <b>PA / PB = PD / PC</b> (${fl(g.PA/g.PB)} = ${fl(g.PD/g.PC)}).`,
+  g=>`Multiplicamos cruzado: <b><span class="c1">PA · PC</span> = <span class="c2">PB · PD</span></b>. En palabras: total por exterior es igual a total por exterior.`
+],
+live:g=>{const u=x=>cm(g.c,x);return LIVE([['PA · PC',`${fl(u(g.PA))} · ${fl(u(g.PC))} ≈ ${fp(u(g.PA)*u(g.PC))}`,'c1'],['PB · PD',`${fl(u(g.PB))} · ${fl(u(g.PD))} ≈ ${fp(u(g.PB)*u(g.PD))}`,'c2']],'✓ Los dos productos coinciden');}
+});
+
+/* 10. Secante y tangente */
+TH.push({id:'secante-tangente',grp:'Segmentos',short:'Secante y tangente',title:'Teorema de la secante y la tangente',
+formula:`<span class="c2">PA · PB</span> = <span class="c1">PT²</span>`,
+c:{cx:160,cy:205,r:108},
+init:()=>({P:{x:372,y:120},A:215}),circ:['A'],free:['P'],
+fix(s){const c=this.c,O=ctr(c),d=dist(O,s.P),phi=dirAng(O,s.P),be=Math.acos(Math.min(1,c.r/d))/DEG;let del=sd(phi,s.A);const m=be+12;if(Math.abs(del)<m)del=(del>=0?1:-1)*m;return {...s,A:Math.round(norm(phi+del))};},
+drag(s,n,p){if(n==='P')return this.fix({...s,P:{x:p.x,y:p.y}});return {...s,A:Math.round(angAt(this.c,p))};},
+valid(s){const c=this.c,O=ctr(c),d=dist(O,s.P);if(!inB(s.P)||d<c.r*1.3)return false;const phi=dirAng(O,s.P),be=Math.acos(c.r/d)/DEG;return Math.abs(sd(phi,s.A))>=be+12-1e-6;},
+geo(s){const c=this.c,O=ctr(c),P=s.P,d=dist(O,P),phi=dirAng(O,P),be=Math.acos(c.r/d)/DEG,A=pt(c,s.A);
+  const t1=norm(phi+be),t2=norm(phi-be),tA=Math.abs(sd(s.A,t1))>Math.abs(sd(s.A,t2))?t1:t2,T=pt(c,tA);
+  const ints=lineCircle(c,P,A).sort((a,b)=>a.t-b.t),B=ints[0];const aB=angAt(c,B);
+  return {c,O,P,A,B,T,tA,aB,PT:dist(P,T),PA:dist(P,A),PB:dist(P,B),sem:angleBetween(T,P,B),ap:angleBetween(P,T,A)};},
+draw(g,k){const {c,O,P,A,B,T,tA,aB,PT,PB,s}=g;let o=CIR(c);const seg=(k===0||k===5);
+  if(k>=2&&k<=4){const [a,b]=arcAvoid(tA,aB,s.A);o+=ARC(c,a,b,'a3'+nw(2))+ARCLBL(c,a,b,'arco TB','lb3',24);}
+  if(k>=1&&k<=4)o+=PG([P,T,B],'t1'+nw(1))+PG([P,A,T],'t2'+nw(1));
+  o+=L(T,along(P,T,PT+60));
+  if(k>=1)o+=L(T,A,'ln thin'+nw(1))+L(T,B,'ln thin'+nw(1));
+  if(seg)o+=L(P,T,'s1')+L(P,A,'s2')+L(P,B,'s2 x');else o+=L(P,T)+L(P,A);
+  if(k>=2&&k<=4)o+=ANG(T,P,B,30,'m3'+nw(2),'')+ANG(A,T,B,34,'m3'+nw(2),'');
+  if(k>=3&&k<=4)o+=ANG(P,T,A,30,'m2'+nw(3),'');
+  if(k===4)o+=PG([P,along(P,A,PT),along(P,T,PB)],'ghost new');
+  o+=DOT(T)+DOT(B)+LOUT(c,T,'T')+LOUT(c,B,'B',16)+LOUT(c,A,'A');
+  o+=LAWAY(P,O,'P',19)+HANDLE(A,'A')+HANDLE(P,'P');return o;},
+steps:[
+  g=>`Desde <i>P</i> salen una <b class="c1">tangente</b>, que toca en <i>T</i>, y una <b class="c2">secante</b>, que corta en <i>B</i> y en <i>A</i> (el tramo exterior PB se ve más grueso). Veamos por qué PT² = PA · PB.`,
+  g=>`Unimos <i>T</i> con <i>A</i> y <i>T</i> con <i>B</i>. Aparecen dos triángulos: <b class="c1">PTB</b>, el chico, y <b class="c2">PAT</b>, el grande.`,
+  g=>`∢PTB es semiinscrito y mira el <b class="c3">arco TB</b>; ∢TAB es inscrito y mira el mismo arco. Los dos miden arco TB / 2, así que son iguales (${fd(g.sem)}).`,
+  g=>`Además, los dos triángulos comparten el ángulo en <i>P</i> (${fd(g.ap)}). Con dos ángulos iguales, el tercero también.`,
+  g=>`Mismos ángulos significa misma forma: <b>semejantes</b>. La copia punteada de PTB encaja en la esquina de PAT con su lado paralelo a AT. Razones iguales: <b>PT / PA = PB / PT</b> (${fl(g.PT/g.PA)} = ${fl(g.PB/g.PT)}).`,
+  g=>`Multiplicamos cruzado: PT · PT = PA · PB, o sea <b><span class="c1">PT²</span> = <span class="c2">PA · PB</span></b>. Es el teorema de las secantes cuando una de ellas gira hasta que sus dos cortes se juntan en un solo punto, <i>T</i>.`
+],
+live:g=>{const u=x=>cm(g.c,x);return LIVE([['PT²',`${fl(u(g.PT))}² ≈ ${fp(u(g.PT)**2)}`,'c1'],['PA · PB',`${fl(u(g.PA))} · ${fl(u(g.PB))} ≈ ${fp(u(g.PA)*u(g.PB))}`,'c2']],'✓ Los dos valores coinciden');}
+});
+
+/* ---------- interfaz ---------- */
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id);
+const svg=$('svg'),scene=$('scene');
+let cur=0,dragName=null;
+const states=TH.map(t=>t.init());
+
+function buildNav(){const groups=[...new Set(TH.map(t=>t.grp))];
+  $('nav').innerHTML=groups.map(gr=>`<div class="group"><span class="glabel">${gr}</span>${TH.map((t,i)=>t.grp===gr?`<button class="chip" type="button" data-i="${i}"><span class="n">${i+1}</span>${t.short}</button>`:'').join('')}</div>`).join('');
+  $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i);});}
+
+function go(i){cur=i;step=0;try{history.replaceState(null,'','#'+TH[i].id);}catch(e){}
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.i===i)));
+  const t=TH[i];$('which').textContent=`${t.grp}, relación ${i+1} de ${TH.length}`;$('title').textContent=t.title;$('formula').innerHTML=t.formula;
+  $('livehead').textContent=['tangente','dos-tangentes','cuerdas','secantes','secante-tangente'].includes(t.id)?'Con tu figura (radio = 5 cm)':'Con tu figura';
+  render(true);}
+
+function render(anim){ANIM=!!anim;const t=TH[cur],s=states[cur],g=t.geo(s);g.s=s;
+  scene.innerHTML=t.draw(g,step);
+  const n=t.steps.length;
+  $('stepnum').textContent=`Paso ${step+1} de ${n}`;
+  $('steptext').innerHTML=t.steps[step](g);
+  $('dots').innerHTML=t.steps.map((_,j)=>`<button type="button" data-s="${j}" aria-label="Paso ${j+1}" class="${j<step?'done':''}" aria-current="${j===step}">${j+1}</button>`).join('');
+  $('live').innerHTML=t.live(g);
+  $('prev').disabled=step===0&&cur===0;
+  $('prev').textContent=step===0?'Relación anterior':'Anterior';
+  $('next').textContent=step===n-1?(cur<TH.length-1?'Siguiente relación':'Volver al inicio'):'Siguiente';
+  ANIM=false;}
+
+function next(){const n=TH[cur].steps.length;if(step<n-1){step++;render(true);}else go((cur+1)%TH.length);}
+function prev(){if(step>0){step--;render(true);}else if(cur>0){go(cur-1);}}
+$('next').addEventListener('click',next);$('prev').addEventListener('click',prev);
+$('dots').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){step=+b.dataset.s;render(true);}});
+$('reset').addEventListener('click',()=>{states[cur]=TH[cur].init();render(false);});
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev();});
+
+function toSvg(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0};}
+svg.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('[data-pt]');if(!h)return;dragName=h.getAttribute('data-pt');try{svg.setPointerCapture(e.pointerId);}catch(_){}svg.classList.add('dragging');e.preventDefault();});
+svg.addEventListener('pointermove',e=>{if(!dragName)return;const p=toSvg(e),t=TH[cur],s=states[cur];let cand;
+  if(t.drag)cand=t.drag(s,dragName,p);
+  else if(t.circ&&t.circ.includes(dragName))cand={...s,[dragName]:Math.round(angAt(t.c,p))};
+  else cand={...s,[dragName]:{x:clamp(p.x,16,404),y:clamp(p.y,16,364)}};
+  if(cand&&t.valid(cand)){states[cur]=cand;render(false);}});
+const endDrag=()=>{dragName=null;svg.classList.remove('dragging');};
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+svg.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('[data-pt]'))e.preventDefault();},{passive:false});
+
+buildNav();
+const fromHash=()=>{const h=location.hash.replace('#','');const i=TH.findIndex(t=>t.id===h);return i<0?0:i;};
+window.addEventListener('hashchange',()=>{const i=fromHash();if(i!==cur)go(i);});
+go(fromHash());
+}
+</script>
+</body>
+</html>

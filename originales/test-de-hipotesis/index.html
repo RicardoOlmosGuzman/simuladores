@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test de hipótesis: apunte visual (una y dos muestras)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  loader: { load: ['[tex]/html'] },
+  tex: { packages: { '[+]': ['html'] }, inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' },
+  options: { enableMenu: false }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+:root {
+  --paper:#F5F7FA; --surface:#FFFFFF; --ink:#18202C; --muted:#586374; --rule:#D8DEE7; --code-bg:#ECF0F5;
+  --h0:#2456A6; --h0-soft:#E2EBF8;
+  --obs:#D2650A; --obs-soft:#FCEBDC;
+  --pv:#BE1659; --pv-soft:#F9E0EA;
+  --beta:#6A4BC4; --beta-soft:#ECE6FA;
+  --pow:#1C8656; --pow-soft:#DDF1E6;
+  --ic:#0C7A84; --ic-soft:#DBF0F1;
+  --curve:#18202C;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:#0F141B; --surface:#161D27; --ink:#E4E9F0; --muted:#98A3B4; --rule:#29333F; --code-bg:#1D2632;
+    --h0:#82AAF0; --h0-soft:#1A2943;
+    --obs:#F4A25C; --obs-soft:#38281A;
+    --pv:#F26B9F; --pv-soft:#3B1C2A;
+    --beta:#AB97F2; --beta-soft:#272243;
+    --pow:#5ECC97; --pow-soft:#163226;
+    --ic:#52C4CD; --ic-soft:#153135;
+    --curve:#E4E9F0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper:#0F141B; --surface:#161D27; --ink:#E4E9F0; --muted:#98A3B4; --rule:#29333F; --code-bg:#1D2632;
+  --h0:#82AAF0; --h0-soft:#1A2943;
+  --obs:#F4A25C; --obs-soft:#38281A;
+  --pv:#F26B9F; --pv-soft:#3B1C2A;
+  --beta:#AB97F2; --beta-soft:#272243;
+  --pow:#5ECC97; --pow-soft:#163226;
+  --ic:#52C4CD; --ic-soft:#153135;
+  --curve:#E4E9F0;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 16px); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: "Literata", Georgia, "Times New Roman", serif;
+  font-size: 1.04rem; line-height: 1.68;
+  -webkit-text-size-adjust: 100%;
+}
+h1, h2, h3, h4, .sans { font-family: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; }
+h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); line-height: 1; letter-spacing: -0.03em; margin: 0 0 18px; font-weight: 800; }
+h2 { font-size: clamp(1.7rem, 3.6vw, 2.25rem); line-height: 1.15; letter-spacing: -0.015em; margin: 0 0 8px; font-weight: 800; }
+h3 { font-size: 1.3rem; line-height: 1.25; margin: 40px 0 10px; font-weight: 700; }
+h4 { font-size: 1.05rem; margin: 22px 0 6px; font-weight: 700; }
+p { margin: 0 0 14px; }
+a { color: var(--h0); }
+code, .mono { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 0.86em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+pre.r { background: var(--code-bg); padding: 12px 14px; border-radius: 8px; overflow-x: auto; margin: 10px 0 14px; font-size: 0.95rem; line-height: 1.5; }
+pre.r code { background: none; padding: 0; }
+pre.r .c { color: var(--muted); }
+strong { font-weight: 600; }
+img, svg { max-width: 100%; }
+mjx-container svg { max-width: none; }
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+:focus-visible { outline: 3px solid var(--h0); outline-offset: 2px; border-radius: 4px; }
+
+/* semantic color classes, also used inside MathJax via \class{} */
+.h0, .tH0 { color: var(--h0); fill: var(--h0); }
+.obs, .tObs { color: var(--obs); fill: var(--obs); }
+.pv, .tPv { color: var(--pv); fill: var(--pv); }
+.bt, .tBeta { color: var(--beta); fill: var(--beta); }
+.pw, .tPow { color: var(--pow); fill: var(--pow); }
+.icc, .tIc { color: var(--ic); fill: var(--ic); }
+mjx-container .h0 { fill: var(--h0); stroke: var(--h0); }
+mjx-container .obs { fill: var(--obs); stroke: var(--obs); }
+mjx-container .pv { fill: var(--pv); stroke: var(--pv); }
+mjx-container .bt { fill: var(--beta); stroke: var(--beta); }
+mjx-container .pw { fill: var(--pow); stroke: var(--pow); }
+mjx-container .icc { fill: var(--ic); stroke: var(--ic); }
+
+/* layout */
+.layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 56px; max-width: 1200px; margin: 0 auto; padding: 0 28px 80px; }
+main { min-width: 0; max-width: 790px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 28px); align-self: start; max-height: calc(100vh - 56px); overflow-y: auto; padding: 28px 0 20px; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 0.93rem; }
+.toc summary { display: none; }
+.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc -1; }
+.toc li { counter-increment: toc; }
+.toc a { display: grid; grid-template-columns: 26px 1fr; padding: 6px 8px; border-radius: 8px; color: var(--muted); text-decoration: none; line-height: 1.3; }
+.toc a::before { content: counter(toc); font-weight: 700; color: var(--rule); }
+.toc a:hover { color: var(--ink); background: var(--surface); }
+.toc a.active { color: var(--ink); background: var(--surface); box-shadow: inset 3px 0 0 var(--h0); }
+.toc a.active::before { color: var(--h0); }
+.toc .toc-title { font-weight: 800; font-size: 1.05rem; margin: 0 0 12px 8px; color: var(--ink); }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; gap: 0; padding: 0 18px 60px; }
+  .toc { position: static; max-height: none; padding: 8px 0 0; }
+  .toc summary { display: block; cursor: pointer; font-weight: 700; padding: 10px 12px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
+  .toc .toc-title { display: none; }
+  .toc ol { padding: 8px 0; columns: 2; column-gap: 10px; }
+}
+@media (max-width: 520px) { .toc ol { columns: 1; } body { font-size: 1rem; } }
+
+/* hero */
+.hero { padding: 64px 0 28px; }
+.hero .lead { font-size: 1.2rem; color: var(--muted); max-width: 640px; }
+.hero-fig { margin: 30px 0 8px; background: var(--surface); border: 1px solid var(--rule); border-radius: 18px; padding: 18px 18px 8px; }
+.hero-q { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: clamp(1.15rem, 2.6vw, 1.45rem); font-weight: 700; line-height: 1.3; margin: 4px 4px 2px; }
+.hero-q span { color: var(--pv); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 18px 0 0; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 0.93rem; }
+.legend .k { display: inline-flex; align-items: center; gap: 7px; }
+.legend .k i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+
+/* sections */
+section.chap { padding-top: 64px; }
+.chap-head { display: grid; grid-template-columns: auto 1fr; gap: 0 18px; align-items: baseline; margin-bottom: 18px; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+.chap-num { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; font-size: clamp(2.4rem, 6vw, 3.4rem); line-height: 0.9; color: var(--h0); }
+.chap-head p { grid-column: 2; margin: 2px 0 0; color: var(--muted); font-size: 1rem; }
+
+/* boxes */
+.box { margin: 20px 0; padding: 14px 18px 4px; border-left: 4px solid var(--rule); background: var(--surface); border-radius: 0 10px 10px 0; }
+.box > .bt-title { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 700; font-size: 1rem; margin: 0 0 6px; }
+.box.def { border-color: var(--h0); background: var(--h0-soft); }
+.box.def > .bt-title { color: var(--h0); }
+.box.why { border-color: var(--obs); background: var(--obs-soft); }
+.box.why > .bt-title { color: var(--obs); }
+.box.ojo { border-color: var(--pv); background: var(--pv-soft); }
+.box.ojo > .bt-title { color: var(--pv); }
+.box.ej { border-color: var(--pow); background: var(--pow-soft); }
+.box.ej > .bt-title { color: var(--pow); }
+.box.idea { border-color: var(--ic); background: var(--ic-soft); }
+.box.idea > .bt-title { color: var(--ic); }
+.box.simple { border-color: var(--ink); background: var(--surface); border-left-width: 6px; }
+.box.simple > .bt-title { color: var(--ink); }
+.bigsay { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: clamp(1.25rem, 3vw, 1.6rem); line-height: 1.35; font-weight: 700; margin: 6px 0 22px; }
+.bigsay .s1 { color: var(--pv); }
+.bigsay .s2 { color: var(--h0); }
+svg .bar-h0 { fill: var(--h0); opacity: 0.35; }
+svg .bar-pv { fill: var(--pv); opacity: 0.85; }
+.cmp td:first-child { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 700; }
+
+/* formula frame */
+.formula { margin: 18px auto; padding: 10px 16px; border: 1.5px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 3px; border-radius: 3px; background: var(--surface); max-width: 100%; overflow-x: auto; text-align: center; }
+.formula .fname { display: block; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 0.85rem; color: var(--muted); text-align: left; margin-bottom: -4px; }
+
+/* figures */
+figure { margin: 22px 0; }
+figure .plot { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 8px 4px; }
+figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+.plot svg { display: block; width: 100%; height: auto; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.trio .plot { padding: 6px 4px 2px; }
+.trio .lbl { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 0.9rem; text-align: center; margin-top: 4px; }
+@media (max-width: 600px) { .trio { grid-template-columns: 1fr; } }
+
+svg text { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 13px; fill: var(--muted); }
+svg .axis { stroke: var(--muted); stroke-width: 1.2; }
+svg .tick { stroke: var(--muted); stroke-width: 1; }
+svg .curve { fill: none; stroke: var(--curve); stroke-width: 2.2; }
+svg .curve.h0 { stroke: var(--h0); }
+svg .curve.h1 { stroke: var(--beta); }
+svg .curve.ghost { stroke: var(--muted); stroke-dasharray: 5 5; stroke-width: 1.6; }
+svg .curve.obsc { stroke: var(--obs); }
+svg .sh-pv { fill: var(--pv); opacity: 0.55; }
+svg .sh-alpha { fill: var(--pv); opacity: 0.22; }
+svg .sh-beta { fill: var(--beta); opacity: 0.38; }
+svg .sh-pow { fill: var(--pow); opacity: 0.25; }
+svg .sh-ic { fill: var(--ic); opacity: 0.28; }
+svg .sh-h0 { fill: var(--h0); opacity: 0.14; }
+svg .vl-obs { stroke: var(--obs); stroke-width: 2.4; }
+svg .vl-crit { stroke: var(--h0); stroke-width: 1.6; stroke-dasharray: 6 4; }
+svg .vl-h0 { stroke: var(--h0); stroke-width: 2.2; }
+svg .t-obs { fill: var(--obs); font-weight: 700; }
+svg .t-pv { fill: var(--pv); font-weight: 700; }
+svg .t-h0 { fill: var(--h0); font-weight: 700; }
+svg .t-bt { fill: var(--beta); font-weight: 700; }
+svg .t-pw { fill: var(--pow); font-weight: 700; }
+svg .t-ic { fill: var(--ic); font-weight: 700; }
+svg .t-ink { fill: var(--ink); font-weight: 700; }
+svg .big { font-size: 15px; }
+
+/* widgets */
+.widget { margin: 24px 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 16px 18px 14px; }
+.widget .w-title { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; font-size: 1.08rem; margin: 0 0 2px; }
+.widget .w-sub { color: var(--muted); font-size: 0.92rem; margin: 0 0 12px; }
+.ctrls { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; margin: 6px 0 10px; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 0.93rem; }
+.ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ctrl label { color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 2px; background: var(--paper); }
+.seg button { font: inherit; border: 0; background: none; color: var(--muted); padding: 5px 12px; border-radius: 999px; cursor: pointer; min-height: 32px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); font-weight: 700; }
+input[type="range"] { width: 180px; accent-color: var(--obs); }
+.ctrl output { font-weight: 700; min-width: 3.4em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; font-family: "Bricolage Grotesque", system-ui, sans-serif; }
+.readout div { background: var(--paper); border-radius: 10px; padding: 8px 12px; }
+.readout b { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.readout span { font-size: 0.85rem; color: var(--muted); }
+.verdict { display: inline-block; padding: 3px 12px; border-radius: 999px; font-weight: 700; }
+.verdict.rej { background: var(--pv-soft); color: var(--pv); }
+.verdict.norej { background: var(--h0-soft); color: var(--h0); }
+.rline { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.88rem; background: var(--code-bg); border-radius: 8px; padding: 8px 12px; margin-top: 8px; overflow-x: auto; white-space: nowrap; }
+
+/* tables */
+.tw { overflow-x: auto; margin: 16px 0 20px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 700; border-bottom: 2px solid var(--ink); }
+td.c, th.c { text-align: center; }
+tr.bad td { background: var(--pv-soft); }
+.tag { display: inline-block; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 0.8rem; font-weight: 700; padding: 1px 9px; border-radius: 999px; margin: 0 4px 4px 0; border: 1px solid currentColor; }
+.ok { color: var(--pow); } .warn { color: var(--obs); } .err { color: var(--pv); }
+
+/* trial analogy */
+.trial { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0; }
+.trial div { padding: 14px 16px; border-radius: 12px; }
+.trial .a { background: var(--h0-soft); }
+.trial .b { background: var(--obs-soft); }
+.trial h4 { margin: 0 0 6px; }
+@media (max-width: 600px) { .trial { grid-template-columns: 1fr; } }
+
+/* error matrix */
+.matrix { display: grid; grid-template-columns: 130px 1fr 1fr; gap: 6px; margin: 18px 0; font-size: 0.95rem; }
+.matrix > div { padding: 12px; border-radius: 10px; }
+.matrix .hd { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 700; background: none; padding: 6px 10px; }
+.matrix .good { background: var(--pow-soft); }
+.matrix .e1 { background: var(--pv-soft); }
+.matrix .e2 { background: var(--beta-soft); }
+.matrix b { font-family: "Bricolage Grotesque", system-ui, sans-serif; display: block; }
+@media (max-width: 560px) { .matrix { grid-template-columns: 90px 1fr 1fr; font-size: 0.88rem; } }
+
+/* decision map */
+.map { margin: 22px 0; }
+.map .root { text-align: center; margin: 0 auto 0; max-width: 420px; padding: 12px 16px; border: 2px solid var(--ink); border-radius: 12px; background: var(--surface); font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 700; }
+.map .branches { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 30px; position: relative; }
+.map .branches::before { content: ""; position: absolute; top: -16px; left: 25%; right: 25%; height: 16px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 10px 10px 0 0; }
+.map .branches::after { content: ""; position: absolute; top: -30px; left: 50%; height: 14px; border-left: 2px solid var(--ink); }
+.map .br { border-radius: 14px; padding: 12px; }
+.map .br.mu { background: var(--h0-soft); }
+.map .br.pp { background: var(--obs-soft); }
+.map .br > .bh { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; font-size: 1.1rem; text-align: center; margin-bottom: 2px; }
+.map .br > .bs { text-align: center; font-size: 0.88rem; color: var(--muted); margin-bottom: 10px; }
+.map .leaves { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.map .leaf { background: var(--surface); border-radius: 10px; padding: 10px; font-size: 0.9rem; border: 1px solid var(--rule); }
+.map .leaf .lh { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 700; margin-bottom: 4px; }
+.map .leaf .lf { overflow-x: auto; }
+.map .leaf .ld { color: var(--muted); font-size: 0.84rem; }
+@media (max-width: 700px) { .map .branches, .map .leaves { grid-template-columns: 1fr; } .map .branches::before, .map .branches::after { display: none; } }
+
+/* formula cards */
+.fcards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+.fcard { background: var(--surface); border: 1.5px solid var(--ink); border-radius: 4px; padding: 12px 14px 8px; min-width: 0; }
+.fcard h4 { margin: 0 0 4px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.fcard h4 small { font-weight: 500; color: var(--muted); font-size: 0.82rem; }
+.fcard .fx { overflow-x: auto; }
+.fcard .fn { font-size: 0.86rem; color: var(--muted); line-height: 1.45; }
+.fcard.mu { border-top: 6px solid var(--h0); }
+.fcard.pp { border-top: 6px solid var(--obs); }
+@media (max-width: 760px) { .fcards { grid-template-columns: 1fr; } }
+
+/* recipe (a true sequence) */
+ol.recipe { list-style: none; padding: 0; margin: 18px 0; counter-reset: rc; }
+ol.recipe li { counter-increment: rc; display: grid; grid-template-columns: 46px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+ol.recipe li::before { content: counter(rc); font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; font-size: 1.5rem; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); }
+ol.recipe b { font-family: "Bricolage Grotesque", system-ui, sans-serif; display: block; font-size: 1.05rem; }
+
+/* worked examples */
+article.ex { margin: 34px 0 10px; border: 1px solid var(--rule); border-radius: 18px; background: var(--surface); overflow: hidden; }
+article.ex > header { padding: 16px 20px 10px; border-bottom: 1px solid var(--rule); }
+article.ex > header h3 { margin: 0 0 6px; }
+article.ex .stmt { padding: 14px 20px 6px; background: var(--paper); border-bottom: 1px solid var(--rule); font-size: 0.98rem; }
+article.ex .body { padding: 8px 20px 14px; }
+.step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 12px; padding: 12px 0; border-bottom: 1px dashed var(--rule); }
+.step:last-of-type { border-bottom: 0; }
+.step .sn { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 0.95rem; margin-top: 2px; }
+.step .sh { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 700; margin-bottom: 4px; }
+.step .sb > p:last-child { margin-bottom: 4px; }
+.step .why-inline { font-size: 0.93rem; border-left: 3px solid var(--obs); padding: 4px 0 4px 12px; margin: 8px 0 4px; color: var(--ink); background: linear-gradient(90deg, var(--obs-soft), transparent 80%); }
+.step .why-inline b { color: var(--obs); font-family: "Bricolage Grotesque", system-ui, sans-serif; }
+.concl { margin: 12px 0 4px; padding: 12px 16px; border-radius: 12px; background: var(--h0-soft); }
+.concl.rej { background: var(--pv-soft); }
+.concl b { font-family: "Bricolage Grotesque", system-ui, sans-serif; }
+
+/* quiz */
+.q { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 14px 16px; margin: 14px 0; }
+.q .qt { font-weight: 600; margin-bottom: 10px; }
+.q .opts { display: grid; gap: 8px; }
+.q button.opt { font: inherit; text-align: left; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; }
+.q button.opt:hover { border-color: var(--ink); }
+.q button.opt.right { background: var(--pow-soft); border-color: var(--pow); }
+.q button.opt.wrong { background: var(--pv-soft); border-color: var(--pv); }
+.q .fb { margin-top: 10px; font-size: 0.95rem; display: none; }
+.q.done .fb { display: block; }
+
+footer { margin-top: 70px; padding-top: 18px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
+
+@media print {
+  .toc, .ctrls, .rline { display: none !important; }
+  .layout { display: block; padding: 0; }
+  body { background: #fff; }
+  section.chap { break-before: auto; }
+  article.ex, .widget, figure { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Contenido">
+<details open>
+<summary>Contenido del apunte</summary>
+<p class="toc-title">Contenido</p>
+<ol>
+  <li><a href="#idea">¿Qué es un test de hipótesis?</a></li>
+  <li><a href="#previos">Lo que necesitas traer</a></li>
+  <li><a href="#logica">La lógica del test</a></li>
+  <li><a href="#errores">Errores tipo I y II</a></li>
+  <li><a href="#contraste">El estadístico de contraste</a></li>
+  <li><a href="#valorp">El valor-p</a></li>
+  <li><a href="#mapa">Mapa: ¿qué test uso?</a></li>
+  <li><a href="#formulario">Formulario</a></li>
+  <li><a href="#receta">Receta en 6 pasos</a></li>
+  <li><a href="#ejemplos">Ejercicios resueltos</a></li>
+  <li><a href="#concluir">Cómo redactar la conclusión</a></li>
+  <li><a href="#erratas">Revisión de las pautas</a></li>
+  <li><a href="#quiz">Autoevaluación</a></li>
+</ol>
+</details>
+</nav>
+
+<main>
+<header class="hero">
+  <h1>Test de hipótesis</h1>
+  <p class="lead">Una guía para entender cómo se decide, con datos, si algo cambió de verdad o si fue casualidad. Parte con la idea explicada sin fórmulas (capítulo 0, con una moneda) y termina con los ejercicios del curso resueltos paso a paso.</p>
+  <div class="hero-fig">
+    <p class="hero-q">Todo el tema responde una sola pregunta: lo que vi en mi muestra, ¿es una señal real o pudo ser pura casualidad? <span>El área frambuesa, el valor-p, mide qué tan raro sería verlo por casualidad.</span></p>
+    <div class="plot" id="fig-hero" style="border:0;padding:0"></div>
+  </div>
+  <div class="legend" aria-label="Código de colores">
+    <span class="k"><i style="background:var(--h0)"></i>H₀ y lo que predice</span>
+    <span class="k"><i style="background:var(--obs)"></i>Lo que observaste</span>
+    <span class="k"><i style="background:var(--pv)"></i>Valor-p, α y zona de rechazo</span>
+    <span class="k"><i style="background:var(--beta)"></i>Error β</span>
+    <span class="k"><i style="background:var(--pow)"></i>Potencia</span>
+    <span class="k"><i style="background:var(--ic)"></i>Intervalo de confianza</span>
+  </div>
+  <p style="color:var(--muted);font-size:.92rem;margin-top:10px">Estos colores significan lo mismo en todas las gráficas y fórmulas del apunte.</p>
+</header>
+
+<!-- =============== 0. LA IDEA =============== -->
+<section class="chap" id="idea">
+  <div class="chap-head"><span class="chap-num">0</span><h2>¿Qué es un test de hipótesis?</h2><p>Primero la idea, sin fórmulas. Si entiendes esta parte, el resto del apunte es aplicar lo mismo con números.</p></div>
+
+  <p class="bigsay">Un test de hipótesis sirve para decidir si algo que viste en una muestra es <span class="s1">una señal real</span> o <span class="s2">pura casualidad</span>.</p>
+
+  <h3>Un ejemplo con una moneda</h3>
+  <p>Un amigo te dice: “mi moneda es normal, sale cara la mitad de las veces”. Tú no estás tan seguro, así que la lanzas 10 veces para salir de la duda. Piensa en dos resultados posibles:</p>
+  <div class="trial">
+    <div class="a"><h4 class="h0">Salen 6 caras</h4><p>¿Le crees a tu amigo? Sí. Con una moneda normal, 6 caras de 10 sale muy seguido. No hay nada raro: es casualidad.</p></div>
+    <div class="b"><h4 class="pv">Salen 9 caras</h4><p>¿Le crees? Ya no tanto. Con una moneda normal, 9 o más caras de 10 sale apenas 1 de cada 100 veces. Es más razonable pensar que la moneda está cargada.</p></div>
+  </div>
+  <p>Lo que acabas de hacer con intuición <strong>es exactamente un test de hipótesis</strong>. Fíjate en los pasos:</p>
+  <ol class="recipe">
+    <li><div><b>Partiste creyéndole a tu amigo</b>“La moneda es normal.” Esta es la <strong class="h0">hipótesis nula, H₀</strong>: la idea de que no pasa nada raro. Es tu punto de partida.</div></li>
+    <li><div><b>Tenías una sospecha</b>“Está cargada hacia cara.” Esta es la <strong class="obs">hipótesis alternativa, H₁</strong>: lo que sospechas o quieres demostrar.</div></li>
+    <li><div><b>Miraste los datos</b>Salieron 9 caras de 10.</div></li>
+    <li><div><b>Te preguntaste qué tan raro es eso si la moneda fuera normal</b>Respuesta: pasa 1 de cada 100 veces. Ese número, 0,011, es el <strong class="pv">valor-p</strong>.</div></li>
+    <li><div><b>Decidiste</b>Como es muy raro (menos de 5 de cada 100, que es el límite que usa el curso), dejaste de creerle a tu amigo: <strong>rechazaste H₀</strong>.</div></li>
+  </ol>
+
+  <div class="widget" id="w-coin">
+    <p class="w-title">Pruébalo tú: ¿cuántas caras salieron de 10?</p>
+    <p class="w-sub">Las barras muestran qué tan seguido sale cada número de caras <strong>si la moneda fuera normal</strong>. Las barras frambuesa son tu resultado y los que son todavía más extremos: sumadas, forman el valor-p.</p>
+    <div class="ctrls"><div class="ctrl"><label for="c-k">Caras que salieron</label><input type="range" id="c-k" min="5" max="10" value="9"><output id="c-k-o">9</output></div></div>
+    <div class="plot" id="fig-coin" style="border:0;padding:0"></div>
+    <div class="readout">
+      <div><span class="pv">Valor-p</span><b class="pv" id="c-p">0,011</b></div>
+      <div><span>Con una moneda normal, pasaría</span><b id="c-f">1,1 de cada 100</b></div>
+      <div><span>Decisión (límite 5 de cada 100)</span><b><span class="verdict rej" id="c-dec">Se rechaza H₀</span></b></div>
+    </div>
+    <p id="c-msg" style="margin:12px 2px 0;font-size:.97rem"></p>
+  </div>
+  <div class="box idea"><p class="bt-title">Prueba con 8 caras</p>
+    <p>El valor-p da 0,055: con una moneda normal pasaría 5,5 de cada 100 veces. Está apenas sobre el límite de 5, así que <strong>no se rechaza H₀</strong>, aunque por poco. El límite de 5% es un acuerdo que se fija antes de mirar los datos; en el curso se llama <strong>α (alfa)</strong>.</p>
+  </div>
+  <div class="box ojo"><p class="bt-title">Algo muy importante</p>
+    <p>Con 6 caras <strong>no probaste</strong> que la moneda es normal. Solo no tienes pruebas para acusarla: una moneda levemente cargada también podría dar 6 caras. Por eso se dice “<strong>no se rechaza H₀</strong>” y nunca “se acepta H₀” o “se demostró H₀”. Es como un juicio: si no hay pruebas, el acusado queda libre, pero eso no demuestra que sea inocente.</p>
+  </div>
+
+  <h3>El mismo razonamiento, con un ejercicio del curso</h3>
+  <p>Históricamente, en una región se pierden en promedio <strong>160 hectáreas</strong> de bosque al año. Se aplica un programa de conservación y, en una muestra de 36 zonas, el promedio baja a <strong>148 hectáreas</strong>.</p>
+  <p>La pregunta es la misma que con la moneda: ¿el programa funcionó, o 148 salió más bajo por casualidad (por ejemplo, porque justo tocaron zonas con poca pérdida)?</p>
+  <div class="tw"><table class="cmp">
+    <thead><tr><th></th><th>Moneda</th><th>Bosque</th></tr></thead>
+    <tbody>
+      <tr><td class="h0">H₀: no pasa nada</td><td>La moneda es normal</td><td>El programa no cambió nada: el promedio sigue siendo 160 ha</td></tr>
+      <tr><td class="obs">H₁: la sospecha</td><td>Está cargada hacia cara</td><td>El programa reduce la pérdida: el promedio es menor a 160 ha</td></tr>
+      <tr><td>Lo que observé</td><td>9 caras de 10</td><td>148 ha de promedio en 36 zonas</td></tr>
+      <tr><td class="pv">¿Qué tan raro es, si no pasa nada?</td><td>1 de cada 100 veces (valor-p = 0,011)</td><td>4 o 5 de cada 1000 veces (valor-p = 0,0045)</td></tr>
+      <tr><td>Decisión</td><td>Muy raro → se rechaza H₀</td><td>Muy raro → se rechaza H₀</td></tr>
+      <tr><td>Conclusión</td><td>Hay evidencia de que la moneda está cargada</td><td>Hay evidencia de que el programa reduce la pérdida de bosque</td></tr>
+    </tbody>
+  </table></div>
+  <p>La única diferencia es que, con promedios y porcentajes, el “qué tan raro es” no se cuenta a mano como en la moneda: se calcula con una fórmula (Z o t). Esas fórmulas son las que verás en los capítulos siguientes.</p>
+
+  <h3>Las palabras del tema, traducidas</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Palabra técnica</th><th>En simple</th><th>En la moneda</th></tr></thead>
+    <tbody>
+      <tr><td>Población</td><td>Todo lo que te interesa, aunque no puedas mirarlo entero</td><td>Todos los lanzamientos posibles de esa moneda</td></tr>
+      <tr><td>Muestra</td><td>La parte que sí miraste</td><td>Los 10 lanzamientos</td></tr>
+      <tr><td>Parámetro (\(\mu,\ P\))</td><td>El valor verdadero, que no conoces</td><td>La probabilidad real de que salga cara</td></tr>
+      <tr><td>Estadístico (\(\bar X,\ \hat p\))</td><td>El valor que calculaste con tu muestra</td><td>9 de 10, o sea 0,9</td></tr>
+      <tr><td class="h0">H₀</td><td>“No pasa nada”, “todo sigue igual”, “no hay diferencia”</td><td>La moneda es normal</td></tr>
+      <tr><td class="obs">H₁</td><td>Lo que sospechas o quieres demostrar</td><td>Está cargada hacia cara</td></tr>
+      <tr><td>Estadístico de contraste (Z, T)</td><td>Qué tan lejos quedó tu muestra de lo que esperaba H₀, en una escala que sirve para cualquier problema</td><td>En la moneda contamos directo, no hace falta</td></tr>
+      <tr><td class="pv">Valor-p</td><td>Qué tan seguido verías algo así de extremo por pura casualidad, si H₀ fuera cierta</td><td>0,011: 1 de cada 100 veces</td></tr>
+      <tr><td class="pv">α (nivel de significancia)</td><td>El límite de rareza que fijas antes: si algo pasa menos que esto, ya no lo atribuyes a la casualidad. En el curso, 0,05</td><td>5 de cada 100</td></tr>
+      <tr><td>Rechazar H₀</td><td>“Es demasiado raro para ser casualidad: algo está pasando”</td><td>La moneda está cargada</td></tr>
+      <tr><td>No rechazar H₀</td><td>“Pudo ser casualidad: no tengo pruebas suficientes”</td><td>No puedo acusar a la moneda</td></tr>
+      <tr><td>Error tipo I</td><td>Acusar a un inocente: decir que algo pasó cuando no pasó nada</td><td>Decir que está cargada siendo normal</td></tr>
+      <tr><td>Error tipo II</td><td>Dejar libre a un culpable: no detectar algo que sí estaba pasando</td><td>No darte cuenta de que estaba cargada</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box simple"><p class="bt-title">La regla de oro, en una línea</p>
+    <p><strong class="pv">Valor-p chico</strong> (menor que 0,05) → demasiado raro para ser casualidad → <strong>se rechaza H₀</strong>.<br><strong class="h0">Valor-p grande</strong> (0,05 o más) → pudo ser casualidad → <strong>no se rechaza H₀</strong>.</p>
+  </div>
+</section>
+
+<!-- =============== 1. PREVIOS =============== -->
+<section class="chap" id="previos">
+  <div class="chap-head"><span class="chap-num">1</span><h2>Lo que necesitas traer</h2><p>Herramientas que vas a usar todo el rato. Cada una trae un ejemplo y una explicación en simple.</p></div>
+
+  <h3>1.1 Parámetro y estadístico</h3>
+  <div class="box def"><p class="bt-title">Definición</p>
+    <p>Un <strong>parámetro</strong> describe a toda la población: es un número fijo pero <em>desconocido</em> (\(\mu,\ P,\ \sigma\)). Un <strong>estadístico</strong> se calcula con la muestra: es <em>conocido</em>, pero cambia de muestra en muestra (\(\bar X,\ \hat p,\ S\)).</p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>Población (parámetro)</th><th>Muestra (estadístico)</th></tr></thead>
+    <tbody>
+      <tr><td>Media</td><td>\(\mu\)</td><td>\(\bar X\)</td></tr>
+      <tr><td>Proporción</td><td>\(P\)</td><td>\(\hat p = x/n\) (éxitos sobre total)</td></tr>
+      <tr><td>Desviación estándar</td><td>\(\sigma\)</td><td>\(S\)</td></tr>
+      <tr><td>Tamaño</td><td>\(N\)</td><td>\(n\)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box ej"><p class="bt-title">Ejemplo</p>
+    <p>“La superficie media de bosque nativo afectada en <em>toda</em> la región” es \(\mu\): nadie la conoce. “En 36 zonas la media fue 148 ha” es \(\bar X = 148\): ya la tienes. El test usa \(\bar X\) para decidir algo sobre \(\mu\).</p>
+  </div>
+  <div class="box why"><p class="bt-title">¿Por qué importa?</p>
+    <p>Las hipótesis <strong>siempre</strong> se escriben con parámetros. Escribir \(H_0:\ \bar X = 160\) es un error clásico: \(\bar X\) ya lo conoces, no hay nada que probar sobre él.</p>
+  </div>
+
+  <h3>1.2 La normal y la estandarización</h3>
+  <p>Muchas variables, y sobre todo muchos <em>promedios</em>, se distribuyen aproximadamente normal. Cualquier normal se transforma en la normal estándar \(N(0,1)\) restando su media y dividiendo por su desviación estándar:</p>
+  <div class="formula"><span class="fname">Estandarización</span>\[ Z=\frac{X-\mu}{\sigma}\ \sim\ N(0,1) \]</div>
+  <p>\(Z\) responde una pregunta muy concreta: <strong>¿a cuántas desviaciones estándar de su media está \(X\)?</strong> Esa misma pregunta, con otro nombre, es la base de todo el capítulo.</p>
+  <div class="box simple"><p class="bt-title">En simple</p>
+    <p>Si en tu curso el promedio de notas es 5,0 y normalmente las notas se alejan unos 0,5 de ese promedio, entonces un 6,0 está a 2 “pasos” sobre el promedio: \(Z=\frac{6{,}0-5{,}0}{0{,}5}=2\). Eso es una nota alta y poco común. Z sirve para comparar cosas en una misma escala, sin importar las unidades.</p>
+  </div>
+  <figure><div class="plot" id="fig-normal"></div>
+    <figcaption>La normal estándar. El 95% central queda entre −1,96 y 1,96; cada cola guarda un 2,5%. Si en cambio quieres un 5% en una sola cola, el corte está en 1,645.</figcaption></figure>
+  <div class="box ej"><p class="bt-title">Ejemplo</p>
+    <p>La temperatura de una zona sigue \(N(18,\ 2^2)\) °C. ¿Probabilidad de un día sobre 21 °C?</p>
+    \[ P(X>21)=P\!\left(Z>\tfrac{21-18}{2}\right)=P(Z>1{,}5)=1-0{,}9332=0{,}0668 \]
+    <p>En R: <code>1 - pnorm(1.5)</code>. Un día así ocurre cerca de 7 de cada 100 días.</p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Nivel α</th><th class="c">Una cola: \(z_{1-\alpha}\)</th><th class="c">Dos colas: \(z_{1-\alpha/2}\)</th></tr></thead>
+    <tbody>
+      <tr><td>0,10</td><td class="c">1,282</td><td class="c">1,645</td></tr>
+      <tr><td><strong>0,05</strong></td><td class="c"><strong>1,645</strong></td><td class="c"><strong>1,960</strong></td></tr>
+      <tr><td>0,01</td><td class="c">2,326</td><td class="c">2,576</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>1.3 La media muestral y el error estándar</h3>
+  <p>Imagina tomar muchas muestras de tamaño \(n\) y calcular \(\bar X\) en cada una. Esos promedios forman su propia distribución, la <strong>distribución muestral</strong> de \(\bar X\). Por el Teorema Central del Límite (o si la población ya es normal):</p>
+  <div class="formula"><span class="fname">Distribución de la media muestral</span>\[ \bar X\ \approx\ N\!\left(\mu,\ \frac{\sigma^2}{n}\right) \qquad\qquad \mathrm{EE}(\bar X)=\frac{\sigma}{\sqrt n}\ \approx\ \frac{S}{\sqrt n} \]</div>
+  <div class="box def"><p class="bt-title">Error estándar (EE)</p>
+    <p>Es la desviación estándar del <em>estadístico</em>, no de los datos. Mide cuánto “baila” \(\bar X\) de una muestra a otra. Como depende de \(\sqrt n\), cuadruplicar la muestra reduce el EE a la mitad.</p>
+  </div>
+  <div class="box simple"><p class="bt-title">En simple</p>
+    <p>Un promedio de muchos datos es más estable que un dato solo. Una nota de una prueba puede salir muy alta o muy baja, pero tu promedio del semestre cambia mucho menos. El error estándar mide justamente esa “variación del promedio”: mientras más datos, más chico.</p>
+  </div>
+  <div class="widget" id="w-sampling">
+    <p class="w-title">Mueve n y mira cómo se encoge la incertidumbre del promedio</p>
+    <p class="w-sub">Gris punteado: zonas individuales, \(X\sim N(160,\,26^2)\). Azul: promedios de \(n\) zonas.</p>
+    <div class="ctrls"><div class="ctrl"><label for="s-n">Tamaño de muestra n</label><input type="range" id="s-n" min="1" max="64" value="36"><output id="s-n-o">36</output></div></div>
+    <div class="plot" id="fig-sampling" style="border:0;padding:0"></div>
+    <div class="readout"><div><span>Error estándar \(26/\sqrt n\)</span><b id="s-ee">4,33 ha</b></div><div><span>Rango típico del promedio (±2 EE)</span><b id="s-rg">151,3 a 168,7</b></div></div>
+  </div>
+  <div class="box ej"><p class="bt-title">Ejemplo</p>
+    <p>Con \(\sigma\approx 26\) ha, una zona suelta puede alejarse fácilmente 26 ha de \(\mu\). Pero el promedio de 36 zonas solo se aleja, típicamente, \(26/\sqrt{36}=4{,}33\) ha. Por eso observar 148 cuando se esperaba 160 (12 ha = 2,77 errores estándar) es llamativo, mientras que una sola zona con 148 no lo sería en absoluto.</p>
+  </div>
+
+  <h3>1.4 La t de Student: cuando no conoces σ</h3>
+  <p>Casi nunca conocemos \(\sigma\), así que la reemplazamos por \(S\). Ese reemplazo agrega incertidumbre extra y el estadístico deja de ser normal: pasa a seguir una <strong>t de Student</strong> con \(gl\) grados de libertad.</p>
+  <div class="formula"><span class="fname">Estadístico t (una muestra)</span>\[ T=\frac{\bar X-\mu}{S/\sqrt n}\ \sim\ t_{(n-1)} \]</div>
+  <div class="box simple"><p class="bt-title">En simple</p>
+    <p>Con pocos datos hay que ser más prudente. La t es como una normal “más desconfiada”: exige resultados más extremos antes de declarar que algo es raro. Con muchos datos, esa prudencia extra ya no hace falta y la t se parece a la normal.</p>
+  </div>
+  <div class="widget" id="w-zt">
+    <p class="w-title">t versus normal: el efecto de los grados de libertad</p>
+    <p class="w-sub">Gris punteado: \(Z\sim N(0,1)\). Naranjo: \(t\) con los gl elegidos.</p>
+    <div class="ctrls"><div class="ctrl"><label for="zt-df">Grados de libertad</label><input type="range" id="zt-df" min="1" max="60" value="4"><output id="zt-df-o">4</output></div></div>
+    <div class="plot" id="fig-zt" style="border:0;padding:0"></div>
+    <div class="readout"><div><span>Corte 2,5% superior en t: \(t_{0{,}975;\,gl}\)</span><b id="zt-q">2,776</b></div><div><span>Mismo corte en Z</span><b>1,960</b></div></div>
+  </div>
+  <p>La \(t\) es simétrica y centrada en 0, como \(Z\), pero con <strong>colas más pesadas</strong>: con pocos datos, valores extremos son más probables. A medida que \(gl\) crece se confunde con la normal (desde \(gl\approx 30\) son casi idénticas).</p>
+  <div class="box ej"><p class="bt-title">Ejemplo</p>
+    <p>Con \(n=8\) (\(gl=7\)), el valor que deja 2,5% arriba es \(t=2{,}365\), no 1,96. Con \(n=45\) (\(gl=44\)) es 2,015. Usar 1,96 con muestras chicas subestima la incertidumbre.</p>
+  </div>
+  <div class="box why"><p class="bt-title">¿Cuándo Z y cuándo t?</p>
+    <p><strong>Media con \(\sigma\) conocida</strong> → \(Z\). <strong>Media con \(S\)</strong> (lo habitual en este curso) → \(t\). <strong>Proporciones</strong> → siempre \(Z\), porque usan la aproximación normal de \(\hat p\) (pide \(n\) grande: \(nP\ge 5\) y \(n(1-P)\ge 5\), aproximadamente).</p>
+  </div>
+
+  <h3>1.5 La proporción muestral</h3>
+  <p>Cuando la variable es “sí / no” (bosque protegido o no, hogar con agua o no), contamos éxitos \(x\) y calculamos \(\hat p = x/n\). Para \(n\) grande:</p>
+  <div class="formula"><span class="fname">Distribución de la proporción muestral</span>\[ \hat p\ \approx\ N\!\left(P,\ \frac{P(1-P)}{n}\right)\qquad\qquad \mathrm{EE}(\hat p)=\sqrt{\frac{P(1-P)}{n}} \]</div>
+  <div class="box ej"><p class="bt-title">Ejemplo</p>
+    <p>Si de verdad \(P=0{,}63\) y se miran \(n=120\) sectores: \(\mathrm{EE}=\sqrt{0{,}63\cdot0{,}37/120}=0{,}0441\). Una muestra así suele dar \(\hat p\) entre \(0{,}63\pm2(0{,}044)\), es decir, entre 0,54 y 0,72 aproximadamente.</p>
+  </div>
+
+  <h3>1.6 Áreas son probabilidades (y cómo pedírselas a R)</h3>
+  <p>En el test vas a calcular <strong>áreas bajo la curva</strong> en una cola, en la otra o en ambas. Este es el diccionario entre dibujo y cálculo:</p>
+  <div class="trio">
+    <div><div class="plot" id="fig-left"></div><p class="lbl">\(P(T&lt;a)\)</p></div>
+    <div><div class="plot" id="fig-right"></div><p class="lbl">\(P(T>a)=1-P(T&lt;a)\)</p></div>
+    <div><div class="plot" id="fig-two"></div><p class="lbl">\(P(|T|>a)=2\,P(T>|a|)\)</p></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Quiero</th><th>Normal (Z)</th><th>t de Student</th></tr></thead>
+    <tbody>
+      <tr><td>Cola izquierda \(P(\,\cdot&lt;a)\)</td><td><code>pnorm(a)</code></td><td><code>pt(a, gl)</code></td></tr>
+      <tr><td>Cola derecha \(P(\,\cdot>a)\)</td><td><code>1 - pnorm(a)</code></td><td><code>1 - pt(a, gl)</code></td></tr>
+      <tr><td>Dos colas \(P(|\cdot|>|a|)\)</td><td><code>2*(1 - pnorm(abs(a)))</code></td><td><code>2*(1 - pt(abs(a), gl))</code></td></tr>
+      <tr><td>Valor que deja \(q\) a su izquierda</td><td><code>qnorm(q)</code></td><td><code>qt(q, gl)</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="box why"><p class="bt-title">Truco de simetría</p>
+    <p>\(P(Z>a)=P(Z&lt;-a)\), y lo mismo para \(t\). Por eso las tablas impresas traen un solo lado, y por eso en dos colas basta duplicar una.</p>
+  </div>
+
+  <h3>1.7 Intervalo de confianza (repaso)</h3>
+  <div class="formula"><span class="fname">IC al \((1-\alpha)\cdot100\%\)</span>\[ \class{icc}{\bar X\ \pm\ t_{1-\alpha/2;\,n-1}\cdot\frac{S}{\sqrt n}}\qquad\qquad \class{icc}{\hat p\ \pm\ z_{1-\alpha/2}\sqrt{\frac{\hat p(1-\hat p)}{n}}} \]</div>
+  <p>Se lee: estimación \(\pm\) (valor crítico) × (error estándar). Con 95%, el crítico deja 2,5% en cada cola, por eso aparece \(1-\alpha/2=0{,}975\).</p>
+  <div class="box ej"><p class="bt-title">Ejemplo (Ej8 de la guía)</p>
+    <p>\(n=25,\ \bar X=48{,}6,\ S=8{,}5\). Con \(t_{0{,}975;24}=2{,}064\):</p>
+    \[ 48{,}6\pm2{,}064\cdot\frac{8{,}5}{\sqrt{25}}=48{,}6\pm3{,}51\ \Rightarrow\ \class{icc}{(45{,}09\ ;\ 52{,}11)}\ \text{min} \]
+  </div>
+  <figure><div class="plot" id="fig-ci"></div>
+    <figcaption>El intervalo (turquesa) y el valor de referencia 45 (azul). Como 45 queda fuera, un test bilateral con α = 0,05 de \(H_0:\mu=45\) también rechaza (su valor-p es 0,045).</figcaption></figure>
+  <div class="box idea"><p class="bt-title">Puente entre IC y test</p>
+    <p>Con α = 0,05, un test <strong>bilateral</strong> de \(H_0:\mu=\mu_0\) rechaza exactamente cuando \(\mu_0\) queda fuera del IC al 95%. Son dos caras de la misma cuenta.</p>
+  </div>
+</section>
+
+<!-- =============== 2. LÓGICA =============== -->
+<section class="chap" id="logica">
+  <div class="chap-head"><span class="chap-num">2</span><h2>La lógica del test</h2><p>Cómo escribir H₀ y H₁ a partir del enunciado. Es el paso donde más se equivoca la gente, y si queda mal, todo lo demás queda mal.</p></div>
+  <p>Un test de hipótesis es un juicio. Se parte presumiendo algo (H₀) y solo se abandona esa presunción si la evidencia es lo bastante fuerte.</p>
+  <div class="trial">
+    <div class="a"><h4 class="h0">Hipótesis nula H₀</h4><p>“El acusado es inocente”. Es el <strong>statu quo</strong>, lo histórico, el “no hay cambio” o “no hay diferencia”. Se presume cierta.</p></div>
+    <div class="b"><h4 class="obs">Hipótesis alternativa H₁</h4><p>“Es culpable”. Es lo que el investigador <strong>sospecha o quiere demostrar</strong>: aumentó, disminuyó, cambió, hay diferencia.</p></div>
+  </div>
+  <p>Los datos son la evidencia y hay solo dos veredictos posibles: <strong>rechazar H₀</strong> (“culpable”, hay evidencia suficiente) o <strong>no rechazar H₀</strong> (“no culpable”, la evidencia no alcanza). Ningún juez declara “inocencia probada”, y ningún test “prueba” H₀.</p>
+
+  <h3>2.1 Reglas para plantear H₀ y H₁</h3>
+  <ol class="recipe">
+    <li><div><b>La sospecha va en H₁</b>Lo que se quiere demostrar (el aumento, la reducción, la diferencia) es H₁.<br><em>Ejemplo:</em> “se sospecha que la contaminación aumentó sobre 50” → H₁: \(\mu>50\).</div></li>
+    <li><div><b>La igualdad va en H₀</b>El signo =, ≤ o ≥ siempre queda en H₀. H₁ lleva &lt;, &gt; o ≠.<br><em>Ejemplo:</em> H₀: \(\mu\le50\) lleva el “igual”; H₁: \(\mu>50\) no lo lleva.</div></li>
+    <li><div><b>Son complementarias</b>Entre las dos cubren todos los valores posibles del parámetro, sin traslaparse.<br><em>Ejemplo:</em> “≤ 50” y “&gt; 50” juntas cubren todos los números. No sirve H₀: \(\mu\le50\) con H₁: \(\mu>60\), porque los valores entre 50 y 60 quedan fuera.</div></li>
+    <li><div><b>Se escriben con parámetros</b>Con \(\mu\) o \(P\) y el valor de referencia del enunciado (\(\mu_0,\ P_0\)), nunca con \(\bar X\) o \(\hat p\).<br><em>Ejemplo:</em> bien, H₀: \(\mu\ge160\). Mal, H₀: \(\bar X\ge160\), porque \(\bar X=148\) ya lo conoces.</div></li>
+  </ol>
+
+  <h3>2.2 Diccionario: del enunciado al símbolo</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Si el enunciado dice…</th><th>H₁</th><th>Cola</th></tr></thead>
+    <tbody>
+      <tr><td>“mayor que”, “supera”, “aumentó”, “más de”, “excede”</td><td>\(\mu>\mu_0\)</td><td>Derecha</td></tr>
+      <tr><td>“menor que”, “disminuyó”, “reduce”, “menos de”, “bajo”</td><td>\(\mu&lt;\mu_0\)</td><td>Izquierda</td></tr>
+      <tr><td>“distinto”, “cambió”, “difiere”, “hay diferencia”</td><td>\(\mu\neq\mu_0\)</td><td>Dos colas</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box ej"><p class="bt-title">Ejemplo (Ej2 de la guía)</p>
+    <p>“Se sospecha que la actividad minera <em>aumentó</em> la concentración de estaño, a valores <em>superiores a 50</em> μg/g.” La sospecha es “mayor que 50”, así que:</p>
+    \[ \class{h0}{H_0:\ \mu\le 50}\qquad\qquad \class{obs}{H_1:\ \mu>50} \]
+  </div>
+  <div class="box ojo"><p class="bt-title">Ojo con enunciados que dicen dos cosas</p>
+    <p>En el Ej4 el contexto dice “si el promedio <em>ha cambiado</em>” (bilateral), pero la pregunta final pide ver si “<em>ha disminuido</em>”. Manda la pregunta concreta: \(H_1:\mu&lt;880\).</p>
+  </div>
+  <div class="box why"><p class="bt-title">¿Por qué se calcula con μ = 160 si H₀ dice μ ≥ 160?</p>
+    <p>De todos los valores de H₀, el borde \(\mu_0=160\) es el más cercano a H₁ y por eso el más difícil de descartar. Si los datos son raros incluso suponiendo \(\mu=160\), lo serán todavía más para \(\mu=170\). Basta con revisar el caso límite.</p>
+  </div>
+
+  <h3>2.3 Con dos muestras, la misma idea</h3>
+  <p>Ahora se comparan dos poblaciones independientes entre sí, y H₀ dice “no hay diferencia”:</p>
+  \[ \class{h0}{H_0:\ \mu_1=\mu_2\ \Leftrightarrow\ \mu_1-\mu_2=0}\qquad \class{obs}{H_1:\ \mu_1\neq\mu_2\ \ \text{o}\ \ \mu_1&lt;\mu_2\ \ \text{o}\ \ \mu_1>\mu_2} \]
+  <div class="box why"><p class="bt-title">El orden de la resta decide la cola</p>
+    <p>Si H₁ es \(\mu_1>\mu_2\), entonces \(\mu_1-\mu_2>0\) y esperas un estadístico <strong>positivo</strong>: cola derecha. Si hubieras restado al revés, sería cola izquierda. Cualquiera sirve, pero usa el mismo orden en las hipótesis y en la fórmula.</p>
+  </div>
+</section>
+
+<!-- =============== 3. ERRORES =============== -->
+<section class="chap" id="errores">
+  <div class="chap-head"><span class="chap-num">3</span><h2>Errores tipo I y II</h2><p>Como decides mirando solo una parte de la población, te puedes equivocar. Hay dos formas de hacerlo.</p></div>
+  <div class="box simple"><p class="bt-title">En simple: una alarma de incendios</p>
+    <p><strong class="pv">Error tipo I:</strong> la alarma suena y no hay incendio (falsa alarma).<br><strong class="bt">Error tipo II:</strong> hay incendio y la alarma no suena.<br>Si haces la alarma muy sensible, casi nunca se te escapa un incendio, pero tendrás más falsas alarmas. Si la haces poco sensible, pasa lo contrario. Ese es el tira y afloja entre los dos errores.</p>
+  </div>
+  <div class="matrix" role="table" aria-label="Decisiones y errores">
+    <div class="hd"></div><div class="hd">No rechazo H₀</div><div class="hd">Rechazo H₀</div>
+    <div class="hd">H₀ es cierta</div>
+    <div class="good"><b>Decisión correcta</b>Probabilidad \(1-\alpha\) (nivel de confianza).</div>
+    <div class="e1"><b class="pv">Error tipo I</b>Probabilidad \(\alpha\) (nivel de significancia).</div>
+    <div class="hd">H₀ es falsa</div>
+    <div class="e2"><b class="bt">Error tipo II</b>Probabilidad \(\beta\).</div>
+    <div class="good"><b>Decisión correcta</b>Probabilidad \(1-\beta\): <strong class="pw">potencia</strong>.</div>
+  </div>
+  <div class="formula">\[ \class{pv}{\alpha=P(\text{rechazar }H_0\mid H_0\text{ cierta})}\qquad\qquad \class{bt}{\beta=P(\text{no rechazar }H_0\mid H_0\text{ falsa})} \]</div>
+  <p>\(\alpha\) se fija <strong>antes</strong> de mirar los datos (en este curso, 0,05). \(\beta\) no se fija: depende de cuán lejos esté la verdad de H₀ y del tamaño de muestra.</p>
+  <div class="box ej"><p class="bt-title">Ejemplo: nitratos en un río</p>
+    <p>\(H_0:\mu\le50\) (no hay contaminación) versus \(H_1:\mu>50\) (hay contaminación).</p>
+    <p><strong class="pv">Error tipo I:</strong> declarar contaminación cuando no la hay. Una falsa alarma: se cierra la granja sin motivo.<br>
+    <strong class="bt">Error tipo II:</strong> no detectar una contaminación que sí existe. El problema pasa inadvertido.</p>
+  </div>
+  <div class="widget" id="w-err">
+    <p class="w-title">El tira y afloja entre α y β</p>
+    <p class="w-sub">Azul: cómo se distribuye el estadístico si H₀ es cierta. Violeta: cómo se distribuye si en realidad la verdad está a δ errores estándar de H₀. La línea punteada es el valor crítico.</p>
+    <div class="ctrls">
+      <div class="ctrl"><label>α</label><div class="seg" id="e-alpha"><button aria-pressed="false" data-v="0.10">0,10</button><button aria-pressed="true" data-v="0.05">0,05</button><button aria-pressed="false" data-v="0.01">0,01</button></div></div>
+      <div class="ctrl"><label for="e-d">Distancia real δ</label><input type="range" id="e-d" min="0" max="5" step="0.05" value="2.5"><output id="e-d-o">2,50</output></div>
+    </div>
+    <div class="plot" id="fig-err" style="border:0;padding:0"></div>
+    <div class="readout">
+      <div><span>Valor crítico</span><b id="e-c">1,645</b></div>
+      <div><span class="pv">α (error tipo I)</span><b class="pv" id="e-a">0,050</b></div>
+      <div><span class="bt">β (error tipo II)</span><b class="bt" id="e-b">0,196</b></div>
+      <div><span class="pw">Potencia 1 − β</span><b class="pw" id="e-p">0,804</b></div>
+    </div>
+  </div>
+  <div class="box idea"><p class="bt-title">Lo que muestra el gráfico</p>
+    <p>Con la muestra fija, achicar α corre la línea a la derecha y <strong>agranda β</strong>: no se pueden bajar los dos a la vez. La salida es <strong>aumentar n</strong>: como el EE se achica, la misma diferencia real equivale a más errores estándar (δ crece) y las curvas se separan. Así baja β sin tocar α.</p>
+  </div>
+</section>
+
+<!-- =============== 4. CONTRASTE =============== -->
+<section class="chap" id="contraste">
+  <div class="chap-head"><span class="chap-num">4</span><h2>El estadístico de contraste</h2><p>Un número que dice qué tan lejos quedó tu muestra de lo que esperaba H₀. Las cuatro fórmulas del curso hacen exactamente lo mismo.</p></div>
+  <div class="box simple"><p class="bt-title">En simple</p>
+    <p>Si te digo que el promedio salió 12 ha más bajo de lo esperado, ¿es mucho o poco? Depende de cuánto varían normalmente los promedios. Si suelen moverse ±4 ha, 12 ha es mucho: tres veces lo normal. Si suelen moverse ±20 ha, 12 ha no es nada. El estadístico hace justo esa división: <strong>diferencia ÷ variación normal</strong>.</p>
+  </div>
+  <div class="formula" style="font-size:1.1em">\[ \text{estadístico}=\frac{\class{obs}{\text{lo observado}}-\class{h0}{\text{lo que dice }H_0}}{\text{error estándar}} \]</div>
+  <p>Mide <strong>cuántos errores estándar separan tus datos de lo que predice H₀</strong>. Cerca de 0: los datos calzan con H₀. Lejos de 0 (en la práctica, más allá de ±2 aproximadamente): los datos se ven raros bajo H₀.</p>
+  <figure><div class="plot" id="fig-ruler"></div>
+    <figcaption>Deforestación: H₀ predice 160 ha, se observan 148 ha y cada “paso” de la regla es un error estándar (4,33 ha). Entre ambos hay 2,77 pasos hacia la izquierda: \(T=-2{,}77\).</figcaption></figure>
+  <div class="tw"><table>
+    <thead><tr><th>Test</th><th>Lo observado</th><th>Lo que dice H₀</th><th>Error estándar</th><th>Distribución</th></tr></thead>
+    <tbody>
+      <tr><td>Una media</td><td>\(\bar X\)</td><td>\(\mu_0\)</td><td>\(S/\sqrt n\)</td><td>\(t_{(n-1)}\)</td></tr>
+      <tr><td>Una proporción</td><td>\(\hat p\)</td><td>\(P_0\)</td><td>\(\sqrt{P_0(1-P_0)/n}\)</td><td>\(N(0,1)\)</td></tr>
+      <tr><td>Dos medias</td><td>\(\bar X_1-\bar X_2\)</td><td>0</td><td>\(\sqrt{S_1^2/n_1+S_2^2/n_2}\)</td><td>\(t_{(n_1+n_2-2)}\)</td></tr>
+      <tr><td>Dos proporciones</td><td>\(\hat p_1-\hat p_2\)</td><td>0</td><td>\(\sqrt{\hat p_1\hat q_1/n_1+\hat p_2\hat q_2/n_2}\)</td><td>\(N(0,1)\)</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:.93rem;color:var(--muted)">Notación: \(\hat q=1-\hat p\).</p>
+  <div class="box why"><p class="bt-title">¿Por qué con dos muestras las varianzas se suman?</p>
+    <p>Si las muestras son independientes, \(\mathrm{Var}(\bar X_1-\bar X_2)=\mathrm{Var}(\bar X_1)+\mathrm{Var}(\bar X_2)=\frac{\sigma_1^2}{n_1}+\frac{\sigma_2^2}{n_2}\). Aunque las medias se <em>resten</em>, las incertidumbres se <em>acumulan</em>: comparar dos cosas inciertas es más incierto que mirar una sola.</p>
+  </div>
+  <div class="box why"><p class="bt-title">¿Por qué en una proporción se usa P₀ y no p̂ en el EE?</p>
+    <p>Porque todo el cálculo se hace <strong>suponiendo H₀ cierta</strong>, y bajo H₀ la proporción vale \(P_0\). (En el intervalo de confianza no hay H₀, por eso ahí se usa \(\hat p\).)</p>
+  </div>
+</section>
+
+<!-- =============== 5. VALOR-P =============== -->
+<section class="chap" id="valorp">
+  <div class="chap-head"><span class="chap-num">5</span><h2>El valor-p</h2><p>El número que te dice si rechazar o no H₀. Es lo mismo que calculaste con la moneda en el capítulo 0.</p></div>
+  <div class="box simple"><p class="bt-title">En simple</p>
+    <p>El valor-p responde: “si no pasara nada (H₀ cierta), ¿con qué frecuencia vería datos como los míos, o más extremos?”. Un valor-p de 0,02 significa <strong>2 de cada 100 veces</strong>. Como es menos que 5 de cada 100, lo consideramos demasiado raro para ser casualidad y se rechaza H₀. Igual que con las 9 caras de la moneda.</p>
+  </div>
+  <div class="box def"><p class="bt-title">Definición precisa</p>
+    <p>El <strong class="pv">valor-p</strong> es la probabilidad, <em>calculada suponiendo que H₀ es cierta</em>, de obtener un estadístico tan extremo o más que el observado, en la dirección que indica H₁.</p>
+  </div>
+  <div class="formula"><span class="fname">Regla de decisión</span>\[ \class{pv}{\text{valor-}p&lt;\alpha}\ \Rightarrow\ \text{se rechaza }H_0\qquad\qquad \text{valor-}p\ge\alpha\ \Rightarrow\ \text{no se rechaza }H_0 \]</div>
+  <div class="tw"><table>
+    <thead><tr><th>Si H₁ es…</th><th>Valor-p (con \(t_0\) o \(z_0\) observado)</th><th>Dónde se sombrea</th></tr></thead>
+    <tbody>
+      <tr><td>\(\mu&lt;\mu_0\)</td><td>\(P(T&lt;t_0)\)</td><td>Cola izquierda</td></tr>
+      <tr><td>\(\mu>\mu_0\)</td><td>\(P(T>t_0)=1-P(T&lt;t_0)\)</td><td>Cola derecha</td></tr>
+      <tr><td>\(\mu\neq\mu_0\)</td><td>\(2\,P(T>|t_0|)\)</td><td>Ambas colas</td></tr>
+    </tbody>
+  </table></div>
+  <div class="widget" id="w-p">
+    <p class="w-title">Calculadora visual del valor-p</p>
+    <p class="w-sub">Elige la distribución, la forma de H₁ y el valor observado. El área frambuesa es el valor-p; las líneas punteadas marcan la zona de rechazo para el α elegido.</p>
+    <div class="ctrls">
+      <div class="ctrl"><label>Distribución</label><div class="seg" id="p-dist"><button aria-pressed="false" data-v="z">Z</button><button aria-pressed="true" data-v="t">t</button></div></div>
+      <div class="ctrl" id="p-df-wrap"><label for="p-df">gl</label><input type="range" id="p-df" min="1" max="100" value="15"><output id="p-df-o">15</output></div>
+      <div class="ctrl"><label>H₁</label><div class="seg" id="p-tail"><button aria-pressed="false" data-v="L">&lt;</button><button aria-pressed="false" data-v="B">≠</button><button aria-pressed="true" data-v="R">&gt;</button></div></div>
+      <div class="ctrl"><label>α</label><div class="seg" id="p-alpha"><button aria-pressed="false" data-v="0.10">0,10</button><button aria-pressed="true" data-v="0.05">0,05</button><button aria-pressed="false" data-v="0.01">0,01</button></div></div>
+      <div class="ctrl"><label for="p-x">Estadístico observado</label><input type="range" id="p-x" min="-4" max="4" step="0.01" value="2.19"><output id="p-x-o">2,19</output></div>
+    </div>
+    <div class="plot" id="fig-p" style="border:0;padding:0"></div>
+    <div class="readout">
+      <div><span class="pv">Valor-p</span><b class="pv" id="p-val">0,022</b></div>
+      <div><span>Valor(es) crítico(s)</span><b id="p-crit">1,753</b></div>
+      <div><span>Decisión</span><b><span class="verdict rej" id="p-dec">Se rechaza H₀</span></b></div>
+    </div>
+    <div class="rline" id="p-r">1 - pt(2.19, 15)</div>
+  </div>
+  <p>El valor-p responde: “si H₀ fuera cierta, ¿con qué frecuencia vería datos así de alejados?”. Si la respuesta es “casi nunca” (menos que α), dudamos de H₀.</p>
+  <h3>5.1 Método equivalente: el valor crítico</h3>
+  <p>En vez de calcular el área, se compara el estadístico con el punto que corta un área α. Ambos métodos <strong>siempre</strong> llevan a la misma decisión.</p>
+  <figure><div class="plot" id="fig-crit"></div>
+    <figcaption>Cola derecha, α = 0,05 con Z. La zona de rechazo (frambuesa clara) empieza en 1,645. El estadístico observado 2,10 cae dentro, y su valor-p (frambuesa oscura, 0,018) es menor que α: misma conclusión.</figcaption></figure>
+  <div class="tw"><table>
+    <thead><tr><th>Si H₁ es…</th><th>Se rechaza H₀ cuando</th></tr></thead>
+    <tbody>
+      <tr><td>\(&lt;\)</td><td>\(t_0&lt;-t_{1-\alpha;\,gl}\)</td></tr>
+      <tr><td>\(&gt;\)</td><td>\(t_0>t_{1-\alpha;\,gl}\)</td></tr>
+      <tr><td>\(\neq\)</td><td>\(|t_0|>t_{1-\alpha/2;\,gl}\)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box ojo"><p class="bt-title">Lo que el valor-p no es</p>
+    <p><strong>No es la probabilidad de que H₀ sea cierta.</strong> Se calcula suponiendo que H₀ es cierta, así que no puede medir eso. (Las diapositivas lo describen como “la probabilidad de cometer error tipo I si se rechazara”; sirve como intuición, pero la definición de arriba es la exacta.)</p>
+    <p><strong>Un valor-p grande no prueba H₀.</strong> Solo dice que los datos no alcanzan para descartarla.</p>
+    <p><strong>No mide el tamaño del efecto.</strong> Con muestras enormes, diferencias mínimas producen valores-p diminutos.</p>
+  </div>
+</section>
+
+<!-- =============== 6. MAPA =============== -->
+<section class="chap" id="mapa">
+  <div class="chap-head"><span class="chap-num">6</span><h2>Mapa: ¿qué test uso?</h2><p>Dos preguntas bastan para elegir entre los cuatro tests del capítulo.</p></div>
+  <div class="map">
+    <div class="root">¿El enunciado habla de un promedio o de un porcentaje?</div>
+    <div class="branches">
+      <div class="br mu">
+        <div class="bh h0">Promedio → \(\mu\)</div>
+        <div class="bs">Variable numérica (°C, mg/L, minutos). Te dan \(\bar X\) y \(S\).</div>
+        <div class="leaves">
+          <div class="leaf"><div class="lh">Un grupo vs un valor de referencia</div><div class="lf">\[T=\frac{\bar X-\mu_0}{S/\sqrt n}\]</div><div class="ld">\(t\) con \(gl=n-1\)</div></div>
+          <div class="leaf"><div class="lh">Dos grupos entre sí</div><div class="lf">\[T=\frac{\bar X_1-\bar X_2}{\sqrt{\frac{S_1^2}{n_1}+\frac{S_2^2}{n_2}}}\]</div><div class="ld">\(t\) con \(gl=n_1+n_2-2\)</div></div>
+        </div>
+      </div>
+      <div class="br pp">
+        <div class="bh obs">Porcentaje → \(P\)</div>
+        <div class="bs">Conteo de “éxitos”: \(x\) de \(n\), o un %.</div>
+        <div class="leaves">
+          <div class="leaf"><div class="lh">Un grupo vs un valor de referencia</div><div class="lf">\[Z=\frac{\hat p-P_0}{\sqrt{\frac{P_0(1-P_0)}{n}}}\]</div><div class="ld">Normal estándar</div></div>
+          <div class="leaf"><div class="lh">Dos grupos entre sí</div><div class="lf">\[Z=\frac{\hat p_1-\hat p_2}{\sqrt{\frac{\hat p_1\hat q_1}{n_1}+\frac{\hat p_2\hat q_2}{n_2}}}\]</div><div class="ld">Normal estándar</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="box idea"><p class="bt-title">Pistas rápidas</p>
+    <p><strong>¿Media o proporción?</strong> Si te dan media y desviación estándar, es de medias. Si te dan “x de n” o un porcentaje, es de proporciones.<br>
+    <strong>¿Una o dos muestras?</strong> Si hay un número de referencia (histórico, norma, límite, “20% hace cuatro años”), es de una muestra. Si hay dos grupos (zona A y zona B, urbano y rural), es de dos.</p>
+  </div>
+</section>
+
+<!-- =============== 7. FORMULARIO =============== -->
+<section class="chap" id="formulario">
+  <div class="chap-head"><span class="chap-num">7</span><h2>Formulario</h2><p>Todo lo necesario para resolver, en una sola vista.</p></div>
+  <div class="fcards">
+    <div class="fcard mu"><h4>Una media <small>\(\sigma\) desconocida</small></h4>
+      <div class="fx">\[T=\frac{\bar X-\mu_0}{S/\sqrt n}\sim t_{(n-1)}\]</div>
+      <div class="fx">\[\class{icc}{\text{IC: }\bar X\pm t_{1-\alpha/2;\,n-1}\frac{S}{\sqrt n}}\]</div>
+      <p class="fn">R: <code>t.test(x, mu = μ0, alternative = "less")</code></p></div>
+    <div class="fcard pp"><h4>Una proporción <small>\(n\) grande</small></h4>
+      <div class="fx">\[Z=\frac{\hat p-P_0}{\sqrt{P_0(1-P_0)/n}}\sim N(0,1)\]</div>
+      <div class="fx">\[\class{icc}{\text{IC: }\hat p\pm z_{1-\alpha/2}\sqrt{\frac{\hat p(1-\hat p)}{n}}}\]</div>
+      <p class="fn">R: <code>prop.test(x, n, p = P0, alternative = "greater", correct = FALSE)</code></p></div>
+    <div class="fcard mu"><h4>Dos medias <small>independientes</small></h4>
+      <div class="fx">\[T=\frac{(\bar X_1-\bar X_2)-0}{\sqrt{\frac{S_1^2}{n_1}+\frac{S_2^2}{n_2}}}\sim t_{(n_1+n_2-2)}\]</div>
+      <p class="fn">R: <code>t.test(x1, x2, alternative = "two.sided")</code>. Por defecto R usa la corrección de Welch (otros gl); con muestras grandes el resultado casi no cambia. A mano, el curso usa \(gl=n_1+n_2-2\).</p></div>
+    <div class="fcard pp"><h4>Dos proporciones <small>independientes</small></h4>
+      <div class="fx">\[Z=\frac{(\hat p_1-\hat p_2)-0}{\sqrt{\frac{\hat p_1(1-\hat p_1)}{n_1}+\frac{\hat p_2(1-\hat p_2)}{n_2}}}\]</div>
+      <p class="fn">R: <code>prop.test(x = c(x1, x2), n = c(n1, n2), alternative = "two.sided", correct = FALSE)</code>. R usa la proporción combinada \(\hat p=\frac{x_1+x_2}{n_1+n_2}\) en el EE, así que su valor-p puede diferir levemente del cálculo del curso.</p></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>H₁</th><th>Valor-p</th><th>R a mano (t)</th><th>R a mano (Z)</th><th><code>alternative</code></th></tr></thead>
+    <tbody>
+      <tr><td>\(&lt;\)</td><td>\(P(T&lt;t_0)\)</td><td><code>pt(t0, gl)</code></td><td><code>pnorm(z0)</code></td><td><code>"less"</code></td></tr>
+      <tr><td>\(&gt;\)</td><td>\(P(T>t_0)\)</td><td><code>1 - pt(t0, gl)</code></td><td><code>1 - pnorm(z0)</code></td><td><code>"greater"</code></td></tr>
+      <tr><td>\(\neq\)</td><td>\(2P(T>|t_0|)\)</td><td><code>2*(1 - pt(abs(t0), gl))</code></td><td><code>2*(1 - pnorm(abs(z0)))</code></td><td><code>"two.sided"</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="box idea"><p class="bt-title">Detalles útiles de R</p>
+    <p><code>prop.test</code> informa <code>X-squared</code>, que es \(Z^2\); su valor-p es el mismo. El IC bilateral clásico sale con <code>alternative = "two.sided"</code>; con <code>"greater"</code> o <code>"less"</code>, R entrega un intervalo de un solo lado (con un extremo infinito). Valores críticos: <code>qt(0.975, gl)</code>, <code>qnorm(0.95)</code>.</p>
+  </div>
+</section>
+
+<!-- =============== 8. RECETA =============== -->
+<section class="chap" id="receta">
+  <div class="chap-head"><span class="chap-num">8</span><h2>Receta en 6 pasos</h2><p>El orden que siguen todas las pautas. Si lo respetas, no se te escapa nada.</p></div>
+  <ol class="recipe">
+    <li><div><b>Define el parámetro</b>En palabras, con población y unidad: “\(\mu\) = concentración media de PM2,5 en la ciudad (μg/m³)”. Decide si es \(\mu\) o \(P\), y si son una o dos poblaciones.</div></li>
+    <li><div><b>Plantea H₀ y H₁</b>La sospecha a H₁; la igualdad a H₀. De aquí sale la cola.</div></li>
+    <li><div><b>Anota los datos</b>\(n,\ \bar X,\ S\) o \(x,\ n,\ \hat p\), y el valor de referencia \(\mu_0\) o \(P_0\).</div></li>
+    <li><div><b>Calcula el estadístico</b>(observado − H₀) / EE. Elige \(t\) o \(Z\) y anota los grados de libertad.</div></li>
+    <li><div><b>Calcula el valor-p</b>Según la forma de H₁. Dibuja la curva y sombrea la cola: evita la mitad de los errores.</div></li>
+    <li><div><b>Decide y concluye en contexto</b>Valor-p &lt; α → se rechaza H₀. Redacta con lenguaje de evidencia (ver capítulo 10).</div></li>
+  </ol>
+</section>
+
+<!-- =============== 9. EJEMPLOS =============== -->
+<section class="chap" id="ejemplos">
+  <div class="chap-head"><span class="chap-num">9</span><h2>Ejercicios resueltos</h2><p>Siete ejercicios del material del curso, uno por cada situación típica. En cada paso se explica por qué se usa esa fórmula y no otra. Los números fueron recalculados con la distribución exacta.</p></div>
+
+  <!-- E1 -->
+  <article class="ex" id="ex1">
+    <header><h3>A. Deforestación: una media, cola izquierda</h3>
+      <span class="tag h0">una media</span><span class="tag h0">t de Student</span><span class="tag obs">H₁: &lt;</span></header>
+    <div class="stmt"><p>Históricamente, la superficie media anual de bosque nativo afectada por deforestación es de 160 ha. Tras un programa de conservación, 36 zonas muestran una media de 148 ha con desviación estándar de 26 ha. ¿Reduce el programa la superficie afectada? (α = 0,05)</p></div>
+    <div class="body">
+      <div class="step"><span class="sn">1</span><div class="sb"><p class="sh">Parámetro</p>
+        <p>\(\mu\) = superficie media anual afectada (ha) en la región, con el programa.</p>
+        <p class="why-inline"><b>Por qué μ y una muestra:</b> dan media y desviación (variable numérica) y hay un solo grupo comparado con un valor histórico (160).</p></div></div>
+      <div class="step"><span class="sn">2</span><div class="sb"><p class="sh">Hipótesis</p>
+        \[\class{h0}{H_0:\ \mu\ge160}\qquad \class{obs}{H_1:\ \mu&lt;160}\]
+        <p class="why-inline"><b>Por qué &lt;:</b> “reduce” es la sospecha, así que va en H₁ y apunta a valores menores. Será cola izquierda.</p></div></div>
+      <div class="step"><span class="sn">3</span><div class="sb"><p class="sh">Datos</p><p>\(n=36,\ \bar X=148,\ S=26,\ \mu_0=160\)</p></div></div>
+      <div class="step"><span class="sn">4</span><div class="sb"><p class="sh">Estadístico</p>
+        \[T=\frac{\class{obs}{148}-\class{h0}{160}}{26/\sqrt{36}}=\frac{-12}{4{,}333}=\class{obs}{-2{,}77}\qquad gl=35\]
+        <p class="why-inline"><b>Por qué t:</b> no se conoce \(\sigma\), solo \(S\). Grados de libertad: \(n-1=35\).</p></div></div>
+      <div class="step"><span class="sn">5</span><div class="sb"><p class="sh">Valor-p</p>
+        \[\class{pv}{\text{valor-}p=P(T_{35}&lt;-2{,}77)=0{,}0045}\]
+        <figure style="margin:8px 0"><div class="plot" id="fig-e1"></div></figure>
+        <p>En R: <code>pt(-2.77, 35)</code>.</p></div></div>
+      <div class="step"><span class="sn">6</span><div class="sb"><p class="sh">Decisión</p>
+        <p>\(0{,}0045&lt;0{,}05\) → <strong>se rechaza H₀</strong>. Con valor crítico: \(-t_{0{,}95;35}=-1{,}690\) y \(-2{,}77&lt;-1{,}690\), cae en la zona de rechazo.</p></div></div>
+      <div class="concl rej"><b>Conclusión.</b> Con α = 0,05 hay evidencia estadísticamente significativa de que, con el programa, la superficie media afectada es menor a 160 ha.</div>
+    </div>
+  </article>
+
+  <!-- E2 -->
+  <article class="ex" id="ex2">
+    <header><h3>B. PM2,5 en una ciudad: una media, muestra chica</h3>
+      <span class="tag h0">una media</span><span class="tag h0">t, gl = 15</span><span class="tag obs">H₁: &gt;</span><span class="tag err">la pauta concluye distinto</span></header>
+    <div class="stmt"><p>En 16 días al azar, la concentración diaria de PM2,5 tuvo media 38,4 μg/m³ y desviación estándar 6,2 μg/m³. Suponiendo normalidad, ¿la concentración promedio supera los 35 μg/m³? (Ej7 de la guía de una muestra)</p></div>
+    <div class="body">
+      <div class="step"><span class="sn">1</span><div class="sb"><p class="sh">Parámetro</p><p>\(\mu\) = concentración media diaria de PM2,5 en la ciudad (μg/m³).</p></div></div>
+      <div class="step"><span class="sn">2</span><div class="sb"><p class="sh">Hipótesis</p>\[\class{h0}{H_0:\ \mu\le35}\qquad\class{obs}{H_1:\ \mu>35}\]
+        <p class="why-inline"><b>Por qué &gt;:</b> la pregunta es si “supera” el límite.</p></div></div>
+      <div class="step"><span class="sn">3</span><div class="sb"><p class="sh">Datos</p><p>\(n=16,\ \bar X=38{,}4,\ S=6{,}2,\ \mu_0=35\)</p></div></div>
+      <div class="step"><span class="sn">4</span><div class="sb"><p class="sh">Estadístico</p>
+        \[T=\frac{38{,}4-35}{6{,}2/\sqrt{16}}=\frac{3{,}4}{1{,}55}=\class{obs}{2{,}19}\qquad gl=15\]
+        <p class="why-inline"><b>Por qué importa que n sea chico:</b> con 15 gl la t se aleja de la normal. El corte de 5% superior es \(t_{0{,}95;15}=1{,}753\), no 1,645. Por eso el enunciado pide suponer normalidad: con n chico, el TCL no alcanza a garantizarla.</p></div></div>
+      <div class="step"><span class="sn">5</span><div class="sb"><p class="sh">Valor-p</p>
+        \[\class{pv}{\text{valor-}p=P(T_{15}>2{,}19)=1-P(T_{15}&lt;2{,}19)=1-0{,}978=0{,}022}\]
+        <figure style="margin:8px 0"><div class="plot" id="fig-e2"></div></figure>
+        <p>En R: <code>1 - pt(2.19, 15)</code>.</p></div></div>
+      <div class="step"><span class="sn">6</span><div class="sb"><p class="sh">Decisión</p><p>\(0{,}022&lt;0{,}05\) → <strong>se rechaza H₀</strong>. También \(2{,}19>1{,}753\).</p></div></div>
+      <div class="concl rej"><b>Conclusión.</b> Hay evidencia significativa de que la concentración media de PM2,5 en la ciudad supera los 35 μg/m³.</div>
+      <div class="box ojo"><p class="bt-title">Atención: la pauta llega a otra decisión</p>
+        <p>La pauta obtiene valor-p = 0,20 y no rechaza. Ahí hay un error de lectura: \(P(T_{15}&lt;2{,}23)\approx0{,}979\), no 0,80. Además usa \(S=6{,}1\) (el enunciado dice 6,2); con 6,1 resulta \(T=2{,}23\) y valor-p = 0,021, de modo que <strong>en ambos casos se rechaza H₀</strong>.</p></div>
+    </div>
+  </article>
+
+  <!-- E3 -->
+  <article class="ex" id="ex3">
+    <header><h3>C. Bosques en áreas protegidas: una proporción</h3>
+      <span class="tag obs">una proporción</span><span class="tag obs">Z</span><span class="tag obs">H₁: &gt;</span></header>
+    <div class="stmt"><p>Se afirma que más del 63% de los bosques nativos de una región están dentro de áreas protegidas. En una muestra de 120 sectores, 78 lo están. ¿Se puede apoyar la afirmación? (α = 0,05)</p></div>
+    <div class="body">
+      <div class="step"><span class="sn">1</span><div class="sb"><p class="sh">Parámetro</p><p>\(P\) = proporción de bosques nativos de la región que están en áreas protegidas.</p>
+        <p class="why-inline"><b>Por qué P:</b> el dato es un conteo (“78 de 120”) y la afirmación es un porcentaje.</p></div></div>
+      <div class="step"><span class="sn">2</span><div class="sb"><p class="sh">Hipótesis</p>\[\class{h0}{H_0:\ P\le0{,}63}\qquad\class{obs}{H_1:\ P>0{,}63}\]
+        <p class="why-inline"><b>Por qué así:</b> la afirmación que se quiere respaldar (“más del 63%”) no lleva igualdad, así que va en H₁.</p></div></div>
+      <div class="step"><span class="sn">3</span><div class="sb"><p class="sh">Datos y supuestos</p>
+        <p>\(n=120,\ x=78,\ \hat p=78/120=0{,}65,\ P_0=0{,}63\). Supuesto: \(nP_0=75{,}6\ge5\) y \(n(1-P_0)=44{,}4\ge5\). ✓</p></div></div>
+      <div class="step"><span class="sn">4</span><div class="sb"><p class="sh">Estadístico</p>
+        \[Z=\frac{0{,}65-0{,}63}{\sqrt{\frac{0{,}63\cdot0{,}37}{120}}}=\frac{0{,}02}{0{,}0441}=\class{obs}{0{,}45}\]
+        <p class="why-inline"><b>Por qué P₀ en el denominador:</b> el estadístico se calcula suponiendo H₀ cierta, y bajo H₀ la proporción es 0,63.</p></div></div>
+      <div class="step"><span class="sn">5</span><div class="sb"><p class="sh">Valor-p</p>
+        \[\class{pv}{\text{valor-}p=P(Z>0{,}45)=1-0{,}674=0{,}326}\]
+        <figure style="margin:8px 0"><div class="plot" id="fig-e3"></div></figure></div></div>
+      <div class="step"><span class="sn">6</span><div class="sb"><p class="sh">Decisión</p><p>\(0{,}326\ge0{,}05\) → <strong>no se rechaza H₀</strong>. También \(0{,}45&lt;1{,}645\).</p></div></div>
+      <div class="concl"><b>Conclusión.</b> No hay evidencia suficiente para afirmar que más del 63% de los bosques nativos están en áreas protegidas. Ojo: esto no demuestra que sean 63% o menos. El 65% observado está por encima, pero esa diferencia es perfectamente explicable por el azar del muestreo.</div>
+      <pre class="r"><code>prop.test(x = 78, n = 120, p = 0.63, alternative = "greater", correct = FALSE)</code></pre>
+    </div>
+  </article>
+
+  <!-- E4 -->
+  <article class="ex" id="ex4">
+    <header><h3>D. Contaminante en suelos: test e intervalo de confianza</h3>
+      <span class="tag h0">una media</span><span class="tag icc">IC 95%</span><span class="tag warn">la pauta usa otro t</span></header>
+    <div class="stmt"><p>El límite aceptable de un contaminante es 220 mg/kg. En 20 puntos de una zona minera: \(\bar X=235\), \(S=24{,}5\) mg/kg (población normal). a) ¿La media supera 220? b) Estime la concentración media con 95% de confianza. (Ej3 de la guía)</p></div>
+    <div class="body">
+      <div class="step"><span class="sn">a</span><div class="sb"><p class="sh">Test (resumen)</p>
+        <p>\(H_0:\mu\le220\), \(H_1:\mu>220\). \(T=\dfrac{235-220}{24{,}5/\sqrt{20}}=\dfrac{15}{5{,}478}=2{,}74\), \(gl=19\). Valor-p = \(P(T_{19}>2{,}74)=0{,}0065&lt;0{,}05\) → se rechaza H₀: la media supera el límite.</p></div></div>
+      <div class="step"><span class="sn">b</span><div class="sb"><p class="sh">Intervalo de confianza</p>
+        \[\class{icc}{235\pm t_{0{,}975;\,19}\cdot\frac{24{,}5}{\sqrt{20}}=235\pm2{,}093\cdot5{,}478=235\pm11{,}47}\]
+        \[\class{icc}{223{,}53&lt;\mu&lt;246{,}47\ \text{mg/kg}}\]
+        <p class="why-inline"><b>Por qué 0,975 y gl = 19:</b> 95% de confianza deja 2,5% en cada cola, y los gl son \(n-1=19\). En R: <code>qt(0.975, 19)</code> = 2,093.</p>
+        <figure style="margin:8px 0"><div class="plot" id="fig-e4"></div></figure></div></div>
+      <div class="concl"><b>Interpretación.</b> Con 95% de confianza, la concentración media está entre 223,5 y 246,5 mg/kg. Todo el intervalo queda sobre el límite de 220, lo que es coherente con haber rechazado H₀.</div>
+      <div class="box ojo"><p class="bt-title">Diferencia con la pauta</p><p>La pauta usa 2,043 como valor de \(t\) (que corresponde a unos 30 gl, no a 19) y obtiene 235 ± 11,19. Con el valor correcto, el margen es 11,47.</p></div>
+    </div>
+  </article>
+
+  <!-- E5 -->
+  <article class="ex" id="ex5">
+    <header><h3>E. Temperatura del mar en dos zonas: dos medias, bilateral</h3>
+      <span class="tag h0">dos medias</span><span class="tag h0">t, gl = 73</span><span class="tag obs">H₁: ≠</span><span class="tag warn">la pauta tiene otro T</span></header>
+    <div class="stmt"><p>Zona A: \(n=40,\ \bar X=19{,}8,\ S=2{,}4\) °C. Zona B: \(n=35,\ \bar X=18{,}6,\ S=2{,}1\) °C. ¿Es diferente la temperatura superficial media entre ambas zonas? (Preg1 de la guía de dos muestras)</p></div>
+    <div class="body">
+      <div class="step"><span class="sn">1</span><div class="sb"><p class="sh">Parámetros</p><p>\(\mu_A,\ \mu_B\) = temperatura superficial media del mar en las zonas A y B.</p>
+        <p class="why-inline"><b>Por qué dos muestras:</b> no hay un valor de referencia externo; se comparan dos grupos independientes entre sí.</p></div></div>
+      <div class="step"><span class="sn">2</span><div class="sb"><p class="sh">Hipótesis</p>\[\class{h0}{H_0:\ \mu_A-\mu_B=0}\qquad\class{obs}{H_1:\ \mu_A-\mu_B\neq0}\]
+        <p class="why-inline"><b>Por qué ≠:</b> “diferente” no indica dirección, así que es bilateral.</p></div></div>
+      <div class="step"><span class="sn">3</span><div class="sb"><p class="sh">Error estándar de la diferencia</p>
+        \[\mathrm{EE}=\sqrt{\frac{2{,}4^2}{40}+\frac{2{,}1^2}{35}}=\sqrt{0{,}144+0{,}126}=\sqrt{0{,}270}=0{,}520\]
+        <p class="why-inline"><b>Por qué se eleva al cuadrado:</b> la fórmula suma <em>varianzas</em> (\(S^2\)), no desviaciones. Un error frecuente es poner \(S/n\) en vez de \(S^2/n\).</p></div></div>
+      <div class="step"><span class="sn">4</span><div class="sb"><p class="sh">Estadístico</p>
+        \[T=\frac{(19{,}8-18{,}6)-0}{0{,}520}=\class{obs}{2{,}31}\qquad gl=40+35-2=73\]</div></div>
+      <div class="step"><span class="sn">5</span><div class="sb"><p class="sh">Valor-p</p>
+        \[\class{pv}{\text{valor-}p=2\,P(T_{73}>2{,}31)=2(0{,}012)=0{,}024}\]
+        <figure style="margin:8px 0"><div class="plot" id="fig-e5"></div></figure>
+        <p class="why-inline"><b>Por qué se multiplica por 2:</b> con H₁ bilateral, un resultado igual de extremo hacia el otro lado (−2,31) también contaría como evidencia contra H₀.</p></div></div>
+      <div class="step"><span class="sn">6</span><div class="sb"><p class="sh">Decisión</p><p>\(0{,}024&lt;0{,}05\) → <strong>se rechaza H₀</strong>. También \(|2{,}31|>t_{0{,}975;73}=1{,}993\).</p></div></div>
+      <div class="concl rej"><b>Conclusión.</b> Hay evidencia significativa de que la temperatura superficial media difiere entre las zonas. Los datos indican que es mayor en la zona A.</div>
+      <div class="box ojo"><p class="bt-title">Diferencia con la pauta</p><p>La pauta informa \(T=2{,}73\) y valor-p 0,003. Con los datos del enunciado resulta \(T=2{,}31\) y valor-p 0,024. La decisión no cambia.</p></div>
+    </div>
+  </article>
+
+  <!-- E6 -->
+  <article class="ex" id="ex6">
+    <header><h3>F. Sistema digital de trámites: dos medias, unilateral</h3>
+      <span class="tag h0">dos medias</span><span class="tag h0">t, gl = 58</span><span class="tag obs">H₁: &gt;</span></header>
+    <div class="stmt"><p>60 oficinas, asignadas al azar: 30 con el sistema tradicional (1) y 30 con el digital (2). Tiempos de procesamiento (min): grupo 1 \(\bar X_1=149,\ S_1=82\); grupo 2 \(\bar X_2=108,\ S_2=70\). ¿El sistema digital reduce el tiempo? (ejemplo de las diapositivas)</p></div>
+    <div class="body">
+      <div class="step"><span class="sn">1</span><div class="sb"><p class="sh">Parámetros</p><p>\(\mu_1,\ \mu_2\) = tiempo medio de procesamiento (min) con el sistema tradicional y con el digital.</p></div></div>
+      <div class="step"><span class="sn">2</span><div class="sb"><p class="sh">Hipótesis</p>\[\class{h0}{H_0:\ \mu_1\le\mu_2}\qquad\class{obs}{H_1:\ \mu_1>\mu_2}\]
+        <p class="why-inline"><b>Cómo se traduce “el digital reduce el tiempo”:</b> \(\mu_2&lt;\mu_1\), que es lo mismo que \(\mu_1>\mu_2\). Como restamos \(\mu_1-\mu_2\), bajo H₁ esperamos un estadístico positivo: cola derecha.</p></div></div>
+      <div class="step"><span class="sn">3</span><div class="sb"><p class="sh">Estadístico</p>
+        \[T=\frac{149-108}{\sqrt{\frac{82^2}{30}+\frac{70^2}{30}}}=\frac{41}{\sqrt{224{,}13+163{,}33}}=\frac{41}{19{,}68}=\class{obs}{2{,}08}\qquad gl=58\]</div></div>
+      <div class="step"><span class="sn">4</span><div class="sb"><p class="sh">Valor-p</p>
+        \[\class{pv}{\text{valor-}p=P(T_{58}>2{,}08)=0{,}021}\]
+        <figure style="margin:8px 0"><div class="plot" id="fig-e6"></div></figure>
+        <p>En R: <code>1 - pt(2.08, 58)</code>.</p></div></div>
+      <div class="step"><span class="sn">5</span><div class="sb"><p class="sh">Decisión</p><p>\(0{,}021&lt;0{,}05\) → <strong>se rechaza H₀</strong>. Valor crítico: \(t_{0{,}95;58}=1{,}672&lt;2{,}08\).</p></div></div>
+      <div class="concl rej"><b>Conclusión.</b> Hay evidencia significativa de que el sistema digital reduce el tiempo medio de procesamiento. Como la asignación fue aleatoria, la diferencia puede atribuirse al sistema.</div>
+    </div>
+  </article>
+
+  <!-- E7 -->
+  <article class="ex" id="ex7">
+    <header><h3>G. Errores administrativos en dos oficinas: dos proporciones</h3>
+      <span class="tag obs">dos proporciones</span><span class="tag obs">Z</span><span class="tag obs">H₁: ≠</span><span class="tag warn">la diapositiva tiene un n distinto</span></header>
+    <div class="stmt"><p>Oficina A: 18 expedientes con error de 200 revisados. Oficina B: 15 de 250. ¿Difieren las proporciones de error? (ejemplo de las diapositivas)</p></div>
+    <div class="body">
+      <div class="step"><span class="sn">1</span><div class="sb"><p class="sh">Parámetros</p><p>\(P_A,\ P_B\) = proporción de expedientes con error en cada oficina.</p></div></div>
+      <div class="step"><span class="sn">2</span><div class="sb"><p class="sh">Hipótesis</p>\[\class{h0}{H_0:\ P_A=P_B}\qquad\class{obs}{H_1:\ P_A\neq P_B}\]</div></div>
+      <div class="step"><span class="sn">3</span><div class="sb"><p class="sh">Datos</p><p>\(\hat p_A=18/200=0{,}09\), \(\hat p_B=15/250=0{,}06\).</p></div></div>
+      <div class="step"><span class="sn">4</span><div class="sb"><p class="sh">Estadístico</p>
+        \[Z=\frac{0{,}09-0{,}06}{\sqrt{\frac{0{,}09\cdot0{,}91}{200}+\frac{0{,}06\cdot0{,}94}{250}}}=\frac{0{,}03}{\sqrt{0{,}000410+0{,}000226}}=\frac{0{,}03}{0{,}0252}=\class{obs}{1{,}19}\]
+        <p class="why-inline"><b>Por qué cada n con su p̂:</b> cada término es la varianza de una proporción muestral, \(\hat p(1-\hat p)/n\), con su propio tamaño de muestra.</p></div></div>
+      <div class="step"><span class="sn">5</span><div class="sb"><p class="sh">Valor-p</p>
+        \[\class{pv}{\text{valor-}p=2\,P(Z>1{,}19)=2(0{,}117)=0{,}234}\]
+        <figure style="margin:8px 0"><div class="plot" id="fig-e7"></div></figure>
+        <p>En R: <code>2*(1 - pnorm(1.19))</code>.</p></div></div>
+      <div class="step"><span class="sn">6</span><div class="sb"><p class="sh">Decisión</p><p>\(0{,}234\ge0{,}05\) → <strong>no se rechaza H₀</strong>. También \(|1{,}19|&lt;1{,}96\).</p></div></div>
+      <div class="concl"><b>Conclusión.</b> No hay evidencia suficiente para afirmar que las proporciones de expedientes con error difieran entre las oficinas.</div>
+      <div class="box ojo"><p class="bt-title">Diferencia con la diapositiva</p><p>La diapositiva divide por 300 en vez de 200 y obtiene \(Z=1{,}35\) y valor-p 0,177. Con \(n_A=200\) da \(Z=1{,}19\) y 0,234. La decisión no cambia.</p></div>
+    </div>
+  </article>
+</section>
+
+<!-- =============== 10. CONCLUIR =============== -->
+<section class="chap" id="concluir">
+  <div class="chap-head"><span class="chap-num">10</span><h2>Cómo redactar la conclusión</h2><p>La parte que más puntos regala o quita. La clave: hablar siempre de evidencia, nunca de certeza.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Decisión</th><th>Bien redactado</th><th>Evitar</th></tr></thead>
+    <tbody>
+      <tr><td><strong class="pv">Se rechaza H₀</strong></td><td>“Con α = 0,05, hay evidencia estadísticamente significativa de que [H₁ en el contexto].”</td><td>“Está demostrado con certeza que…”</td></tr>
+      <tr><td><strong class="h0">No se rechaza H₀</strong></td><td>“No hay evidencia suficiente para afirmar que [H₁ en el contexto].”</td><td>“Hay evidencia de que no hay diferencia”, “se probó que H₀ es cierta”.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box ej"><p class="bt-title">Ejemplo con la Preg7 (rendimiento de trigo, valor-p 0,062)</p>
+    <p><span class="ok">Bien:</span> “No hay evidencia suficiente para afirmar que el rendimiento medio sea mayor en el sector A que en el B.”<br>
+    <span class="err">Evitar:</span> “Hay evidencia que muestra que el rendimiento no es mayor en el sector A.” No rechazar H₀ no es evidencia a favor de H₀: con más parcelas, esa misma diferencia de 0,4 ton/ha podría resultar significativa.</p>
+  </div>
+  <div class="box idea"><p class="bt-title">Plantilla para cerrar cualquier ejercicio</p>
+    <p>“Como el valor-p (___) es [menor / mayor o igual] que α = 0,05, [se rechaza / no se rechaza] H₀. Por lo tanto, [hay / no hay] evidencia estadísticamente significativa para afirmar que [H₁ con palabras del enunciado, con unidad y población].”</p>
+  </div>
+</section>
+
+<!-- =============== 11. ERRATAS =============== -->
+<section class="chap" id="erratas">
+  <div class="chap-head"><span class="chap-num">11</span><h2>Revisión de las pautas</h2><p>Recalculé los 17 ejercicios y los ejemplos de las diapositivas con las distribuciones exactas. Diferencias de redondeo en la última cifra son normales; aquí solo aparece lo que cambia algo.</p></div>
+  <p><span class="tag ok">✓ correcto</span><span class="tag warn">número distinto, misma decisión</span><span class="tag err">cambia la decisión</span></p>
+
+  <h3>Ejercicios de una muestra</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Ej.</th><th>Pauta</th><th>Recalculado</th><th>Estado</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>valor-p 0,001; IC con 1,96</td><td>\(T=-2{,}80\), valor-p 0,0038. IC con \(t_{0{,}975;44}=2{,}015\): (3,44 ; 4,16)</td><td><span class="tag warn">misma decisión</span></td></tr>
+      <tr><td>2</td><td>valor-p 0,07</td><td>\(T=1{,}77\), valor-p 0,060</td><td><span class="tag warn">misma decisión</span></td></tr>
+      <tr><td>3</td><td>IC con 2,043: (223,81 ; 246,19)</td><td>\(t_{0{,}975;19}=2{,}093\): (223,53 ; 246,47). La conclusión dice “estaño”, pero es otro contaminante.</td><td><span class="tag warn">misma decisión</span></td></tr>
+      <tr><td>4</td><td>valor-p 0,007</td><td>\(T=-2{,}69\), valor-p 0,0048</td><td><span class="tag warn">misma decisión</span></td></tr>
+      <tr><td>5</td><td>EE con \(\hat p\); Z = 1,39</td><td>Con \(P_0\) en el EE: \(Z=1{,}41\), valor-p 0,079. Además, el enunciado menciona 20% y la hipótesis usa 30%: conviene aclararlo.</td><td><span class="tag warn">misma decisión</span></td></tr>
+      <tr><td>6</td><td>T = 0,75; valor-p 0,22</td><td>Igual (0,23)</td><td><span class="tag ok">✓</span></td></tr>
+      <tr class="bad"><td>7</td><td>S = 6,1; valor-p 0,20; no rechaza</td><td>\(S=6{,}2\): \(T=2{,}19\), valor-p 0,022. Se rechaza H₀ (con 6,1 también: valor-p 0,021).</td><td><span class="tag err">cambia la decisión</span></td></tr>
+      <tr><td>8</td><td>IC rotulado \(t_{(0{,}975;44)}\)</td><td>Los gl son 24; el valor 2,064 usado es el correcto</td><td><span class="tag ok">✓</span></td></tr>
+      <tr><td>9</td><td>valor-p 0,022; conclusión habla de “desplazamiento” y “45 min”</td><td>\(T=2{,}50\), valor-p 0,011; la conclusión debe hablar de densidad (120 viviendas/km²)</td><td><span class="tag warn">misma decisión</span></td></tr>
+      <tr><td>10</td><td>Z = −1,26; valor-p 0,104</td><td>Igual</td><td><span class="tag ok">✓</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Ejercicios de dos muestras</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Preg.</th><th>Pauta</th><th>Recalculado</th><th>Estado</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>T = 2,73; valor-p 0,003</td><td>\(T=2{,}31\), valor-p 0,024 (ver ejercicio E)</td><td><span class="tag warn">misma decisión</span></td></tr>
+      <tr><td>2</td><td>Z = 2,14; valor-p 0,016</td><td>Igual</td><td><span class="tag ok">✓</span></td></tr>
+      <tr><td>3</td><td>T = −2,38; valor-p 0,01</td><td>Igual (0,0096)</td><td><span class="tag ok">✓</span></td></tr>
+      <tr><td>4</td><td>H₁ unilateral, pero valor-p calculado como \(2P\) = 0,04</td><td>Unilateral: \(P(T>2{,}21)=0{,}014\)</td><td><span class="tag warn">misma decisión</span></td></tr>
+      <tr><td>5</td><td>“Hay evidencia de que no hay diferencia”</td><td>Valor-p 0,092. Redactar: “no hay evidencia suficiente de diferencia”. El enunciado alterna nitratos y nitritos.</td><td><span class="tag warn">redacción</span></td></tr>
+      <tr><td>6</td><td>Z = 3,23; valor-p 0,0001</td><td>\(Z=3{,}26\), valor-p 0,0006</td><td><span class="tag warn">misma decisión</span></td></tr>
+      <tr><td>7</td><td>Escribe \(2P\) pero calcula una cola; conclusión “no es mayor”</td><td>Valor-p unilateral 0,062. Redactar como “no hay evidencia suficiente” (capítulo 10)</td><td><span class="tag warn">redacción</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Diapositivas</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Lugar</th><th>Detalle</th><th>Estado</th></tr></thead>
+    <tbody>
+      <tr><td>Una proporción, ejemplo 63%</td><td>En la fórmula aparece 0,93 en lugar de 0,63; el resultado 0,45 sí es correcto</td><td><span class="tag ok">solo errata</span></td></tr>
+      <tr><td>Resumen de proporción</td><td>Las condiciones del valor-p están escritas con \(\mu\); deben decir \(P\)</td><td><span class="tag ok">solo errata</span></td></tr>
+      <tr><td>Dos proporciones, oficinas</td><td>Divide por 300 en vez de 200: \(Z=1{,}19\) y valor-p 0,234 (ver ejercicio G)</td><td><span class="tag warn">misma decisión</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- =============== 12. QUIZ =============== -->
+<section class="chap" id="quiz">
+  <div class="chap-head"><span class="chap-num">12</span><h2>Autoevaluación</h2><p>Seis preguntas para comprobar que todo calza. Toca una alternativa para ver la explicación.</p></div>
+  <div id="quiz-host"></div>
+</section>
+
+<footer>
+  <p>Valores calculados con las distribuciones exactas (equivalentes a <code>pt</code>, <code>pnorm</code> y <code>qt</code> de R). Las tablas impresas pueden diferir en la última cifra. Basado en el material de EYP2310, segundo semestre de 2026.</p>
+  <p>Para imprimir o guardar en PDF, usa la opción de imprimir del navegador: los controles interactivos se ocultan solos.</p>
+</footer>
+</main>
+</div>
+<script>
+(function () {
+  "use strict";
+  /* ---------- formato ---------- */
+  function fmt(x, d) { if (d === undefined) d = 3; var s = Math.abs(x).toFixed(d).replace(".", ","); return (x < 0 && Number(Math.abs(x).toFixed(d)) !== 0 ? "\u2212" : "") + s; }
+  function fmtP(p) { if (p < 0.0001) return "< 0,0001"; return fmt(p, p < 0.01 ? 4 : 3); }
+  function fmtTick(v) { var r = Math.round(v * 1000) / 1000; return (r < 0 ? "\u2212" : "") + String(Math.abs(r)).replace(".", ","); }
+
+  /* ---------- distribuciones ---------- */
+  var LC = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  function lgamma(z) {
+    if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - lgamma(1 - z);
+    z -= 1; var x = LC[0]; for (var i = 1; i < 9; i++) x += LC[i] / (z + i);
+    var t = z + 7.5; return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+  }
+  function betacf(a, b, x) {
+    var FP = 1e-300, qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+    if (Math.abs(d) < FP) d = FP; d = 1 / d; var h = d;
+    for (var m = 1; m <= 300; m++) {
+      var m2 = 2 * m, aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FP) d = FP; c = 1 + aa / c; if (Math.abs(c) < FP) c = FP; d = 1 / d; h *= d * c;
+      aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FP) d = FP; c = 1 + aa / c; if (Math.abs(c) < FP) c = FP; d = 1 / d;
+      var del = d * c; h *= del; if (Math.abs(del - 1) < 3e-14) break;
+    }
+    return h;
+  }
+  function ibeta(x, a, b) {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    var bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+    return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+  }
+  function cdfT(t, v) { var p = 0.5 * ibeta(v / (v + t * t), v / 2, 0.5); return t > 0 ? 1 - p : p; }
+  function pdfT(x, v) { return Math.exp(lgamma((v + 1) / 2) - lgamma(v / 2) - 0.5 * Math.log(v * Math.PI) - (v + 1) / 2 * Math.log(1 + x * x / v)); }
+  function pdfN(x, m, s) { m = m || 0; s = s || 1; var z = (x - m) / s; return Math.exp(-z * z / 2) / (s * Math.sqrt(2 * Math.PI)); }
+  function cdfN(z) {
+    var x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.5 * x);
+    var r = t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+    return z >= 0 ? 1 - 0.5 * r : 0.5 * r;
+  }
+  function inv(cdf, p) { var lo = -80, hi = 80; for (var i = 0; i < 120; i++) { var m = (lo + hi) / 2; if (cdf(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+  function N01(x) { return pdfN(x); }
+  function Tdf(v) { return function (x) { return pdfT(x, v); }; }
+
+  /* ---------- motor de gráficos ---------- */
+  function plot(host, o) {
+    if (!host) return;
+    host._o = o;
+    var W = o.w || Math.max(280, Math.min(640, (host.clientWidth || 640) - 16)), H = o.h || 230, pl = 14, pr = 14, pt = o.pt || 22, pb = 30;
+    function X(x) { return pl + (x - o.xmin) / (o.xmax - o.xmin) * (W - pl - pr); }
+    var ymax = o.ymax, i, x;
+    if (!ymax) { ymax = 0; o.curves.forEach(function (c) { for (i = 0; i <= 240; i++) { x = o.xmin + (o.xmax - o.xmin) * i / 240; ymax = Math.max(ymax, c.f(x)); } }); ymax *= 1.1; }
+    function Y(y) { return H - pb - Math.min(y / ymax, 1.05) * (H - pt - pb); }
+    var base = H - pb;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (o.label || "Gráfico") + '">';
+    (o.shades || []).forEach(function (sh) {
+      var a = Math.max(sh.from, o.xmin), b = Math.min(sh.to, o.xmax); if (b <= a) return;
+      var d = "M" + X(a).toFixed(2) + "," + base;
+      for (var k = 0; k <= 140; k++) { var xx = a + (b - a) * k / 140; d += "L" + X(xx).toFixed(2) + "," + Y(sh.f(xx)).toFixed(2); }
+      d += "L" + X(b).toFixed(2) + "," + base + "Z";
+      s += '<path class="' + sh.cls + '" d="' + d + '"/>';
+    });
+    o.curves.forEach(function (c) {
+      var d = "";
+      for (var k = 0; k <= 320; k++) { var xx = o.xmin + (o.xmax - o.xmin) * k / 320; d += (k ? "L" : "M") + X(xx).toFixed(2) + "," + Y(c.f(xx)).toFixed(2); }
+      s += '<path class="curve ' + (c.cls || "") + '" d="' + d + '"/>';
+    });
+    s += '<line class="axis" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + base + '" y2="' + base + '"/>';
+    var ticks = o.ticks;
+    if (!ticks) { ticks = []; var st = o.tickStep || 1; for (var v = Math.ceil(o.xmin / st) * st; v <= o.xmax + 1e-9; v += st) ticks.push([v, fmtTick(v)]); }
+    ticks.forEach(function (tk) { if (tk[0] < o.xmin || tk[0] > o.xmax) return; s += '<line class="tick" x1="' + X(tk[0]) + '" x2="' + X(tk[0]) + '" y1="' + base + '" y2="' + (base + 5) + '"/><text x="' + X(tk[0]) + '" y="' + (base + 20) + '" text-anchor="middle">' + tk[1] + '</text>'; });
+    (o.vlines || []).forEach(function (vl) {
+      if (vl.x < o.xmin || vl.x > o.xmax) return;
+      var top = vl.top != null ? Y(vl.top) : pt;
+      s += '<line class="' + vl.cls + '" x1="' + X(vl.x) + '" x2="' + X(vl.x) + '" y1="' + base + '" y2="' + top + '"/>';
+      if (vl.label) s += '<text class="' + (vl.tcls || "") + '" x="' + (X(vl.x) + (vl.dx || 0)) + '" y="' + (top - 6) + '" text-anchor="' + (vl.anchor || "middle") + '">' + vl.label + '</text>';
+    });
+    (o.notes || []).forEach(function (n) { s += '<text class="' + (n.cls || "") + '" x="' + X(n.x) + '" y="' + Y(n.y) + '" text-anchor="' + (n.anchor || "middle") + '">' + n.t + '</text>'; });
+    s += "</svg>";
+    host.innerHTML = s;
+  }
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- figura de cola genérica ---------- */
+  function tailFig(id, c) {
+    var f = c.df ? Tdf(c.df) : N01, lim = c.lim || 4, shades = [], vlines = [], notes = [];
+    var sym = c.df ? "t\u2080" : "z\u2080";
+    if (c.tail === "L") shades.push({ from: -lim, to: c.x, f: f, cls: "sh-pv" });
+    if (c.tail === "R") shades.push({ from: c.x, to: lim, f: f, cls: "sh-pv" });
+    if (c.tail === "B") { shades.push({ from: -lim, to: -Math.abs(c.x), f: f, cls: "sh-pv" }); shades.push({ from: Math.abs(c.x), to: lim, f: f, cls: "sh-pv" }); }
+    (c.crit || []).forEach(function (cv) { vlines.push({ x: cv, cls: "vl-crit", top: 0.27, label: fmt(cv, 3), tcls: "t-h0" }); });
+    vlines.push({ x: c.x, cls: "vl-obs", top: 0.34, label: sym + " = " + fmt(c.x, 2), tcls: "t-obs" });
+    if (c.tail === "B") vlines.push({ x: -c.x, cls: "vl-obs", top: 0.2, label: fmt(-c.x, 2), tcls: "t-obs" });
+    if (c.tail === "L") notes.push({ x: -lim + 0.06, y: 0.43, anchor: "start", t: "valor-p = " + c.p, cls: "t-pv" });
+    else if (c.tail === "R") notes.push({ x: lim - 0.06, y: 0.43, anchor: "end", t: "valor-p = " + c.p, cls: "t-pv" });
+    else notes.push({ x: 0, y: 0.455, t: "valor-p = " + c.p, cls: "t-pv" });
+    notes.push({ x: 0, y: (c.df ? pdfT(0, c.df) : pdfN(0)) * 0.55, t: c.df ? "t con " + c.df + " gl" : "N(0, 1)", cls: "" });
+    plot($(id), { xmin: -lim, xmax: lim, curves: [{ f: f, cls: "h0" }], shades: shades, vlines: vlines, notes: notes, h: 210, ymax: 0.47, label: c.label || "Valor-p" });
+  }
+
+  /* ---------- figuras estáticas ---------- */
+  plot($("fig-hero"), {
+    xmin: -4, xmax: 4, h: 250, ymax: 0.45, label: "Curva normal con la cola derecha sombreada",
+    curves: [{ f: N01, cls: "h0" }],
+    shades: [{ from: -4, to: 4, f: N01, cls: "sh-h0" }, { from: 1.9, to: 4, f: N01, cls: "sh-pv" }],
+    vlines: [{ x: 1.9, cls: "vl-obs", label: "lo observado", tcls: "t-obs big", top: 0.33 }],
+    notes: [{ x: 0, y: 0.43, t: "lo que H\u2080 predice", cls: "t-h0 big" }, { x: 2.95, y: 0.075, t: "valor-p", cls: "t-pv big" }],
+    ticks: [[-3, "\u22123"], [-2, "\u22122"], [-1, "\u22121"], [0, "0"], [1, "1"], [2, "2"], [3, "3"]]
+  });
+  plot($("fig-normal"), {
+    xmin: -4, xmax: 4, ymax: 0.45, label: "Normal estándar con colas de 2,5%",
+    curves: [{ f: N01 }],
+    shades: [{ from: -1.96, to: 1.96, f: N01, cls: "sh-h0" }, { from: -4, to: -1.96, f: N01, cls: "sh-pv" }, { from: 1.96, to: 4, f: N01, cls: "sh-pv" }],
+    notes: [{ x: 0, y: 0.17, t: "95%", cls: "t-h0 big" }, { x: -2.75, y: 0.06, t: "2,5%", cls: "t-pv" }, { x: 2.75, y: 0.06, t: "2,5%", cls: "t-pv" }],
+    ticks: [[-3, "\u22123"], [-1.96, "\u22121,96"], [0, "0"], [1.96, "1,96"], [3, "3"]]
+  });
+  [["fig-left", "L"], ["fig-right", "R"], ["fig-two", "B"]].forEach(function (p) {
+    var a = 1.3, sh = [];
+    if (p[1] === "L") sh.push({ from: -4, to: -a, f: N01, cls: "sh-pv" });
+    if (p[1] === "R") sh.push({ from: a, to: 4, f: N01, cls: "sh-pv" });
+    if (p[1] === "B") { sh.push({ from: -4, to: -a, f: N01, cls: "sh-pv" }); sh.push({ from: a, to: 4, f: N01, cls: "sh-pv" }); }
+    var tk = p[1] === "L" ? [[-a, "a"], [0, "0"]] : p[1] === "R" ? [[0, "0"], [a, "a"]] : [[-a, "\u2212a"], [0, "0"], [a, "a"]];
+    plot($(p[0]), { xmin: -3.6, xmax: 3.6, w: 320, h: 150, pt: 10, ymax: 0.43, curves: [{ f: N01 }], shades: sh, ticks: tk, label: "Área sombreada" });
+  });
+
+  function numberLine(host, c) {
+    if (!host) return; host._nl = c;
+    var W = Math.max(320, Math.min(640, (host.clientWidth || 640) - 16)), H = 130, pl = 24, pr = 24;
+    function X(v) { return pl + (v - c.min) / (c.max - c.min) * (W - pl - pr); }
+    var y = 78, s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + c.label + '">';
+    s += '<line class="axis" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '"/>';
+    for (var v = Math.ceil(c.min / c.step) * c.step; v <= c.max; v += c.step) s += '<line class="tick" x1="' + X(v) + '" x2="' + X(v) + '" y1="' + y + '" y2="' + (y + 5) + '"/><text x="' + X(v) + '" y="' + (y + 21) + '" text-anchor="middle">' + fmtTick(v) + '</text>';
+    s += '<rect class="sh-ic" x="' + X(c.lo) + '" y="' + (y - 16) + '" width="' + (X(c.hi) - X(c.lo)) + '" height="32" rx="6"/>';
+    s += '<line style="stroke:var(--ic);stroke-width:3" x1="' + X(c.lo) + '" x2="' + X(c.hi) + '" y1="' + y + '" y2="' + y + '"/>';
+    [c.lo, c.hi].forEach(function (b) { s += '<line style="stroke:var(--ic);stroke-width:3" x1="' + X(b) + '" x2="' + X(b) + '" y1="' + (y - 16) + '" y2="' + (y + 16) + '"/>'; });
+    s += '<text class="t-ic" x="' + X(c.lo) + '" y="' + (y - 24) + '" text-anchor="middle">' + fmt(c.lo, 2) + '</text><text class="t-ic" x="' + X(c.hi) + '" y="' + (y - 24) + '" text-anchor="middle">' + fmt(c.hi, 2) + '</text>';
+    s += '<circle cx="' + X(c.est) + '" cy="' + y + '" r="6" style="fill:var(--obs)"/><text class="t-obs" x="' + X(c.est) + '" y="' + (y - 24) + '" text-anchor="middle">' + c.estLabel + '</text>';
+    s += '<line class="vl-h0" x1="' + X(c.ref) + '" x2="' + X(c.ref) + '" y1="' + (y + 12) + '" y2="' + 14 + '"/><text class="t-h0" x="' + (X(c.ref) + 6) + '" y="' + 24 + '" text-anchor="start">' + c.refLabel + '</text>';
+    s += "</svg>"; host.innerHTML = s;
+  }
+  numberLine($("fig-ci"), { min: 43, max: 54, step: 1, lo: 45.09, hi: 52.11, est: 48.6, estLabel: "X\u0304 = 48,6", ref: 45, refLabel: "\u03bc\u2080 = 45", label: "Intervalo de confianza de 45,09 a 52,11" });
+  numberLine($("fig-e4"), { min: 215, max: 250, step: 5, lo: 223.53, hi: 246.47, est: 235, estLabel: "X\u0304 = 235", ref: 220, refLabel: "límite 220", label: "Intervalo de 223,53 a 246,47" });
+
+  function ruler() {
+    var host = $("fig-ruler"); if (!host) return;
+    var W = Math.max(320, Math.min(640, (host.clientWidth || 640) - 16)), H = 150, pl = 30, pr = 30, min = 142, max = 166, y = 92;
+    function X(v) { return pl + (v - min) / (max - min) * (W - pl - pr); }
+    var ee = 26 / 6, s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Regla en errores estándar desde 160 hasta 148">';
+    s += '<line class="axis" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '"/>';
+    for (var k = 0; k <= 4; k++) { var v = 160 - k * ee; s += '<line style="stroke:var(--h0);stroke-width:1.5" x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (y - 8) + '" y2="' + (y + 8) + '"/><text x="' + X(v) + '" y="' + (y + 24) + '" text-anchor="middle">' + (k ? "\u2212" + k + " EE" : "0") + '</text><text x="' + X(v) + '" y="' + (y + 40) + '" text-anchor="middle" style="font-size:11px">' + fmt(v, 1) + '</text>'; }
+    s += '<line class="vl-h0" x1="' + X(160) + '" x2="' + X(160) + '" y1="' + y + '" y2="22"/><text class="t-h0" x="' + X(160) + '" y="16" text-anchor="middle">H\u2080: 160</text>';
+    s += '<line class="vl-obs" x1="' + X(148) + '" x2="' + X(148) + '" y1="' + y + '" y2="22"/><text class="t-obs" x="' + X(148) + '" y="16" text-anchor="middle">X\u0304 = 148</text>';
+    s += '<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker></defs>';
+    s += '<line x1="' + (X(160) - 4) + '" x2="' + (X(148) + 6) + '" y1="52" y2="52" style="stroke:var(--ink);stroke-width:2" marker-end="url(#arr)"/>';
+    s += '<text class="t-ink big" x="' + X(154) + '" y="44" text-anchor="middle">2,77 errores estándar</text>';
+    s += "</svg>"; host.innerHTML = s;
+  }
+  ruler();
+
+  plot($("fig-crit"), {
+    xmin: -4, xmax: 4, ymax: 0.45, label: "Zona de rechazo y valor-p",
+    curves: [{ f: N01, cls: "h0" }],
+    shades: [{ from: 1.645, to: 4, f: N01, cls: "sh-alpha" }, { from: 2.1, to: 4, f: N01, cls: "sh-pv" }],
+    vlines: [{ x: 1.645, cls: "vl-crit", top: 0.3, label: "crítico 1,645", tcls: "t-h0", anchor: "end", dx: -4 }, { x: 2.1, cls: "vl-obs", label: "z\u2080 = 2,10", tcls: "t-obs", anchor: "start", dx: 4 }],
+    notes: [{ x: 3.1, y: 0.1, t: "zona de rechazo", cls: "t-pv" }, { x: 3.1, y: 0.075, t: "(área α = 0,05)", cls: "t-pv" }],
+    ticks: [[-3, "\u22123"], [-2, "\u22122"], [-1, "\u22121"], [0, "0"], [1, "1"], [3, "3"]]
+  });
+
+  tailFig("fig-e1", { df: 35, x: -2.77, tail: "L", crit: [-1.690], p: "0,0045" });
+  tailFig("fig-e2", { df: 15, x: 2.19, tail: "R", crit: [1.753], p: "0,022" });
+  tailFig("fig-e3", { x: 0.45, tail: "R", crit: [1.645], p: "0,326" });
+  tailFig("fig-e5", { df: 73, x: 2.31, tail: "B", crit: [-1.993, 1.993], p: "0,024 (dos colas)" });
+  tailFig("fig-e6", { df: 58, x: 2.08, tail: "R", crit: [1.672], p: "0,021" });
+  tailFig("fig-e7", { x: 1.19, tail: "B", crit: [-1.96, 1.96], p: "0,234 (dos colas)" });
+
+  /* ---------- controles ---------- */
+  function seg(id, cb) {
+    var el = $(id); if (!el) return;
+    el.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      el.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      cb(b.dataset.v);
+    });
+  }
+
+  /* muestreo */
+  (function () {
+    var r = $("s-n"); if (!r) return;
+    var ymax = pdfN(0, 0, 26 / 8) * 1.08;
+    function up() {
+      var n = +r.value, ee = 26 / Math.sqrt(n), pop = function (x) { return pdfN(x, 160, 26); }, smp = function (x) { return pdfN(x, 160, ee); };
+      $("s-n-o").textContent = n;
+      $("s-ee").textContent = fmt(ee, 2) + " ha";
+      $("s-rg").textContent = fmt(160 - 2 * ee, 1) + " a " + fmt(160 + 2 * ee, 1);
+      plot($("fig-sampling"), {
+        xmin: 70, xmax: 250, ymax: ymax, tickStep: 20, label: "Distribución de la media muestral",
+        curves: [{ f: pop, cls: "ghost" }, { f: smp, cls: "h0" }],
+        shades: [{ from: 160 - 2 * ee, to: 160 + 2 * ee, f: smp, cls: "sh-h0" }],
+        vlines: [{ x: 148, cls: "vl-obs", label: "X\u0304 = 148", tcls: "t-obs", anchor: "end", dx: -4, top: ymax * 0.62 }]
+      });
+    }
+    r.addEventListener("input", up); up();
+  })();
+
+  /* Z vs t */
+  (function () {
+    var r = $("zt-df"); if (!r) return;
+    function up() {
+      var v = +r.value; $("zt-df-o").textContent = v;
+      $("zt-q").textContent = fmt(inv(function (x) { return cdfT(x, v); }, 0.975), 3);
+      plot($("fig-zt"), { xmin: -5, xmax: 5, ymax: 0.45, label: "Comparación t y normal", curves: [{ f: N01, cls: "ghost" }, { f: Tdf(v), cls: "obsc" }], notes: [{ x: 3.6, y: 0.12, t: "colas más pesadas", cls: "t-obs" }] });
+    }
+    r.addEventListener("input", up); up();
+  })();
+
+  /* alfa y beta */
+  (function () {
+    var r = $("e-d"); if (!r) return;
+    var alpha = 0.05;
+    function up() {
+      var d = +r.value, c = inv(cdfN, 1 - alpha), beta = cdfN(c - d);
+      var h1 = function (x) { return pdfN(x, d, 1); };
+      $("e-d-o").textContent = fmt(d, 2);
+      $("e-c").textContent = fmt(c, 3); $("e-a").textContent = fmt(alpha, 3); $("e-b").textContent = fmt(beta, 3); $("e-p").textContent = fmt(1 - beta, 3);
+      plot($("fig-err"), {
+        xmin: -3.5, xmax: 7.5, ymax: 0.47, label: "Errores tipo I y II",
+        curves: [{ f: N01, cls: "h0" }, { f: h1, cls: "h1" }],
+        shades: [{ from: -3.5, to: c, f: h1, cls: "sh-beta" }, { from: c, to: 7.5, f: h1, cls: "sh-pow" }, { from: c, to: 7.5, f: N01, cls: "sh-pv" }],
+        vlines: [{ x: c, cls: "vl-crit", label: "crítico", tcls: "t-h0" }],
+        notes: [{ x: 0, y: 0.415, t: "si H\u2080 es cierta", cls: "t-h0" }, { x: Math.min(d, 6.6), y: d < 0.6 ? 0.44 : 0.415, t: "la verdad", cls: "t-bt" }]
+      });
+    }
+    seg("e-alpha", function (v) { alpha = +v; up(); });
+    r.addEventListener("input", up); up();
+  })();
+
+  /* calculadora del valor-p */
+  (function () {
+    var r = $("p-x"); if (!r) return;
+    var st = { dist: "t", tail: "R", alpha: 0.05 };
+    function up() {
+      var x = +r.value, v = +$("p-df").value, isT = st.dist === "t";
+      var cdf = isT ? function (z) { return cdfT(z, v); } : cdfN, f = isT ? Tdf(v) : N01;
+      $("p-df-wrap").style.display = isT ? "" : "none";
+      $("p-df-o").textContent = v; $("p-x-o").textContent = fmt(x, 2);
+      var p, crit, R, xs = x.toFixed(2), sh = [], cl = [];
+      if (st.tail === "L") { p = cdf(x); crit = [-inv(cdf, 1 - st.alpha)]; R = isT ? "pt(" + xs + ", " + v + ")" : "pnorm(" + xs + ")"; sh.push({ from: -5, to: x, f: f, cls: "sh-pv" }); }
+      else if (st.tail === "R") { p = 1 - cdf(x); crit = [inv(cdf, 1 - st.alpha)]; R = isT ? "1 - pt(" + xs + ", " + v + ")" : "1 - pnorm(" + xs + ")"; sh.push({ from: x, to: 5, f: f, cls: "sh-pv" }); }
+      else { p = 2 * (1 - cdf(Math.abs(x))); var q = inv(cdf, 1 - st.alpha / 2); crit = [-q, q]; R = isT ? "2*(1 - pt(abs(" + xs + "), " + v + "))" : "2*(1 - pnorm(abs(" + xs + ")))"; sh.push({ from: -5, to: -Math.abs(x), f: f, cls: "sh-pv" }); sh.push({ from: Math.abs(x), to: 5, f: f, cls: "sh-pv" }); }
+      crit.forEach(function (cv) { if (st.tail === "L") cl.push({ from: -5, to: cv, f: f, cls: "sh-alpha" }); else cl.push(cv < 0 ? { from: -5, to: cv, f: f, cls: "sh-alpha" } : { from: cv, to: 5, f: f, cls: "sh-alpha" }); });
+      $("p-val").textContent = fmtP(p);
+      $("p-crit").textContent = crit.map(function (c) { return fmt(c, 3); }).join("  y  ");
+      var dec = $("p-dec"), rej = p < st.alpha;
+      dec.textContent = rej ? "Se rechaza H\u2080" : "No se rechaza H\u2080"; dec.className = "verdict " + (rej ? "rej" : "norej");
+      $("p-r").textContent = R + "    # = " + p.toFixed(4);
+      var vls = crit.map(function (c) { return { x: c, cls: "vl-crit", top: 0.3, label: fmt(c, 2), tcls: "t-h0" }; });
+      vls.push({ x: x, cls: "vl-obs", label: "observado " + fmt(x, 2), tcls: "t-obs" });
+      plot($("fig-p"), { xmin: -5, xmax: 5, ymax: 0.47, label: "Valor-p sombreado", curves: [{ f: f, cls: "h0" }], shades: cl.concat(sh), vlines: vls });
+    }
+    seg("p-dist", function (v) { st.dist = v; up(); });
+    seg("p-tail", function (v) { st.tail = v; up(); });
+    seg("p-alpha", function (v) { st.alpha = +v; up(); });
+    r.addEventListener("input", up); $("p-df").addEventListener("input", up); up();
+  })();
+
+  /* ---------- autoevaluación ---------- */
+  var Q = [
+    { q: "Se afirma que más del 40% de los hogares de una comuna recicla. En 250 hogares, 112 reciclan. ¿Qué test corresponde?",
+      o: ["Una media, t con 249 gl, cola derecha", "Una proporción, Z, H\u2081: P > 0,40", "Dos proporciones, Z, bilateral", "Una proporción, Z, H\u2081: P \u2260 0,40"], a: 1,
+      e: "El dato es un conteo (112 de 250) y hay un valor de referencia (40%): una proporción. “Más del” va en H\u2081 y apunta a la derecha. Resulta p\u0302 = 0,448 y Z = 0,048/0,031 = 1,55, valor-p 0,061: no se rechaza." },
+    { q: "La precipitación media histórica es 300 mm. En 12 años recientes: media 270 mm, S = 45 mm. ¿Disminuyó? ¿Qué distribución y gl usas?",
+      o: ["Z, porque es una media", "t con 12 gl", "t con 11 gl, cola izquierda", "t con 11 gl, dos colas"], a: 2,
+      e: "Media con S (σ desconocida): t con n \u2212 1 = 11 gl. “Disminuyó” da H\u2081: \u03bc < 300, cola izquierda. T = \u221230/(45/\u221a12) = \u22122,31, valor-p 0,021: se rechaza." },
+    { q: "Obtuviste valor-p = 0,03. ¿Cuál interpretación es correcta?",
+      o: ["Hay 3% de probabilidad de que H\u2080 sea cierta", "Si H\u2080 fuera cierta, datos así de extremos aparecerían cerca de 3 de cada 100 veces", "H\u2081 es cierta con 97% de probabilidad", "La diferencia observada es pequeña"], a: 1,
+      e: "El valor-p se calcula suponiendo H\u2080 cierta, así que no puede ser la probabilidad de H\u2080 ni de H\u2081. Tampoco mide el tamaño del efecto." },
+    { q: "Con valor-p = 0,18 y α = 0,05, ¿qué escribes?",
+      o: ["Se acepta H\u2080: quedó demostrada", "Hay evidencia de que no hay diferencia", "No hay evidencia suficiente para afirmar H\u2081", "Se rechaza H\u2080"], a: 2,
+      e: "No rechazar H\u2080 significa que la evidencia no alcanza, no que H\u2080 sea verdadera." },
+    { q: "Test de cola derecha con Z y α = 0,05. ¿Desde qué valor se rechaza H\u2080?",
+      o: ["1,282", "1,645", "1,960", "2,326"], a: 1,
+      e: "Una sola cola con 5%: z\u2080,\u2089\u2085 = 1,645. El 1,96 corresponde a dos colas (2,5% en cada una)." },
+    { q: "Comparas tiempos de traslado: comuna A (n = 30, X\u0304 = 42, S = 10) y comuna B (n = 35, X\u0304 = 37, S = 12). ¿Cuál es el error estándar de la diferencia?",
+      o: ["\u221a(10/30 + 12/35) = 0,82", "\u221a(100/30 + 144/35) = 2,73", "(10 + 12)/\u221a65 = 2,73", "\u221a(100 + 144)/65 = 0,24"], a: 1,
+      e: "Se suman varianzas divididas por su n: \u221a(3,33 + 4,11) = \u221a7,45 = 2,73. Luego T = 5/2,73 = 1,83 con 63 gl." }
+  ];
+  var host = $("quiz-host");
+  if (host) {
+    Q.forEach(function (it, qi) {
+      var d = document.createElement("div"); d.className = "q";
+      var h = '<p class="qt">' + (qi + 1) + ". " + it.q + '</p><div class="opts">';
+      it.o.forEach(function (op, oi) { h += '<button class="opt" type="button" data-i="' + oi + '">' + op + "</button>"; });
+      h += '</div><p class="fb"></p>'; d.innerHTML = h;
+      d.addEventListener("click", function (e) {
+        var b = e.target.closest("button.opt"); if (!b) return;
+        var i = +b.dataset.i;
+        d.querySelectorAll("button.opt").forEach(function (x) { x.classList.remove("right", "wrong"); });
+        b.classList.add(i === it.a ? "right" : "wrong");
+        d.querySelectorAll("button.opt")[it.a].classList.add("right");
+        d.querySelector(".fb").innerHTML = "<strong>" + (i === it.a ? "Correcto." : "No es esa.") + "</strong> " + it.e;
+        d.classList.add("done");
+      });
+      host.appendChild(d);
+    });
+  }
+
+  /* ---------- moneda ---------- */
+  var COMB = [1, 10, 45, 120, 210, 252, 210, 120, 45, 10, 1];
+  function coin() {
+    var r = $("c-k"), host = $("fig-coin"); if (!r || !host) return;
+    var k = +r.value, W = Math.max(280, Math.min(640, (host.clientWidth || 640) - 16)), H = 230, pl = 10, pr = 10, pt = 24, pb = 30;
+    var ymax = 0.27, bw = (W - pl - pr) / 11, p = 0;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Probabilidad de cada número de caras con una moneda normal">';
+    for (var i = 0; i <= 10; i++) {
+      var q = COMB[i] / 1024, hh = q / ymax * (H - pt - pb), x = pl + i * bw, y = H - pb - hh;
+      if (i >= k) p += q;
+      s += '<rect class="' + (i >= k ? "bar-pv" : "bar-h0") + '" x="' + (x + bw * 0.12).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (bw * 0.76).toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="2"/>';
+      if (bw >= 40) s += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" style="font-size:11px">' + fmt(q * 100, 1) + '%</text>';
+      s += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - pb + 18) + '" text-anchor="middle"' + (i === k ? ' class="t-pv"' : '') + '>' + i + '</text>';
+    }
+    s += '<line class="axis" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + (H - pb) + '" y2="' + (H - pb) + '"/></svg>';
+    host.innerHTML = s;
+    var per = p * 100, freq = (per < 1 ? "menos de 1" : fmt(per, per < 10 ? 1 : 0)) + " de cada 100";
+    $("c-k-o").textContent = k;
+    $("c-p").textContent = fmt(p, 3);
+    $("c-f").textContent = freq;
+    var dec = $("c-dec"), rej = p < 0.05;
+    dec.textContent = rej ? "Se rechaza H\u2080" : "No se rechaza H\u2080"; dec.className = "verdict " + (rej ? "rej" : "norej");
+    $("c-msg").textContent = rej
+      ? "Si la moneda fuera normal, sacar " + k + " o más caras pasaría solo " + freq + " veces. Es más raro que el límite de 5 de cada 100: ya no parece casualidad, así que hay evidencia de que la moneda está cargada."
+      : "Si la moneda fuera normal, sacar " + k + " o más caras pasaría " + freq + " veces. No es lo bastante raro (el límite es 5 de cada 100): pudo ser casualidad, así que no hay pruebas suficientes para decir que está cargada.";
+  }
+  if ($("c-k")) { $("c-k").addEventListener("input", coin); coin(); }
+
+  /* ---------- redibujar al cambiar el ancho ---------- */
+  var rz, lastW = window.innerWidth;
+  window.addEventListener("resize", function () {
+    clearTimeout(rz);
+    rz = setTimeout(function () {
+      if (window.innerWidth === lastW) return; lastW = window.innerWidth;
+      document.querySelectorAll(".plot").forEach(function (el) { if (el._o) plot(el, el._o); else if (el._nl) numberLine(el, el._nl); });
+      ruler(); coin();
+    }, 150);
+  });
+  var tocD = document.querySelector(".toc details");
+  if (tocD && window.matchMedia("(max-width: 960px)").matches) tocD.removeAttribute("open");
+
+  /* ---------- índice activo ---------- */
+  var links = document.querySelectorAll(".toc a");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting) links.forEach(function (a) { a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id); }); });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    document.querySelectorAll("section.chap").forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparar original y mejorado</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f161c;color:#e6edf3}
+.top{display:flex;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid #2a3742;flex-wrap:wrap}
+.top a{color:#6cb6ff;text-decoration:none;font-weight:600}
+select{font:inherit;padding:4px 8px;border-radius:6px;background:#17212a;color:#e6edf3;border:1px solid #2a3742}
+.panes{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#2a3742;min-height:0}
+.pane{display:flex;flex-direction:column;background:#0f161c;min-height:0}
+.pane b{padding:4px 10px;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:#9aabb8;display:flex;justify-content:space-between}
+iframe{flex:1;border:0;width:100%;background:#fff}
+@media (max-width:800px){.panes{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="top"><a href="./">← Índice</a><strong id="tit"></strong><label>Original: <select id="ver"></select></label></div>
+<div class="panes">
+  <div class="pane"><b><span>Original</span><a id="ao" target="_blank">abrir solo ↗</a></b><iframe id="fo" title="Original"></iframe></div>
+  <div class="pane"><b><span>Mejorado</span><a id="am" target="_blank">abrir solo ↗</a></b><iframe id="fm" title="Mejorado"></iframe></div>
+</div>
+<script src="simuladores.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get("id");
+const s = (window.SIMULADORES || []).find(x => x.slug === id);
+const $ = i => document.getElementById(i);
+if (!s) { $("tit").textContent = "Simulador no encontrado"; }
+else {
+  $("tit").textContent = s.cod + " · " + s.titulo;
+  s.versiones.forEach((v, i) => $("ver").insertAdjacentHTML("beforeend", `<option value="${i}">${v.v} ${v.etiqueta ? "· " + v.etiqueta : ""}</option>`));
+  $("ver").value = s.versiones.length - 1;
+  const setO = () => { const r = s.versiones[$("ver").value].ruta; $("fo").src = r; $("ao").href = r; };
+  $("ver").addEventListener("change", setO); setO();
+  if (s.mejorado) { $("fm").src = s.mejorado.ruta; $("am").href = s.mejorado.ruta; }
+  else { $("fm").srcdoc = "<p style='font:16px system-ui;padding:20px'>Todavía no hay versión mejorada.</p>"; }
+}
+</script>
+</body>
+</html>

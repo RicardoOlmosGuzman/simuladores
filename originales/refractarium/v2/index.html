@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Refractarium — simulador de refracción</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050810;
+  --ink:#e9eefb;
+  --dim:#93a4bf;
+  --faint:#5f7089;
+  --amber:#f5b942;
+  --cyan:#6ee7f0;
+  --violet:#c084fc;
+  --coral:#ff7a6b;
+  --glass:rgba(11,17,30,.74);
+  --stroke:rgba(255,255,255,.11);
+  --sans:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --display:'Bricolage Grotesque','Space Grotesk',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}
+
+/* ---------- barra superior ---------- */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:6;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 18px 14px;
+  background:linear-gradient(180deg,rgba(5,8,16,.82),rgba(5,8,16,0));
+  pointer-events:none;
+}
+.topbar > *{pointer-events:auto}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{
+  font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.02em;
+  color:var(--ink);line-height:1;
+}
+.brand span{font-size:12.5px;color:var(--dim);letter-spacing:.01em}
+.spacer{flex:1}
+
+.tabs{display:flex;gap:2px;background:rgba(255,255,255,.06);padding:3px;border-radius:11px;border:1px solid var(--stroke)}
+.tabs button{
+  font-family:inherit;font-size:13px;color:var(--dim);background:none;border:0;
+  padding:7px 13px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s;
+}
+.tabs button.on{background:var(--ink);color:#080d18;font-weight:600}
+.tabs button:not(.on):hover{color:var(--ink)}
+
+.tools{display:flex;gap:7px}
+.tool{
+  font-family:inherit;font-size:12.5px;color:var(--dim);cursor:pointer;
+  background:rgba(255,255,255,.05);border:1px solid var(--stroke);
+  padding:7px 12px;border-radius:9px;transition:.15s;
+}
+.tool:hover{color:var(--ink);background:rgba(255,255,255,.1)}
+.tool.on{background:rgba(245,185,66,.16);border-color:rgba(245,185,66,.5);color:var(--amber)}
+
+/* ---------- panel de control ---------- */
+.panel{
+  position:fixed;right:16px;top:calc(74px + env(safe-area-inset-top,0px));width:322px;
+  max-height:calc(100vh - 96px - env(safe-area-inset-top,0px));z-index:5;
+  background:var(--glass);border:1px solid var(--stroke);border-radius:16px;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  overflow-y:auto;overscroll-behavior:contain;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+}
+.panel::-webkit-scrollbar{width:8px}
+.panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px}
+.sec{padding:15px 16px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sec:last-child{border-bottom:0}
+.sec h2{font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:11px;letter-spacing:.005em}
+.hint{font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:9px}
+
+.medio{margin-bottom:13px}
+.medio:last-of-type{margin-bottom:4px}
+.medio-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px}
+.medio-name{font-size:12.5px;color:var(--ink)}
+.medio-name b{font-weight:500;color:var(--dim);font-size:11.5px;display:block}
+.medio-val{font-family:var(--mono);font-size:14px;color:var(--amber);font-variant-numeric:tabular-nums}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:99px;background:rgba(255,255,255,.16)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-6px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(245,185,66,.2)}
+input[type=range]::-moz-range-track{height:3px;border-radius:99px;background:rgba(255,255,255,.16)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(245,185,66,.2)}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--cyan);outline-offset:3px}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{
+  font-family:inherit;font-size:11.5px;color:var(--dim);cursor:pointer;
+  background:rgba(255,255,255,.05);border:1px solid var(--stroke);
+  padding:5px 9px;border-radius:7px;transition:.15s;
+}
+.chip:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
+
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
+.row label{font-size:12.5px;color:var(--dim)}
+.seg{display:flex;gap:3px;background:rgba(255,255,255,.05);padding:3px;border-radius:9px;border:1px solid var(--stroke)}
+.seg button{
+  font-family:inherit;font-size:11.5px;color:var(--dim);background:none;border:0;
+  padding:5px 9px;border-radius:6px;cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.seg button.on{background:rgba(245,185,66,.9);color:#0a0f1c;font-weight:600}
+.seg button:not(.on):hover{color:var(--ink)}
+
+.sw{
+  position:relative;width:38px;height:21px;flex:none;border-radius:99px;cursor:pointer;
+  background:rgba(255,255,255,.12);border:1px solid var(--stroke);transition:.18s;
+}
+.sw::after{
+  content:'';position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;
+  background:var(--dim);transition:.18s;
+}
+.sw[aria-pressed=true]{background:rgba(245,185,66,.28);border-color:rgba(245,185,66,.55)}
+.sw[aria-pressed=true]::after{transform:translateX(17px);background:var(--amber)}
+.sw:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+.bigbtn{
+  width:100%;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+  padding:11px;border-radius:11px;border:1px solid rgba(245,185,66,.5);
+  background:rgba(245,185,66,.15);color:var(--amber);transition:.15s;margin-top:4px;
+}
+.bigbtn:hover{background:rgba(245,185,66,.26)}
+.bigbtn:disabled{opacity:.4;cursor:default}
+
+/* ---------- lectura de datos ---------- */
+.readout{
+  position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;width:296px;
+  background:var(--glass);border:1px solid var(--stroke);border-radius:16px;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  padding:14px 16px;box-shadow:0 24px 60px rgba(0,0,0,.5);
+}
+.readout h2{font-size:12.5px;font-weight:600;margin-bottom:10px}
+.eq{
+  font-family:var(--mono);font-size:12.5px;line-height:1.75;color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.eq .u{color:var(--dim)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin-top:11px;padding-top:11px;border-top:1px solid rgba(255,255,255,.08)}
+.cell{display:flex;flex-direction:column;gap:1px}
+.cell span{font-size:10.5px;color:var(--dim)}
+.cell b{font-family:var(--mono);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- tooltip del inspector ---------- */
+.tip{
+  position:fixed;z-index:8;pointer-events:none;opacity:0;transform:translateY(4px);
+  transition:opacity .12s;max-width:270px;
+  background:rgba(7,11,20,.95);border:1px solid rgba(110,231,240,.35);border-radius:12px;
+  padding:11px 13px;box-shadow:0 16px 44px rgba(0,0,0,.6);
+}
+.tip.show{opacity:1;transform:none}
+.tip h3{font-size:11.5px;font-weight:600;color:var(--cyan);margin-bottom:7px}
+.tip .eq{font-size:11.5px;line-height:1.7}
+.tip .note{font-size:11px;color:var(--dim);margin-top:7px;line-height:1.5}
+
+.badge{
+  position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:7;
+  font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:-.01em;
+  padding:11px 22px;border-radius:13px;opacity:0;transition:opacity .25s;
+  background:rgba(7,11,20,.9);border:1px solid var(--stroke);backdrop-filter:blur(12px);
+}
+.badge.show{opacity:1}
+.badge.miss{color:var(--coral);border-color:rgba(255,122,107,.45)}
+.badge.hit{color:var(--cyan);border-color:rgba(110,231,240,.45)}
+
+.sheet-toggle{display:none}
+body.clean .topbar,body.clean .panel,body.clean .readout{opacity:0;pointer-events:none}
+.topbar,.panel,.readout{transition:opacity .25s}
+
+@media (max-width:900px){
+  .panel{
+    right:10px;left:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:auto;max-height:52vh;
+    transform:translateY(calc(100% + 14px));transition:transform .28s cubic-bezier(.22,1,.36,1);
+  }
+  .panel.open{transform:none}
+  .readout{left:10px;right:10px;width:auto;top:auto;bottom:calc(70px + env(safe-area-inset-bottom,0px));padding:11px 13px}
+  .grid2{grid-template-columns:repeat(3,1fr)}
+  body.sheet .readout{opacity:0;pointer-events:none}
+  .sheet-toggle{
+    display:block;position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;
+    font-family:inherit;font-size:13px;font-weight:600;color:#0a0f1c;cursor:pointer;
+    background:var(--amber);border:0;padding:12px 18px;border-radius:12px;
+    box-shadow:0 12px 30px rgba(0,0,0,.5);
+  }
+  .badge{top:auto;bottom:76px}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<header class="topbar">
+  <div class="brand">
+    <h1>Refractarium</h1>
+    <span>óptica geométrica en dos medios</span>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-v="lab" class="on">Laboratorio</button>
+    <button data-v="fish">Pez y ave</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="tools">
+    <button class="tool" id="btnSun">Luz del sol</button>
+    <button class="tool" id="btnClean">Ocultar controles</button>
+    <button class="tool" id="btnPng">Guardar imagen</button>
+    <button class="tool" id="btnReset">Reiniciar</button>
+  </div>
+</header>
+
+<aside class="panel" id="panel">
+
+  <div class="sec">
+    <h2>Medios</h2>
+    <div class="medio">
+      <div class="medio-top">
+        <div class="medio-name"><b>Medio superior</b><span id="nameUp">Aire</span></div>
+        <div class="medio-val" id="valUp">1.000</div>
+      </div>
+      <input type="range" id="rngUp" min="1" max="2.6" step="0.001" value="1">
+    </div>
+    <div class="medio">
+      <div class="medio-top">
+        <div class="medio-name"><b>Medio inferior</b><span id="nameDown">Agua</span></div>
+        <div class="medio-val" id="valDown">1.333</div>
+      </div>
+      <input type="range" id="rngDown" min="1" max="2.6" step="0.001" value="1.333">
+    </div>
+    <div class="chips" id="presets"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Rayos</h2>
+    <div class="row">
+      <label>Cuántos se dibujan</label>
+      <div class="seg" data-k="rayMode">
+        <button data-v="all" class="on">Todos</button>
+        <button data-v="one">Uno</button>
+        <button data-v="none">Ninguno</button>
+      </div>
+    </div>
+    <div class="row">
+      <label for="rngDens">Densidad del abanico</label>
+      <span class="medio-val" id="valDens">22</span>
+    </div>
+    <input type="range" id="rngDens" min="5" max="60" step="1" value="22">
+    <div class="row">
+      <label>Líneas normales</label>
+      <div class="seg" data-k="normals">
+        <button data-v="none">No</button>
+        <button data-v="principal" class="on">Principal</button>
+        <button data-v="all">Todas</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Capas de análisis</h2>
+    <div class="row"><label>Trazado virtual y objeto aparente</label><button class="sw" data-k="virtual" aria-pressed="true"></button></div>
+    <div class="row"><label>Cáustica: todos los rayos hacia atrás</label><button class="sw" data-k="caustic" aria-pressed="false"></button></div>
+    <div class="row"><label>Cono del ángulo crítico</label><button class="sw" data-k="critical" aria-pressed="true"></button></div>
+    <div class="row"><label>Regla de profundidad</label><button class="sw" data-k="grid" aria-pressed="true"></button></div>
+    <div class="row"><label>Fotones en movimiento</label><button class="sw" data-k="photons" aria-pressed="true"></button></div>
+    <div class="row"><label>Inspector: datos al pasar el cursor</label><button class="sw" data-k="inspector" aria-pressed="true"></button></div>
+    <p class="hint">Toca un rayo para fijar su ficha; toca el fondo para soltarla.</p>
+  </div>
+
+  <div class="sec" id="secHunt" hidden>
+    <h2>Caza del ave</h2>
+    <div class="row"><label>El ave corrige la refracción</label><button class="sw" data-k="expert" aria-pressed="false"></button></div>
+    <button class="bigbtn" id="btnHunt">Lanzar al ave</button>
+    <p class="hint">Sin corrección, el ave apunta al pez aparente: la línea coral mide por cuánto falla.</p>
+  </div>
+
+  <div class="sec">
+    <h2>Atajos</h2>
+    <p class="hint">1 2 3 rayos · N normales · V virtual · S sol · I inspector · P pez y ave · A lanzar ave · H ocultar controles · R reiniciar</p>
+  </div>
+</aside>
+
+<button class="sheet-toggle" id="sheetToggle">Controles</button>
+
+<section class="readout" id="readout">
+  <h2>Rayo principal, del objeto al ojo</h2>
+  <div class="eq">
+    n<sub>1</sub>·sen θ<sub>1</sub> = n<sub>2</sub>·sen θ<sub>2</sub><br>
+    <span id="eqNums">—</span><br>
+    <span class="u" id="eqVals">—</span>
+  </div>
+  <div class="grid2">
+    <div class="cell"><span>θ₁ incidencia</span><b id="cTh1">—</b></div>
+    <div class="cell"><span>θ₂ refracción</span><b id="cTh2">—</b></div>
+    <div class="cell"><span>Ángulo crítico</span><b id="cThc">—</b></div>
+    <div class="cell"><span>Profundidad real</span><b id="cReal">—</b></div>
+    <div class="cell"><span>Profundidad aparente</span><b id="cApar">—</b></div>
+    <div class="cell"><span>Corrimiento lateral</span><b id="cLat">—</b></div>
+  </div>
+</section>
+
+<div class="tip" id="tip"></div>
+<div class="badge" id="badge"></div>
+
+<script>
+/* =========================================================================
+   REFRACTARIUM — motor de óptica geométrica
+   Interfaz plana horizontal en y = yI. Medio superior: nUp. Inferior: nDown.
+   ========================================================================= */
+
+const cv  = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, yI = 0, dpr = 1;
+const PXM = 150;                 // píxeles por metro
+const DEG = 180 / Math.PI;
+
+/* ---------- utilidades ---------- */
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const sub   = (a,b) => ({x:a.x-b.x, y:a.y-b.y});
+const add   = (a,b) => ({x:a.x+b.x, y:a.y+b.y});
+const mul   = (a,k) => ({x:a.x*k,   y:a.y*k});
+const dot   = (a,b) => a.x*b.x + a.y*b.y;
+const len   = a => Math.hypot(a.x, a.y);
+const norm  = a => { const l = len(a) || 1; return {x:a.x/l, y:a.y/l}; };
+const fmt   = (v,d=2) => v.toFixed(d);
+
+/* ---------- estado ---------- */
+const st = {
+  nUp: 1.000, nDown: 1.333,
+  obj: {x:0,y:0}, eye: {x:0,y:0}, sun: {x:0,y:0},
+  rayMode: 'all', density: 22, normals: 'principal',
+  virtual: true, caustic: false, critical: true, grid: true,
+  photons: true, inspector: true, expert: false,
+  sunOn: false, scene: 'lab',
+  drag: null, hover: null, pinned: null, mouse: null,
+  dive: null, t: 0
+};
+
+const MEDIOS = [
+  {n:1.000, nombre:'Aire'},        {n:1.309, nombre:'Hielo'},
+  {n:1.333, nombre:'Agua'},        {n:1.362, nombre:'Alcohol etílico'},
+  {n:1.473, nombre:'Glicerina'},   {n:1.520, nombre:'Vidrio crown'},
+  {n:1.660, nombre:'Vidrio flint'},{n:1.770, nombre:'Zafiro'},
+  {n:2.417, nombre:'Diamante'}
+];
+function nombreMedio(n){
+  let best = null, bd = 1e9;
+  for (const m of MEDIOS){ const d = Math.abs(m.n - n); if (d < bd){ bd = d; best = m; } }
+  return bd <= 0.012 ? best.nombre : 'Medio sin nombre';
+}
+
+const PRESETS = [
+  {t:'Agua → aire',    up:1.000, down:1.333},
+  {t:'Vidrio → aire',  up:1.000, down:1.520},
+  {t:'Diamante → aire',up:1.000, down:2.417},
+  {t:'Aire → agua',    up:1.333, down:1.000},
+  {t:'Agua → vidrio',  up:1.520, down:1.333},
+  {t:'Sin salto',      up:1.333, down:1.333}
+];
+
+/* =========================================================================
+   GEOMETRÍA
+   ========================================================================= */
+
+/* Punto de la interfaz por el que pasa el rayo que une A y B (lados opuestos).
+   Se resuelve nA·senθA = nB·senθB por bisección: la función es monótona. */
+function snellPoint(A, B, nA, nB){
+  const hA = Math.abs(A.y - yI), hB = Math.abs(B.y - yI);
+  if (Math.abs(B.x - A.x) < 1e-9) return A.x;
+  const f = x => nA*(x-A.x)/Math.hypot(x-A.x, hA) - nB*(B.x-x)/Math.hypot(B.x-x, hB);
+  let lo = Math.min(A.x, B.x), hi = Math.max(A.x, B.x);
+  for (let i=0; i<70; i++){
+    const mid = (lo+hi)/2;
+    if (f(mid) < 0) lo = mid; else hi = mid;
+  }
+  return (lo+hi)/2;
+}
+
+/* Distancia hasta salir del lienzo siguiendo d desde p. */
+function exitT(p, d){
+  let t = 1e6, M = 60;
+  if (d.x >  1e-9) t = Math.min(t, (W+M - p.x)/d.x);
+  if (d.x < -1e-9) t = Math.min(t, (-M   - p.x)/d.x);
+  if (d.y >  1e-9) t = Math.min(t, (H+M - p.y)/d.y);
+  if (d.y < -1e-9) t = Math.min(t, (-M   - p.y)/d.y);
+  return Math.max(0, t);
+}
+
+/* Traza un rayo con reflexión total interna incluida.
+   Devuelve {segs:[{a,b,n}], events:[{p,th1,th2,nIn,nOut,tir}]} */
+function traceRay(origin, dir0){
+  const segs = [], events = [];
+  let p = {x:origin.x, y:origin.y}, d = norm(dir0);
+  for (let k=0; k<5; k++){
+    const abajo = p.y > yI + 1e-6 || (Math.abs(p.y-yI) < 1e-6 && d.y > 0);
+    const nIn  = abajo ? st.nDown : st.nUp;
+    const nOut = abajo ? st.nUp   : st.nDown;
+    const haciaInterfaz = (abajo && d.y < -1e-9) || (!abajo && d.y > 1e-9);
+    if (!haciaInterfaz){
+      const t = exitT(p, d);
+      segs.push({a:p, b:add(p, mul(d, t)), n:nIn});
+      break;
+    }
+    const t = (yI - p.y) / d.y;
+    const hit = {x: p.x + d.x*t, y: yI};
+    if (hit.x < -400 || hit.x > W+400){
+      const te = exitT(p, d);
+      segs.push({a:p, b:add(p, mul(d, te)), n:nIn});
+      break;
+    }
+    segs.push({a:p, b:hit, n:nIn});
+    const sin1 = clamp(Math.abs(d.x), 0, 1);
+    const th1  = Math.asin(sin1);
+    const sin2 = nIn/nOut * sin1;
+    if (sin2 > 1){                                   // reflexión total interna
+      events.push({p:hit, th1, th2:null, nIn, nOut, tir:true});
+      d = {x:d.x, y:-d.y};
+      p = hit;
+      continue;
+    }
+    const th2 = Math.asin(sin2);
+    events.push({p:hit, th1, th2, nIn, nOut, tir:false});
+    d = {x: Math.sign(d.x)*sin2, y: Math.sign(d.y)*Math.cos(th2)};
+    p = hit;
+  }
+  return {segs, events};
+}
+
+/* Rayo que sale del objeto y entra exactamente al ojo. */
+function principal(){
+  const O = st.obj, E = st.eye;
+  const px = snellPoint(O, E, st.nDown, st.nUp);
+  const P  = {x:px, y:yI};
+  const din = norm(sub(P, O)), dout = norm(sub(E, P));
+  const th1 = Math.asin(clamp(Math.abs(din.x),0,1));
+  const th2 = Math.asin(clamp(Math.abs(dout.x),0,1));
+  return {P, din, dout, th1, th2, O:{...O}, E:{...E}};
+}
+
+/* Rayo del sol que llega justo al objeto (solo si el sol está activo). */
+function solarRay(){
+  const S = st.sun, O = st.obj;
+  const px = snellPoint(S, O, st.nUp, st.nDown);
+  const P  = {x:px, y:yI};
+  const din = norm(sub(P, S)), dout = norm(sub(O, P));
+  return {P, din, dout,
+    th1: Math.asin(clamp(Math.abs(din.x),0,1)),
+    th2: Math.asin(clamp(Math.abs(dout.x),0,1)), S:{...S}, O:{...O}};
+}
+
+/* Objeto aparente: cruce de las prolongaciones de los dos rayos
+   que entran por los bordes de la pupila. */
+function apparent(){
+  const pr = principal();
+  const view = norm(sub(st.eye, pr.P));
+  const perp = {x:-view.y, y:view.x};
+  const d = 9;
+  const clampUp = p => ({x:p.x, y:Math.min(p.y, yI - 4)});
+  const Ea = clampUp(add(st.eye, mul(perp, d)));
+  const Eb = clampUp(add(st.eye, mul(perp,-d)));
+  const Pa = {x: snellPoint(st.obj, Ea, st.nDown, st.nUp), y: yI};
+  const Pb = {x: snellPoint(st.obj, Eb, st.nDown, st.nUp), y: yI};
+  const da = norm(sub(Pa, Ea)), db = norm(sub(Pb, Eb));
+  const den = da.x*db.y - da.y*db.x;
+  let I;
+  if (Math.abs(den) < 1e-7){
+    I = {x: st.obj.x, y: yI + (st.obj.y - yI) * (st.nUp/st.nDown)};
+  } else {
+    const r = sub(Pb, Pa);
+    const t = (r.x*db.y - r.y*db.x) / den;
+    I = add(Pa, mul(da, t));
+  }
+  if (!isFinite(I.x) || !isFinite(I.y) || I.y < yI){
+    I = {x: st.obj.x, y: yI + (st.obj.y - yI) * (st.nUp/st.nDown)};
+  }
+  return {I, Pa, Pb, Ea, Eb};
+}
+
+function anguloCritico(){
+  if (st.nDown <= st.nUp) return null;
+  return Math.asin(st.nUp / st.nDown);
+}
+
+/* =========================================================================
+   DIBUJO
+   ========================================================================= */
+
+const F_MONO = w => `${w} 12px "IBM Plex Mono", ui-monospace, monospace`;
+const F_SANS = (w,s) => `${w} ${s}px "Space Grotesk", system-ui, sans-serif`;
+const C = { amber:'#f5b942', cyan:'#6ee7f0', violet:'#c084fc', coral:'#ff7a6b',
+            ink:'#e9eefb', dim:'#93a4bf' };
+
+let pick = [];   // segmentos consultables por el inspector
+
+function rgba(hex, a){
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function seg(a, b, color, w, alpha, glow){
+  if (glow){
+    ctx.strokeStyle = rgba(color, alpha*0.18); ctx.lineWidth = w*5;
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+  }
+  ctx.strokeStyle = rgba(color, alpha); ctx.lineWidth = w;
+  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+}
+function dashed(a, b, color, alpha, pat){
+  ctx.save(); ctx.setLineDash(pat || [6,6]);
+  ctx.strokeStyle = rgba(color, alpha); ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.restore();
+}
+function label(txt, x, y, color, font, align){
+  ctx.font = font || F_SANS(500,12); ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(3,6,12,.8)'; ctx.strokeText(txt, x, y);
+  ctx.fillStyle = color; ctx.fillText(txt, x, y);
+}
+function arrow(p, d, color, size){
+  const s = size || 7, n = {x:-d.y, y:d.x};
+  ctx.fillStyle = color; ctx.beginPath();
+  ctx.moveTo(p.x + d.x*s, p.y + d.y*s);
+  ctx.lineTo(p.x - d.x*s*0.6 + n.x*s*0.55, p.y - d.y*s*0.6 + n.y*s*0.55);
+  ctx.lineTo(p.x - d.x*s*0.6 - n.x*s*0.55, p.y - d.y*s*0.6 - n.y*s*0.55);
+  ctx.closePath(); ctx.fill();
+}
+function arcBetween(c, r, a0, a1, color, txt){
+  let da = a1 - a0;
+  while (da >  Math.PI) da -= 2*Math.PI;
+  while (da < -Math.PI) da += 2*Math.PI;
+  ctx.beginPath();
+  for (let i=0; i<=36; i++){
+    const a = a0 + da*i/36, x = c.x + Math.cos(a)*r, y = c.y + Math.sin(a)*r;
+    i ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+  }
+  ctx.strokeStyle = rgba(color,.85); ctx.lineWidth = 1.4; ctx.stroke();
+  const am = a0 + da/2;
+  label(txt, c.x + Math.cos(am)*(r+17), c.y + Math.sin(am)*(r+17), color, F_MONO(500));
+}
+function polyLen(pts){ let L=0; for (let i=1;i<pts.length;i++) L += len(sub(pts[i],pts[i-1])); return L; }
+function polyAt(pts, d){
+  let acc = 0;
+  for (let i=1;i<pts.length;i++){
+    const l = len(sub(pts[i],pts[i-1]));
+    if (acc + l >= d) return add(pts[i-1], mul(norm(sub(pts[i],pts[i-1])), d-acc));
+    acc += l;
+  }
+  return pts[pts.length-1];
+}
+function photons(pts, color, speed, spacing){
+  const L = polyLen(pts); if (L < 10) return;
+  const off = (st.t*speed) % spacing;
+  for (let d = off; d < L; d += spacing){
+    const p = polyAt(pts, d);
+    ctx.fillStyle = rgba(color,.95); ctx.beginPath(); ctx.arc(p.x,p.y,2.1,0,7); ctx.fill();
+    ctx.fillStyle = rgba(color,.18); ctx.beginPath(); ctx.arc(p.x,p.y,6,0,7); ctx.fill();
+  }
+}
+
+/* ---------- escenario ---------- */
+function drawFondo(){
+  const gAir = ctx.createLinearGradient(0,0,0,yI);
+  gAir.addColorStop(0,'#0a1024'); gAir.addColorStop(1,'#1a2949');
+  ctx.fillStyle = gAir; ctx.fillRect(0,0,W,yI);
+
+  const gWat = ctx.createLinearGradient(0,yI,0,H);
+  gWat.addColorStop(0,'#0d4256'); gWat.addColorStop(.55,'#08293a'); gWat.addColorStop(1,'#03101a');
+  ctx.fillStyle = gWat; ctx.fillRect(0,yI,W,H-yI);
+
+  // cáusticas lentas bajo la superficie
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i=0;i<9;i++){
+    const x = (i/9)*W + Math.sin(st.t*0.35 + i*1.7)*46 + 30;
+    const g = ctx.createLinearGradient(x, yI, x - 40, H);
+    g.addColorStop(0, 'rgba(140,220,255,.075)'); g.addColorStop(1, 'rgba(140,220,255,0)');
+    ctx.fillStyle = g; ctx.beginPath();
+    ctx.moveTo(x-12,yI); ctx.lineTo(x+12,yI); ctx.lineTo(x-30,H); ctx.lineTo(x-62,H);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+
+  if (st.grid){
+    ctx.save(); ctx.setLineDash([3,7]);
+    for (let m=1; yI + m*PXM < H; m++){
+      const y = yI + m*PXM;
+      ctx.strokeStyle = 'rgba(255,255,255,.09)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+      ctx.setLineDash([]);
+      label(m + ' m', 26, y, 'rgba(147,164,191,.75)', F_MONO(400), 'left');
+      ctx.setLineDash([3,7]);
+    }
+    for (let m=1; yI - m*PXM > 0; m++){
+      const y = yI - m*PXM;
+      ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function drawInterfaz(){
+  const g = ctx.createLinearGradient(0, yI-14, 0, yI+14);
+  g.addColorStop(0,'rgba(150,230,255,0)'); g.addColorStop(.5,'rgba(150,230,255,.20)'); g.addColorStop(1,'rgba(150,230,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, yI-14, W, 28);
+  ctx.strokeStyle = 'rgba(190,240,255,.72)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(0,yI); ctx.lineTo(W,yI); ctx.stroke();
+  // brillo que recorre la superficie
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i=0;i<26;i++){
+    const x = ((i*97 + st.t*24) % (W+120)) - 60;
+    const a = .10 + .09*Math.sin(st.t*1.6 + i);
+    ctx.fillStyle = `rgba(210,245,255,${a})`;
+    ctx.fillRect(x, yI-1.5, 34, 3);
+  }
+  ctx.restore();
+
+  label(nombreMedio(st.nUp)   + '  n = ' + fmt(st.nUp,3),   W-24, yI-24, 'rgba(233,238,251,.65)', F_MONO(400), 'right');
+  label(nombreMedio(st.nDown) + '  n = ' + fmt(st.nDown,3), W-24, yI+26, 'rgba(233,238,251,.65)', F_MONO(400), 'right');
+}
+
+function drawSol(){
+  const s = st.sun;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(s.x,s.y,2,s.x,s.y,90);
+  g.addColorStop(0,'rgba(255,225,150,.85)'); g.addColorStop(.25,'rgba(255,190,90,.30)'); g.addColorStop(1,'rgba(255,190,90,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x,s.y,90,0,7); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#ffdf9a'; ctx.beginPath(); ctx.arc(s.x,s.y,17,0,7); ctx.fill();
+  for (let i=0;i<12;i++){
+    const a = i/12*Math.PI*2 + st.t*0.12, r0 = 22, r1 = 22 + 8 + 4*Math.sin(st.t*2+i);
+    seg({x:s.x+Math.cos(a)*r0, y:s.y+Math.sin(a)*r0},
+        {x:s.x+Math.cos(a)*r1, y:s.y+Math.sin(a)*r1}, '#ffdf9a', 2, .8, false);
+  }
+  label('Sol', s.x, s.y+42, 'rgba(255,223,154,.9)', F_SANS(600,12));
+}
+
+/* ---------- objetos ---------- */
+function drawPez(x, y, ang, alpha, tint){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(ang); ctx.globalAlpha = alpha;
+  ctx.fillStyle = tint || '#ffb347';
+  ctx.beginPath(); ctx.ellipse(0,0,20,10,0,0,7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-17,0); ctx.lineTo(-31,-10); ctx.lineTo(-27,0); ctx.lineTo(-31,10); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-3,-8); ctx.quadraticCurveTo(2,-19,10,-6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.beginPath(); ctx.arc(11,-2.5,2.6,0,7); ctx.fill();
+  ctx.restore();
+}
+function drawAve(x, y, ang, alpha){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(ang); ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#8fd3ff';
+  ctx.beginPath(); ctx.ellipse(-6,0,19,11,0,0,7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-20,-2); ctx.lineTo(-40,-14); ctx.lineTo(-30,2); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(10,-3,9,0,7); ctx.fill();
+  ctx.fillStyle = '#ffb347';
+  ctx.beginPath(); ctx.moveTo(17,-3); ctx.lineTo(40,0); ctx.lineTo(17,3); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.35)';
+  ctx.beginPath(); ctx.ellipse(-8,-3,13,6,-.25,0,7); ctx.fill();
+  ctx.fillStyle = 'rgba(4,10,20,.9)'; ctx.beginPath(); ctx.arc(13,-5,2.4,0,7); ctx.fill();
+  ctx.restore();
+}
+function drawOjo(x, y, ang, alpha){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(ang); ctx.globalAlpha = alpha;
+  ctx.beginPath();
+  ctx.moveTo(-22,0); ctx.quadraticCurveTo(0,-17,22,0); ctx.quadraticCurveTo(0,17,-22,0); ctx.closePath();
+  ctx.fillStyle = 'rgba(233,238,251,.94)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(110,231,240,.85)'; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.fillStyle = '#2a6f86'; ctx.beginPath(); ctx.arc(10,0,7.5,0,7); ctx.fill();
+  ctx.fillStyle = '#08131c'; ctx.beginPath(); ctx.arc(12,0,3.6,0,7); ctx.fill();
+  ctx.restore();
+}
+function drawFaro(x, y, alpha){          // objeto luminoso del laboratorio
+  ctx.save(); ctx.globalAlpha = alpha; ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(x,y,1,x,y,34);
+  g.addColorStop(0,'rgba(255,214,140,.9)'); g.addColorStop(1,'rgba(255,190,90,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x,y,34,0,7); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#ffe4ae'; ctx.beginPath(); ctx.arc(x,y,8.5,0,7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,228,174,.55)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(x,y,13 + Math.sin(st.t*2.2)*1.6,0,7); ctx.stroke();
+  ctx.restore();
+}
+function handle(x, y, r, activo){
+  ctx.save(); ctx.setLineDash([4,5]);
+  ctx.strokeStyle = activo ? 'rgba(245,185,66,.9)' : 'rgba(255,255,255,.22)';
+  ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.stroke(); ctx.restore();
+}
+
+/* ---------- rayos ---------- */
+function drawRayos(){
+  pick = [];
+  const O = st.obj;
+
+  if (st.rayMode === 'all'){
+    const N = Math.max(2, st.density|0);
+    for (let i=0;i<N;i++){
+      const phi = (-1 + 2*i/(N-1)) * (84/DEG);
+      const r = traceRay(O, {x:Math.sin(phi), y:-Math.cos(phi)});
+      let tir = false;
+      r.segs.forEach((s, j) => {
+        if (j > 0 && r.events[j-1] && r.events[j-1].tir) tir = true;
+        seg(s.a, s.b, tir ? C.coral : C.amber, 1.2, tir ? .5 : .34, false);
+      });
+      if (r.events[0]) pick.push({
+        pts: r.segs.map(s=>[s.a,s.b]),
+        info: {...r.events[0], tag:'Rayo del abanico'}
+      });
+      if (st.caustic && r.events[0] && !r.events[0].tir){
+        const e = r.events[0];
+        const s2 = r.segs[1];
+        if (s2){
+          const back = norm(sub(s2.a, s2.b));
+          dashed(e.p, add(e.p, mul(back, -420)), C.violet, .13, [4,7]);
+        }
+      }
+    }
+    // la fuente emite en todas direcciones: mitad inferior, apenas insinuada
+    const M = Math.max(3, (st.density/3)|0);
+    for (let i=0;i<M;i++){
+      const phi = (-1 + 2*i/(M-1)) * (72/DEG);
+      const d = {x:Math.sin(phi), y:Math.cos(phi)};
+      seg(O, add(O, mul(d, exitT(O,d))), C.amber, 1, .09, false);
+    }
+  }
+
+  // cono del ángulo crítico
+  const thc = anguloCritico();
+  if (st.critical && thc !== null){
+    const h = O.y - yI;
+    const dx = Math.tan(thc) * h;
+    if (isFinite(dx)){
+      ctx.save();
+      ctx.fillStyle = rgba(C.coral,.07);
+      ctx.fillRect(0, yI-6, clamp(O.x-dx,0,W), 6);
+      ctx.fillRect(clamp(O.x+dx,0,W), yI-6, W, 6);
+      ctx.restore();
+      dashed(O, {x:O.x-dx, y:yI}, C.coral, .5, [7,6]);
+      dashed(O, {x:O.x+dx, y:yI}, C.coral, .5, [7,6]);
+      const lado = Math.sign(O.x - st.eye.x) || -1;
+      label('θc = ' + fmt(thc*DEG,1) + '°',
+            clamp(O.x + dx*lado, 90, W-190), yI + 26, C.coral, F_MONO(500));
+    }
+  }
+
+  if (st.rayMode === 'none') return;
+
+  // cadena solar: Sol → superficie → objeto
+  if (st.sunOn){
+    const sr = solarRay();
+    seg(sr.S, sr.P, C.amber, 2.4, .9, true);
+    seg(sr.P, sr.O, C.amber, 2.4, .9, true);
+    arrow(add(sr.S, mul(sr.din, len(sub(sr.P,sr.S))*0.5)), sr.din, rgba(C.amber,.95));
+    arrow(add(sr.P, mul(sr.dout, len(sub(sr.O,sr.P))*0.5)), sr.dout, rgba(C.amber,.95));
+    if (st.photons) photons([sr.S, sr.P, sr.O], '#ffe9b8', 140, 46);
+    pick.push({pts:[[sr.S,sr.P],[sr.P,sr.O]],
+      info:{p:sr.P, th1:sr.th1, th2:sr.th2, nIn:st.nUp, nOut:st.nDown, tir:false, tag:'Rayo solar'}});
+    // haz ambiental del sol
+    for (let i=0;i<7;i++){
+      const base = norm(sub(sr.P, sr.S));
+      const a = Math.atan2(base.y, base.x) + (i-3)*0.085;
+      const r = traceRay(sr.S, {x:Math.cos(a), y:Math.sin(a)});
+      r.segs.forEach(s => seg(s.a, s.b, '#ffd98a', 1.1, .11, false));
+    }
+  }
+
+  // rayo principal objeto → ojo
+  const pr = principal();
+  seg(pr.O, pr.P, C.cyan, 2.2, .95, true);
+  seg(pr.P, pr.E, C.cyan, 2.2, .95, true);
+  arrow(add(pr.O, mul(pr.din, len(sub(pr.P,pr.O))*0.55)), pr.din, rgba(C.cyan,.95));
+  arrow(add(pr.P, mul(pr.dout, len(sub(pr.E,pr.P))*0.55)), pr.dout, rgba(C.cyan,.95));
+  if (st.photons) photons([pr.O, pr.P, pr.E], '#d6fbff', 150, 44);
+  pick.push({pts:[[pr.O,pr.P],[pr.P,pr.E]],
+    info:{p:pr.P, th1:pr.th1, th2:pr.th2, nIn:st.nDown, nOut:st.nUp, tir:false, tag:'Rayo principal'}});
+
+  // arcos de ángulo sobre el rayo principal
+  const aDown = Math.PI/2, aUp = -Math.PI/2;
+  const aInc = Math.atan2(pr.O.y - pr.P.y, pr.O.x - pr.P.x);
+  const aRef = Math.atan2(pr.E.y - pr.P.y, pr.E.x - pr.P.x);
+  arcBetween(pr.P, 48, aDown, aInc, C.cyan, fmt(pr.th1*DEG,1) + '°');
+  arcBetween(pr.P, 48, aUp,  aRef, C.cyan, fmt(pr.th2*DEG,1) + '°');
+  return pr;
+}
+
+function drawNormales(){
+  if (st.normals === 'none') return;
+  const puntos = [];
+  if (st.normals === 'all'){
+    pick.forEach(r => { if (r.info && r.info.p) puntos.push(r.info.p); });
+  } else {
+    puntos.push(principal().P);
+    if (st.sunOn) puntos.push(solarRay().P);
+  }
+  puntos.forEach(p => {
+    dashed({x:p.x, y:p.y-46}, {x:p.x, y:p.y+46}, C.dim, .55, [5,5]);
+    ctx.fillStyle = rgba(C.dim,.8); ctx.beginPath(); ctx.arc(p.x,p.y,2.4,0,7); ctx.fill();
+  });
+  if (st.normals === 'principal'){
+    const p = principal().P;
+    ctx.save(); ctx.translate(p.x - 12, p.y - 32); ctx.rotate(-Math.PI/2);
+    label('normal', 0, 0, 'rgba(147,164,191,.9)', F_SANS(500,10.5));
+    ctx.restore();
+  }
+}
+
+function drawVirtual(){
+  const ap = apparent();
+  if (st.virtual){
+    dashed(ap.Ea, ap.I, C.violet, .75, [7,6]);
+    dashed(ap.Eb, ap.I, C.violet, .75, [7,6]);
+    dashed(st.eye, ap.I, C.violet, .35, [3,7]);
+    ctx.save(); ctx.setLineDash([]);
+    ctx.strokeStyle = rgba(C.violet,.6); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(ap.I.x, ap.I.y, 26, 0, 7); ctx.stroke(); ctx.restore();
+    if (st.scene === 'fish') drawPez(ap.I.x, ap.I.y, 0, .45, '#c084fc');
+    else { ctx.save(); ctx.globalAlpha=.5; drawFaro(ap.I.x, ap.I.y, .5); ctx.restore(); }
+    label(st.scene === 'fish' ? 'pez aparente' : 'objeto aparente',
+          ap.I.x, ap.I.y + 40, C.violet, F_SANS(600,12));
+    dashed({x:st.obj.x, y:st.obj.y}, {x:ap.I.x, y:ap.I.y}, C.violet, .3, [2,6]);
+  }
+  return ap;
+}
+
+/* ---------- caza del ave ---------- */
+function startDive(){
+  const ap = apparent();
+  const from = {...st.eye};
+  const objetivo = st.expert ? {...st.obj} : ap.I;
+  const dir = norm(sub(objetivo, from));
+  const rel = sub(st.obj, from);
+  const tStar = Math.max(0, dot(rel, dir));
+  const closest = add(from, mul(dir, tStar));
+  const miss = len(sub(st.obj, closest));
+  st.dive = {from, dir, d:0, speed:640, tStar, miss, closest,
+             caught: miss < 26, done:false, hold:0, splash:null, ripples:[]};
+  showBadge('', '');
+}
+function updateDive(dt){
+  const dv = st.dive; if (!dv) return;
+  if (!dv.done){
+    dv.d += dv.speed*dt;
+    const p = add(dv.from, mul(dv.dir, dv.d));
+    if (!dv.splash && p.y >= yI){ dv.splash = {x:p.x, t:0}; }
+    if (dv.d >= dv.tStar + 26 || p.y > H+40){
+      dv.done = true;
+      showBadge(dv.caught ? '¡Capturó al pez!'
+                : 'Falló por ' + (dv.miss/PXM*100).toFixed(0) + ' cm',
+                dv.caught ? 'hit' : 'miss');
+    }
+  } else {
+    dv.hold += dt;
+    if (dv.hold > 3.2){ st.dive = null; hideBadge(); return; }
+  }
+  if (dv.splash) dv.splash.t += dt;
+}
+function drawDive(){
+  const dv = st.dive; if (!dv) return;
+  const p = add(dv.from, mul(dv.dir, Math.min(dv.d, dv.tStar + 26)));
+  dashed(dv.from, add(dv.from, mul(dv.dir, dv.tStar + 90)),
+         dv.caught ? C.cyan : C.coral, .5, [8,7]);
+  if (dv.splash){
+    const T = dv.splash.t;
+    for (let i=0;i<3;i++){
+      const r = 12 + (T*150) + i*16;
+      const a = clamp(.5 - T*0.5 - i*0.08, 0, 1);
+      if (a<=0) continue;
+      ctx.strokeStyle = rgba('#bfefff', a); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(dv.splash.x, yI, r, r*0.22, 0, 0, 7); ctx.stroke();
+    }
+  }
+  if (dv.done && !dv.caught){
+    seg(dv.closest, st.obj, C.coral, 1.6, .9, false);
+    const mid = mul(add(dv.closest, st.obj), .5);
+    label((dv.miss/PXM*100).toFixed(0) + ' cm de error', mid.x, mid.y - 18, C.coral, F_MONO(600));
+  }
+  const ang = Math.atan2(dv.dir.y, dv.dir.x);
+  drawAve(p.x, p.y, ang, 1);
+}
+
+/* ---------- sprites y capa superior ---------- */
+function drawSprites(ap){
+  const O = st.obj, E = st.eye;
+  const pr = principal();
+  const gaze = Math.atan2(pr.P.y - E.y, pr.P.x - E.x);
+
+  if (st.scene === 'fish'){
+    drawPez(O.x, O.y, 0, 1);
+    label('pez real', O.x, O.y + 30, 'rgba(255,179,71,.95)', F_SANS(600,12));
+    if (!st.dive){ drawAve(E.x, E.y, gaze, 1); label('ave', E.x, E.y - 28, 'rgba(143,211,255,.95)', F_SANS(600,12)); }
+  } else {
+    drawFaro(O.x, O.y, 1);
+    label('objeto', O.x, O.y + 30, 'rgba(255,228,174,.95)', F_SANS(600,12));
+    drawOjo(E.x, E.y, gaze, 1);
+    label('ojo', E.x, E.y - 28, 'rgba(110,231,240,.95)', F_SANS(600,12));
+  }
+  handle(O.x, O.y, 28, st.drag === 'obj');
+  if (!st.dive) handle(E.x, E.y, 30, st.drag === 'eye');
+}
+
+function distSeg(p, a, b){
+  const ab = sub(b,a), L2 = dot(ab,ab) || 1;
+  const t = clamp(dot(sub(p,a), ab)/L2, 0, 1);
+  return len(sub(p, add(a, mul(ab,t))));
+}
+function buscarRayo(m){
+  let best = null, bd = 11;
+  for (const r of pick)
+    for (const [a,b] of r.pts){
+      const d = distSeg(m, a, b);
+      if (d < bd){ bd = d; best = r; }
+    }
+  return best;
+}
+function drawHover(){
+  const r = st.pinned || st.hover; if (!r) return;
+  r.pts.forEach(([a,b]) => seg(a, b, '#ffffff', 2.6, .55, false));
+  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(r.info.p.x, r.info.p.y, 7, 0, 7); ctx.stroke();
+}
+
+/* ---------- fichas y lectura numérica ---------- */
+const $ = id => document.getElementById(id);
+const tip = $('tip'), badge = $('badge');
+
+function fichaHTML(i){
+  const s1 = Math.sin(i.th1), s2 = i.tir ? null : Math.sin(i.th2);
+  const A = i.nIn*s1;
+  if (i.tir){
+    return `<h3>${i.tag} — reflexión total interna</h3>
+      <div class="eq">θ₁ = ${fmt(i.th1*DEG,2)}°<br>
+      sen θ₂ = (n₁/n₂)·sen θ₁ = ${fmt(A/i.nOut,3)} &gt; 1<br>
+      <span class="u">θ₁ &gt; θc = ${fmt(Math.asin(i.nOut/i.nIn)*DEG,2)}°</span></div>
+      <p class="note">No hay rayo transmitido: toda la energía vuelve al medio de incidencia.</p>`;
+  }
+  return `<h3>${i.tag}</h3>
+    <div class="eq">n₁·sen θ₁ = n₂·sen θ₂<br>
+    ${fmt(i.nIn,3)}·sen(${fmt(i.th1*DEG,2)}°) = ${fmt(i.nOut,3)}·sen(${fmt(i.th2*DEG,2)}°)<br>
+    <span class="u">${fmt(A,4)} = ${fmt(i.nOut*s2,4)}</span></div>
+    <p class="note">Incide en el medio n = ${fmt(i.nIn,3)} y se transmite al medio n = ${fmt(i.nOut,3)}.
+    Desviación respecto de la trayectoria original: ${fmt(Math.abs(i.th2-i.th1)*DEG,2)}°.</p>`;
+}
+function actualizarTip(){
+  const r = st.pinned || (st.inspector ? st.hover : null);
+  if (!r || !st.mouse){ tip.classList.remove('show'); return; }
+  tip.innerHTML = fichaHTML(r.info);
+  tip.classList.add('show');
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = clamp(st.mouse.x + 18, 8, window.innerWidth - w - 8) + 'px';
+  tip.style.top  = clamp(st.mouse.y - h - 14, 8, window.innerHeight - h - 8) + 'px';
+}
+function showBadge(txt, cls){
+  badge.textContent = txt; badge.className = 'badge ' + cls + (txt ? ' show' : '');
+}
+function hideBadge(){ badge.className = 'badge'; }
+
+const dist = px => Math.abs(px) >= PXM ? fmt(px/PXM,2) + ' m' : (px/PXM*100).toFixed(0) + ' cm';
+let frame = 0;
+function actualizarLectura(pr, ap){
+  if (frame++ % 3) return;
+  const n1 = st.nDown, n2 = st.nUp;
+  $('eqNums').textContent = `${fmt(n1,3)}·sen(${fmt(pr.th1*DEG,2)}°) = ${fmt(n2,3)}·sen(${fmt(pr.th2*DEG,2)}°)`;
+  $('eqVals').textContent = `${fmt(n1*Math.sin(pr.th1),4)} = ${fmt(n2*Math.sin(pr.th2),4)}`;
+  $('cTh1').textContent = fmt(pr.th1*DEG,2) + '°';
+  $('cTh2').textContent = fmt(pr.th2*DEG,2) + '°';
+  const thc = anguloCritico();
+  $('cThc').textContent = thc === null ? 'no existe' : fmt(thc*DEG,2) + '°';
+  $('cReal').textContent = dist(st.obj.y - yI);
+  $('cApar').textContent = dist(ap.I.y - yI);
+  $('cLat').textContent  = dist(ap.I.x - st.obj.x);
+}
+
+/* =========================================================================
+   BUCLE
+   ========================================================================= */
+function render(){
+  ctx.clearRect(0,0,W,H);
+  drawFondo();
+  drawInterfaz();
+  drawRayos();
+  drawNormales();
+  const ap = drawVirtual();
+  drawSprites(ap);
+  if (st.sunOn) drawSol();
+  drawDive();
+  drawHover();
+  actualizarLectura(principal(), ap);
+}
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(.05, (now - last)/1000); last = now;
+  st.t += dt;
+  updateDive(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================================
+   INTERACCIÓN
+   ========================================================================= */
+function limitar(){
+  st.obj.x = clamp(st.obj.x, 30, W-30);
+  st.obj.y = clamp(st.obj.y, yI+34, H-30);
+  st.eye.x = clamp(st.eye.x, 34, W-34);
+  st.eye.y = clamp(st.eye.y, 30, yI-34);
+  st.sun.x = clamp(st.sun.x, 40, W-40);
+  st.sun.y = clamp(st.sun.y, 30, yI-70);
+}
+function pos(ev){
+  const r = cv.getBoundingClientRect();
+  return {x: ev.clientX - r.left, y: ev.clientY - r.top};
+}
+cv.addEventListener('pointerdown', ev => {
+  const m = pos(ev); st.mouse = {x:ev.clientX, y:ev.clientY};
+  if (st.sunOn && len(sub(m, st.sun)) < 34) st.drag = 'sun';
+  else if (len(sub(m, st.obj)) < 34) st.drag = 'obj';
+  else if (!st.dive && len(sub(m, st.eye)) < 36) st.drag = 'eye';
+  else { st.pinned = buscarRayo(m); actualizarTip(); return; }
+  cv.setPointerCapture(ev.pointerId);
+});
+cv.addEventListener('pointermove', ev => {
+  const m = pos(ev); st.mouse = {x:ev.clientX, y:ev.clientY};
+  if (st.drag){ st[st.drag] = {x:m.x, y:m.y}; limitar(); }
+  else if (st.inspector){ st.hover = buscarRayo(m); cv.style.cursor = st.hover ? 'pointer' : 'crosshair'; }
+  actualizarTip();
+});
+addEventListener('pointerup', () => { st.drag = null; });
+cv.addEventListener('pointerleave', () => { st.hover = null; actualizarTip(); });
+
+/* =========================================================================
+   CONTROLES
+   ========================================================================= */
+function syncMedios(){
+  $('rngUp').value = st.nUp;    $('valUp').textContent = fmt(st.nUp,3);
+  $('rngDown').value = st.nDown; $('valDown').textContent = fmt(st.nDown,3);
+  $('nameUp').textContent = nombreMedio(st.nUp);
+  $('nameDown').textContent = nombreMedio(st.nDown);
+}
+$('rngUp').addEventListener('input', e => { st.nUp = +e.target.value; syncMedios(); });
+$('rngDown').addEventListener('input', e => { st.nDown = +e.target.value; syncMedios(); });
+$('rngDens').addEventListener('input', e => { st.density = +e.target.value; $('valDens').textContent = e.target.value; });
+
+const presets = $('presets');
+PRESETS.forEach(p => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.textContent = p.t;
+  b.onclick = () => { st.nUp = p.up; st.nDown = p.down; syncMedios(); };
+  presets.appendChild(b);
+});
+
+document.querySelectorAll('.seg').forEach(g => {
+  g.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    st[g.dataset.k] = b.dataset.v;
+    g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  });
+});
+document.querySelectorAll('.sw').forEach(s => {
+  s.addEventListener('click', () => {
+    const v = s.getAttribute('aria-pressed') !== 'true';
+    s.setAttribute('aria-pressed', v); st[s.dataset.k] = v;
+    if (s.dataset.k === 'inspector' && !v){ st.hover = null; st.pinned = null; actualizarTip(); }
+  });
+});
+
+function setScene(v){
+  st.scene = v;
+  $('secHunt').hidden = v !== 'fish';
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'fish'){
+    st.nUp = 1.000; st.nDown = 1.333; syncMedios();
+    st.eye.y = Math.min(st.eye.y, yI - 130);
+    st.obj.y = Math.max(st.obj.y, yI + 120);
+    limitar();
+  }
+  st.dive = null; hideBadge();
+}
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (b) setScene(b.dataset.v);
+});
+
+function toggleSun(){
+  st.sunOn = !st.sunOn;
+  $('btnSun').classList.toggle('on', st.sunOn);
+}
+$('btnSun').onclick = toggleSun;
+$('btnClean').onclick = () => {
+  document.body.classList.toggle('clean');
+  $('btnClean').textContent = document.body.classList.contains('clean') ? 'Mostrar controles' : 'Ocultar controles';
+};
+let descargas = null, hostClaude = !!(window.claude && typeof window.claude.use === 'function');
+if (hostClaude){
+  window.claude.use('downloads')
+    .then(d => { descargas = d; if (!d) $('btnPng').hidden = true; })
+    .catch(() => { $('btnPng').hidden = true; });
+}
+$('btnPng').onclick = () => {
+  if (descargas){
+    cv.toBlob(b => {
+      if (b) descargas.save({filename:'refraccion.png', data:b}).catch(() => {});
+    }, 'image/png');
+  } else if (!hostClaude){
+    const a = document.createElement('a');
+    a.download = 'refraccion.png'; a.href = cv.toDataURL('image/png'); a.click();
+  }
+};
+$('btnHunt').onclick = startDive;
+$('sheetToggle').onclick = () => {
+  const abierto = $('panel').classList.toggle('open');
+  document.body.classList.toggle('sheet', abierto);
+  $('sheetToggle').textContent = abierto ? 'Cerrar' : 'Controles';
+};
+
+function reset(){
+  st.obj = {x: W*0.34, y: yI + Math.min(H*0.26, 260)};
+  st.eye = {x: W*0.68, y: yI - Math.min(H*0.26, 240)};
+  st.sun = {x: W*0.16, y: Math.max(60, yI - H*0.30)};
+  st.dive = null; st.pinned = null; hideBadge(); limitar();
+}
+$('btnReset').onclick = reset;
+
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  const setSeg = (key, val) => {
+    st[key] = val;
+    const g = document.querySelector(`.seg[data-k="${key}"]`);
+    g.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === val));
+  };
+  const flip = key => {
+    const s = document.querySelector(`.sw[data-k="${key}"]`); s.click();
+  };
+  if (k === '1') setSeg('rayMode','all');
+  else if (k === '2') setSeg('rayMode','one');
+  else if (k === '3') setSeg('rayMode','none');
+  else if (k === 'n') setSeg('normals', st.normals === 'none' ? 'principal' : st.normals === 'principal' ? 'all' : 'none');
+  else if (k === 'v') flip('virtual');
+  else if (k === 'i') flip('inspector');
+  else if (k === 'c') flip('critical');
+  else if (k === 's') toggleSun();
+  else if (k === 'p') setScene(st.scene === 'fish' ? 'lab' : 'fish');
+  else if (k === 'a' && st.scene === 'fish') startDive();
+  else if (k === 'h') $('btnClean').click();
+  else if (k === 'r') reset();
+});
+
+/* =========================================================================
+   ARRANQUE
+   ========================================================================= */
+function resize(){
+  const pw = W || 1, ph = H || 1, py = yI || 1;
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  yI = Math.round(H*0.42);
+  if (st.obj.x){
+    const sx = W/pw, sy = H/ph;
+    for (const k of ['obj','eye','sun']){
+      st[k].x *= sx;
+      st[k].y = (st[k].y - py) * sy + yI;
+    }
+    limitar();
+  }
+}
+addEventListener('resize', resize);
+resize();
+reset();
+syncMedios();
+setScene('lab');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

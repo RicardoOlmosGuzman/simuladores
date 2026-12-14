@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ficha visual: el problema de Monty Hall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#EDF0F5; --surface:#FFFFFF; --ink:#151B2E; --muted:#596379; --line:#D2D8E3;
+  --studio:#1F2A5A; --on-studio:#FFFFFF; --door:#24356F; --door-edge:#121B3C;
+  --keep:#6E7891; --swap:#D9950A;
+  --sit:#E8590C; --len:#1C7ED6; --con:#7048E8; --pro:#2F9E44; --pmt:#D6336C; --arg:#0C8599;
+  --err:#C92A2A; --ok:#2B8A3E;
+  --display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top, 0px);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0E1322; --surface:#171E33; --ink:#E8ECF6; --muted:#A3ADC4; --line:#2C3652;
+    --studio:#2A3A7A; --on-studio:#FFFFFF; --door:#3049A0; --door-edge:#0B1230;
+    --keep:#9AA4BC; --swap:#F2B33A;
+    --sit:#FF8A4C; --len:#5AA9FF; --con:#A88BFF; --pro:#5BD27A; --pmt:#FF6F9F; --arg:#3CC7D9;
+    --err:#FF6B6B; --ok:#69DB7C;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0E1322; --surface:#171E33; --ink:#E8ECF6; --muted:#A3ADC4; --line:#2C3652;
+  --studio:#2A3A7A; --on-studio:#FFFFFF; --door:#3049A0; --door-edge:#0B1230;
+  --keep:#9AA4BC; --swap:#F2B33A;
+  --sit:#FF8A4C; --len:#5AA9FF; --con:#A88BFF; --pro:#5BD27A; --pmt:#FF6F9F; --arg:#3CC7D9;
+  --err:#FF6B6B; --ok:#69DB7C;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top, 0px) + 84px);scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none !important;animation:none !important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--studio)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--swap);outline-offset:2px}
+.wrap{max-width:740px;margin:0 auto;padding:0 18px}
+
+/* barra superior */
+.topbar{position:sticky;top:env(safe-area-inset-top, 0px);z-index:9;background:var(--studio);color:var(--on-studio);padding:10px 0 12px}
+.topbar .wrap{display:flex;flex-direction:column;gap:7px}
+.topline{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.topline strong{font-family:var(--display);font-weight:700;font-size:1rem;letter-spacing:.01em}
+.topline span{font-size:.9rem;opacity:.85;white-space:nowrap}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--swap);border-radius:99px;transition:width .35s ease}
+
+/* hero */
+.hero{background:var(--studio);color:var(--on-studio);padding:26px 0 34px}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,6.4vw,2.9rem);line-height:1.05;margin:0 0 10px;letter-spacing:-.01em}
+.hero .sub{margin:0 0 22px;opacity:.88;max-width:36em}
+.stage{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 auto;max-width:460px}
+.door{aspect-ratio:3/5;border:0;padding:0;background:none;position:relative;border-radius:14px 14px 4px 4px}
+.door .panel{position:absolute;inset:0;border-radius:inherit;background:var(--door);border:3px solid var(--door-edge);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:transform .45s ease, background .3s}
+.door .panel::after{content:"";position:absolute;right:14%;top:52%;width:9px;height:9px;border-radius:50%;background:var(--swap)}
+.door .num{font-family:var(--display);font-weight:800;font-size:clamp(2rem,9vw,3.2rem);color:#fff;line-height:1}
+.door .tag{font-size:.78rem;color:#fff;opacity:.85;min-height:1.2em}
+.door.picked .panel{box-shadow:0 0 0 4px var(--swap)}
+.door.open .panel{background:transparent;border:3px dashed rgba(255,255,255,.55)}
+.door.open .panel::after{display:none}
+.door .prize{font-size:clamp(2.2rem,10vw,3.4rem);line-height:1}
+.door[disabled]{cursor:default}
+.dialog{max-width:460px;margin:18px auto 0;text-align:center;min-height:3.2em}
+.dialog p{margin:0 0 12px}
+.choices{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{border:2px solid currentColor;background:transparent;border-radius:12px;padding:9px 16px;font-weight:700}
+.btn.solid{background:var(--swap);border-color:var(--swap);color:#1B1300}
+.hero .btn{color:#fff}
+.tally{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;margin:20px auto 0}
+.tally div{border:1.5px solid rgba(255,255,255,.35);border-radius:12px;padding:8px 12px}
+.tally b{font-family:var(--display);font-size:1.5rem;display:block;line-height:1.2}
+.tally small{opacity:.85}
+.tally .k b{color:#C9D0E3}
+.tally .s b{color:var(--swap)}
+.hero .note{font-size:.88rem;opacity:.8;margin:18px auto 0;max-width:460px;text-align:center}
+
+/* mapa de estaciones */
+.map{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 8px}
+.map a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:99px;padding:5px 12px 5px 6px;font-size:.88rem}
+.map a b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--bg);font-size:.8rem;font-family:var(--display)}
+.map a.done{border-color:var(--ok)}
+.map a.done b{background:var(--ok);color:#fff}
+
+/* estaciones */
+.station{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:22px 20px 18px;margin:20px 0}
+.station > header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.station > header .n{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--studio);color:#fff;font-family:var(--display);font-weight:800}
+.station h2{font-family:var(--display);font-weight:700;font-size:1.35rem;line-height:1.2;margin:0}
+.idea{font-family:var(--display);font-weight:600;font-size:1.22rem;line-height:1.35;margin:4px 0 18px;padding:12px 14px;border-left:6px solid var(--swap);background:color-mix(in srgb, var(--swap) 11%, var(--surface));border-radius:0 12px 12px 0}
+.station h3{font-family:var(--display);font-weight:700;font-size:1.08rem;margin:22px 0 8px}
+.station p{margin:0 0 12px}
+.pg{font-size:.8rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.mark{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;border:2px dashed var(--line);background:transparent;border-radius:14px;padding:11px;font-weight:700;color:var(--muted)}
+.mark.on{border-style:solid;border-color:var(--ok);color:var(--ok);background:color-mix(in srgb, var(--ok) 9%, var(--surface))}
+.station.read{border-color:color-mix(in srgb, var(--ok) 45%, var(--line))}
+
+/* bloques */
+.trio{display:grid;gap:10px}
+.trio .t{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.trio .t b{font-family:var(--display);font-size:1rem;display:block;margin-bottom:2px}
+.trio .t.obj{border-color:var(--len)} .trio .t.obj b{color:var(--len)}
+.trio .t.pre{border-color:var(--con)} .trio .t.pre b{color:var(--con)}
+.trio .t.tes{border-color:var(--swap)} .trio .t.tes b{color:var(--swap)}
+.flag{display:inline-block;font-size:.78rem;font-weight:700;border:1.5px solid currentColor;border-radius:99px;padding:0 8px;margin-left:4px;color:var(--muted)}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.95rem;margin-bottom:16px}
+.meta dt{color:var(--muted)} .meta dd{margin:0}
+.reasons{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.reasons li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px}
+.reasons li .ic{font-size:1.4rem;line-height:1.2;text-align:center}
+.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 16px 50px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--studio);display:grid;place-items:center;font-family:var(--display);font-weight:800;color:var(--studio);background:var(--surface);z-index:1}
+:root[data-theme="dark"] .steps li::before{color:#AFC0FF;border-color:#AFC0FF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .steps li::before{color:#AFC0FF;border-color:#AFC0FF}}
+.steps li::after{content:"";position:absolute;left:16px;top:34px;bottom:0;width:2.5px;background:var(--line)}
+.steps li:last-child::after{display:none}
+.callout{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0}
+.callout.warn{border-color:var(--err)}
+.callout.warn > b:first-child{color:var(--err)}
+
+/* EOS */
+.analogy{border-radius:16px;padding:14px 16px;background:color-mix(in srgb, var(--sit) 8%, var(--surface));border:1.5px solid color-mix(in srgb, var(--sit) 40%, var(--line))}
+.analogy p:last-child{margin-bottom:0}
+.c-sit{--c:var(--sit)} .c-len{--c:var(--len)} .c-con{--c:var(--con)} .c-pro{--c:var(--pro)} .c-pmt{--c:var(--pmt)} .c-arg{--c:var(--arg)}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;background:var(--c);vertical-align:.05em;margin-right:.3em}
+.hl{font-weight:700;color:var(--c)}
+.wheel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.wheel button{border:2.5px solid var(--c);background:color-mix(in srgb, var(--c) 10%, var(--surface));border-radius:14px;padding:12px 6px;font-family:var(--display);font-weight:700;font-size:.92rem;line-height:1.15;min-height:64px}
+.wheel button[aria-pressed="true"]{background:var(--c);color:#fff}
+.objpanel{border:2.5px solid var(--c, var(--line));border-radius:16px;padding:14px 16px;min-height:120px}
+.objpanel h4{font-family:var(--display);font-size:1.1rem;margin:0 0 8px;color:var(--c)}
+.objpanel dl{margin:0;display:grid;gap:8px}
+.objpanel dt{font-weight:700;font-size:.85rem;color:var(--muted)}
+.objpanel dd{margin:0}
+.minis{display:grid;gap:10px;margin-top:10px}
+.mini{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.mini b{font-family:var(--display)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:.93rem}
+.pair div{border:1.5px dashed var(--line);border-radius:10px;padding:8px 10px}
+.pair div i{display:block;font-style:normal;font-size:.78rem;color:var(--muted);font-weight:700}
+
+/* detector */
+.det{border:2px solid var(--studio);border-radius:16px;padding:14px 16px;margin-top:12px}
+:root[data-theme="dark"] .det{border-color:#5B6FBF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .det{border-color:#5B6FBF}}
+.det .utt{font-size:1.08rem;font-weight:700;margin:6px 0 12px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.det .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}
+.det .opts button{border:2px solid var(--c);background:transparent;border-radius:10px;padding:7px 4px;font-size:.82rem;font-weight:700;color:var(--c)}
+.det .fb{min-height:2.6em;margin:10px 0 4px;font-size:.95rem}
+.det .row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.88rem;color:var(--muted)}
+
+/* soluciones y matriz */
+.solpick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.solpick button{border:2px solid var(--line);background:transparent;border-radius:12px;padding:8px 2px;font-weight:700;font-size:.82rem;line-height:1.15}
+.solpick button[aria-pressed="true"]{border-color:var(--studio);background:var(--studio);color:#fff}
+.soldesc{border-radius:14px;padding:12px 14px;background:var(--bg);margin-bottom:12px}
+.soldesc b{font-family:var(--display)}
+.mx{width:100%;border-collapse:collapse;font-size:.86rem}
+.mx th,.mx td{padding:4px 3px;border-bottom:1px solid var(--line);text-align:center}
+.mx th:first-child,.mx td:first-child{text-align:left;padding-left:0}
+.mx thead th{font-size:.75rem;color:var(--muted);font-weight:700}
+.mx .grp td{font-family:var(--display);font-weight:700;padding-top:12px;border-bottom:2px solid var(--c);color:var(--c);text-align:left}
+.mx .cell{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.mx .cell.on{background:var(--c);border-color:var(--c)}
+.mx td.sel,.mx th.sel{background:color-mix(in srgb, var(--studio) 10%, transparent)}
+.mx tr.dim td:first-child{color:var(--muted);opacity:.55}
+.mx .count td{font-family:var(--display);font-weight:800;font-size:1rem;border-bottom:0;padding-top:10px}
+.mxwrap{overflow-x:auto}
+
+/* errores */
+.errs{display:grid;gap:12px}
+.err{border:2px solid var(--err);border-radius:16px;padding:14px 16px;background:repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--err) 4%, transparent) 10px 20px)}
+.err h4{font-family:var(--display);margin:0 0 8px;font-size:1.05rem}
+.err .says{font-style:italic;font-size:1.05rem;padding:8px 12px;border-left:4px solid var(--err);margin:0 0 10px;background:var(--surface);border-radius:0 10px 10px 0}
+.err .why{margin:0 0 6px}
+.err details{margin-top:6px}
+.err summary{cursor:pointer;font-weight:700;color:var(--ok)}
+
+/* idoneidad */
+.lenses{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.lens{border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:.93rem}
+.lens b{font-family:var(--display);display:block;font-size:1rem}
+.lens .meter{display:flex;gap:3px;margin:5px 0 6px}
+.lens .meter i{flex:1;height:7px;border-radius:4px;background:var(--line)}
+.lens .meter i.f{background:var(--studio)}
+:root[data-theme="dark"] .lens .meter i.f{background:#8FA4F5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lens .meter i.f{background:#8FA4F5}}
+.lens.missing{border-style:dashed;border-color:var(--err)}
+.lens.missing b{color:var(--err)}
+
+/* laboratorio */
+.lab{border:2px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.lab h4{font-family:var(--display);margin:0 0 6px;font-size:1.05rem}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.seg button{border:2px solid var(--line);background:transparent;border-radius:99px;padding:5px 12px;font-size:.88rem;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--studio);border-color:var(--studio);color:#fff}
+svg text{font-family:var(--body);fill:var(--ink)}
+.tree .edge{stroke:var(--muted);stroke-width:2;fill:none;transition:opacity .3s}
+.tree .nd rect{fill:var(--surface);stroke:var(--ink);stroke-width:1.8}
+.tree g{transition:opacity .3s}
+.tree .elab{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.tree .faded{opacity:.15}
+.tree .lf.keep rect{stroke:var(--keep);stroke-width:2.5}
+.tree .lf.swap rect{stroke:var(--swap);stroke-width:2.5}
+.calc{font-size:.98rem;border-radius:12px;background:var(--bg);padding:10px 12px;min-height:3em}
+.chart line.ref{stroke:var(--muted);stroke-dasharray:5 5;stroke-width:1.3}
+.chart .ax{stroke:var(--line);stroke-width:1.5}
+.chart polyline{fill:none;stroke-width:2.6;stroke-linejoin:round}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem;margin:6px 0}
+.legend span::before{content:"";display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:.25em;background:var(--lc)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.stat div{border:2px solid var(--lc);border-radius:12px;padding:6px 10px;font-size:.92rem}
+.stat b{font-family:var(--display);font-size:1.25rem;display:block}
+.recon{font-size:.82rem;color:var(--muted);border:1.5px dashed var(--line);border-radius:10px;padding:6px 10px;margin-top:8px}
+.alertline{margin-top:8px;font-weight:700;color:var(--err);min-height:1.4em}
+input[type=range]{width:100%;accent-color:var(--swap)}
+.bigline{display:flex;gap:10px;margin-top:8px}
+.bigline div{flex:1;border:2px solid var(--lc);border-radius:12px;padding:8px 10px;text-align:center}
+.bigline b{font-family:var(--display);font-size:1.5rem;display:block}
+
+/* ojo crítico */
+.crit{display:grid;gap:10px}
+.crit article{border:1.5px solid var(--line);border-left:6px solid var(--k, var(--muted));border-radius:6px 14px 14px 6px;padding:10px 14px}
+.crit .kind{font-size:.8rem;font-weight:700;color:var(--k, var(--muted))}
+.crit h4{font-family:var(--display);margin:2px 0 6px;font-size:1.02rem}
+.crit p{margin:0;font-size:.97rem}
+.crit .k-err{--k:var(--err)} .crit .k-ref{--k:var(--con)} .crit .k-des{--k:var(--len)} .crit .k-sup{--k:var(--sit)} .crit .k-rev{--k:var(--arg)}
+code,.sym{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.05em}
+
+/* frases */
+.quotes{display:grid;gap:12px}
+.q{border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.q blockquote{margin:0 0 8px;font-size:1.08rem;line-height:1.5}
+.q .qf{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.q button{border:2px solid var(--swap);background:transparent;border-radius:99px;padding:5px 14px;font-weight:700;color:var(--ink)}
+.q.on{border-color:var(--swap);background:color-mix(in srgb, var(--swap) 8%, var(--surface))}
+.q.on button{background:var(--swap);color:#1B1300}
+.mine{border:2px dashed var(--swap);border-radius:14px;padding:12px 14px;margin-top:14px}
+.mine ol{margin:6px 0 10px;padding-left:1.3em}
+
+/* puente */
+.bridge{display:grid;gap:8px}
+.bridge .b{border:1.5px solid var(--line);border-left:7px solid var(--c);border-radius:6px 12px 12px 6px;padding:10px 12px}
+.bridge .b b{color:var(--c);font-family:var(--display)}
+.vs{display:grid;gap:10px}
+.vs .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vs .row2 div{border:2px solid var(--err);border-radius:12px;padding:9px 11px;font-size:.93rem}
+.vs .row2 div:first-child{border-style:dashed}
+.vs .row2 i{display:block;font-style:normal;font-size:.76rem;font-weight:700;color:var(--muted)}
+.oa{border:2px solid var(--studio);border-radius:14px;padding:12px 14px;margin:10px 0}
+:root[data-theme="dark"] .oa{border-color:#5B6FBF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .oa{border-color:#5B6FBF}}
+.oa b{font-family:var(--display)}
+.check{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.check li label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.check input{margin-top:.35em;accent-color:var(--ok);width:18px;height:18px;flex:none}
+.net{display:grid;gap:6px;font-size:.93rem}
+.net div{display:grid;grid-template-columns:26px 1fr;gap:6px;align-items:start}
+.net .v{color:var(--ok);font-weight:800}
+.net .a{color:var(--con);font-weight:800}
+
+/* glosario */
+.gloss{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{display:block;width:100%;perspective:900px;border:0;background:none;padding:0;min-height:172px;text-align:left}
+.card .in{display:block;position:relative;width:100%;height:100%;min-height:172px;transition:transform .5s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:center}
+.card .f{border:2.5px solid var(--c, var(--studio));background:color-mix(in srgb, var(--c, var(--studio)) 9%, var(--surface));font-family:var(--display);font-weight:700;font-size:1.05rem;line-height:1.2}
+.card .f small{font-family:var(--body);font-weight:400;font-size:.78rem;color:var(--muted);margin-top:6px}
+.card .b{transform:rotateY(180deg);border:2.5px solid var(--c, var(--studio));background:var(--surface);font-size:.86rem;line-height:1.4;overflow:auto}
+@media (prefers-reduced-motion: reduce){.card .b{transform:none;display:none}.card.flip .b{display:flex}.card.flip .f{display:none}.card.flip .in{transform:none}}
+
+.end{text-align:center;padding:26px 10px 50px}
+.end p{max-width:30em;margin:0 auto 10px}
+.ref{font-size:.92rem;padding-left:2em;text-indent:-2em;margin:14px auto 0;text-align:left;max-width:34em}
+.theme{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom, 0px));z-index:8;border:2px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:.85rem;font-weight:700}
+@media (max-width:420px){
+  .station{padding:18px 14px 14px;border-radius:16px}
+  .wheel button{font-size:.82rem}
+  .pair,.vs .row2{grid-template-columns:1fr}
+  .lenses{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <div class="topline"><strong>Ficha visual: Monty Hall</strong><span id="progTxt">0 de 12 leídas</span></div>
+  <div class="bar" aria-hidden="true"><i id="progBar"></i></div>
+</div></div>
+
+<section class="hero" aria-labelledby="h1">
+  <div class="wrap">
+    <h1 id="h1">Tres puertas, un auto y dos cabras</h1>
+    <p class="sub">Antes de leer, juega. Elige una puerta. Monty, que sabe dónde está el auto, abrirá otra con una cabra. Después decides si te quedas o cambias.</p>
+    <div class="stage" id="stage"></div>
+    <div class="dialog" id="dialog" aria-live="polite"></div>
+    <div class="tally">
+      <div class="k"><small>Me quedé</small><b id="tK">0 de 0</b><small id="pK">ganadas</small></div>
+      <div class="s"><small>Cambié</small><b id="tS">0 de 0</b><small id="pS">ganadas</small></div>
+    </div>
+    <p class="note">Juega unas diez veces con cada estrategia. Es exactamente lo que proponen los autores: plantear el problema y dejar tiempo antes de cualquier explicación (p. 16).</p>
+  </div>
+</section>
+
+<main class="wrap">
+  <nav class="map" id="map" aria-label="Mapa de estaciones"></nav>
+
+  <!-- 1 -->
+  <section class="station" id="s1" data-title="En 30 segundos">
+    <header><span class="n">1</span><h2>La lectura en 30 segundos</h2></header>
+    <p class="idea">Un problema de concurso que parece trivial esconde casi toda la probabilidad condicional, y sus errores típicos se explican como malentendidos de lectura.</p>
+    <dl class="meta">
+      <dt>Autores</dt><dd>Carmen Batanero, José António Fernandes y José Miguel Contreras</dd>
+      <dt>Año</dt><dd>2009</dd>
+      <dt>Revista</dt><dd>SUMA, n.º 62, pp. 11 a 18</dd>
+      <dt>Tipo</dt><dd>Análisis didáctico teórico, sin datos de estudiantes</dd>
+    </dl>
+    <div class="trio">
+      <div class="t obj"><b>Objetivo</b>Analizar con el enfoque ontosemiótico los objetos y procesos matemáticos que aparecen en las soluciones correctas del problema, explicar los razonamientos erróneos más frecuentes como conflictos semióticos y concluir cómo usar el problema en clases y en la formación de profesores. <span class="pg">p. 11</span></div>
+      <div class="t pre"><b>Pregunta <span class="flag">reconstruida</span></b>¿Qué matemática moviliza cada forma de resolver el problema, qué malentendidos explican los errores típicos y qué tan bueno es el problema para enseñar probabilidad condicional? <br><small>El artículo no la escribe como pregunta. Sale del objetivo.</small></div>
+      <div class="t tes"><b>Tesis <span class="flag">armada desde las conclusiones</span></b>Monty Hall activa una red de objetos que cambia según cómo se resuelva, y sus errores son conflictos semióticos. Por eso es un recurso idóneo para enseñar probabilidad condicional y formar profesores, siempre que la simulación se complemente con una solución intuitiva o formal. <span class="pg">pp. 16 y 17</span></div>
+    </div>
+    <button class="mark" data-s="s1">Marcar leída</button>
+  </section>
+
+  <!-- 2 -->
+  <section class="station" id="s2" data-title="¿Por qué?">
+    <header><span class="n">2</span><h2>¿Por qué estudian esto?</h2></header>
+    <p class="idea">Porque la probabilidad condicional es clave, está en el currículo y las intuiciones erradas sobreviven a la enseñanza formal.</p>
+    <ul class="reasons">
+      <li><span class="ic">🔄</span><span>Permite cambiar lo que creemos sobre un suceso a medida que llega información nueva. Eso es central en la vida diaria y en estadística. <span class="pg">p. 11</span></span></li>
+      <li><span class="ic">📚</span><span>El tema está en la secundaria española (MEC, 2007). <span class="pg">p. 11</span></span></li>
+      <li><span class="ic">🧠</span><span>Muchas investigaciones muestran intuiciones incorrectas que la enseñanza formal no logra superar. <span class="pg">p. 11</span></span></li>
+      <li><span class="ic">👀</span><span>El estudiante tiene que hacerse consciente de esas dificultades y aprender herramientas para los problemas condicionales. <span class="pg">p. 11</span></span></li>
+      <li><span class="ic">🎮</span><span>El juego tiene simuladores en internet y sirve para enfrentar esas intuiciones, incluso en cursos de futuros profesores. <span class="pg">p. 11</span></span></li>
+      <li><span class="ic">📺</span><span>El concurso real (Let’s Make a Deal, 1963 a 1986) generó polémica pública sobre la solución. <span class="pg">p. 11</span></span></li>
+    </ul>
+    <button class="mark" data-s="s2">Marcar leída</button>
+  </section>
+
+  <!-- 3 -->
+  <section class="station" id="s3" data-title="Marco EOS">
+    <header><span class="n">3</span><h2>El marco, desde cero</h2></header>
+    <p class="idea">El enfoque ontosemiótico (EOS) desarma cualquier actividad matemática en seis tipos de objetos. Cada color de esta ficha es uno de ellos.</p>
+
+    <div class="analogy">
+      <p><b>Analogía: hacer sopaipillas.</b> El <span class="c-sit hl">motivo</span> (llueve y hay visitas) es la situación. La receta escrita, el dibujo del paquete y lo que dice tu abuela son <span class="c-len hl">lenguajes</span>. Masa, zapallo y fritura son <span class="c-con hl">conceptos</span>. “Si el aceite está frío, quedan aceitosas” es una <span class="c-pro hl">proposición</span>. Amasar, uslerear, cortar y freír es el <span class="c-pmt hl">procedimiento</span>. “Quedaron buenas porque se inflaron” es un <span class="c-arg hl">argumento</span>.</p>
+      <p>Dos personas pueden hacer sopaipillas con recetas distintas, una con balanza y otra al ojo. Eso es lo que el artículo muestra con las cinco soluciones de Monty Hall. Y si tu abuela dice “una taza” y tú usas la taza medidora, hay un malentendido: eso es un <b>conflicto semiótico</b>.</p>
+    </div>
+
+    <h3>Toca cada objeto</h3>
+    <div class="wheel" id="wheel" role="group" aria-label="Seis objetos primarios"></div>
+    <div class="objpanel" id="objpanel" aria-live="polite"><p style="margin:0;color:var(--muted)">Elige un objeto para ver qué es, cómo aparece en Monty Hall y cómo aparece en tu unidad de homotecia.</p></div>
+    <p style="font-size:.9rem;color:var(--muted);margin-top:8px">Los objetos pueden ser <b>previos</b> (el estudiante ya los conocía) o <b>emergentes</b> (los aprende en la práctica). <span class="pg">p. 13</span></p>
+
+    <h3>Cuatro ideas más del marco</h3>
+    <div class="minis">
+      <div class="mini"><b>Configuración epistémica.</b> El paquete de objetos que activa una solución concreta. Cambias la solución y cambia el paquete. Es lo que ordena la Tabla 1. <span class="pg">pp. 13 a 15</span></div>
+      <div class="mini"><b>Conflicto semiótico.</b> Un desajuste entre lo que una expresión significa para el estudiante y lo que significa para el profesor o la matemática. En el artículo aparece de dos formas: interpretar mal una representación, o atribuirle a un objeto una propiedad que no tiene. <span class="pg">p. 15</span><br><small style="color:var(--muted)">Ojo: el artículo usa el término sin definirlo formalmente. La definición viene del EOS (Godino et al., 2007).</small></div>
+      <div class="mini"><b>Intensivo y extensivo.</b> La idea general frente al caso concreto. Un error de Monty Hall está justo en pasar de uno a otro. <span class="pg">p. 16</span>
+        <div class="pair"><div><i>Monty Hall</i>“espacio muestral” (intensivo) frente a las tres puertas concretas de este juego y lo que puede abrir Monty en cada caso (extensivo)</div><div><i>Tu I°A</i>“homotecia de razón k” (intensivo) frente a “esta homotecia, centro O, k = 2” (extensivo)</div></div></div>
+      <div class="mini"><b>Idoneidad didáctica.</b> Seis lentes para evaluar qué tan buena es una propuesta de enseñanza: epistémica, cognitiva, interaccional, mediacional, emocional y ecológica (Godino, Wilhelmi y Bencomo, 2005). <span class="pg">p. 17</span></div>
+    </div>
+
+    <h3>Detector: ¿qué objeto es?</h3>
+    <div class="det" id="det">
+      <div class="row"><span id="detN">Frase 1 de 8</span><span id="detScore">0 aciertos</span></div>
+      <div class="utt" id="detU"></div>
+      <div class="opts" id="detO"></div>
+      <div class="fb" id="detF" aria-live="polite"></div>
+      <button class="btn" id="detNext" style="display:none">Siguiente frase</button>
+    </div>
+    <button class="mark" data-s="s3">Marcar leída</button>
+  </section>
+
+  <!-- 4 -->
+  <section class="station" id="s4" data-title="Metodología">
+    <header><span class="n">4</span><h2>Metodología</h2></header>
+    <p class="idea">No hay estudiantes ni datos. Es un análisis a priori: resuelven, clasifican, diagnostican y evalúan.</p>
+    <ol class="steps">
+      <li>Enuncian el problema en su versión más conocida (Bohl et al., 1995) y cuentan su origen en Selvin (1975) y en los tres prisioneros de Gardner (1959). <span class="pg">p. 11</span></li>
+      <li>Resuelven el problema de cinco formas: dos intuitivas, una experimental con un applet y dos formales. <span class="pg">pp. 12 y 13</span></li>
+      <li>Identifican los objetos matemáticos de cada solución con las categorías del EOS y los cruzan en la Tabla 1. <span class="pg">pp. 13 a 15</span></li>
+      <li>Toman de la literatura cuatro razonamientos erróneos y los reinterpretan como conflictos semióticos. <span class="pg">pp. 15 y 16</span></li>
+      <li>Valoran la idoneidad didáctica del problema y proponen cómo usarlo en el aula. <span class="pg">pp. 16 y 17</span></li>
+    </ol>
+    <div class="callout"><b>Qué permite concluir este diseño.</b> Qué matemática está disponible en el problema y qué errores son plausibles. <b>Qué no permite.</b> Saber qué hacen de verdad los estudiantes, ni si la secuencia propuesta funciona en un aula.</div>
+    <button class="mark" data-s="s4">Marcar leída</button>
+  </section>
+
+  <!-- 5 -->
+  <section class="station" id="s5" data-title="5 soluciones">
+    <header><span class="n">5</span><h2>Hallazgo 1: cinco soluciones, cinco paquetes</h2></header>
+    <p class="idea">El mismo problema exige matemática muy distinta según cómo se resuelva. Las formales activan más objetos, la experimental menos.</p>
+    <div class="solpick" id="solpick" role="group" aria-label="Elegir solución"></div>
+    <div class="soldesc" id="soldesc" aria-live="polite"></div>
+    <div class="mxwrap"><table class="mx" id="mx"></table></div>
+    <p style="font-size:.88rem;color:var(--muted);margin-top:10px">Versión resumida de la Tabla 1, Configuraciones epistémicas en las soluciones. <span class="pg">pp. 14 y 15</span>. Fíjate que las dos intuitivas tienen exactamente la misma columna.</p>
+    <button class="mark" data-s="s5">Marcar leída</button>
+  </section>
+
+  <!-- 6 -->
+  <section class="station" id="s6" data-title="4 errores">
+    <header><span class="n">6</span><h2>Hallazgo 2: cuatro razonamientos erróneos</h2></header>
+    <p class="idea">Cada error típico se lee como un conflicto semiótico: se interpretó mal el enunciado o se le dio al juego una propiedad que no tiene.</p>
+    <div class="errs">
+      <div class="err">
+        <h4>1. “Lo que hace Monty no cambia nada”</h4>
+        <p class="says">“La puerta ya está elegida. Abrir otra no afecta lo que pasó antes.”</p>
+        <p class="why"><b>Conflicto:</b> se leen los experimentos como independientes cuando no lo son. Falla la interpretación de la descripción verbal del juego. <span class="pg">p. 15</span></p>
+        <p class="why"><b>Raíz:</b> la falacia del eje temporal (Falk, 1986), creer que una información actual no puede cambiar la probabilidad de algo anterior, mezclada con confundir condicionamiento y causalidad. <span class="pg">p. 15</span></p>
+        <details><summary>Lo correcto</summary><p>Monty elige qué puerta abrir mirando tu elección y dónde está el auto. Su acción depende de lo anterior, entonces sí trae información.</p></details>
+      </div>
+      <div class="err">
+        <h4>2. “Quedan dos puertas, es 50 y 50”</h4>
+        <p class="says">“Sacando la que abrió Monty, hay dos posibilidades iguales.”</p>
+        <p class="why"><b>Conflicto:</b> se enumera mal el espacio muestral al pasar de la idea general (intensivo) al juego concreto (extensivo). Sesgo descrito por Gras y Totohasina (1995). <span class="pg">p. 16</span></p>
+        <details><summary>Lo correcto</summary><p>Se olvida que Monty sabe dónde está el auto. Si elegiste el auto (1/3), Monty tiene dos puertas para abrir. Si elegiste cabra (2/3), tiene una sola y la restante tiene el auto.</p></details>
+      </div>
+      <div class="err">
+        <h4>3. “Ahora mi puerta vale 1/2”</h4>
+        <p class="says">“El auto está en una de las dos cerradas, así que cada una tiene 1/2.”</p>
+        <p class="why"><b>Conflicto:</b> mala aplicación de la regla de la suma. Los autores dicen que es una variante del error 2. <span class="pg">p. 16</span></p>
+        <details><summary>Lo correcto</summary><p>Las dos puertas no elegidas juntas valían 2/3. Al abrirse una con cabra, ese 2/3 pasa entero a la otra, porque Monty nunca puede abrir la tuya.</p></details>
+      </div>
+      <div class="err">
+        <h4>4. “Lo simulé y da parecido”</h4>
+        <p class="says">“Jugué unas pocas veces con el applet y las dos estrategias empataron.”</p>
+        <p class="why"><b>Conflicto:</b> esperar que pocas partidas reflejen la probabilidad. Es la ley de los pequeños números (Tversky y Kahneman, 1982), que puede reforzar la creencia errónea. <span class="pg">p. 16</span></p>
+        <details><summary>Lo correcto</summary><p>La frecuencia relativa se acerca a la probabilidad a largo plazo. Pruébalo en el laboratorio (estación 8) con 10 partidas y luego con 1000.</p></details>
+      </div>
+    </div>
+    <button class="mark" data-s="s6">Marcar leída</button>
+  </section>
+
+  <!-- 7 -->
+  <section class="station" id="s7" data-title="Idoneidad">
+    <header><span class="n">7</span><h2>Hallazgo 3: idoneidad didáctica</h2></header>
+    <p class="idea">Según los autores, Monty Hall es idóneo sobre todo por lo emocional, y en lo matemático depende de qué solución se trabaje.</p>
+    <div class="lenses" id="lenses"></div>
+    <div class="callout"><b>Secuencia de aula que proponen.</b> Plantear el problema y dejar tiempo, discutir las soluciones correctas e incorrectas de los propios estudiantes hasta aceptar una correcta, que el profesor ayude a analizar los errores y resuma lo aprendido, y solo si hay resistencia, confrontar con el applet. <span class="pg">pp. 16 y 17</span></div>
+    <button class="mark" data-s="s7">Marcar leída</button>
+  </section>
+
+  <!-- 8 -->
+  <section class="station" id="s8" data-title="Laboratorio">
+    <header><span class="n">8</span><h2>Laboratorio</h2></header>
+    <p class="idea">Toca el árbol para ver cómo la información de Monty restringe el espacio muestral, y simula para ver la convergencia.</p>
+
+    <div class="lab">
+      <h4>A. El árbol con tu elección fija en la puerta 1</h4>
+      <p style="font-size:.93rem;margin-bottom:6px">Simplifica la Figura 1 del artículo (p. 12). Por simetría da lo mismo qué puerta elijas.</p>
+      <div class="seg" id="treeSeg" role="group" aria-label="Información de Monty">
+        <button aria-pressed="true" data-f="all">Sin información</button>
+        <button aria-pressed="false" data-f="3">Monty abrió la 3</button>
+        <button aria-pressed="false" data-f="2">Monty abrió la 2</button>
+      </div>
+      <svg class="tree" id="tree" viewBox="0 0 380 300" role="img" aria-label="Diagrama de árbol del juego"></svg>
+      <div class="legend"><span style="--lc:var(--keep)">gana quien se queda</span><span style="--lc:var(--swap)">gana quien cambia</span></div>
+      <div class="calc" id="calc" aria-live="polite"></div>
+    </div>
+
+    <div class="lab">
+      <h4>B. Simulador de dos jugadores</h4>
+      <p style="font-size:.93rem;margin-bottom:6px">Un jugador siempre se queda y otro siempre cambia, cada uno en sus propias partidas.</p>
+      <div class="seg">
+        <button data-n="10">+10 partidas</button>
+        <button data-n="100">+100</button>
+        <button data-n="1000">+1000</button>
+        <button data-n="0">Reiniciar</button>
+      </div>
+      <svg class="chart" id="chart" viewBox="0 0 340 200" role="img" aria-label="Frecuencia relativa de victorias según partidas jugadas"></svg>
+      <div class="legend"><span style="--lc:var(--keep)">siempre me quedo</span><span style="--lc:var(--swap)">siempre cambio</span></div>
+      <div class="stat"><div style="--lc:var(--keep)"><small>Me quedo</small><b id="simK">sin partidas</b></div><div style="--lc:var(--swap)"><small>Cambio</small><b id="simS">sin partidas</b></div></div>
+      <div class="alertline" id="simAlert" aria-live="polite"></div>
+      <p class="recon">Datos simulados en tu navegador. No son datos del artículo. Las líneas punteadas marcan 1/3 y 2/3.</p>
+    </div>
+
+    <div class="lab">
+      <h4>C. Extensión: ¿y con más puertas?</h4>
+      <p style="font-size:.93rem;margin-bottom:6px">Monty abre todas las puertas con cabra menos una. Mueve el número de puertas.</p>
+      <label for="nd" style="font-weight:700">Puertas: <span id="ndv">3</span></label>
+      <input type="range" id="nd" min="3" max="100" value="3">
+      <div class="bigline"><div style="--lc:var(--keep)"><small>Quedarse gana</small><b id="ndK">1/3</b></div><div style="--lc:var(--swap)"><small>Cambiar gana</small><b id="ndS">2/3</b></div></div>
+      <p class="recon">Esta extensión no está en el artículo. Es un recurso clásico para que la intuición “vea” el 2/3.</p>
+    </div>
+    <button class="mark" data-s="s8">Marcar leída</button>
+  </section>
+
+  <!-- 9 -->
+  <section class="station" id="s9" data-title="Ojo crítico">
+    <header><span class="n">9</span><h2>Ojo crítico</h2></header>
+    <p class="idea">El análisis es útil, pero la parte formal tiene erratas, faltan referencias y nada está probado con estudiantes reales.</p>
+    <div class="crit">
+      <article class="k-err"><span class="kind">Errata matemática</span><h4>La partición está mal escrita</h4><p>En la Solución formal 1 dicen que <span class="sym">G∩B = ∅</span> y <span class="sym">A∩B = Ω</span>. Para que {A, B} sea partición debe ser <span class="sym">A∩B = ∅</span> y <span class="sym">A∪B = Ω</span>. Además, para quien cambia, <span class="sym">G∩B</span> no es vacío: es justo cuando gana. La igualdad siguiente repite un paso. <span class="pg">p. 13</span></p></article>
+      <article class="k-err"><span class="kind">Errata matemática</span><h4>La Solución formal 2 queda a medio definir</h4><p>Usan <span class="sym">η</span> (la puerta elegida) sin definirla, dicen que una sola variable “son estocásticamente independientes” y la variable de Monty tiene un recorrido {n} que no se explica. Es la solución más exigente y la peor escrita. <span class="pg">p. 13</span></p></article>
+      <article class="k-err"><span class="kind">Notación</span><h4>Dos notaciones para lo mismo</h4><p>Escriben <span class="sym">P(G|A)</span> en la página 13 y <span class="sym">P(B/A)</span> en la 15. Para un texto que estudia conflictos semióticos, mezclar notaciones es irónico. <span class="pg">pp. 13 y 15</span></p></article>
+      <article class="k-sup"><span class="kind">Supuesto oculto</span><h4>El 2/3 depende de reglas que no se fijan</h4><p>El enunciado no dice que Monty siempre abre una puerta con cabra ni que siempre ofrece cambiar. Sin eso el 2/3 no se sostiene. Citan a Bohl et al. (1995), cuyo título habla justamente de la importancia de los supuestos, y notan que la versión de Gardner los hace explícitos, pero sus soluciones no los declaran. <span class="pg">p. 11</span></p></article>
+      <article class="k-des"><span class="kind">Diseño</span><h4>Seis componentes anunciados, cinco descritos</h4><p>Dicen que la idoneidad articula seis componentes y describen epistémica, cognitiva, interaccional, mediacional y emocional. La ecológica nunca aparece. <span class="pg">p. 17</span></p></article>
+      <article class="k-des"><span class="kind">Diseño</span><h4>Errores sin estudiantes</h4><p>Los cuatro razonamientos vienen de la literatura, no de alumnos observados. Ellos mismos reconocen que mejoraría con soluciones de alumnos reales. Y afirman que la idoneidad emocional es “la más alta de todas” sin evidencia. <span class="pg">p. 17</span></p></article>
+      <article class="k-des"><span class="kind">Marco</span><h4>Conflicto cognitivo y conflicto semiótico, sin puente</h4><p>Hablan de “conflicto cognitivo” al usar el applet (p. 12) y de “conflicto semiótico” en los errores (p. 15) sin decir cómo se relacionan. Y los errores 2 y 3 se solapan tanto que ellos mismos llaman al 3 una variante del 2.</p></article>
+      <article class="k-ref"><span class="kind">Referencias</span><h4>La lista no calza con el texto</h4><p>MEC (2007) se cita y no aparece en la lista. Gras y Totohasina (1995) quedó pegada a la referencia de Godino, Wilhelmi y Bencomo (2005), que queda cortada. En el texto dice “Gadner” y en la lista “Gardner”. Bohl et al. (1995) no tiene volumen. El volumen 219 de Scientific American para 1959 no calza con el año (conviene verificarlo). Los applets se mencionan sin decir cuáles. <span class="pg">pp. 11, 12 y 18</span></p></article>
+      <article class="k-rev"><span class="kind">Revista y vigencia</span><h4>Buena autora, revista profesional, texto de 2009</h4><p>Batanero es un referente internacional en educación estadística. SUMA es la revista de la federación española de profesores de matemáticas, orientada a la práctica docente más que a la investigación empírica. El texto tiene más de cinco años: sirve como base, pero conviene contrastarlo con literatura reciente.</p></article>
+    </div>
+    <button class="mark" data-s="s9">Marcar leída</button>
+  </section>
+
+  <!-- 10 -->
+  <section class="station" id="s10" data-title="Frases clave">
+    <header><span class="n">10</span><h2>Frases clave</h2></header>
+    <p class="idea">Siete citas textuales verificadas con su página. Marca las que te sirvan para la ficha.</p>
+    <div class="quotes" id="quotes"></div>
+    <div class="mine" id="mine"><b>Tus frases elegidas</b><ol id="mineList"></ol><button class="btn" id="copyQ">Copiar mis frases</button> <span id="copyMsg" style="font-size:.88rem;color:var(--muted)"></span></div>
+    <button class="mark" data-s="s10">Marcar leída</button>
+  </section>
+
+  <!-- 11 -->
+  <section class="station" id="s11" data-title="Tu práctica">
+    <header><span class="n">11</span><h2>Puente a tu práctica</h2></header>
+    <p class="idea">Las mismas lentes sirven para tu unidad de homotecia: qué objetos moviliza cada tarea y qué malentendidos puedes anticipar.</p>
+
+    <h3>La configuración epistémica de una tarea tuya</h3>
+    <p style="font-size:.95rem">Tarea: “Amplía el triángulo ABC desde el centro O con razón k = 2”.</p>
+    <div class="bridge">
+      <div class="b c-sit"><span><b>Situación.</b> Proyectar con una linterna la sombra de un recorte al doble de tamaño (OA 8, perspectiva e instrumentos ópticos).</span></div>
+      <div class="b c-len"><span><b>Lenguajes.</b> “El doble de lejos desde O”, los rayos dibujados, <span class="sym">OA′ = 2 · OA</span>, las medidas en centímetros.</span></div>
+      <div class="b c-con"><span><b>Conceptos.</b> Centro, razón k, puntos homólogos, homotecia directa, ampliación.</span></div>
+      <div class="b c-pro"><span><b>Proposiciones.</b> Los lados homólogos son paralelos y su razón es |k|. Los ángulos se conservan.</span></div>
+      <div class="b c-pmt"><span><b>Procedimientos.</b> Trazar el rayo OA, medir OA, multiplicar por k y ubicar A′.</span></div>
+      <div class="b c-arg"><span><b>Argumentos.</b> Justificar el paralelismo con el teorema de Tales (OA 9).</span></div>
+    </div>
+
+    <h3>Conflictos semióticos que puedes anticipar</h3>
+    <div class="vs">
+      <div class="row2"><div><i>En Monty Hall</i>Se lee mal la descripción verbal del juego (error 1).</div><div><i>En tu I°A</i>“El doble desde O” se lee como “agregar el doble desde A”, y el estudiante termina con k = 3.</div></div>
+      <div class="row2"><div><i>En Monty Hall</i>Se atribuye una propiedad que el juego no tiene: independencia.</div><div><i>En tu I°A</i>Se atribuye una propiedad aditiva: sumar 2 cm a cada lado en vez de multiplicar.</div></div>
+      <div class="row2"><div><i>En Monty Hall</i>Se confunden dos conceptos: condicionamiento y causalidad.</div><div><i>En tu I°A</i>Se confunden homotecia inversa (k negativo) y reducción (|k| menor que 1).</div></div>
+    </div>
+
+    <h3>Dónde vive Monty Hall en tu curso</h3>
+    <div class="oa"><b>I° medio, OA 14.</b> Desarrollar las reglas de las probabilidades, la regla aditiva, la regla multiplicativa y la combinación de ambas, de manera concreta, pictórica y simbólica. <b>OA 15.</b> Mostrar que comprenden el concepto de azar, experimentando y analizando frecuencias relativas.</div>
+    <p style="font-size:.95rem">Si lo usaras en COPISI, el orden cambiaría respecto del artículo: primero lo concreto (tres vasos y una moneda en parejas, que los autores mencionan como simulación con objetos físicos en la p. 17), luego lo pictórico (el árbol) y al final lo simbólico (<span class="sym">P(G|A)</span>). En el artículo, en cambio, la simulación llega al final y solo si hay resistencia. Su secuencia de plantear, dejar tiempo y discutir se parece a las fases de acción, formulación y validación de Brousseau.</p>
+
+    <h3>Tu clase bajo las seis lentes</h3>
+    <ul class="check" id="check"></ul>
+
+    <h3>Red de autores</h3>
+    <div class="net">
+      <div><span class="v">✔</span><span>Godino (2002), Godino, Batanero y Font (2007), Godino, Font y Wilhelmi (2008): el EOS. Citados en el artículo.</span></div>
+      <div><span class="v">✔</span><span>Godino, Wilhelmi y Bencomo (2005): idoneidad didáctica. Citado.</span></div>
+      <div><span class="v">✔</span><span>Falk (1986): falacia del eje temporal. Tversky y Kahneman (1982): ley de los pequeños números. Gras y Totohasina (1995): cronología y causalidad. Citados.</span></div>
+      <div><span class="v">✔</span><span>Díaz y de la Fuente (2005): razonamiento sobre probabilidad condicional. Citado.</span></div>
+      <div><span class="a">≈</span><span>Duval (1995): registros de representación semiótica. No citado, afinidad conceptual con los conflictos de interpretación. Clásico.</span></div>
+      <div><span class="a">≈</span><span>Fischbein (1975): fuentes intuitivas del pensamiento probabilístico. No citado, afinidad con las intuiciones erróneas. Clásico.</span></div>
+      <div><span class="a">≈</span><span>Brousseau (1998): teoría de las situaciones didácticas. No citado, afinidad con la secuencia de aula propuesta. Clásico.</span></div>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);margin-top:8px">✔ cita verificada en la lista del artículo. ≈ afinidad conceptual, no citada.</p>
+    <button class="mark" data-s="s11">Marcar leída</button>
+  </section>
+
+  <!-- 12 -->
+  <section class="station" id="s12" data-title="Glosario">
+    <header><span class="n">12</span><h2>Glosario</h2></header>
+    <p class="idea">Toca cada tarjeta para darla vuelta.</p>
+    <div class="gloss" id="gloss"></div>
+    <button class="mark" data-s="s12">Marcar leída</button>
+  </section>
+
+  <div class="end">
+    <p style="font-family:var(--display);font-weight:700;font-size:1.25rem">Cuando termines, avísale a Claude con “listo”.</p>
+    <p class="ref">Batanero, C., Fernandes, J. A. y Contreras, J. M. (2009). Un análisis semiótico del problema de Monty Hall e implicaciones didácticas. <i>Suma</i>, (62), 11–18.</p>
+  </div>
+</main>
+
+<button class="theme" id="themeBtn" aria-label="Cambiar tema claro u oscuro">◐ Tema</button>
+
+<script>
+(function(){
+  var KEY = "mh-ficha-v1";
+  var st = {read:[], quotes:[], game:{k:[0,0], s:[0,0]}, checks:[]};
+  try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); for (var p in o) st[p] = o[p]; } } catch(e) {}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} }
+  function $(s){ return document.querySelector(s); }
+  function el(tag, cls, html){ var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+  /* tema */
+  try { var th = localStorage.getItem(KEY + "-theme"); if (th) document.documentElement.setAttribute("data-theme", th); } catch(e) {}
+  $("#themeBtn").addEventListener("click", function(){
+    var cur = document.documentElement.getAttribute("data-theme");
+    var dark = cur ? cur === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    var next = dark ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem(KEY + "-theme", next); } catch(e) {}
+  });
+
+  /* progreso y mapa */
+  var stations = Array.prototype.slice.call(document.querySelectorAll(".station"));
+  var map = $("#map");
+  stations.forEach(function(s, i){
+    var a = el("a", "", "<b>" + (i + 1) + "</b>" + s.dataset.title);
+    a.href = "#" + s.id; a.dataset.s = s.id; map.appendChild(a);
+  });
+  function paint(){
+    var n = 0;
+    stations.forEach(function(s){
+      var on = st.read.indexOf(s.id) >= 0; if (on) n++;
+      s.classList.toggle("read", on);
+      var b = s.querySelector(".mark"); b.classList.toggle("on", on);
+      b.textContent = on ? "✓ Leída" : "Marcar leída";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      var a = map.querySelector('[data-s="' + s.id + '"]'); a.classList.toggle("done", on);
+    });
+    $("#progTxt").textContent = n + " de " + stations.length + " leídas";
+    $("#progBar").style.width = (100 * n / stations.length) + "%";
+  }
+  document.querySelectorAll(".mark").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = b.dataset.s, i = st.read.indexOf(id);
+      if (i >= 0) st.read.splice(i, 1); else st.read.push(id);
+      save(); paint();
+    });
+  });
+  paint();
+
+  /* juego de las tres puertas */
+  var stage = $("#stage"), dialog = $("#dialog");
+  var g = {};
+  function newGame(){
+    g = {car: Math.floor(Math.random() * 3), pick: null, open: null, phase: "pick"};
+    stage.innerHTML = "";
+    for (var i = 0; i < 3; i++) {
+      var d = el("button", "door", '<span class="panel"><span class="num">' + (i + 1) + '</span><span class="tag"></span></span>');
+      d.setAttribute("aria-label", "Puerta " + (i + 1));
+      (function(i){ d.addEventListener("click", function(){ onDoor(i); }); })(i);
+      stage.appendChild(d);
+    }
+    dialog.innerHTML = "<p>Elige una puerta.</p>";
+  }
+  function doors(){ return stage.querySelectorAll(".door"); }
+  function openDoor(i, content){
+    var d = doors()[i]; d.classList.add("open"); d.disabled = true;
+    d.querySelector(".panel").innerHTML = '<span class="prize">' + content + '</span><span class="tag">Puerta ' + (i + 1) + '</span>';
+  }
+  function onDoor(i){
+    if (g.phase !== "pick") return;
+    g.pick = i; g.phase = "decide";
+    doors()[i].classList.add("picked");
+    doors()[i].querySelector(".tag").textContent = "tu puerta";
+    var opts = [0, 1, 2].filter(function(x){ return x !== g.pick && x !== g.car; });
+    g.open = opts[Math.floor(Math.random() * opts.length)];
+    openDoor(g.open, "🐐");
+    var other = [0, 1, 2].filter(function(x){ return x !== g.pick && x !== g.open; })[0];
+    g.other = other;
+    dialog.innerHTML = "<p>Monty abrió la puerta " + (g.open + 1) + " y hay una cabra. ¿Te quedas con la " + (g.pick + 1) + " o cambias a la " + (other + 1) + "?</p>";
+    var c = el("div", "choices");
+    var bk = el("button", "btn", "Me quedo con la " + (g.pick + 1));
+    var bs = el("button", "btn solid", "Cambio a la " + (other + 1));
+    bk.addEventListener("click", function(){ finish(false); });
+    bs.addEventListener("click", function(){ finish(true); });
+    c.appendChild(bk); c.appendChild(bs); dialog.appendChild(c);
+    doors().forEach(function(d){ d.disabled = true; });
+  }
+  function finish(sw){
+    var final = sw ? g.other : g.pick;
+    var win = final === g.car;
+    for (var i = 0; i < 3; i++) if (i !== g.open) openDoor(i, i === g.car ? "🚗" : "🐐");
+    doors()[g.pick].classList.remove("picked");
+    doors()[final].classList.add("picked");
+    var key = sw ? "s" : "k";
+    st.game[key][1]++; if (win) st.game[key][0]++;
+    save(); tally();
+    dialog.innerHTML = "<p>" + (win ? "¡Ganaste el auto! " : "Te llevas una cabra. ") + (sw ? "Cambiaste." : "Te quedaste.") + "</p>";
+    var c = el("div", "choices"); var b = el("button", "btn", "Jugar otra vez");
+    b.addEventListener("click", newGame); c.appendChild(b); dialog.appendChild(c);
+    g.phase = "done";
+  }
+  function pct(a){ return a[1] ? Math.round(100 * a[0] / a[1]) + " % ganadas" : "ganadas"; }
+  function tally(){
+    $("#tK").textContent = st.game.k[0] + " de " + st.game.k[1];
+    $("#tS").textContent = st.game.s[0] + " de " + st.game.s[1];
+    $("#pK").textContent = pct(st.game.k); $("#pS").textContent = pct(st.game.s);
+  }
+  tally(); newGame();
+
+  /* objetos EOS */
+  var OBJ = [
+    {k:"sit", n:"Situación problema", q:"La tarea que pone a funcionar la matemática: un problema, un ejercicio o una aplicación.", m:"Buscar la estrategia óptima del juego: ¿conviene quedarse o cambiar? (p. 13)", h:"Proyectar con una linterna la sombra de un recorte al doble de tamaño.", d:"¿Qué pregunta obliga a la clase a pensar?"},
+    {k:"len", n:"Lenguajes", q:"Cualquier forma de representar los objetos: palabras, símbolos, gráficos, íconos.", m:"Diagrama de árbol, P(G|A), explicaciones verbales, frecuencias e íconos del applet. (pp. 13 y 14)", h:"“El doble de lejos desde O”, los rayos dibujados, OA′ = 2 · OA, las medidas.", d:"¿En qué registro está dicha, escrita o dibujada esta idea?"},
+    {k:"con", n:"Conceptos", q:"Ideas que se usan y cuya definición el estudiante tiene que recordar o aplicar.", m:"Aleatoriedad, espacio muestral, suceso, probabilidad condicional, independencia, frecuencia relativa. (p. 13)", h:"Centro de homotecia, razón k, puntos homólogos, figuras semejantes.", d:"¿Qué palabra técnica necesitaría una definición?"},
+    {k:"pro", n:"Proposiciones", q:"Enunciados sobre relaciones o propiedades de los conceptos.", m:"La suma de probabilidades del espacio muestral es 1. La frecuencia converge a la probabilidad. (p. 13)", h:"Los lados homólogos son paralelos y su razón es |k|. Los ángulos se conservan.", d:"¿Qué afirmación se da por verdadera en este paso?"},
+    {k:"pmt", n:"Procedimientos", q:"Técnicas, reglas de cálculo y algoritmos.", m:"Regla de Laplace, del producto y de la suma, armar el árbol, correr el applet y comparar frecuencias. (p. 13)", h:"Trazar el rayo OA, medir OA, multiplicar por k y ubicar A′.", d:"¿Qué pasos se ejecutan, y en qué orden?"},
+    {k:"arg", n:"Argumentos", q:"Enunciados que validan o explican una proposición, un procedimiento o la solución.", m:"Razonamiento deductivo en las soluciones intuitivas y formales, empírico en la experimental. (p. 15)", h:"Justificar con Tales que A′B′ es paralelo a AB.", d:"¿Qué convence a alguien de que el resultado es correcto?"}
+  ];
+  var wheel = $("#wheel"), panel = $("#objpanel");
+  OBJ.forEach(function(o, i){
+    var b = el("button", "c-" + o.k, o.n); b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function(){
+      wheel.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", "true");
+      panel.className = "objpanel c-" + o.k;
+      panel.innerHTML = "<h4>" + o.n + "</h4><dl><dt>Qué es</dt><dd>" + o.q + "</dd><dt>En Monty Hall</dt><dd>" + o.m + "</dd><dt>En tu homotecia</dt><dd>" + o.h + "</dd><dt>Pregunta detectora</dt><dd>" + o.d + "</dd></dl>";
+    });
+    wheel.appendChild(b);
+  });
+
+  /* detector */
+  var DET = [
+    {u:"“¿Dónde ponemos la linterna para que la sombra del recorte quede del doble de alto?”", a:"sit", e:"Es la pregunta que pone a trabajar a la clase."},
+    {u:"OA′ = 2 · OA, escrito en la pizarra", a:"len", e:"Es la misma relación de siempre, ahora en registro simbólico."},
+    {u:"“Razón de homotecia”", a:"con", e:"Es un término que requiere definición."},
+    {u:"“En una homotecia los ángulos homólogos son iguales.”", a:"pro", e:"Afirma una propiedad de un concepto."},
+    {u:"“Trazo un rayo desde O que pase por A y marco A′ al doble de distancia.”", a:"pmt", e:"Son pasos ordenados de una técnica."},
+    {u:"“Como OA′/OA = OB′/OB, por Tales A′B′ es paralelo a AB.”", a:"arg", e:"Valida una afirmación con un teorema."},
+    {u:"“Multiplico 1/3 por 1/2 para la rama de abajo del árbol.”", a:"pmt", e:"Es la regla del producto aplicada como técnica."},
+    {u:"“Si cambio gano 2/3, porque solo pierdo cuando al principio elegí el auto.”", a:"arg", e:"Explica por qué la estrategia es mejor."}
+  ];
+  var di = 0, dscore = 0, dans = false;
+  function detShow(){
+    var it = DET[di]; dans = false;
+    $("#detN").textContent = "Frase " + (di + 1) + " de " + DET.length;
+    $("#detU").textContent = it.u; $("#detF").textContent = ""; $("#detNext").style.display = "none";
+    var O = $("#detO"); O.innerHTML = "";
+    OBJ.forEach(function(o){
+      var b = el("button", "c-" + o.k, o.n.replace("Situación problema", "Situación"));
+      b.addEventListener("click", function(){
+        if (dans) return; dans = true;
+        var ok = o.k === it.a; if (ok) dscore++;
+        var right = OBJ.filter(function(x){ return x.k === it.a; })[0].n;
+        $("#detF").innerHTML = (ok ? "<b style='color:var(--ok)'>✓ Bien.</b> " : "<b style='color:var(--err)'>↻ Era " + right + ".</b> ") + it.e;
+        $("#detScore").textContent = dscore + (dscore === 1 ? " acierto" : " aciertos");
+        $("#detNext").style.display = "inline-block";
+        $("#detNext").textContent = di < DET.length - 1 ? "Siguiente frase" : "Volver a empezar";
+      });
+      O.appendChild(b);
+    });
+  }
+  $("#detNext").addEventListener("click", function(){
+    if (di < DET.length - 1) di++; else { di = 0; dscore = 0; $("#detScore").textContent = "0 aciertos"; }
+    detShow();
+  });
+  detShow();
+
+  /* soluciones y matriz (Tabla 1 resumida) */
+  var SOL = [
+    {c:"Intuitiva 1", t:"Intuitiva 1", p:"p. 12", d:"Elegir el auto al principio vale 1/3. Quien cambia gana exactamente cuando al principio eligió cabra, o sea 2/3."},
+    {c:"Intuitiva 2", t:"Intuitiva 2", p:"p. 12", d:"Árbol de tres experimentos: dónde está el auto y qué puerta eliges (independientes), y qué puerta abre Monty (depende de los dos anteriores). Se suman las ramas."},
+    {c:"Experim.", t:"Experimental", p:"p. 12", d:"Se juega muchas veces con un applet y se ve que cambiar gana el doble. Muestra qué pasa, pero no explica por qué."},
+    {c:"Formal 1", t:"Formal 1", p:"pp. 12 y 13", d:"Sucesos A (elegí auto), B (elegí cabra) y G (gano). Probabilidad total: P(G) = P(G|A)P(A) + P(G|B)P(B), que da 1/3 o 2/3 según la estrategia."},
+    {c:"Formal 2", t:"Formal 2", p:"p. 13", d:"Variables aleatorias uniformes para la puerta del auto y la puerta elegida. Quedarse gana con P(η = ξ) = 1/3 y cambiar con P(η ≠ ξ) = 2/3."}
+  ];
+  var ROWS = [
+    ["sit","Situación",[["Elegir la mejor estrategia","11111"]]],
+    ["len","Lenguajes",[["Verbal","11111"],["Gráfico (árbol)","11000"],["Simbólico","00011"],["Numérico: probabilidades","11011"],["Numérico: frecuencias","00100"],["Icónico","00100"]]],
+    ["con","Conceptos",[["Experimento aleatorio","11111"],["Sucesos y espacio muestral","11111"],["Experimento compuesto","11111"],["Sucesos del compuesto","11111"],["Probabilidad condicional","11111"],["Probabilidad clásica","11011"],["Regla de la suma","11011"],["Regla del producto","11011"],["Frecuencia relativa","00100"],["Convergencia","00100"],["Probabilidad frecuencial","00100"],["Intersección, unión, imposible","00010"],["Axiomas","00011"],["Variable aleatoria y afines","00001"]]],
+    ["pmt","Procedimientos",[["Cálculo intuitivo","11000"],["Construir el árbol","11000"],["Cálculo formal","00011"],["Estimar por frecuencias","00100"]]],
+    ["pro","Proposiciones",[["Condicionada y simple","11011"],["Axioma de la unión","11011"],["Teorema de probabilidad total","00010"],["La frecuencia converge","00100"]]],
+    ["arg","Argumentos",[["Deductivo","11011"],["Empírico","00100"]]]
+  ];
+  /* conteo según la Tabla 1 completa (algunas filas están agrupadas arriba) */
+  var COUNTS = [17, 17, 15, 21, 21];
+  var sel = 0, solpick = $("#solpick"), mx = $("#mx");
+  SOL.forEach(function(s, i){
+    var b = el("button", "", s.c); b.setAttribute("aria-pressed", i === sel ? "true" : "false");
+    b.addEventListener("click", function(){ sel = i; drawMx(); });
+    solpick.appendChild(b);
+  });
+  function drawMx(){
+    solpick.querySelectorAll("button").forEach(function(b, i){ b.setAttribute("aria-pressed", i === sel ? "true" : "false"); });
+    var s = SOL[sel];
+    $("#soldesc").innerHTML = "<b>" + s.t + "</b> <span class='pg'>" + s.p + "</span><br>" + s.d;
+    var h = "<thead><tr><th>Objeto</th>" + ["I1","I2","Exp","F1","F2"].map(function(x, i){ return "<th" + (i === sel ? " class='sel'" : "") + ">" + x + "</th>"; }).join("") + "</tr></thead><tbody>";
+    ROWS.forEach(function(g){
+      h += "<tr class='grp c-" + g[0] + "'><td colspan='6'><span class='dot'></span>" + g[1] + "</td></tr>";
+      g[2].forEach(function(r){
+        var on = r[1].charAt(sel) === "1";
+        h += "<tr class='c-" + g[0] + (on ? "" : " dim") + "'><td>" + r[0] + "</td>";
+        for (var i = 0; i < 5; i++) h += "<td" + (i === sel ? " class='sel'" : "") + "><span class='cell" + (r[1].charAt(i) === "1" ? " on" : "") + "'></span></td>";
+        h += "</tr>";
+      });
+    });
+    h += "<tr class='count'><td>Objetos activos</td>" + COUNTS.map(function(c, i){ return "<td" + (i === sel ? " class='sel'" : "") + ">" + c + "</td>"; }).join("") + "</tr></tbody>";
+    mx.innerHTML = h;
+  }
+  drawMx();
+
+  /* idoneidad */
+  var LENS = [
+    ["Epistémica", 3, "Depende de la solución. Formales para universidad y formación de profesores, intuitivas para secundaria. La empírica sola es baja."],
+    ["Cognitiva", 4, "Asequible en los últimos cursos de secundaria y en formación de profesores."],
+    ["Interaccional", 4, "Trabajo en grupos para que surja el conflicto y discusión colectiva de soluciones."],
+    ["Mediacional", 4, "Pocos recursos: objetos físicos o un solo computador para todo el curso."],
+    ["Emocional", 5, "Para los autores es la más alta: el juego interesa a todos. No lo prueban."],
+    ["Ecológica", 0, "Anunciada como uno de los seis componentes, pero el artículo no la describe."]
+  ];
+  var L = $("#lenses");
+  LENS.forEach(function(l){
+    var m = ""; for (var i = 0; i < 5; i++) m += "<i class='" + (i < l[1] ? "f" : "") + "'></i>";
+    var d = el("div", "lens" + (l[1] === 0 ? " missing" : ""), "<b>" + l[0] + (l[1] === 0 ? " ⚠" : "") + "</b><div class='meter' aria-hidden='true'>" + m + "</div>" + l[2]);
+    L.appendChild(d);
+  });
+  var lnote = el("p", "", "<small style='color:var(--muted)'>Las barras resumen el tono de los autores, no un puntaje del artículo. <span class='pg'>p. 17</span></small>");
+  L.parentNode.insertBefore(lnote, L.nextSibling);
+
+  /* árbol */
+  var SVGNS = "http://www.w3.org/2000/svg", tree = $("#tree");
+  function sv(tag, at, txt){ var e = document.createElementNS(SVGNS, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
+  var N = {
+    r:{x:10,y:150,w:52,t:"Eliges 1"},
+    c1:{x:96,y:60,w:68,t:"Auto en 1"}, c2:{x:96,y:160,w:68,t:"Auto en 2"}, c3:{x:96,y:250,w:68,t:"Auto en 3"},
+    m12:{x:198,y:30,w:64,t:"Abre 2"}, m13:{x:198,y:90,w:64,t:"Abre 3"}, m23:{x:198,y:160,w:64,t:"Abre 3"}, m32:{x:198,y:250,w:64,t:"Abre 2"}
+  };
+  var E = [["r","c1","1/3"],["r","c2","1/3"],["r","c3","1/3"],["c1","m12","1/2"],["c1","m13","1/2"],["c2","m23","1"],["c3","m32","1"]];
+  var LEAF = {m12:{p:"1/6",w:"keep",o:2}, m13:{p:"1/6",w:"keep",o:3}, m23:{p:"1/3",w:"swap",o:3}, m32:{p:"1/3",w:"swap",o:2}};
+  var parts = {};
+  E.forEach(function(e){
+    var a = N[e[0]], b = N[e[1]];
+    var x1 = a.x + a.w, y1 = a.y, x2 = b.x, y2 = b.y;
+    var g = sv("g", {});
+    g.appendChild(sv("path", {"class":"edge", d:"M" + x1 + " " + y1 + " C" + (x1 + 18) + " " + y1 + " " + (x2 - 18) + " " + y2 + " " + x2 + " " + y2}));
+    g.appendChild(sv("text", {"class":"elab", x:x2 - 6, y:y2 - 8, "text-anchor":"end", "font-size":"11", "font-weight":"700"}, e[2]));
+    tree.appendChild(g); parts["e" + e[1]] = g;
+  });
+  Object.keys(N).forEach(function(k){
+    var n = N[k], g = sv("g", {"class":"nd"});
+    g.appendChild(sv("rect", {x:n.x, y:n.y - 14, width:n.w, height:28, rx:8}));
+    g.appendChild(sv("text", {x:n.x + n.w / 2, y:n.y + 4, "text-anchor":"middle", "font-size":"12"}, n.t));
+    tree.appendChild(g); parts[k] = g;
+  });
+  Object.keys(LEAF).forEach(function(k){
+    var n = N[k], L = LEAF[k], g = sv("g", {"class":"lf " + L.w});
+    g.appendChild(sv("path", {"class":"edge", d:"M" + (n.x + n.w) + " " + n.y + " L292 " + n.y}));
+    g.appendChild(sv("rect", {x:292, y:n.y - 17, width:82, height:34, rx:8, fill:"var(--surface)"}));
+    g.appendChild(sv("text", {x:333, y:n.y - 2, "text-anchor":"middle", "font-size":"12", "font-weight":"700"}, L.p));
+    g.appendChild(sv("text", {x:333, y:n.y + 12, "text-anchor":"middle", "font-size":"9.5"}, L.w === "keep" ? "quedarse gana" : "cambiar gana"));
+    tree.appendChild(g); parts["l" + k] = g;
+  });
+  function treeFilter(f){
+    document.querySelectorAll("#treeSeg button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.f === f ? "true" : "false"); });
+    var keepOn = {};
+    Object.keys(LEAF).forEach(function(k){
+      var on = f === "all" || String(LEAF[k].o) === f; keepOn[k] = on;
+      [parts[k], parts["l" + k], parts["e" + k]].forEach(function(p){ p.classList.toggle("faded", !on); });
+    });
+    var c1on = keepOn.m12 || keepOn.m13, c2on = keepOn.m23, c3on = keepOn.m32;
+    [["c1",c1on],["c2",c2on],["c3",c3on]].forEach(function(z){ parts[z[0]].classList.toggle("faded", !z[1]); parts["e" + z[0]].classList.toggle("faded", !z[1]); });
+    var calc = $("#calc");
+    if (f === "all") calc.innerHTML = "Sin saber qué abre Monty: quedarse gana 1/6 + 1/6 = <b>1/3</b> y cambiar gana 1/3 + 1/3 = <b>2/3</b>.";
+    else {
+      var other = f === "3" ? "2" : "3";
+      calc.innerHTML = "Monty abrió la " + f + ". Sobreviven dos ramas: 1/6 (auto en 1) y 1/3 (auto en " + other + "). Juntas suman 1/2.<br>P(auto en 1 | abrió " + f + ") = (1/6) ÷ (1/2) = <b>1/3</b><br>P(auto en " + other + " | abrió " + f + ") = (1/3) ÷ (1/2) = <b>2/3</b><br><small>No es 50 y 50 porque las ramas que sobreviven no pesan lo mismo. Ese es el error 2.</small>";
+    }
+  }
+  document.querySelectorAll("#treeSeg button").forEach(function(b){ b.addEventListener("click", function(){ treeFilter(b.dataset.f); }); });
+  treeFilter("all");
+
+  /* simulador */
+  var sim = {k:[], s:[], kw:0, sw:0};
+  var chart = $("#chart");
+  function play(swp){
+    var car = Math.floor(Math.random() * 3), pick = Math.floor(Math.random() * 3);
+    return swp ? car !== pick : car === pick;
+  }
+  function drawChart(){
+    chart.innerHTML = "";
+    var W = 340, H = 200, L0 = 30, R0 = 8, T0 = 8, B0 = 24;
+    var n = sim.k.length;
+    function X(i){ return L0 + (n > 1 ? (i / (n - 1)) : 0) * (W - L0 - R0); }
+    function Y(v){ return T0 + (1 - v) * (H - T0 - B0); }
+    chart.appendChild(sv("line", {"class":"ax", x1:L0, y1:T0, x2:L0, y2:H - B0}));
+    chart.appendChild(sv("line", {"class":"ax", x1:L0, y1:H - B0, x2:W - R0, y2:H - B0}));
+    [[0,"0"],[1/3,"1/3"],[2/3,"2/3"],[1,"1"]].forEach(function(t){
+      if (t[0] > 0 && t[0] < 1) chart.appendChild(sv("line", {"class":"ref", x1:L0, y1:Y(t[0]), x2:W - R0, y2:Y(t[0])}));
+      chart.appendChild(sv("text", {x:L0 - 5, y:Y(t[0]) + 4, "text-anchor":"end", "font-size":"10"}, t[1]));
+    });
+    chart.appendChild(sv("text", {x:W - R0, y:H - 6, "text-anchor":"end", "font-size":"10"}, n ? n + " partidas" : "partidas"));
+    if (!n) return;
+    var step = Math.max(1, Math.floor(n / 300));
+    [["k","var(--keep)"],["s","var(--swap)"]].forEach(function(z){
+      var pts = [];
+      for (var i = 0; i < n; i += step) pts.push(X(i).toFixed(1) + "," + Y(sim[z[0]][i]).toFixed(1));
+      pts.push(X(n - 1).toFixed(1) + "," + Y(sim[z[0]][n - 1]).toFixed(1));
+      chart.appendChild(sv("polyline", {points:pts.join(" "), stroke:z[1]}));
+    });
+  }
+  function simUpdate(){
+    var n = sim.k.length;
+    if (!n) { $("#simK").textContent = "sin partidas"; $("#simS").textContent = "sin partidas"; $("#simAlert").textContent = ""; drawChart(); return; }
+    $("#simK").textContent = sim.kw + " de " + n + " (" + Math.round(100 * sim.kw / n) + " %)";
+    $("#simS").textContent = sim.sw + " de " + n + " (" + Math.round(100 * sim.sw / n) + " %)";
+    var diff = Math.abs(sim.kw - sim.sw) / n;
+    $("#simAlert").textContent = (n <= 30 && diff < 0.2) ? "Con tan pocas partidas las estrategias se ven parecidas. Ese es el error 4." : (n >= 500 ? "Con muchas partidas las frecuencias se acercan a 1/3 y 2/3." : "");
+    drawChart();
+  }
+  document.querySelectorAll("#s8 .seg button[data-n]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var add = +b.dataset.n;
+      if (!add) { sim = {k:[], s:[], kw:0, sw:0}; simUpdate(); return; }
+      for (var i = 0; i < add; i++) {
+        if (play(false)) sim.kw++; if (play(true)) sim.sw++;
+        var t = sim.k.length + 1; sim.k.push(sim.kw / t); sim.s.push(sim.sw / t);
+      }
+      simUpdate();
+    });
+  });
+  simUpdate();
+
+  /* n puertas */
+  $("#nd").addEventListener("input", function(e){
+    var n = +e.target.value;
+    $("#ndv").textContent = n; $("#ndK").textContent = "1/" + n; $("#ndS").textContent = (n - 1) + "/" + n;
+  });
+
+  /* frases */
+  var Q = [
+    ["Sin embargo, muchas investigaciones muestran la existencia de intuiciones incorrectas en la aplicación de este concepto y la enseñanza formal es insuficiente para superarlas.", "11"],
+    ["El applet nos proporciona una solución experimental sobre cuál es la estrategia ganadora, pero no nos explica la razón de por qué una estrategia es preferible a la otra.", "12"],
+    ["Tanto el juego como el tipo de solución determinan el trabajo matemático que se hace en la clase.", "13"],
+    ["[...] las personas creen erróneamente que una información actual (la puerta mostrada por el locutor) no puede afectar a un suceso que ocurrió con anterioridad a la misma (en qué puerta estaba el premio).", "15"],
+    ["[...] la convergencia de las frecuencias relativas a la probabilidad se cumple a largo plazo, pero no en pequeñas series de ensayos.", "16"],
+    ["La solución empírica, tiene, en general, baja idoneidad matemática, a menos que se complemente con una solución intuitiva o formal.", "17"],
+    ["Será importante que los estudiantes trabajen en grupos para que surja el conflicto y se explicite.", "17"]
+  ];
+  var QW = $("#quotes");
+  function cite(i){ return "“" + Q[i][0] + "” (Batanero et al., 2009, p. " + Q[i][1] + ")"; }
+  function drawQ(){
+    QW.innerHTML = "";
+    Q.forEach(function(q, i){
+      var on = st.quotes.indexOf(i) >= 0;
+      var d = el("div", "q" + (on ? " on" : ""), "<blockquote>“" + q[0] + "”</blockquote>");
+      var f = el("div", "qf", "<span class='pg'>p. " + q[1] + "</span>");
+      var b = el("button", "", on ? "★ Elegida" : "La quiero"); b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.addEventListener("click", function(){ var j = st.quotes.indexOf(i); if (j >= 0) st.quotes.splice(j, 1); else st.quotes.push(i); save(); drawQ(); });
+      f.appendChild(b); d.appendChild(f); QW.appendChild(d);
+    });
+    var ml = $("#mineList"); ml.innerHTML = "";
+    st.quotes.slice().sort(function(a, b){ return a - b; }).forEach(function(i){ ml.appendChild(el("li", "", cite(i))); });
+    $("#mine").style.display = st.quotes.length ? "block" : "none";
+  }
+  $("#copyQ").addEventListener("click", function(){
+    var txt = st.quotes.slice().sort(function(a, b){ return a - b; }).map(cite).join("\n\n");
+    var msg = $("#copyMsg");
+    try {
+      navigator.clipboard.writeText(txt).then(function(){ msg.textContent = "Copiadas."; }, function(){ msg.textContent = "No se pudo copiar. Selecciona el texto de la lista."; });
+    } catch(e) { msg.textContent = "No se pudo copiar. Selecciona el texto de la lista."; }
+  });
+  drawQ();
+
+  /* checklist idoneidad para su clase */
+  var CK = [
+    "Epistémica. ¿La tarea representa bien la homotecia (centro, razón, directa e inversa) o solo un caso?",
+    "Cognitiva. ¿Está al alcance del I°A con lo que ya saben de proporcionalidad?",
+    "Interaccional. ¿Hay un momento en que los grupos explicitan sus conflictos y se discuten con todo el curso?",
+    "Mediacional. ¿Los recursos (linterna, regla, GeoGebra) alcanzan y sirven?",
+    "Emocional. ¿La situación les interesa de verdad?",
+    "Ecológica. ¿Calza con los OA 8 a 10 y con el contexto del colegio? (Definición del EOS, no del artículo.)"
+  ];
+  var CKW = $("#check");
+  CK.forEach(function(c, i){
+    var li = el("li", "", "");
+    var lab = el("label", "", "");
+    var inp = document.createElement("input"); inp.type = "checkbox"; inp.checked = st.checks.indexOf(i) >= 0;
+    inp.addEventListener("change", function(){ var j = st.checks.indexOf(i); if (j >= 0) st.checks.splice(j, 1); if (inp.checked) st.checks.push(i); save(); });
+    lab.appendChild(inp); lab.appendChild(el("span", "", c)); li.appendChild(lab); CKW.appendChild(li);
+  });
+
+  /* glosario */
+  var GL = [
+    ["Enfoque ontosemiótico (EOS)", "Marco de Godino y colaboradores que describe la actividad matemática como prácticas que movilizan seis tipos de objetos.", "studio"],
+    ["Configuración epistémica", "El conjunto de objetos que activa una solución concreta. Cambia de una solución a otra (Tabla 1).", "con"],
+    ["Conflicto semiótico", "Desajuste entre el significado que da el estudiante a una expresión y el que pretende el profesor o la institución.", "err"],
+    ["Objeto previo o emergente", "Previo: el estudiante ya lo conocía. Emergente: lo aprende durante la práctica (p. 13).", "len"],
+    ["Intensivo y extensivo", "La idea general frente a su caso concreto. El error 2 está en ese paso (p. 16).", "pro"],
+    ["Idoneidad didáctica", "Seis criterios para valorar un proceso de enseñanza: epistémica, cognitiva, interaccional, mediacional, emocional y ecológica.", "arg"],
+    ["Probabilidad condicional", "Probabilidad de un suceso sabiendo que ocurrió otro. Restringe el espacio muestral.", "con"],
+    ["Experimento compuesto", "Varios experimentos encadenados. En Monty Hall: auto, elección y puerta abierta.", "sit"],
+    ["Falacia del eje temporal", "Creer que una información posterior no puede cambiar la probabilidad de algo anterior (Falk, 1986).", "err"],
+    ["Ley de los pequeños números", "Esperar que pocas repeticiones reflejen la probabilidad (Tversky y Kahneman, 1982).", "err"],
+    ["Regla de Laplace", "Casos favorables divididos por casos posibles, si son equiprobables.", "pmt"],
+    ["Ley de los grandes números", "La frecuencia relativa se acerca a la probabilidad cuando las repeticiones son muchas.", "pro"]
+  ];
+  var GW = $("#gloss");
+  GL.forEach(function(g){
+    var b = el("button", "card", "<span class='in'><span class='f'>" + g[0] + "<small>Toca para ver</small></span><span class='b'>" + g[1] + "</span></span>");
+    b.style.setProperty("--c", "var(--" + g[2] + ")");
+    b.setAttribute("aria-label", g[0] + ". Toca para ver la definición");
+    b.addEventListener("click", function(){ b.classList.toggle("flip"); });
+    GW.appendChild(b);
+  });
+})();
+</script>
+</body>
+</html>

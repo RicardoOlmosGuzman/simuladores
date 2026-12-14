@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Electrólisis del agua — H₂ + O₂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1:#081821;
+    --bg-2:#0d2733;
+    --cathode:#4fd8e0;
+    --anode:#f7a24b;
+    --electron:#f4ef6a;
+    --ink:#eaf3f2;
+    --ink-dim:#7f9aa0;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; width:100%; height:100%;
+    background: radial-gradient(ellipse at 50% 0%, var(--bg-2), var(--bg-1) 72%);
+    color:var(--ink);
+    font-family:'Space Grotesk', sans-serif;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .stage{
+    position:relative;
+    width:min(960px, 96vw);
+    aspect-ratio: 960 / 680;
+    filter: drop-shadow(0 20px 40px rgba(0,0,0,0.35));
+  }
+  canvas{
+    width:100%; height:100%; display:block;
+    border-radius:16px;
+  }
+  .overlay{ position:absolute; inset:0; pointer-events:none; }
+  .title-block{ position:absolute; left:5%; top:2%; max-width:55%; }
+  .title-block h1{
+    margin:0; font-size:clamp(11px,2.05vw,20px); font-weight:600;
+    letter-spacing:0.02em; color:var(--ink); line-height:1.15;
+  }
+  .title-block .subtitle{
+    margin:3px 0 0; font-family:'JetBrains Mono',monospace;
+    font-size:clamp(8px,1.05vw,11.5px); color:var(--ink-dim); line-height:1.15;
+  }
+  .badge{
+    position:absolute; width:24px; height:24px; border-radius:50%;
+    transform:translate(-50%,-50%);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:14px;
+    background:rgba(8,24,33,0.72);
+  }
+  .badge.cathode{ color:var(--cathode); border:1.4px solid var(--cathode); left:36.5%; top:22.5%; }
+  .badge.anode{ color:var(--anode); border:1.4px solid var(--anode); left:63.5%; top:22.5%; }
+  .gas-tag{
+    position:absolute; transform:translate(-50%,-50%);
+    font-weight:600; font-size:clamp(11px,1.3vw,13.5px);
+    text-shadow: 0 0 8px rgba(0,0,0,0.6);
+  }
+  .gas-tag.cathode-tag{ color:var(--cathode); left:36.5%; top:36.5%; }
+  .gas-tag.anode-tag{ color:var(--anode); left:63.5%; top:36.5%; }
+  .gas-tag sub{ font-size:0.75em; }
+  .reaction{
+    position:absolute; bottom:2.8%;
+    font-family:'JetBrains Mono',monospace;
+    font-size:clamp(8px,0.98vw,10.5px);
+    color:rgba(159,184,189,0.85);
+    white-space:nowrap;
+  }
+  .reaction sub, .reaction sup{ font-size:0.8em; }
+  .reaction.cathode-reaction{ left:5.5%; }
+  .reaction.anode-reaction{ right:5.5%; }
+  .toggle-btn{
+    position:absolute; right:3.2%; top:3.2%;
+    width:36px; height:36px; border-radius:50%;
+    border:1px solid rgba(234,243,242,0.25);
+    background:rgba(8,24,33,0.55);
+    color:var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; backdrop-filter: blur(4px);
+    transition: background .2s;
+    pointer-events:auto;
+  }
+  .toggle-btn:hover{ background:rgba(8,24,33,0.85); }
+  .toggle-btn:focus-visible{ outline:2px solid var(--cathode); outline-offset:2px; }
+  @media (max-width:480px){
+    .reaction{ display:none; }
+    .title-block .subtitle{ display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="scene"></canvas>
+
+  <div class="overlay">
+    <div class="title-block">
+      <h1>Electrólisis del agua</h1>
+      <p class="subtitle">Placas de acero inoxidable · electrolito NaHCO<sub>3</sub></p>
+    </div>
+
+    <div class="badge cathode">−</div>
+    <div class="badge anode">+</div>
+
+    <div class="gas-tag cathode-tag">H<sub>2</sub></div>
+    <div class="gas-tag anode-tag">O<sub>2</sub></div>
+
+    <div class="reaction cathode-reaction">Cátodo (−): 2H<sub>2</sub>O + 2e<sup>−</sup> → H<sub>2</sub> + 2OH<sup>−</sup></div>
+    <div class="reaction anode-reaction">Ánodo (+): 2H<sub>2</sub>O → O<sub>2</sub> + 4H<sup>+</sup> + 4e<sup>−</sup></div>
+  </div>
+
+  <button class="toggle-btn" id="toggleBtn" aria-label="Pausar animación">
+    <svg id="iconPause" width="13" height="13" viewBox="0 0 14 14" fill="currentColor"><rect x="2" y="1" width="3.6" height="12" rx="0.6"/><rect x="8.4" y="1" width="3.6" height="12" rx="0.6"/></svg>
+    <svg id="iconPlay" width="13" height="13" viewBox="0 0 14 14" fill="currentColor" style="display:none"><path d="M3 1.3 L12.5 7 L3 12.7 Z"/></svg>
+  </button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const stage = document.querySelector('.stage');
+  const toggleBtn = document.getElementById('toggleBtn');
+  const iconPause = document.getElementById('iconPause');
+  const iconPlay = document.getElementById('iconPlay');
+
+  let W = 0, H = 0, dpr = 1;
+  let running = true;
+  let clock = 0;
+  let G = {};
+
+  // ---------- geometry ----------
+  function computeGeometry(){
+    G.tankLeft   = W*0.10;
+    G.tankRight  = W*0.90;
+    G.tankTop    = H*0.27;
+    G.tankBottom = H*0.91;
+    G.surfaceY   = H*0.32;
+
+    G.plateTop    = H*0.20;
+    G.plateBottom = H*0.87;
+    G.plateW      = W*0.045;
+
+    G.cathodeX = W*0.365;
+    G.anodeX   = W*0.635;
+
+    G.busY      = H*0.12;
+    G.battCX    = W*0.5;
+    G.battHalfW = W*0.045;
+
+    G.wireCathode = [ {x:G.cathodeX,y:G.plateTop}, {x:G.cathodeX,y:G.busY}, {x:G.battCX-G.battHalfW,y:G.busY} ];
+    G.wireAnode   = [ {x:G.anodeX,y:G.plateTop},   {x:G.anodeX,y:G.busY},   {x:G.battCX+G.battHalfW,y:G.busY} ];
+    G.wireCathodeFlow = [ G.wireCathode[2], G.wireCathode[1], G.wireCathode[0] ]; // battery -> cathode
+    G.wireAnodeFlow   = G.wireAnode; // anode -> battery
+  }
+
+  function resize(){
+    const rect = stage.getBoundingClientRect();
+    dpr = window.devicePixelRatio || 1;
+    W = rect.width; H = rect.height;
+    canvas.width  = Math.round(W*dpr);
+    canvas.height = Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    computeGeometry();
+    bubbles = []; ions = []; electronsA = []; electronsC = []; flashes = [];
+    spawnSpectators();
+  }
+
+  let resizeTimer;
+  window.addEventListener('resize', ()=>{
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 120);
+  });
+
+  // ---------- helpers ----------
+  function rand(a,b){ return a + Math.random()*(b-a); }
+
+  function roundRectPath(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  function liquidClipPath(){
+    const r=14;
+    ctx.beginPath();
+    ctx.moveTo(G.tankLeft, G.surfaceY);
+    ctx.lineTo(G.tankLeft, G.tankBottom-r);
+    ctx.arcTo(G.tankLeft,G.tankBottom,G.tankLeft+r,G.tankBottom,r);
+    ctx.lineTo(G.tankRight-r,G.tankBottom);
+    ctx.arcTo(G.tankRight,G.tankBottom,G.tankRight,G.tankBottom-r,r);
+    ctx.lineTo(G.tankRight,G.surfaceY);
+    ctx.closePath();
+  }
+
+  // constant-speed point along a 2-segment (3-point) path, t in [0,1]
+  function pointAlongPath(points, t){
+    const p0=points[0], p1=points[1], p2=points[2];
+    const l1=Math.hypot(p1.x-p0.x,p1.y-p0.y);
+    const l2=Math.hypot(p2.x-p1.x,p2.y-p1.y);
+    const total = l1+l2;
+    const target = t*total;
+    if(target<=l1){
+      const lt = l1>0? target/l1 : 0;
+      return {x:p0.x+(p1.x-p0.x)*lt, y:p0.y+(p1.y-p0.y)*lt};
+    }
+    const lt = l2>0? (target-l1)/l2 : 0;
+    return {x:p1.x+(p2.x-p1.x)*lt, y:p1.y+(p2.y-p1.y)*lt};
+  }
+
+  // ---------- particle state ----------
+  let bubbles = [];
+  let ions = [];
+  let spectators = [];
+  let electronsA = [];
+  let electronsC = [];
+  let flashes = [];
+
+  function spawnSpectators(){
+    spectators = [];
+    for(let i=0;i<26;i++){
+      spectators.push({
+        x: rand(G.tankLeft+14, G.tankRight-14),
+        y: rand(G.surfaceY+14, G.tankBottom-14),
+        vx: rand(-0.07,0.07),
+        vy: rand(-0.05,0.05),
+        r: rand(1.1,2.1),
+        phase: rand(0,Math.PI*2)
+      });
+    }
+  }
+
+  function spawnBubble(type){
+    const isH2 = type==='H2';
+    bubbles.push({
+      type,
+      x: isH2 ? G.cathodeX + G.plateW/2 + rand(2,7) : G.anodeX - G.plateW/2 - rand(2,7),
+      y: rand(G.surfaceY+18, G.plateBottom-14),
+      r: isH2 ? rand(2.2,4.2) : rand(3.0,5.6),
+      vy: (isH2 ? rand(0.8,1.15) : rand(0.65,0.95)),
+      wob: rand(0,Math.PI*2),
+      wobSpeed: rand(0.03,0.06),
+      alpha: 0,
+      popped: false
+    });
+  }
+
+  function spawnIonPair(){
+    ions.push({
+      type:'H+',
+      x: G.anodeX - G.plateW/2 - 4,
+      y: rand(G.surfaceY+16, G.plateBottom-16),
+      vx: -rand(0.85,1.4),
+      jitter: rand(0,Math.PI*2),
+      alpha: 0,
+      dead: false
+    });
+    ions.push({
+      type:'OH-',
+      x: G.cathodeX + G.plateW/2 + 4,
+      y: rand(G.surfaceY+16, G.plateBottom-16),
+      vx: rand(0.85,1.4),
+      jitter: rand(0,Math.PI*2),
+      alpha: 0,
+      dead: false
+    });
+  }
+
+  function spawnElectron(path){
+    return { t:0, speed: rand(0.0065,0.010), path };
+  }
+
+  // ---------- update ----------
+  let bubbleTimerH2=0, bubbleTimerO2=0, ionTimer=0, electronTimer=0;
+
+  function update(dt){
+    if(!running) return;
+    clock += dt;
+
+    bubbleTimerH2 += dt; bubbleTimerO2 += dt; ionTimer += dt; electronTimer += dt;
+
+    if(bubbleTimerH2 > 110){ spawnBubble('H2'); bubbleTimerH2 = 0; }
+    if(bubbleTimerO2 > 220){ spawnBubble('O2'); bubbleTimerO2 = 0; }
+    if(ionTimer > 210){ spawnIonPair(); ionTimer = 0; }
+    if(electronTimer > 150){
+      electronsA.push(spawnElectron(G.wireAnodeFlow));
+      electronsC.push(spawnElectron(G.wireCathodeFlow));
+      electronTimer = 0;
+    }
+
+    const step = dt/16;
+
+    // bubbles
+    for(const b of bubbles){
+      b.y -= b.vy*step;
+      b.wob += b.wobSpeed*step;
+      b.x += Math.sin(b.wob)*0.25;
+      if(b.alpha<1) b.alpha = Math.min(1,b.alpha+0.07*step);
+      if(!b.popped && b.y <= G.surfaceY+4){
+        b.popped = true;
+        flashes.push({
+          x:b.x, y:G.surfaceY, r:b.r*0.7, alpha:0.85,
+          color: b.type==='H2' ? '#8fe9ee' : '#ffc487',
+          growRate:0.5, fade:0.045
+        });
+      }
+      if(b.popped) b.alpha -= 0.12*step;
+    }
+    bubbles = bubbles.filter(b=> b.alpha>0.02);
+
+    // ions
+    for(const ion of ions){
+      ion.x += ion.vx*step;
+      ion.jitter += 0.08*step;
+      ion.y += Math.sin(ion.jitter)*0.16;
+      if(ion.alpha<1) ion.alpha = Math.min(1, ion.alpha+0.09*step);
+    }
+    for(let i=0;i<ions.length;i++){
+      const a = ions[i];
+      if(a.dead) continue;
+      for(let j=i+1;j<ions.length;j++){
+        const b = ions[j];
+        if(b.dead || a.type===b.type) continue;
+        const dx=a.x-b.x, dy=a.y-b.y;
+        if(dx*dx+dy*dy < 64){
+          a.dead = true; b.dead = true;
+          flashes.push({x:(a.x+b.x)/2, y:(a.y+b.y)/2, r:1.5, alpha:0.9, color:'#eaf3f2', growRate:0.55, fade:0.05});
+          break;
+        }
+      }
+      if(a.type==='H+'  && a.x < G.cathodeX+G.plateW/2+3) a.dead = true;
+      if(a.type==='OH-' && a.x > G.anodeX-G.plateW/2-3)   a.dead = true;
+    }
+    ions = ions.filter(ion=>!ion.dead);
+
+    // spectators
+    for(const s of spectators){
+      s.phase += 0.02*step;
+      s.x += s.vx*step + Math.sin(s.phase)*0.05;
+      s.y += s.vy*step + Math.cos(s.phase*0.7)*0.05;
+      if(s.x<G.tankLeft+8) s.x=G.tankLeft+8;
+      if(s.x>G.tankRight-8) s.x=G.tankRight-8;
+      if(s.y<G.surfaceY+8) s.y=G.surfaceY+8;
+      if(s.y>G.tankBottom-8) s.y=G.tankBottom-8;
+    }
+
+    // electrons
+    for(const e of electronsA) e.t += e.speed*step;
+    for(const e of electronsC) e.t += e.speed*step;
+    electronsA = electronsA.filter(e=>e.t<1);
+    electronsC = electronsC.filter(e=>e.t<1);
+
+    // flashes
+    for(const f of flashes){ f.r += f.growRate*step; f.alpha -= f.fade*step; }
+    flashes = flashes.filter(f=>f.alpha>0);
+  }
+
+  // ---------- draw ----------
+  function drawBackground(){
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#0d2733');
+    g.addColorStop(1,'#081821');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H);
+
+    const glow = ctx.createRadialGradient(W*0.5,H*0.55,10,W*0.5,H*0.55,W*0.55);
+    glow.addColorStop(0,'rgba(79,216,224,0.06)');
+    glow.addColorStop(1,'rgba(79,216,224,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0,0,W,H);
+  }
+
+  function drawTankGlass(){
+    ctx.save();
+    ctx.strokeStyle = 'rgba(180,220,225,0.35)';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    const r = 14;
+    ctx.beginPath();
+    ctx.moveTo(G.tankLeft, G.tankTop);
+    ctx.lineTo(G.tankLeft, G.tankBottom-r);
+    ctx.arcTo(G.tankLeft,G.tankBottom,G.tankLeft+r,G.tankBottom,r);
+    ctx.lineTo(G.tankRight-r,G.tankBottom);
+    ctx.arcTo(G.tankRight,G.tankBottom,G.tankRight,G.tankBottom-r,r);
+    ctx.lineTo(G.tankRight,G.tankTop);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawLiquid(){
+    ctx.save();
+    liquidClipPath();
+    ctx.clip();
+
+    const g = ctx.createLinearGradient(0,G.surfaceY,0,G.tankBottom);
+    g.addColorStop(0,'rgba(60,150,165,0.32)');
+    g.addColorStop(1,'rgba(18,65,80,0.55)');
+    ctx.fillStyle = g;
+    ctx.fillRect(G.tankLeft,G.surfaceY,G.tankRight-G.tankLeft,G.tankBottom-G.surfaceY);
+
+    ctx.globalAlpha = 0.06;
+    ctx.strokeStyle = '#bfe9ee';
+    ctx.lineWidth = 1;
+    for(let i=0;i<4;i++){
+      const yy = G.surfaceY + 24 + i*((G.tankBottom-G.surfaceY-24)/4);
+      ctx.beginPath();
+      for(let x=G.tankLeft; x<=G.tankRight; x+=18){
+        const yWave = yy + Math.sin(x*0.03 + clock*0.001 + i)*5;
+        if(x===G.tankLeft) ctx.moveTo(x,yWave); else ctx.lineTo(x,yWave);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function drawFieldLines(){
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.setLineDash([4,7]);
+    ctx.lineWidth = 1;
+    const left = G.cathodeX + G.plateW/2 + 16;
+    const right = G.anodeX - G.plateW/2 - 16;
+    const n = 5;
+    for(let i=1;i<=n;i++){
+      const x = left + (right-left)*(i/(n+1));
+      ctx.beginPath();
+      ctx.moveTo(x, G.surfaceY+12);
+      ctx.lineTo(x, G.plateBottom-10);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawSpectators(){
+    ctx.save();
+    ctx.fillStyle = 'rgba(210,225,225,0.32)';
+    for(const s of spectators){
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawPlate(cx, kind){
+    const x = cx - G.plateW/2, y = G.plateTop, w = G.plateW, h = G.plateBottom-G.plateTop;
+    const g = ctx.createLinearGradient(x,0,x+w,0);
+    g.addColorStop(0,'#7a828c');
+    g.addColorStop(0.5,'#e9edf0');
+    g.addColorStop(1,'#7a828c');
+    ctx.fillStyle = g;
+    ctx.fillRect(x,y,w,h);
+
+    ctx.fillStyle = kind==='cathode' ? 'rgba(79,216,224,0.9)' : 'rgba(247,162,75,0.9)';
+    const innerX = kind==='cathode' ? x+w-2 : x;
+    ctx.fillRect(innerX,y,2,h);
+  }
+
+  function drawPlates(){
+    drawPlate(G.cathodeX,'cathode');
+    drawPlate(G.anodeX,'anode');
+  }
+
+  function drawIons(){
+    for(const ion of ions){
+      ctx.save();
+      ctx.globalAlpha = ion.alpha;
+      const color = ion.type==='H+' ? '#f7a24b' : '#4fd8e0';
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.arc(ion.x, ion.y, 2.3, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawBubbles(){
+    for(const b of bubbles){
+      ctx.save();
+      ctx.globalAlpha = Math.max(0,b.alpha);
+      const color = b.type==='H2' ? '#4fd8e0' : '#f7a24b';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.beginPath();
+      ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawFlashes(){
+    for(const f of flashes){
+      ctx.save();
+      ctx.globalAlpha = Math.max(0,f.alpha);
+      ctx.strokeStyle = f.color;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawSurface(){
+    ctx.save();
+    ctx.strokeStyle = 'rgba(200,235,240,0.5)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for(let x=G.tankLeft; x<=G.tankRight; x+=8){
+      const yy = G.surfaceY + Math.sin(x*0.05 + clock*0.002)*1.6;
+      if(x===G.tankLeft) ctx.moveTo(x,yy); else ctx.lineTo(x,yy);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawWirePath(points){
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for(let i=1;i<points.length;i++) ctx.lineTo(points[i].x, points[i].y);
+    ctx.stroke();
+  }
+
+  function drawWiresAndBattery(){
+    ctx.save();
+    ctx.strokeStyle = 'rgba(230,238,238,0.55)';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    drawWirePath(G.wireCathode);
+    drawWirePath(G.wireAnode);
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = '#eaf3f2';
+    ctx.lineCap = 'butt';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(G.battCX-G.battHalfW, G.busY-8);
+    ctx.lineTo(G.battCX-G.battHalfW, G.busY+8);
+    ctx.stroke();
+
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(G.battCX+G.battHalfW, G.busY-13);
+    ctx.lineTo(G.battCX+G.battHalfW, G.busY+13);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawElectrons(){
+    ctx.save();
+    ctx.fillStyle = '#f4ef6a';
+    ctx.shadowColor = '#f4ef6a';
+    ctx.shadowBlur = 8;
+    for(const e of electronsA){
+      const p = pointAlongPath(e.path, e.t);
+      ctx.beginPath(); ctx.arc(p.x,p.y,2.6,0,Math.PI*2); ctx.fill();
+    }
+    for(const e of electronsC){
+      const p = pointAlongPath(e.path, e.t);
+      ctx.beginPath(); ctx.arc(p.x,p.y,2.6,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    drawBackground();
+    drawTankGlass();
+    drawLiquid();
+    drawFieldLines();
+    drawSpectators();
+    drawPlates();
+    drawIons();
+    drawBubbles();
+    drawFlashes();
+    drawSurface();
+    drawWiresAndBattery();
+    drawElectrons();
+  }
+
+  // ---------- main loop ----------
+  let last = performance.now();
+  function frame(now){
+    const dt = Math.min(now-last, 48);
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  toggleBtn.addEventListener('click', ()=>{
+    running = !running;
+    iconPause.style.display = running ? '' : 'none';
+    iconPlay.style.display = running ? 'none' : '';
+    toggleBtn.setAttribute('aria-label', running ? 'Pausar animación' : 'Reanudar animación');
+  });
+
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

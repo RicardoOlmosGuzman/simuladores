@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simuladores de Ricardo Olmos · originales y mejorados</title>
+<meta name="description" content="Simuladores escolares de física y matemática hechos por Ricardo Olmos con Claude: versión original y versión mejorada.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23123'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23f6c453'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='5' fill='none' stroke='%239fd3ff' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f7f9;--card:#fff;--ink:#16232e;--soft:#5b6b78;--line:#dde3e8;--acc:#0b6bcb;--ok:#13795b;--warn:#a8580a;--tag:#eef2f5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f161c;--card:#17212a;--ink:#e6edf3;--soft:#9aabb8;--line:#2a3742;--acc:#6cb6ff;--ok:#56d39f;--warn:#f0a55a;--tag:#22303b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:28px 20px 12px;max-width:1180px;margin:auto}
+h1{margin:0 0 4px;font-size:1.7rem}
+header p{margin:4px 0;color:var(--soft);max-width:820px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1180px;margin:auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input{flex:1;min-width:200px}
+.count{color:var(--soft);font-size:.9rem}
+main{max-width:1180px;margin:auto;padding:10px 20px 60px}
+h2{margin:30px 0 4px;font-size:1.25rem}
+h3{margin:18px 0 8px;font-size:1rem;color:var(--soft);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px}
+.card.ajeno{border-color:var(--warn);border-style:dashed}
+.top{display:flex;gap:8px;align-items:baseline}
+.cod{font:600 .78rem ui-monospace,monospace;background:var(--tag);padding:2px 6px;border-radius:6px;color:var(--soft)}
+.tit{font-weight:650;line-height:1.3}
+.meta{font-size:.86rem;color:var(--soft)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.col{border:1px solid var(--line);border-radius:9px;padding:8px}
+.col b{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);margin-bottom:4px}
+.col a{display:inline-block;margin:2px 6px 2px 0;color:var(--acc);font-weight:600;text-decoration:none}
+.col a:hover{text-decoration:underline}
+.pend{color:var(--soft);font-size:.86rem}
+.badge{font-size:.74rem;padding:2px 7px;border-radius:99px;background:var(--tag);color:var(--soft)}
+.badge.warn{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+.badge.ok{background:transparent;border:1px solid var(--ok);color:var(--ok)}
+.nota{font-size:.84rem;color:var(--soft);border-left:3px solid var(--line);padding-left:8px}
+.cmp{font-size:.85rem;color:var(--acc);font-weight:600;text-decoration:none}
+footer{max-width:1180px;margin:auto;padding:20px;color:var(--soft);font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Simuladores de física y matemática</h1>
+  <p>Simuladores escolares hechos por Ricardo Olmos con Claude, ordenados por curso, unidad y tema. A la izquierda está la <strong>versión original</strong> (el código tal como estaba antes de mejorarlos) y a la derecha la <strong>versión mejorada</strong>, cuando exista.</p>
+  <p id="resumen"></p>
+</header>
+<div class="bar"><div class="bar-in">
+  <input id="q" type="search" placeholder="Buscar por nombre, tema o código (p. ej. mareas, F2, Tales)">
+  <select id="area"><option value="">Todas las áreas</option></select>
+  <select id="curso"><option value="">Todos los cursos</option></select>
+  <select id="estado"><option value="">Todos</option><option value="mej">Con mejorado</option><option value="sin">Sin mejorado</option><option value="ajeno">Ajenos (por confirmar)</option></select>
+  <span class="count" id="count"></span>
+</div></div>
+<main id="lista"></main>
+<footer>
+  Repositorio: <a href="https://github.com/RicardoOlmosGuzman/simuladores">github.com/RicardoOlmosGuzman/simuladores</a>.
+  Los originales están en <code>/originales/</code> y no se modifican; los mejorados se agregan en <code>/mejorados/</code> solo cuando Ricardo los aprueba.
+</footer>
+<script src="simuladores.js"></script>
+<script>
+const S = window.SIMULADORES || [];
+const ORDEN_AREA = ["Física", "Matemática", "Exploración personal"];
+const ordenCurso = c => {
+  const m = {"7°":1,"8°":2,"Básica":0,"I°":3,"II°":4,"III°":5,"Media":6,"Preuniversitario":7,"Formación":8,"Universidad":9,"Exploración":10};
+  for (const k in m) if (c.startsWith(k)) return m[k];
+  return 11;
+};
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const areas = [...new Set(S.map(s => s.area))].sort((a,b)=>ORDEN_AREA.indexOf(a)-ORDEN_AREA.indexOf(b));
+areas.forEach(a => $("area").insertAdjacentHTML("beforeend", `<option>${esc(a)}</option>`));
+[...new Set(S.map(s => s.curso))].sort((a,b)=>ordenCurso(a)-ordenCurso(b)||a.localeCompare(b))
+  .forEach(c => $("curso").insertAdjacentHTML("beforeend", `<option>${esc(c)}</option>`));
+
+const matriz = S.filter(s => s.area !== "Exploración personal");
+const conArchivo = matriz.filter(s => s.versiones.length);
+const mejorados = S.filter(s => s.mejorado);
+$("resumen").innerHTML = `${matriz.length} simuladores registrados en el proyecto, ${conArchivo.length} con su archivo original aquí, ${mejorados.length} con versión mejorada. Más ${S.length - matriz.length} exploraciones personales fuera de la matriz.`;
+
+function card(s){
+  const orig = s.versiones.length
+    ? s.versiones.map(v => `<a href="${esc(v.ruta)}" title="${esc(v.etiqueta + ' · ' + v.fecha + ' · ' + v.origen)}">${s.versiones.length > 1 ? esc(v.v) : "Abrir"}</a>`).join("")
+      + (s.versiones.length > 1 ? `<div class="pend">${s.versiones.map(v => esc(v.v + ": " + (v.etiqueta || v.fecha))).join(" · ")}</div>` : "")
+    : `<span class="pend">Sin archivo</span>`;
+  const mej = s.mejorado
+    ? `<a href="${esc(s.mejorado.ruta)}">Abrir</a><div class="pend">${esc(s.mejorado.fecha || "")} ${esc(s.mejorado.nota || "")}</div>`
+    : `<span class="pend">Pendiente</span>`;
+  const cmp = (s.mejorado && s.versiones.length) ? `<a class="cmp" href="comparar.html?id=${encodeURIComponent(s.slug)}">Comparar lado a lado →</a>` : "";
+  const badges = [
+    s.formato ? `<span class="badge">${esc(s.formato)}</span>` : "",
+    s.ajeno ? `<span class="badge warn">Ajeno: por confirmar</span>` : "",
+    s.mejorado ? `<span class="badge ok">Mejorado</span>` : ""
+  ].join(" ");
+  return `<article class="card${s.ajeno ? " ajeno" : ""}">
+    <div class="top"><span class="cod">${esc(s.cod)}</span><span class="tit">${esc(s.titulo)}</span></div>
+    <div class="meta"><strong>${esc(s.curso)} · ${esc(s.unidad)}</strong><br>${esc(s.tema)} · creado ${esc(s.creado)}<br>Uso en clase: ${esc(s.uso)}${s.grupo && s.grupo !== "—" ? "<br>Grupo: " + esc(s.grupo) : ""}</div>
+    <div>${badges}</div>
+    <div class="cols"><div class="col"><b>Original</b>${orig}</div><div class="col"><b>Mejorado</b>${mej}</div></div>
+    ${cmp}
+    ${s.ajeno ? `<div class="nota">${esc(s.ajeno)}</div>` : ""}
+    ${s.nota ? `<div class="nota">${esc(s.nota)}</div>` : ""}
+  </article>`;
+}
+
+function render(){
+  const q = $("q").value.trim().toLowerCase(), a = $("area").value, c = $("curso").value, e = $("estado").value;
+  const f = S.filter(s =>
+    (!a || s.area === a) && (!c || s.curso === c) &&
+    (!e || (e === "mej" ? s.mejorado : e === "sin" ? !s.mejorado : s.ajeno)) &&
+    (!q || [s.cod, s.titulo, s.tema, s.unidad, s.curso, s.grupo].join(" ").toLowerCase().includes(q)));
+  $("count").textContent = `${f.length} de ${S.length}`;
+  let html = "";
+  for (const ar of areas){
+    const xa = f.filter(s => s.area === ar); if (!xa.length) continue;
+    html += `<h2>${esc(ar)}</h2>`;
+    const grupos = {};
+    xa.forEach(s => (grupos[s.curso.replace(" (sugerido)", "")] ||= []).push(s));
+    Object.keys(grupos).sort((x,y)=>ordenCurso(x)-ordenCurso(y)||x.localeCompare(y)).forEach(k => {
+      const g = grupos[k].sort((x,y)=>x.unidad.localeCompare(y.unidad));
+      html += `<h3>${esc(k)} · ${g.length}</h3><div class="grid">${g.map(card).join("")}</div>`;
+    });
+  }
+  $("lista").innerHTML = html || "<p>No hay simuladores con ese filtro.</p>";
+}
+["q","area","curso","estado"].forEach(id => $(id).addEventListener("input", render));
+render();
+</script>
+</body>
+</html>

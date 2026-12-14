@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La pista kepleriana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E7EEEA; --surface:#F7FAF8; --ink:#16241E; --muted:#4E6058; --line:#C2CFC9;
+  --board:#22322D;
+  --k1:#8A6200; --k2:#B23A5E; --k3:#176E99; --k4:#2A7A47; --ksun:#B35A00;
+  --btn:#16241E; --btn-ink:#F7FAF8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121D1A; --surface:#1B2925; --ink:#E6EFEA; --muted:#A1B3AB; --line:#30433C;
+    --board:#22322D;
+    --k1:#F2C14E; --k2:#F28B9E; --k3:#6EC6E8; --k4:#8FD694; --ksun:#FFA94D;
+    --btn:#E6EFEA; --btn-ink:#121D1A;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121D1A; --surface:#1B2925; --ink:#E6EFEA; --muted:#A1B3AB; --line:#30433C;
+  --board:#22322D;
+  --k1:#F2C14E; --k2:#F28B9E; --k3:#6EC6E8; --k4:#8FD694; --ksun:#FFA94D;
+  --btn:#E6EFEA; --btn-ink:#121D1A;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Bricolage Grotesque','Atkinson Hyperlegible',system-ui,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+header{padding:28px 0 8px}
+h1{font-size:clamp(2.2rem,7vw,3.8rem);font-weight:800;letter-spacing:-0.025em}
+.lede{max-width:62ch;color:var(--muted);margin:10px 0 0;font-size:1.05rem}
+.tabs{display:flex;gap:6px;margin:22px 0 18px;overflow-x:auto;padding-bottom:4px}
+.tab{font:inherit;font-weight:700;border:2px solid var(--line);background:transparent;color:var(--ink);padding:10px 16px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--k3);outline-offset:2px}
+
+/* juego */
+.game{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.game{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+.stage{position:relative}
+.stage canvas{display:block;width:100%;aspect-ratio:1;background:var(--board);border-radius:22px}
+.hud{position:absolute;left:14px;top:12px;color:#E9F0EC;font-weight:700;font-size:.95rem;opacity:.85;pointer-events:none}
+.caption{color:var(--muted);font-size:.95rem;margin:10px 4px 0}
+.side{display:flex;flex-direction:column;gap:18px}
+.block{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.block h2{font-size:1.15rem;font-weight:800;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-weight:700;border:2px solid var(--btn);background:var(--btn);color:var(--btn-ink);padding:9px 16px;border-radius:12px;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost[aria-pressed="true"]{border-color:var(--btn);background:color-mix(in srgb,var(--btn) 12%,transparent)}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{font:inherit;font-weight:700;border:0;background:transparent;color:var(--ink);padding:8px 12px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink)}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.field label{font-weight:700;font-size:.95rem}
+input[type=range]{width:100%;accent-color:var(--k3)}
+.small{font-size:.9rem;color:var(--muted)}
+
+.rhythm{display:flex;flex-direction:column;gap:8px}
+.rline{display:grid;grid-template-columns:7.5rem 1fr;gap:8px;align-items:center}
+.rname{font-weight:700;font-size:.95rem}
+.cells{display:flex;gap:5px}
+.cell{flex:1;max-width:38px;height:24px;border-radius:7px;border:2px solid var(--line);transition:background .08s}
+.cell.last{border-style:solid;border-color:currentColor}
+.cell.on{background:currentColor}
+
+.bars{display:grid;grid-template-columns:5.2rem 1fr 2.2rem;gap:6px 8px;align-items:center;font-size:.95rem}
+.bar{height:16px;border-radius:6px;background:color-mix(in srgb,var(--line) 55%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:6px;transition:width .35s ease}
+.bars .v{text-align:right;font-weight:700}
+.two{display:grid;gap:16px}
+@media (min-width:560px){.two{grid-template-columns:1fr 1fr}}
+.two h3{font-size:1rem;margin-bottom:8px}
+
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.note{margin:10px 0 0;font-size:.95rem}
+.log{list-style:none;margin:0;padding:0;font-size:.95rem;display:flex;flex-direction:column;gap:6px}
+.log li{display:flex;gap:8px;align-items:baseline}
+.log b{flex:none;width:10px;height:10px;border-radius:50%;display:inline-block;transform:translateY(1px)}
+.stall{margin-top:10px;padding:10px 12px;border-radius:10px;border:2px dashed var(--line);font-size:.95rem}
+details.setup{margin:22px 0 0}
+details.setup summary{cursor:pointer;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.25rem;padding:6px 0}
+details.setup ol{padding-left:1.3rem;max-width:72ch}
+details.setup li{margin:8px 0}
+
+/* modo curso */
+.course-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.course-head p{margin:0;max-width:56ch;color:var(--muted)}
+.course{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:var(--bg);padding:4px}
+@media (min-width:900px){.course{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gp{border-radius:20px;border:3px solid currentColor;padding:16px 14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:var(--surface);min-height:260px;justify-content:space-between}
+.gp .ic{font-size:2.6rem;line-height:1}
+.gp .nm{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.4rem;color:var(--ink)}
+.gp .sub{font-size:.9rem;color:var(--muted)}
+.gp .num{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(4rem,12vw,7rem);line-height:1;color:currentColor}
+.gp .go{font-weight:800;font-size:1.3rem;min-height:1.6em;color:var(--ink);visibility:hidden}
+.gp .dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.gp .dots span{width:12px;height:12px;border-radius:50%;border:2px solid currentColor}
+.gp .dots span.on{background:currentColor}
+.gp.hit{animation:hit .42s ease-out}
+.gp.hit .go{visibility:visible}
+@keyframes hit{0%{background:currentColor}100%{background:var(--surface)}}
+@media (prefers-reduced-motion:reduce){.gp.hit{animation:none;outline:6px solid currentColor}}
+.course:fullscreen{padding:3vh 3vw;align-content:center}
+.pulsebig{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.1rem}
+
+/* explicación */
+.explain{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.explain{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.steps button{font:inherit;font-weight:700;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.steps button[aria-current="step"]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+#exCanvas{display:block;width:100%;aspect-ratio:16/11;background:var(--board);border-radius:22px}
+.extext h2{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800;margin-bottom:12px;letter-spacing:-0.015em}
+.extext p{max-width:60ch;margin:0 0 12px}
+.formula{font-weight:700;padding:10px 14px;border-left:5px solid var(--k3);background:var(--surface);border-radius:0 10px 10px 0;margin:12px 0}
+.extext ul{padding-left:1.2rem;max-width:60ch}
+.extext li{margin:6px 0}
+.exnav{display:flex;gap:10px;margin-top:16px}
+footer{padding:36px 0 40px;color:var(--muted);font-size:.9rem}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-weight:700;font-size:.95rem;cursor:pointer}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--k3);flex:none}
+.check span{font-weight:400;color:var(--muted);display:block}
+.banner{margin-top:10px;padding:12px 14px;border-radius:12px;border:2px solid var(--k4);background:color-mix(in srgb,var(--k4) 12%,transparent);font-size:.95rem}
+.hud small{display:block;font-weight:400;opacity:.9;margin-top:2px}
+.extext .small{font-size:.92rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>La pista kepleriana</h1>
+  <p class="lede">Un juego de patio con ritmo para ver cómo una estrella se arma su disco y cómo nacen sus planetas. Cada pista camina al compás de su instrumento, y las fichas muestran hacia dónde viaja el giro.</p>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Secciones">
+  <button class="tab" role="tab" id="tb-juego" aria-controls="p-juego" aria-selected="true">🎮 El juego</button>
+  <button class="tab" role="tab" id="tb-curso" aria-controls="p-curso" aria-selected="false">🥁 Modo curso</button>
+  <button class="tab" role="tab" id="tb-porque" aria-controls="p-porque" aria-selected="false">🧠 Por qué funciona</button>
+</nav>
+
+<section id="p-juego" role="tabpanel" aria-labelledby="tb-juego">
+  <div class="game">
+    <div class="stage">
+      <canvas id="board" aria-label="Vista desde arriba del patio: el Sol al centro y cuatro pistas circulares con estudiantes caminando"></canvas>
+      <div class="hud">Pulso <span id="pulse">0</span><small id="hudStatus"></small></div>
+      <p class="caption">Cada raya de tiza es un paso. El número dentro de cada círculo son sus fichas, y las fichas dicen en qué pista va cada uno. Toca Jugar para escuchar el ritmo.</p>
+    </div>
+    <div class="side">
+      <div class="block">
+        <div class="row">
+          <button class="btn playbtn" type="button">▶ Jugar</button>
+          <button class="btn ghost" type="button" id="resetBtn">↺ Reiniciar</button>
+          <button class="btn ghost" type="button" id="ffBtn" aria-pressed="false">⏩ Rápido, sin sonido</button>
+        </div>
+        <label class="check"><input type="checkbox" id="rehChk" checked><div>Partir con una vuelta de ensayo<span>Lenta y sin fichas, con el tempo subiendo de a poco, para que todos cachen el compás.</span></div></label>
+        <div class="field">
+          <label>Versión del ritmo</label>
+          <div class="seg" id="modeSeg">
+            <button type="button" data-mode="simple" aria-pressed="true">Tu versión 1-2-3-4</button>
+            <button type="button" data-mode="kepler" aria-pressed="false">Kepleriana 1-3-5-8</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="bpm">Tempo: <span id="bpmVal">96</span> pulsos por minuto</label>
+          <input type="range" id="bpm" min="60" max="200" step="4" value="96">
+        </div>
+        <div class="field">
+          <label>Personas por pista</label>
+          <div class="row">
+            <div class="seg" id="perSeg">
+              <button type="button" data-per="1" aria-pressed="false">1</button>
+              <button type="button" data-per="2" aria-pressed="true">2</button>
+              <button type="button" data-per="3" aria-pressed="false">3</button>
+            </div>
+            <button class="btn ghost" type="button" id="muteBtn" aria-pressed="false">🔊 Sonido activado</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h2>El compás de cada pista</h2>
+        <div class="rhythm" id="rhythm"></div>
+        <p class="small" style="margin:10px 0 0">El casillero con borde marcado es cuando esa pista da un paso y su grupo toca.</p>
+      </div>
+
+      <div class="block">
+        <div class="two">
+          <div>
+            <h3>¿Dónde está la masa?</h3>
+            <div class="bars" id="massBars"></div>
+          </div>
+          <div>
+            <h3>¿Dónde están las fichas?</h3>
+            <div class="bars" id="fichaBars"></div>
+          </div>
+        </div>
+        <p class="small" style="margin:12px 0 0">Las personas son la masa. Las fichas son el giro (momentum angular). Mira cómo se separan.</p>
+        <div class="banner" id="endMsg" hidden></div>
+      </div>
+
+      <div class="block">
+        <h2>Qué va pasando</h2>
+        <ul class="log" id="log"></ul>
+      </div>
+
+      <div class="block">
+        <h2>Rapidez de cada pista</h2>
+        <div class="tablewrap"><table id="speedTable"></table></div>
+        <p class="note" id="speedNote"></p>
+      </div>
+    </div>
+  </div>
+
+  <details class="setup">
+    <summary>Cómo montarlo en el patio</summary>
+    <ol>
+      <li><strong>La cancha.</strong> Dibuja con tiza un Sol al centro y cuatro circunferencias de 1, 2, 3 y 4 metros de radio. Marca 30 rayas en cada una (una cada 12°). Truco para medir: la distancia entre rayas es 21 cm en la pista 1, 42 cm en la 2, 63 cm en la 3 y 84 cm en la 4.</li>
+      <li><strong>Las fichas.</strong> Cada persona de la pista 1 parte con 4, la pista 2 con 5, la pista 3 con 6 y la pista 4 con 7.</li>
+      <li><strong>Tu pista es tus fichas menos 3.</strong> 4 fichas: pista 1. 5: pista 2. 6: pista 3. 7 o más: pista 4. Con menos de 4 caes al Sol y sales del juego.</li>
+      <li><strong>El ritmo.</strong> Cada pista avanza una raya solo cuando suena su instrumento: pista 1 con el pie, pista 2 con la mesa, pista 3 con aplausos, pista 4 con un grito corto. Se parte con una vuelta de ensayo lenta y sin fichas.</li>
+      <li><strong>Adelantar.</strong> Si al avanzar llegas a la raya donde está parada una persona de la pista de al lado hacia afuera, le pasas una ficha. Los dos cambian de pista al tiro: tú bajas una, ella sube una.</li>
+      <li><strong>El final.</strong> Cuando ya nadie puede alcanzar a nadie, porque no quedan personas en pistas vecinas, los que comparten órbita se abrazan. Cada abrazo es un planeta.</li>
+      <li><strong>Árbitros.</strong> Un par de personas miran desde arriba con silbato: pitan si alguien pierde el compás o se le olvida pasar la ficha.</li>
+      <li><strong>El resto del curso.</strong> Cuatro grupos de percusión mirando el Modo curso proyectado. Una persona graba desde arriba, desde un segundo piso o con el celular en un palo.</li>
+      <li><strong>Las apuestas.</strong> Antes de partir, cada uno apuesta quién caerá al Sol, cuántos planetas se formarán y en qué pistas. Al final se revisa el video y se comparan.</li>
+    </ol>
+    <p class="small">Nota física: en un disco real el giro crece como la raíz del radio (4; 5,7; 6,9 y 8 para radios 1, 2, 3 y 4). Aquí se simplifica a 4, 5, 6 y 7 para que cada ficha sea exactamente una pista.</p>
+  </details>
+</section>
+
+<section id="p-curso" role="tabpanel" aria-labelledby="tb-curso" hidden>
+  <div class="course-head">
+    <p>Proyecta esta pantalla. Cada grupo mira su número y toca cuando aparece «¡Ahora!». Así el curso entero es la música que mueve el disco.</p>
+    <div class="row">
+      <span class="pulsebig">Pulso <span id="pulse2">0</span> <span id="courseStatus" class="small"></span></span>
+      <button class="btn playbtn" type="button">▶ Jugar</button>
+      <button class="btn ghost" type="button" id="fsBtn">⛶ Pantalla completa</button>
+    </div>
+  </div>
+  <div class="course" id="course"></div>
+</section>
+
+<section id="p-porque" role="tabpanel" aria-labelledby="tb-porque" hidden>
+  <div class="steps" id="steps" aria-label="Pasos"></div>
+  <div class="explain">
+    <canvas id="exCanvas" aria-hidden="true"></canvas>
+    <div class="extext">
+      <div id="exBody"></div>
+      <div class="exnav">
+        <button class="btn ghost" type="button" id="prevStep">← Anterior</button>
+        <button class="btn" type="button" id="nextStep">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>Basado en Lynden-Bell y Pringle (1974) para el transporte de momentum angular en discos y en Balbus y Hawley (1991) para el origen del roce. Física 2° medio, OA 14.</footer>
+</div>
+
+<script>
+(()=>{
+const TAU=Math.PI*2, SECT=30, REH=30;
+const CHALK=['#F2C14E','#F28B9E','#6EC6E8','#8FD694'];
+const SUN='#FFA94D', COIN='#FFD84D', CHALKW='#E9F0EC', BOARD='#22322D';
+const TR=[
+  {inst:'Pie',icon:'🦶',how:'Zapateo'},
+  {inst:'Mesa',icon:'✊',how:'Golpe en la mesa'},
+  {inst:'Aplauso',icon:'👏',how:'Aplauso'},
+  {inst:'¡Ah!',icon:'🗣️',how:'Grito corto'}];
+const RHY={simple:[1,2,3,4],kepler:[1,3,5,8]};
+const INIT=[4,5,6,7];
+const NAMES=['Ana','Benja','Caro','Diego','Ema','Feña','Gabo','Isi','Javi','Koke','Lu','Maite','Nico','Ori','Pía','Rai','Sofi','Tomi','Vale','Yeny'];
+const KVAR=['var(--k1)','var(--k2)','var(--k3)','var(--k4)'];
+const $=s=>document.querySelector(s);
+const mod=(a,m)=>((a%m)+m)%m;
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const fmt=(x,d=1)=>x.toLocaleString('es-CL',{maximumFractionDigits:d,minimumFractionDigits:d});
+function fToTrack(f){ if(f>=7)return 3; if(f===6)return 2; if(f===5)return 1; if(f===4)return 0; return -1; }
+function curAngle(o,now){const p=clamp((now-o.at0)/o.ad,0,1);return o.fa+(o.ta-o.fa)*ease(p);}
+function curR(o,now){const p=clamp((now-o.rt0)/o.rd,0,1);return o.fr+(o.tr-o.fr)*ease(p);}
+function animAngle(o,now,dur){o.fa=curAngle(o,now);o.ta=o.pos*TAU/SECT;o.at0=now;o.ad=Math.max(1,dur);}
+function animR(o,now,target,dur){o.fr=curR(o,now);o.tr=target;o.rt0=now;o.rd=dur;}
+function joinNames(n){return n.length===1?n[0]:n.length===2?`${n[0]} y ${n[1]}`:`${n.slice(0,-1).join(', ')} y ${n[n.length-1]}`;}
+
+/* ================= motor del juego ================= */
+class Sim{
+  constructor({mode='simple',per=2,reh=0,transfers=true}={}){
+    Object.assign(this,{mode,reh,transfers,n:0,w:[],sunMass:0,sunF:0,coins:[],log:[],nextId:0,
+      flash:[-1e9,-1e9,-1e9,-1e9],phase:'play',planets:[],mergeAt:0,groups:[]});
+    for(let k=0;k<4;k++) for(let j=0;j<per;j++) this.add(k,Math.round(j*SECT/per)+k*4,INIT[k]);
+  }
+  add(k,pos,f){
+    const a=pos*TAU/SECT;
+    const w={id:this.nextId,name:NAMES[this.nextId%NAMES.length],f,track:k,pos,state:'disk',
+      fa:a,ta:a,at0:0,ad:1,fr:k+1,tr:k+1,rt0:0,rd:1,flash:-1e9};
+    this.nextId++; this.w.push(w); return w;
+  }
+  note(t,k){this.log.unshift({t,k}); if(this.log.length>6) this.log.length=6;}
+  disk(){return this.w.filter(w=>w.state==='disk');}
+  beat(n,now,beatMs){
+    this.n=n;
+    const R=RHY[this.mode], fired=R.map(e=>n%e===0), ad=Math.min(380,beatMs*0.55), fast=beatMs<120;
+    fired.forEach((f,k)=>{if(f)this.flash[k]=now;});
+    if(this.phase==='merging'){ if(now<this.mergeAt) return; this.finishMerge(now); }
+    if(this.phase==='done'){ for(const p of this.planets) if(fired[p.track]){p.pos++;animAngle(p,now,ad);} return; }
+    const disk=this.disk(), moved=new Set();
+    for(const w of disk) if(fired[w.track]){w.pos++;moved.add(w);animAngle(w,now,ad);}
+    if(!this.transfers || n<=this.reh) return;
+    for(const a of disk) for(const b of disk){
+      if(b.track===a.track+1 && moved.has(a) && !moved.has(b) && mod(a.pos-b.pos,SECT)===0 && a.f>0){
+        a.f--; b.f++; a.flash=now; b.flash=now;
+        this.coins.push({from:a,to:b,t0:now,d:fast?Math.max(260,beatMs*5):700});
+        this.note(`${a.name} alcanzó a ${b.name} y le pasó una ficha.`,a.track);
+      }
+    }
+    for(const w of disk){
+      const nt=fToTrack(w.f); if(nt===w.track) continue;
+      if(nt<0){
+        w.state='falling'; animR(w,now,0,fast?500:1000);
+        this.sunMass++; this.sunF+=w.f;
+        this.note(`${w.name} quedó con ${w.f} fichas y cayó al Sol. La estrella creció.`,'sun');
+      }else{
+        const up=nt>w.track; w.track=nt; animR(w,now,nt+1,fast?400:750);
+        this.note(`${w.name} ${up?'subió':'bajó'} a la pista ${nt+1}.`,nt);
+      }
+    }
+    this.checkEnd(now);
+  }
+  checkEnd(now){
+    const disk=this.disk(), ts=new Set(disk.map(w=>w.track));
+    for(const k of ts) if(ts.has(k+1)) return;
+    this.phase='merging'; this.mergeAt=now+1900; this.groups=[];
+    [...ts].sort((a,b)=>a-b).forEach(k=>{
+      const mem=disk.filter(w=>w.track===k), lead=mem[0], la=lead.pos*TAU/SECT;
+      mem.forEach(w=>{
+        if(w===lead) return;
+        const ca=curAngle(w,now);
+        w.fa=ca; w.ta=la+TAU*Math.round((ca-la)/TAU); w.at0=now; w.ad=1500; w.state='merging';
+      });
+      this.groups.push({k,mem,lead});
+    });
+    this.note('Ya nadie puede alcanzar a nadie. ¡Abrazo! Los que comparten órbita se juntan.','info');
+  }
+  finishMerge(now){
+    for(const g of this.groups){
+      const L=g.lead, a=curAngle(L,now);
+      this.planets.push({track:g.k,pos:L.pos,fa:a,ta:L.pos*TAU/SECT,at0:now,ad:1,fr:g.k+1,tr:g.k+1,rt0:0,rd:1,
+        count:g.mem.length,f:g.mem.reduce((s,w)=>s+w.f,0),names:g.mem.map(w=>w.name),born:now});
+      g.mem.forEach(w=>w.state='merged');
+    }
+    this.phase='done';
+    const n=this.planets.length;
+    this.note(n===0?'Todo cayó al Sol: no quedaron planetas.':n===1?'Se formó 1 planeta.':`Se formaron ${n} planetas.`,'planet');
+  }
+  prune(now){this.coins=this.coins.filter(c=>now-c.t0<c.d);}
+  tally(){
+    const masa=[this.sunMass,0,0,0,0], fich=[this.sunF,0,0,0,0];
+    for(const w of this.w) if(w.state==='disk'||w.state==='merging'){masa[w.track+1]++;fich[w.track+1]+=w.f;}
+    for(const p of this.planets){masa[p.track+1]+=p.count;fich[p.track+1]+=p.f;}
+    return {masa,fich};
+  }
+}
+
+/* ================= dibujo compartido ================= */
+function txt(g,s,x,y,size,d,color=CHALKW,align='center',weight=700){
+  g.fillStyle=color; g.font=`${weight} ${size*d}px 'Atkinson Hyperlegible',system-ui,sans-serif`;
+  g.textAlign=align; g.textBaseline='middle'; g.fillText(s,x,y);
+}
+function at(o,now,cx,cy,m){const a=curAngle(o,now), r=curR(o,now);return [cx+Math.cos(a)*r*m, cy-Math.sin(a)*r*m, r];}
+function drawSim(g,sim,cx,cy,m,d,now,style,labels=true){
+  const patio=style==='patio';
+  if(patio){
+    g.strokeStyle='rgba(233,240,236,.08)'; g.lineWidth=d;
+    for(let i=0;i<SECT;i++){const a=i*TAU/SECT;g.beginPath();g.moveTo(cx+Math.cos(a)*0.6*m,cy-Math.sin(a)*0.6*m);g.lineTo(cx+Math.cos(a)*4.4*m,cy-Math.sin(a)*4.4*m);g.stroke();}
+  }else{
+    const gr=g.createRadialGradient(cx,cy,0.3*m,cx,cy,4.6*m);
+    gr.addColorStop(0,'rgba(255,190,120,.16)'); gr.addColorStop(.55,'rgba(150,190,230,.07)'); gr.addColorStop(1,'rgba(150,190,230,0)');
+    g.fillStyle=gr; g.beginPath(); g.arc(cx,cy,4.6*m,0,TAU); g.fill();
+  }
+  for(let k=0;k<4;k++){
+    const r=(k+1)*m, fl=clamp(1-(now-sim.flash[k])/240,0,1);
+    g.strokeStyle=CHALK[k];
+    if(patio){
+      g.globalAlpha=0.45+0.55*fl; g.lineWidth=(2+5*fl)*d;
+      g.beginPath(); g.arc(cx,cy,r,0,TAU); g.stroke();
+      g.lineWidth=2*d; g.globalAlpha=0.55;
+      for(let i=0;i<SECT;i++){const a=i*TAU/SECT,c=Math.cos(a),s=Math.sin(a);g.beginPath();g.moveTo(cx+c*(r-4*d),cy-s*(r-4*d));g.lineTo(cx+c*(r+4*d),cy-s*(r+4*d));g.stroke();}
+      if(labels){g.globalAlpha=0.9;const la=TAU*0.375;txt(g,`${k+1} m`,cx+Math.cos(la)*(r+0.22*m),cy-Math.sin(la)*(r+0.22*m),12,d,CHALK[k]);}
+    }else{
+      g.globalAlpha=0.14+0.3*fl; g.lineWidth=1.2*d; g.setLineDash([3*d,5*d]);
+      g.beginPath(); g.arc(cx,cy,r,0,TAU); g.stroke(); g.setLineDash([]);
+    }
+  }
+  g.globalAlpha=1;
+  const sr=(0.3+0.08*Math.sqrt(sim.sunMass))*m;
+  const sg=g.createRadialGradient(cx,cy,sr*0.3,cx,cy,sr*(patio?2.4:3.2));
+  sg.addColorStop(0,'rgba(255,169,77,.6)'); sg.addColorStop(1,'rgba(255,169,77,0)');
+  g.fillStyle=sg; g.beginPath(); g.arc(cx,cy,sr*(patio?2.4:3.2),0,TAU); g.fill();
+  g.fillStyle=SUN; g.beginPath(); g.arc(cx,cy,sr,0,TAU); g.fill();
+  if(patio && sim.sunMass>0) txt(g,String(sim.sunMass),cx,cy,13,d,'#3a2200','center',800);
+
+  for(const w of sim.w){
+    if(w.state==='gone'||w.state==='merged') continue;
+    if(w.state==='falling' && now-w.rt0>=w.rd){w.state='gone';continue;}
+    const [x,y,r]=at(w,now,cx,cy,m), fall=w.state==='falling', hug=w.state==='merging'||(sim.phase==='merging'&&w.state==='disk');
+    const fl=Math.max(clamp(1-(now-w.flash)/550,0,1),hug?0.6+0.4*Math.sin(now/120):0);
+    const col=fall?SUN:CHALK[w.track];
+    if(patio){
+      const rad=13*d*(fall?Math.max(.35,r):1);
+      if(fl>0){g.fillStyle=`rgba(255,216,77,${0.45*fl})`;g.beginPath();g.arc(x,y,rad+9*d*fl,0,TAU);g.fill();}
+      g.fillStyle=col; g.strokeStyle=BOARD; g.lineWidth=2.5*d;
+      g.beginPath(); g.arc(x,y,rad,0,TAU); g.fill(); g.stroke();
+      if(!fall){
+        txt(g,String(w.f),x,y+0.5*d,13,d,'#16241E','center',800);
+        if(labels) txt(g,w.name,x,y+rad+9*d,10.5,d);
+      }
+    }else{
+      const rad=(fall?Math.max(.3,r):1)*16*d;
+      const bg=g.createRadialGradient(x,y,0,x,y,rad*(1+0.6*fl));
+      bg.addColorStop(0,col); bg.addColorStop(.35,col+'cc'); bg.addColorStop(1,col+'00');
+      g.fillStyle=bg; g.beginPath(); g.arc(x,y,rad*(1+0.6*fl),0,TAU); g.fill();
+    }
+  }
+  for(const p of sim.planets){
+    const [x,y]=at(p,now,cx,cy,m), pop=clamp((now-p.born)/600,0,1);
+    const rad=(12+7*Math.sqrt(p.count))*d*(0.5+0.5*ease(pop));
+    const halo=g.createRadialGradient(x,y,rad*0.8,x,y,rad*2.2);
+    halo.addColorStop(0,CHALK[p.track]+'66'); halo.addColorStop(1,CHALK[p.track]+'00');
+    g.fillStyle=halo; g.beginPath(); g.arc(x,y,rad*2.2,0,TAU); g.fill();
+    const sh=g.createRadialGradient(x-rad*0.35,y-rad*0.35,rad*0.1,x,y,rad);
+    sh.addColorStop(0,'#ffffff'); sh.addColorStop(.25,CHALK[p.track]); sh.addColorStop(1,patio?CHALK[p.track]:'#1d2a3a');
+    g.fillStyle=sh; g.beginPath(); g.arc(x,y,rad,0,TAU); g.fill();
+    if(patio){
+      g.strokeStyle=CHALKW; g.lineWidth=2.5*d; g.stroke();
+      txt(g,String(p.f),x,y+0.5*d,14,d,'#16241E','center',800);
+      if(labels){const ly=(y+rad+16*d>cy+4.45*m)?y-rad-11*d:y+rad+11*d; txt(g,`Planeta: ${joinNames(p.names)}`,x,ly,10.5,d);}
+    }
+  }
+  for(const c of sim.coins){
+    const p=clamp((now-c.t0)/c.d,0,1), e=ease(p);
+    const [x1,y1]=at(c.from,now,cx,cy,m), [x2,y2]=at(c.to,now,cx,cy,m);
+    const x=lerp(x1,x2,e), y=lerp(y1,y2,e)-Math.sin(p*Math.PI)*22*d;
+    if(patio){g.fillStyle=COIN;g.strokeStyle='#8a6a00';g.lineWidth=1.5*d;g.beginPath();g.arc(x,y,6*d,0,TAU);g.fill();g.stroke();}
+    else{const sp=g.createRadialGradient(x,y,0,x,y,9*d);sp.addColorStop(0,'#fffbe0');sp.addColorStop(.4,COIN);sp.addColorStop(1,'rgba(255,216,77,0)');g.fillStyle=sp;g.beginPath();g.arc(x,y,9*d,0,TAU);g.fill();}
+  }
+}
+function fit(c){
+  const r=c.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,2);
+  const w=Math.max(1,Math.round(r.width*d)), h=Math.max(1,Math.round(r.height*d));
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+  return d;
+}
+
+/* ================= juego principal ================= */
+let mode='simple', bpm=96, per=2, muted=false, ff=false, running=false, rehOn=true;
+let S=null;
+function effBpm(n){return rehOn&&n<=REH?bpm*(0.55+0.45*Math.max(0,n-1)/REH):bpm;}
+function reset(){
+  stop();
+  S=new Sim({mode,per,reh:rehOn?REH:0});
+  pendingN=0; queue=[];
+  S.note(rehOn?'Todos en sus pistas. Primero, una vuelta de ensayo lenta y sin fichas.':'Todos en sus pistas. Pista 1 con 4 fichas, pista 2 con 5, pista 3 con 6 y pista 4 con 7.','info');
+  buildRhythm(); buildCourse(); buildSpeeds(); updatePanels();
+}
+function applyBeat(n){
+  const now=performance.now();
+  if(rehOn && n===REH+1) S.note('Terminó el ensayo. Desde ahora, quien alcanza a alguien de la pista de afuera le pasa una ficha.','info');
+  S.beat(n,now,ff?40:60000/effBpm(n));
+  updatePanels(); updateCourse(n);
+}
+
+/* ---------- audio ---------- */
+let actx=null, master=null, noiseBuf=null, timer=null, nextT=0, pendingN=0, queue=[];
+function ensureAudio(){
+  if(!actx){
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    actx=new AC(); master=actx.createGain(); master.gain.value=muted?0:0.85; master.connect(actx.destination);
+    const len=actx.sampleRate; noiseBuf=actx.createBuffer(1,len,actx.sampleRate);
+    const dd=noiseBuf.getChannelData(0); for(let i=0;i<len;i++) dd[i]=Math.random()*2-1;
+  }
+  if(actx.state==='suspended') actx.resume();
+}
+function gainEnv(t,a,peak,dec){
+  const g=actx.createGain(); g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(peak,t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec);
+  return g;
+}
+function noise(t,dur,type,freq,q,a,peak,dec){
+  const s=actx.createBufferSource(); s.buffer=noiseBuf;
+  const f=actx.createBiquadFilter(); f.type=type; f.frequency.value=freq; f.Q.value=q;
+  const g=gainEnv(t,a,peak,dec); s.connect(f); f.connect(g); g.connect(master);
+  s.start(t,Math.random()*0.5); s.stop(t+dur);
+}
+function voice(k,t){
+  if(!actx||muted) return;
+  if(k===0){
+    const o=actx.createOscillator(); o.type='sine';
+    o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(42,t+0.18);
+    const g=gainEnv(t,0.004,1.0,0.28); o.connect(g); g.connect(master); o.start(t); o.stop(t+0.35);
+    noise(t,0.12,'lowpass',380,0.7,0.002,0.35,0.07);
+  }else if(k===1){
+    const o=actx.createOscillator(); o.type='triangle';
+    o.frequency.setValueAtTime(270,t); o.frequency.exponentialRampToValueAtTime(185,t+0.06);
+    const g=gainEnv(t,0.002,0.65,0.1); o.connect(g); g.connect(master); o.start(t); o.stop(t+0.16);
+    noise(t,0.08,'bandpass',950,3,0.001,0.55,0.05);
+  }else if(k===2){
+    for(let i=0;i<3;i++) noise(t+i*0.011,0.1,'bandpass',1500,0.9,0.001,0.75,0.045);
+    noise(t+0.03,0.2,'bandpass',1300,0.7,0.002,0.18,0.14);
+  }else{
+    const out=gainEnv(t,0.03,0.5,0.32); out.connect(master);
+    [[800,6],[1180,8],[2500,10]].forEach(([fq,q],i)=>{
+      const f=actx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=fq; f.Q.value=q;
+      const fg=actx.createGain(); fg.gain.value=[1.4,1.0,0.35][i]; f.connect(fg); fg.connect(out);
+      [0,3].forEach(det=>{
+        const o=actx.createOscillator(); o.type='sawtooth';
+        o.frequency.setValueAtTime(230+det,t); o.frequency.exponentialRampToValueAtTime(185+det,t+0.34);
+        o.connect(f); o.start(t); o.stop(t+0.4);
+      });
+    });
+  }
+}
+function sched(){
+  if(!actx) return;
+  const R=RHY[mode];
+  while(nextT<actx.currentTime+0.15){
+    pendingN++; const n=pendingN;
+    R.forEach((e,k)=>{if(n%e===0) voice(k,nextT);});
+    queue.push({t:nextT,n}); nextT+=60/effBpm(n+1);
+  }
+}
+function start(){
+  ensureAudio(); running=true;
+  if(!ff && actx){ nextT=actx.currentTime+0.12; clearInterval(timer); timer=setInterval(sched,25); }
+  syncPlay();
+}
+function stop(){
+  running=false; clearInterval(timer); timer=null;
+  if(S){ queue=[]; pendingN=S.n; }
+  syncPlay();
+}
+function syncPlay(){document.querySelectorAll('.playbtn').forEach(b=>b.textContent=running?'⏸ Pausa':'▶ Jugar');}
+
+/* ---------- paneles ---------- */
+let rhythmCells=[], massEls=[], fichaEls=[], courseEls=[];
+function buildRhythm(){
+  const R=RHY[mode], box=$('#rhythm'); box.innerHTML=''; rhythmCells=[];
+  R.forEach((e,k)=>{
+    const line=document.createElement('div'); line.className='rline'; line.style.color=KVAR[k];
+    line.innerHTML=`<span class="rname" style="color:var(--ink)">${TR[k].icon} Pista ${k+1}</span>`;
+    const cells=document.createElement('div'); cells.className='cells'; const arr=[];
+    for(let i=0;i<e;i++){const c=document.createElement('span');c.className='cell'+(i===e-1?' last':'');cells.appendChild(c);arr.push(c);}
+    line.appendChild(cells); box.appendChild(line); rhythmCells.push(arr);
+  });
+  const labels=['☀️ Sol','Pista 1','Pista 2','Pista 3','Pista 4'], cols=['var(--ksun)',...KVAR];
+  [['#massBars',massEls],['#fichaBars',fichaEls]].forEach(([sel,arr])=>{
+    const b=$(sel); b.innerHTML=''; arr.length=0;
+    labels.forEach((l,i)=>{
+      const lab=document.createElement('span'); lab.textContent=l;
+      const bar=document.createElement('span'); bar.className='bar'; const fill=document.createElement('i'); fill.style.background=cols[i]; bar.appendChild(fill);
+      const v=document.createElement('span'); v.className='v'; b.append(lab,bar,v); arr.push({fill,v});
+    });
+  });
+}
+function buildSpeeds(){
+  const R=RHY[mode], spb=60/bpm;
+  let h='<tr><th>Pista</th><th>Avanza cada</th><th>Una vuelta</th><th>Camina a</th></tr>';
+  R.forEach((e,k)=>{
+    const r=k+1, lap=SECT*e*spb, v=(TAU*r/SECT)/(e*spb);
+    h+=`<tr><td style="font-weight:700;color:${KVAR[k]}">${TR[k].icon} ${r} m</td><td>${e} ${e===1?'pulso':'pulsos'}</td><td>${Math.round(lap)} s</td><td>${fmt(v,2)} m/s</td></tr>`;
+  });
+  $('#speedTable').innerHTML=h;
+  $('#speedNote').textContent= mode==='simple'
+    ? 'Todos caminan igual de rápido aunque den la vuelta a distinto ritmo. Eso es una curva de rotación plana, como la de una galaxia espiral.'
+    : 'Mientras más afuera, más lento se camina. Así gira un disco kepleriano, como el sistema solar.';
+}
+function statusText(){
+  if(!S) return '';
+  if(S.phase==='merging') return '¡Abrazo! Se forman los planetas';
+  if(S.phase==='done') return S.planets.length===1?'Fin: 1 planeta':`Fin: ${S.planets.length} planetas`;
+  if(rehOn && S.n<=REH) return 'Vuelta de ensayo: solo sigan el compás';
+  return '';
+}
+function updatePanels(){
+  $('#pulse').textContent=S.n; $('#pulse2').textContent=S.n;
+  const st=statusText(); $('#hudStatus').textContent=st; $('#courseStatus').textContent=st;
+  const R=RHY[mode];
+  R.forEach((e,k)=>{const idx=S.n>0?(S.n-1)%e:-1; rhythmCells[k].forEach((c,i)=>c.classList.toggle('on',i===idx));});
+  const {masa,fich}=S.tally();
+  const tm=Math.max(1,...masa), tf=Math.max(1,...fich);
+  masa.forEach((v,i)=>{massEls[i].fill.style.width=(v/tm*100)+'%';massEls[i].v.textContent=v;});
+  fich.forEach((v,i)=>{fichaEls[i].fill.style.width=(v/tf*100)+'%';fichaEls[i].v.textContent=v;});
+  const end=$('#endMsg');
+  if(S.phase==='done'){
+    const ps=S.planets.map(p=>`un planeta en la pista ${p.track+1} (${joinNames(p.names)}, ${p.f} fichas)`);
+    end.hidden=false;
+    end.innerHTML=`<strong>Fin del juego.</strong> Ya nadie podía alcanzar a nadie. Quedó el Sol con ${S.sunMass} ${S.sunMass===1?'persona':'personas'} y ${ps.length?ps.join(', '):'ningún planeta'}. Los de adentro van rápido con pocas fichas; los de afuera, lento y con mucho giro.`;
+  }else end.hidden=true;
+  $('#log').innerHTML=S.log.map(l=>{
+    const c=l.k==='sun'?'var(--ksun)':l.k==='info'?'var(--muted)':l.k==='planet'?'var(--k4)':KVAR[l.k];
+    return `<li><b style="background:${c}"></b><span>${l.t}</span></li>`;
+  }).join('');
+}
+function buildCourse(){
+  const R=RHY[mode], box=$('#course'); box.innerHTML=''; courseEls=[];
+  R.forEach((e,k)=>{
+    const p=document.createElement('div'); p.className='gp'; p.style.color=KVAR[k];
+    const every=e===1?'en cada pulso':`cada ${e} pulsos`;
+    p.innerHTML=`<div class="ic">${TR[k].icon}</div><div class="nm">${TR[k].how}</div><div class="sub">Pista ${k+1}, ${every}</div><div class="num">–</div><div class="dots">${'<span></span>'.repeat(e)}</div><div class="go">¡Ahora!</div>`;
+    box.appendChild(p); courseEls.push({p,num:p.querySelector('.num'),dots:[...p.querySelectorAll('.dots span')]});
+  });
+}
+function updateCourse(n){
+  RHY[mode].forEach((e,k)=>{
+    const c=courseEls[k], cnt=((n-1)%e)+1;
+    c.num.textContent=cnt; c.dots.forEach((dd,i)=>dd.classList.toggle('on',i<cnt));
+    c.p.classList.remove('hit');
+    if(n%e===0){void c.p.offsetWidth;c.p.classList.add('hit');}
+  });
+}
+const board=$('#board'), bg=board.getContext('2d');
+function drawBoard(now){
+  const d=fit(board), W=board.width, H=board.height;
+  bg.clearRect(0,0,W,H);
+  drawSim(bg,S,W/2,H/2,Math.min(W,H)*0.47/4.4,d,now,'patio');
+}
+
+/* ================= explicación ================= */
+class Auto{
+  constructor(cfg){this.cfg=cfg;this.reset();}
+  reset(){const c=this.cfg;this.sim=new Sim({mode:c.mode||'simple',per:c.per,reh:0,transfers:c.transfers!==false});this.n=0;this.last=performance.now()+(c.delay||500);this.doneAt=0;}
+  tick(now){
+    const bm=this.cfg.beatMs;
+    if(now-this.last>1500) this.last=now-bm;
+    while(now-this.last>=bm){this.last+=bm;this.n++;this.sim.beat(this.n,this.last,bm);}
+    if(this.sim.phase==='done'){if(!this.doneAt)this.doneAt=now;else if(now-this.doneAt>this.cfg.hold)this.reset();}
+    this.sim.prune(now);
+  }
+}
+const AUTO={};
+function auto(key,cfg){if(!AUTO[key])AUTO[key]=new Auto(cfg);return AUTO[key];}
+
+const exc=$('#exCanvas'), eg=exc.getContext('2d');
+const CLOUD=Array.from({length:220},()=>({r0:Math.sqrt(Math.random()),a:Math.random()*TAU}));
+const FLAT=Array.from({length:260},()=>{const r=Math.sqrt(Math.random())*0.95;return{r,phi:Math.random()*TAU,z:(Math.random()*2-1)*0.8*Math.sqrt(Math.max(0,1-r*r))};});
+let RUB=null;
+function initRub(){RUB={a1:0,a2:0.9,r1:.5,r2:.78,t1:.5,t2:.78,f1:4,f2:7,laps:Math.floor(-0.9/TAU),coins:[],sun:RUB?RUB.sun:0,falling:false,wait:0};}
+
+function drawCloud(g,W,H,d,t,dt){
+  const cx=W/2, cy=H*0.46, R=Math.min(W,H)*0.4, cyc=t%10;
+  const s=cyc<1?1:cyc<6?1-0.65*ease((cyc-1)/5):0.35;
+  const gl=g.createRadialGradient(cx,cy,0,cx,cy,R*0.35/Math.sqrt(s)); gl.addColorStop(0,'rgba(255,169,77,.6)'); gl.addColorStop(1,'rgba(255,169,77,0)');
+  g.fillStyle=gl; g.beginPath(); g.arc(cx,cy,R,0,TAU); g.fill();
+  g.fillStyle=CHALKW; g.globalAlpha=.75;
+  for(const p of CLOUD){p.a+=0.25/(s*s)*dt; g.beginPath(); g.arc(cx+Math.cos(p.a)*p.r0*s*R,cy+Math.sin(p.a)*p.r0*s*R*0.95,2.2*d,0,TAU); g.fill();}
+  g.globalAlpha=1;
+  const bx=W*0.06, bw=W*0.3, by=H*0.88;
+  txt(g,'Tamaño',bx,by-18*d,12,d,CHALKW,'left');
+  g.fillStyle='rgba(233,240,236,.2)'; g.fillRect(bx,by-8*d,bw,9*d); g.fillStyle=CHALK[2]; g.fillRect(bx,by-8*d,bw*s,9*d);
+  const bx2=W*0.62;
+  txt(g,'Rapidez de giro',bx2,by-18*d,12,d,CHALKW,'left');
+  g.fillStyle='rgba(233,240,236,.2)'; g.fillRect(bx2,by-8*d,bw,9*d); g.fillStyle=CHALK[0]; g.fillRect(bx2,by-8*d,bw*Math.min(1,(1/(s*s))/8.2),9*d);
+}
+function drawFlat(g,W,H,d,t,dt){
+  const cx=W/2, cy=H*0.5, R=Math.min(W*0.42,H*0.55), cyc=t%9;
+  const k=cyc<1?0:cyc<5?ease((cyc-1)/4):1;
+  g.strokeStyle='rgba(233,240,236,.25)'; g.setLineDash([5*d,6*d]); g.lineWidth=1.5*d;
+  g.beginPath(); g.moveTo(cx,cy-R*0.95); g.lineTo(cx,cy+R*0.95); g.stroke(); g.setLineDash([]);
+  for(const p of FLAT){
+    p.phi+=0.55*dt;
+    const x=cx+p.r*Math.cos(p.phi)*R, y=cy+(p.r*Math.sin(p.phi)*0.3-p.z*(1-0.94*k))*R;
+    g.globalAlpha=Math.sin(p.phi)>0?0.9:0.4; g.fillStyle=k>0.8?CHALK[2]:CHALKW;
+    g.beginPath(); g.arc(x,y,2.2*d,0,TAU); g.fill();
+  }
+  g.globalAlpha=1;
+  txt(g,k<0.5?'Una bola de gas girando':'Un disco plano',cx,H*0.08,15,d);
+}
+function drawRings(g,W,H,d,t){
+  const u=Math.min(W*0.2,H*0.36)/4.2, c1=W*0.26, c2=W*0.74, cy=H*0.55;
+  txt(g,'Tu cadena',c1,H*0.07,15,d); txt(g,'todos juntos, como una rueda',c1,H*0.07+18*d,12,d,'rgba(233,240,236,.7)','center',400);
+  txt(g,'Un disco',c2,H*0.07,15,d); txt(g,'cada anillo a su ritmo',c2,H*0.07+18*d,12,d,'rgba(233,240,236,.7)','center',400);
+  [c1,c2].forEach(c=>{for(let k=0;k<4;k++){g.strokeStyle=CHALK[k];g.globalAlpha=.35;g.lineWidth=1.5*d;g.beginPath();g.arc(c,cy,(k+1)*u,0,TAU);g.stroke();}});
+  g.globalAlpha=1;
+  g.fillStyle=SUN; g.beginPath(); g.arc(c1,cy,0.35*u,0,TAU); g.fill(); g.beginPath(); g.arc(c2,cy,0.35*u,0,TAU); g.fill();
+  const th=0.55*t;
+  g.strokeStyle=CHALKW; g.lineWidth=2*d; g.beginPath(); g.moveTo(c1,cy); g.lineTo(c1+Math.cos(th)*4*u,cy-Math.sin(th)*4*u); g.stroke();
+  for(let k=0;k<4;k++){
+    const r=(k+1)*u;
+    g.fillStyle=CHALK[k];
+    g.beginPath(); g.arc(c1+Math.cos(th)*r,cy-Math.sin(th)*r,7*d,0,TAU); g.fill();
+    const a=1.6*Math.pow(k+1,-1.5)*t+k*0.8;
+    g.beginPath(); g.arc(c2+Math.cos(a)*r,cy-Math.sin(a)*r,7*d,0,TAU); g.fill();
+  }
+}
+function drawRub(g,W,H,d,t,dt){
+  if(!RUB) initRub();
+  const R=Math.min(W,H)*0.44, cx=W/2, cy=H*0.54, Q=RUB;
+  const om=r=>2.8*Math.pow(r/0.5,-1.5);
+  Q.r1+=(Q.t1-Q.r1)*Math.min(1,dt*3); Q.r2+=(Q.t2-Q.r2)*Math.min(1,dt*3);
+  Q.a1+=om(Math.max(Q.r1,0.15))*dt*0.45; Q.a2+=om(Q.r2)*dt*0.45;
+  const laps=Math.floor((Q.a1-Q.a2)/TAU);
+  const p1={x:cx+Math.cos(Q.a1)*Q.r1*R,y:cy-Math.sin(Q.a1)*Q.r1*R}, p2={x:cx+Math.cos(Q.a2)*Q.r2*R,y:cy-Math.sin(Q.a2)*Q.r2*R};
+  if(laps>Q.laps && !Q.falling){
+    Q.laps=laps;
+    if(Q.f1>0){Q.f1--;Q.f2++;Q.t1-=0.09;Q.t2+=0.05;Q.coins.push({t0:t});}
+    if(Q.t1<0.2){Q.falling=true;Q.t1=0;}
+  }
+  if(Q.falling && Q.r1<0.06 && !Q.wait){Q.sun++;Q.wait=t;}
+  if(Q.wait && t-Q.wait>1.4){const sun=Q.sun, a1=Q.a1; initRub(); RUB.sun=sun; RUB.a1=a1; RUB.a2=a1+0.9; RUB.laps=Math.floor(-0.9/TAU);}
+  const sr=(0.07+0.025*Math.sqrt(Q.sun))*R;
+  g.fillStyle=SUN; g.beginPath(); g.arc(cx,cy,sr,0,TAU); g.fill();
+  g.setLineDash([5*d,6*d]); g.lineWidth=1.5*d;
+  if(!Q.falling){g.strokeStyle=CHALK[0];g.globalAlpha=.5;g.beginPath();g.arc(cx,cy,Q.r1*R,0,TAU);g.stroke();}
+  g.strokeStyle=CHALK[3]; g.globalAlpha=.5; g.beginPath(); g.arc(cx,cy,Q.r2*R,0,TAU); g.stroke();
+  g.setLineDash([]); g.globalAlpha=1;
+  if(Q.r1>0.06){g.fillStyle=CHALK[0];g.beginPath();g.arc(p1.x,p1.y,12*d,0,TAU);g.fill();txt(g,String(Q.f1),p1.x,p1.y,13,d,'#16241E','center',800);}
+  g.fillStyle=CHALK[3]; g.beginPath(); g.arc(p2.x,p2.y,12*d,0,TAU); g.fill(); txt(g,String(Q.f2),p2.x,p2.y,13,d,'#16241E','center',800);
+  Q.coins=Q.coins.filter(c=>{const p=(t-c.t0)/0.8;if(p>=1)return false;const e=ease(p);const x=lerp(p1.x,p2.x,e),y=lerp(p1.y,p2.y,e)-Math.sin(p*Math.PI)*24*d;g.fillStyle=COIN;g.beginPath();g.arc(x,y,6*d,0,TAU);g.fill();return true;});
+  txt(g,Q.falling?'Se quedó sin giro: cae a la estrella':'El de adentro alcanza al de afuera y le pasa giro',cx,H*0.06,14,d);
+}
+function miniBars(g,x0,y0,w,h,d,title,vals,cols,labs){
+  txt(g,title,x0,y0,13,d,CHALKW,'left');
+  const rows=vals.length, rh=(h-20*d)/rows, mx=Math.max(1,...vals);
+  vals.forEach((v,i)=>{
+    const y=y0+16*d+i*rh, bw=(w-62*d)*v/mx;
+    txt(g,labs[i],x0,y+rh/2,11,d,'rgba(233,240,236,.8)','left',400);
+    g.fillStyle='rgba(233,240,236,.12)'; g.fillRect(x0+36*d,y+rh*0.2,w-62*d,rh*0.6);
+    g.fillStyle=cols[i]; g.fillRect(x0+36*d,y+rh*0.2,bw,rh*0.6);
+    txt(g,String(v),x0+w-18*d,y+rh/2,11,d,CHALKW,'center',700);
+  });
+}
+function drawAccretion(g,W,H,d,t,dt,now){
+  const A=auto('acc',{per:3,beatMs:45,hold:4500}); A.tick(now);
+  const s=A.sim, m=Math.min(W*0.58,H)*0.46/4.4;
+  drawSim(g,s,W*0.31,H*0.52,m,d,now,'cielo');
+  const {masa,fich}=s.tally(), cols=[SUN,...CHALK], labs=['Sol','1 m','2 m','3 m','4 m'];
+  miniBars(g,W*0.62,H*0.08,W*0.35,H*0.4,d,'Masa (personas)',masa,cols,labs);
+  miniBars(g,W*0.62,H*0.54,W*0.35,H*0.4,d,'Giro (fichas)',fich,cols,labs);
+}
+function drawTwins(g,W,H,d,t,dt,now){
+  const A=auto('twin',{per:2,beatMs:55,hold:4500}); A.tick(now);
+  const m=Math.min(W*0.46,H*0.84)*0.5/4.4, cy=H*0.55;
+  txt(g,'En el patio',W*0.25,H*0.06,15,d); txt(g,'En el cielo',W*0.75,H*0.06,15,d);
+  drawSim(g,A.sim,W*0.25,cy,m,d,now,'patio',false);
+  drawSim(g,A.sim,W*0.75,cy,m,d,now,'cielo',false);
+}
+function drawVersions(g,W,H,d,t,dt,now){
+  const A1=auto('v1',{mode:'simple',per:1,beatMs:130,transfers:false,hold:1e9});
+  const A2=auto('v2',{mode:'kepler',per:1,beatMs:130,transfers:false,hold:1e9});
+  A1.tick(now); A2.tick(now);
+  const m=Math.min(W*0.46,H*0.6)*0.5/4.4, cy=H*0.42;
+  [[A1,W*0.25,'Ritmo 1-2-3-4',RHY.simple],[A2,W*0.75,'Ritmo 1-3-5-8',RHY.kepler]].forEach(([A,cx,title,R])=>{
+    txt(g,title,cx,H*0.05,15,d);
+    drawSim(g,A.sim,cx,cy,m,d,now,'patio',false);
+    const bx=cx-W*0.2, bwMax=W*0.4;
+    txt(g,'Vueltas dadas y rapidez al caminar',cx,H*0.77,11,d,'rgba(233,240,236,.8)','center',400);
+    for(let k=0;k<4;k++){
+      const w=A.sim.w[k], laps=Math.floor(w.pos/SECT), v=(k+1)/R[k], y=H*0.8+k*14*d;
+      g.fillStyle=CHALK[k]; g.fillRect(bx+30*d,y,(bwMax-30*d)*v,9*d);
+      txt(g,String(laps),bx+10*d,y+4.5*d,11,d,CHALK[k]);
+    }
+  });
+}
+function drawPlanets(g,W,H,d,t,dt,now){
+  const A=auto('pl',{per:1,beatMs:40,hold:6000}); A.tick(now);
+  const s=A.sim, m=Math.min(W,H)*0.4/4.4;
+  drawSim(g,s,W/2,H*0.54,m,d,now,'patio');
+  const msg=s.phase==='play'?'Siguen pasándose fichas…':s.phase==='merging'?'¡Abrazo! Los de la misma órbita se juntan':'Nacieron los planetas';
+  txt(g,msg,W/2,H*0.05,15,d,s.phase==='play'?CHALKW:CHALK[0]);
+}
+function drawSky(g,W,H,d,t,dt,now){
+  const A=auto('sky',{per:2,beatMs:45,hold:6000}); A.tick(now);
+  drawSim(g,A.sim,W/2,H*0.5,Math.min(W,H)*0.46/4.4,d,now,'cielo');
+}
+
+const STEPS=[
+ {t:'Una nube que gira',draw:drawCloud,html:`
+  <p>Todo parte con una nube de gas y polvo que gira muy lento. La gravedad la hace encogerse, y al encogerse gira cada vez más rápido.</p>
+  <p>Nadie la empuja. Es la conservación del momentum angular, lo mismo que le pasa a una patinadora cuando recoge los brazos.</p>
+  <div class="formula">j = r · v se mantiene constante. Si r baja, v tiene que subir.</div>`},
+ {t:'Se aplana, como masa de pizza',draw:drawFlat,html:`
+  <p>Mientras gira, los trozos de gas chocan entre ellos. Los movimientos hacia arriba y hacia abajo se cancelan en los choques, pero el giro no tiene con quién cancelarse.</p>
+  <p>El resultado es un disco. Por eso el sistema solar es plano: los planetas giran casi en el mismo plano y en el mismo sentido.</p>`},
+ {t:'Cada anillo con su propio compás',draw:drawRings,html:`
+  <p>Aquí está el gran cambio respecto al juego original. En una cadena de personas, todos dan la vuelta al mismo tiempo, como una rueda.</p>
+  <p>En un disco, cada anillo gira a su propio ritmo: mientras más adentro, más rápido. Mercurio da la vuelta al Sol en 88 días y Neptuno se demora 165 años.</p>
+  <p>Por eso en el juego cada pista tiene su instrumento y su compás.</p>`},
+ {t:'Los anillos se frotan',draw:drawRub,init:initRub,html:`
+  <p>Como el anillo de adentro va más rápido, roza al de afuera y lo arrastra. En ese roce le traspasa parte de su giro. Eso es la ficha.</p>
+  <p>El de adentro, al perder giro, ya no aguanta su órbita y cae hacia el centro. El de afuera, al ganar giro, se aleja.</p>
+  <p class="small">En el espacio ese roce no es como una lija: son campos magnéticos que se enredan entre anillos vecinos. Se llama inestabilidad magnetorrotacional (Balbus y Hawley, 1991).</p>`},
+ {t:'Masa adentro, giro afuera',draw:drawAccretion,html:`
+  <p>Así se ve el juego desde el cielo: cada persona es una nube de gas y cada ficha es un destello de giro que salta hacia afuera.</p>
+  <p>Mira las barras. Con el tiempo la masa se junta en el centro y el giro se va hacia afuera. La estrella crece tragándose el disco. Eso es la acreción.</p>
+  <div class="formula">Dato para la clase: el Sol tiene el 99,8 % de la masa del sistema solar, pero menos del 2 % de su momentum angular. El resto lo cargan los planetas.</div>`},
+ {t:'Tu juego, traducido al cielo',draw:drawTwins,html:`
+  <p>A la izquierda, el patio. A la derecha, exactamente lo mismo visto como un disco de gas. Cada ficha que pasa en el patio es un destello en el cielo.</p>
+  <div class="tablewrap"><table>
+   <tr><th>En el patio</th><th>En el disco</th></tr>
+   <tr><td>Una persona</td><td>Un trozo de gas: masa</td></tr>
+   <tr><td>Una ficha</td><td>Un poco de giro: momentum angular</td></tr>
+   <tr><td>El compás de tu pista</td><td>La ley de Kepler: más adentro, más rápido</td></tr>
+   <tr><td>Alcanzar a alguien de la pista de afuera</td><td>El roce entre anillos vecinos</td></tr>
+   <tr><td>Pasar una ficha</td><td>Traspasar giro hacia afuera</td></tr>
+   <tr><td>Bajar de pista</td><td>Caer hacia la estrella</td></tr>
+   <tr><td>Caer al Sol</td><td>Acreción: la estrella crece</td></tr>
+   <tr><td>Abrazarse en la misma órbita</td><td>Formar un planeta</td></tr>
+  </table></div>
+  <div class="formula">Ojo con la confusión típica: las fichas no son la masa. La masa son las personas, que caen hacia adentro. Las fichas son el giro, que viaja hacia afuera.</div>`},
+ {t:'Dos versiones, dos cielos',draw:drawVersions,html:`
+  <p>Mira las barras de abajo. En el ritmo 1-2-3-4, la pista 4 da la vuelta 4 veces más lento, pero su círculo es 4 veces más grande, así que todos caminan igual de rápido.</p>
+  <p>Eso es una curva de rotación plana. Así giran las galaxias espirales, y es una de las pistas que llevaron a proponer la materia oscura.</p>
+  <p>En el ritmo 1-3-5-8, los de afuera caminan cada vez más lento. Eso es un disco kepleriano, como el sistema solar.</p>
+  <div class="formula">Los números salen de la tercera ley de Kepler, T² ∝ r³. Para radios 1, 2, 3 y 4, los periodos son 1; 2,8; 5,2 y 8. Redondeados: 1, 3, 5 y 8.</div>
+  <p class="small">El número al lado de cada barra cuenta las vueltas que lleva esa pista.</p>`},
+ {t:'El final: nacen los planetas',draw:drawPlanets,html:`
+  <p>El roce dura mientras haya vecinos en pistas pegadas. Cuando ya nadie puede alcanzar a nadie, el disco se calma, y los que comparten órbita se abrazan: forman un planeta.</p>
+  <p>En el disco real pasa algo parecido. El polvo y el gas de una misma órbita se van pegando hasta formar un cuerpo grande que barre su camino. Por eso, desde 2006, una de las condiciones para ser planeta es haber limpiado su órbita.</p>
+  <p>Fíjate en el resultado: los planetas de adentro van rápido y con pocas fichas, y los de afuera van lento y con mucho giro. Ojo: más fichas significa más giro, no más masa.</p>`},
+ {t:'Preguntas para después de jugar',draw:drawSky,html:`
+  <p><strong>Antes de jugar, para apostar:</strong></p>
+  <ul><li>¿Quién creen que terminará en el Sol?</li><li>¿Cuántos planetas se formarán, y en qué pistas?</li></ul>
+  <p><strong>Después de jugar:</strong></p>
+  <ul>
+   <li>¿Quién cayó al Sol? ¿Cuántas fichas tenía cuando cayó?</li>
+   <li>Al final, ¿dónde está la mayoría de las personas? ¿Y la mayoría de las fichas?</li>
+   <li>¿Por qué el pie suena más seguido que el grito?</li>
+   <li>En el video desde arriba, ¿el grupo parece una rueda que gira entera o un remolino?</li>
+   <li>¿Qué cambió entre el ritmo 1-2-3-4 y el 1-3-5-8?</li>
+   <li>Si la estrella se traga tanta masa, ¿por qué no termina girando a toda velocidad?</li>
+  </ul>`}
+];
+let step=0, stepT0=performance.now(), lastEx=performance.now();
+function showStep(i){
+  step=clamp(i,0,STEPS.length-1); stepT0=performance.now(); lastEx=stepT0;
+  const st=STEPS[step]; if(st.init) st.init();
+  $('#exBody').innerHTML=`<h2>${st.t}</h2>${st.html}`;
+  exc.hidden=!st.draw;
+  [...$('#steps').children].forEach((b,j)=>{if(j===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+  $('#prevStep').disabled=step===0; $('#nextStep').disabled=step===STEPS.length-1;
+}
+STEPS.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.title=s.t;b.setAttribute('aria-label',`Paso ${i+1}: ${s.t}`);b.onclick=()=>showStep(i);$('#steps').appendChild(b);});
+$('#prevStep').onclick=()=>showStep(step-1); $('#nextStep').onclick=()=>showStep(step+1);
+function drawExplain(now){
+  const st=STEPS[step]; if(!st.draw) return;
+  const d=fit(exc), dt=Math.min(0.05,(now-lastEx)/1000); lastEx=now;
+  eg.clearRect(0,0,exc.width,exc.height);
+  st.draw(eg,exc.width,exc.height,d,(now-stepT0)/1000,dt,now);
+}
+
+/* ================= controles ================= */
+let tab='juego';
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  tab=b.id.slice(3);
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));
+  ['juego','curso','porque'].forEach(p=>$('#p-'+p).hidden=p!==tab);
+  if(tab==='porque'){stepT0=performance.now();lastEx=stepT0;}
+});
+document.querySelectorAll('.playbtn').forEach(b=>b.onclick=()=>running?stop():start());
+$('#resetBtn').onclick=reset;
+$('#rehChk').onchange=e=>{rehOn=e.target.checked;reset();};
+$('#ffBtn').onclick=()=>{
+  ff=!ff; $('#ffBtn').setAttribute('aria-pressed',ff);
+  if(running){clearInterval(timer);queue=[];pendingN=S.n; if(!ff&&actx){nextT=actx.currentTime+0.1;timer=setInterval(sched,25);}}
+};
+$('#modeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.mode;[...$('#modeSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));reset();};
+$('#perSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;per=+b.dataset.per;[...$('#perSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));reset();};
+$('#bpm').oninput=e=>{bpm=+e.target.value;$('#bpmVal').textContent=bpm;buildSpeeds();};
+$('#muteBtn').onclick=()=>{muted=!muted;$('#muteBtn').setAttribute('aria-pressed',muted);$('#muteBtn').textContent=muted?'🔇 Sonido apagado':'🔊 Sonido activado';if(master)master.gain.value=muted?0:0.85;};
+$('#fsBtn').onclick=()=>{const el=$('#course');try{if(document.fullscreenElement)document.exitFullscreen();else (el.requestFullscreen||el.webkitRequestFullscreen).call(el);}catch(e){}};
+
+function frame(){
+  const now=performance.now();
+  if(running){
+    if(ff){for(let i=0;i<4;i++){pendingN++;applyBeat(pendingN);}}
+    else if(actx){while(queue.length&&queue[0].t<=actx.currentTime)applyBeat(queue.shift().n);}
+  }
+  if(S){
+    S.prune(now);
+  }
+  if(tab==='juego') drawBoard(now);
+  if(tab==='porque') drawExplain(now);
+  requestAnimationFrame(frame);
+}
+reset(); showStep(0); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
